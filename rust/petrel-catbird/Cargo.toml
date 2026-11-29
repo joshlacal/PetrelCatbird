@@ -7,6 +7,9 @@ license = "MIT"
 description = "GENERATED Catbird private AT Protocol overlay types for Petrel (from manifests/petrel-catbird.json). Do not hand-edit src/generated."
 publish = false
 
+[lib]
+doctest = false
+
 [features]
 default = []
 wasm = ["petrel-core/wasm", "petrel-api/wasm"]
