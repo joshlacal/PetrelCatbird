@@ -18,6 +18,7 @@ pub struct CircleOwnerState {
 
 impl CircleOwnerState {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.circleOwnerState";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["ciphertext", "epoch", "updatedAt"];
 
     pub fn new(ciphertext: petrel_core::Bytes, epoch: i64, updated_at: petrel_core::Datetime) -> Self {
         Self {
@@ -26,6 +27,26 @@ impl CircleOwnerState {
             updated_at,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.labyrinth.circleOwnerState");
+        writer.field("ciphertext", &self.ciphertext)?;
+        writer.field("epoch", &self.epoch)?;
+        writer.field("updatedAt", &self.updated_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -53,7 +74,7 @@ impl CircleOwnerState {
             ciphertext: reader.required("ciphertext")?,
             epoch: reader.required("epoch")?,
             updated_at: reader.required("updatedAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

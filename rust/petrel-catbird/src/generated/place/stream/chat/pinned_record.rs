@@ -20,6 +20,7 @@ pub struct PinnedRecord {
 
 impl PinnedRecord {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.chat.pinnedRecord";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["pinnedMessage", "pinnedBy", "createdAt", "expiresAt"];
 
     pub fn new(pinned_message: petrel_core::AtUri, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -29,6 +30,41 @@ impl PinnedRecord {
             expires_at: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `pinned_by` and removes any degraded raw `"pinnedBy"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_pinned_by(&mut self) {
+        self.pinned_by = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "pinnedBy");
+    }
+
+    /// Clears `expires_at` and removes any degraded raw `"expiresAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_expires_at(&mut self) {
+        self.expires_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "expiresAt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.chat.pinnedRecord");
+        writer.field("pinnedMessage", &self.pinned_message)?;
+        writer.optional("pinnedBy", &self.pinned_by)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("expiresAt", &self.expires_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -58,7 +94,7 @@ impl PinnedRecord {
             pinned_by: reader.optional("pinnedBy")?,
             created_at: reader.required("createdAt")?,
             expires_at: reader.optional("expiresAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

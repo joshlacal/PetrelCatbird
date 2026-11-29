@@ -209,6 +209,7 @@ pub struct ConvoEventEntry {
 
 impl ConvoEventEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.mlsDS.getConvoEvents#convoEventEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["seq", "epoch", "msgId", "messageType", "ciphertext", "paddedSize", "createdAt", "entryId", "entryKind", "acceptedPayloadSha256", "signedRequest", "sequencerReceipt", "outerFingerprint"];
 
     pub fn new(seq: i64, epoch: i64, msg_id: String, message_type: String, ciphertext: petrel_core::Bytes, padded_size: i64, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -228,6 +229,78 @@ impl ConvoEventEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `entry_id` and removes any degraded raw `"entryId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_entry_id(&mut self) {
+        self.entry_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "entryId");
+    }
+
+    /// Clears `entry_kind` and removes any degraded raw `"entryKind"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_entry_kind(&mut self) {
+        self.entry_kind = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "entryKind");
+    }
+
+    /// Clears `accepted_payload_sha256` and removes any degraded raw `"acceptedPayloadSha256"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_accepted_payload_sha256(&mut self) {
+        self.accepted_payload_sha256 = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "acceptedPayloadSha256");
+    }
+
+    /// Clears `signed_request` and removes any degraded raw `"signedRequest"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_signed_request(&mut self) {
+        self.signed_request = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "signedRequest");
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Clears `outer_fingerprint` and removes any degraded raw `"outerFingerprint"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_outer_fingerprint(&mut self) {
+        self.outer_fingerprint = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "outerFingerprint");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("seq", &self.seq)?;
+        writer.field("epoch", &self.epoch)?;
+        writer.field("msgId", &self.msg_id)?;
+        writer.field("messageType", &self.message_type)?;
+        writer.field("ciphertext", &self.ciphertext)?;
+        writer.field("paddedSize", &self.padded_size)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("entryId", &self.entry_id)?;
+        writer.optional("entryKind", &self.entry_kind)?;
+        writer.optional("acceptedPayloadSha256", &self.accepted_payload_sha256)?;
+        writer.optional("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.optional("outerFingerprint", &self.outer_fingerprint)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConvoEventEntry {
@@ -246,7 +319,7 @@ impl petrel_core::ToValue for ConvoEventEntry {
         writer.optional("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.optional("outerFingerprint", &self.outer_fingerprint)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -269,7 +342,7 @@ impl ConvoEventEntry {
             signed_request: reader.optional("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             outer_fingerprint: reader.optional("outerFingerprint")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

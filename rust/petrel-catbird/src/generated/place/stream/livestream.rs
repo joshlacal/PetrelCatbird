@@ -32,6 +32,7 @@ pub struct Livestream {
 
 impl Livestream {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["title", "url", "createdAt", "lastSeenAt", "endedAt", "idleTimeoutSeconds", "post", "agent", "canonicalUrl", "thumb", "notificationSettings"];
 
     pub fn new(title: String, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -48,6 +49,97 @@ impl Livestream {
             notification_settings: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `url` and removes any degraded raw `"url"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_url(&mut self) {
+        self.url = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "url");
+    }
+
+    /// Clears `last_seen_at` and removes any degraded raw `"lastSeenAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_last_seen_at(&mut self) {
+        self.last_seen_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastSeenAt");
+    }
+
+    /// Clears `ended_at` and removes any degraded raw `"endedAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_ended_at(&mut self) {
+        self.ended_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "endedAt");
+    }
+
+    /// Clears `idle_timeout_seconds` and removes any degraded raw `"idleTimeoutSeconds"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_idle_timeout_seconds(&mut self) {
+        self.idle_timeout_seconds = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "idleTimeoutSeconds");
+    }
+
+    /// Clears `post` and removes any degraded raw `"post"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_post(&mut self) {
+        self.post = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "post");
+    }
+
+    /// Clears `agent` and removes any degraded raw `"agent"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_agent(&mut self) {
+        self.agent = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "agent");
+    }
+
+    /// Clears `canonical_url` and removes any degraded raw `"canonicalUrl"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_canonical_url(&mut self) {
+        self.canonical_url = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "canonicalUrl");
+    }
+
+    /// Clears `thumb` and removes any degraded raw `"thumb"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_thumb(&mut self) {
+        self.thumb = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "thumb");
+    }
+
+    /// Clears `notification_settings` and removes any degraded raw `"notificationSettings"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_notification_settings(&mut self) {
+        self.notification_settings = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "notificationSettings");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.livestream");
+        writer.field("title", &self.title)?;
+        writer.optional("url", &self.url)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("lastSeenAt", &self.last_seen_at)?;
+        writer.optional("endedAt", &self.ended_at)?;
+        writer.optional("idleTimeoutSeconds", &self.idle_timeout_seconds)?;
+        writer.optional("post", &self.post)?;
+        writer.optional("agent", &self.agent)?;
+        writer.optional("canonicalUrl", &self.canonical_url)?;
+        writer.optional("thumb", &self.thumb)?;
+        writer.optional("notificationSettings", &self.notification_settings)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -91,7 +183,7 @@ impl Livestream {
             canonical_url: reader.optional("canonicalUrl")?,
             thumb: reader.optional("thumb")?,
             notification_settings: reader.optional("notificationSettings")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -143,12 +235,38 @@ pub struct NotificationSettings {
 
 impl NotificationSettings {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream#notificationSettings";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["pushNotification"];
 
     pub fn new() -> Self {
         Self {
             push_notification: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `push_notification` and removes any degraded raw `"pushNotification"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_push_notification(&mut self) {
+        self.push_notification = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "pushNotification");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.optional("pushNotification", &self.push_notification)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
     }
 }
 
@@ -162,7 +280,7 @@ impl petrel_core::ToValue for NotificationSettings {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.optional("pushNotification", &self.push_notification)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -173,7 +291,7 @@ impl NotificationSettings {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             push_notification: reader.optional("pushNotification")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -230,6 +348,7 @@ pub struct LivestreamView {
 
 impl LivestreamView {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream#livestreamView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "author", "record", "indexedAt", "viewerCount"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, author: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, record: petrel_core::Value, indexed_at: petrel_core::Datetime) -> Self {
         Self {
@@ -242,6 +361,36 @@ impl LivestreamView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `viewer_count` and removes any degraded raw `"viewerCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_viewer_count(&mut self) {
+        self.viewer_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "viewerCount");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.field("author", &self.author)?;
+        writer.field("record", &self.record)?;
+        writer.field("indexedAt", &self.indexed_at)?;
+        writer.optional("viewerCount", &self.viewer_count)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LivestreamView {
@@ -253,7 +402,7 @@ impl petrel_core::ToValue for LivestreamView {
         writer.field("record", &self.record)?;
         writer.field("indexedAt", &self.indexed_at)?;
         writer.optional("viewerCount", &self.viewer_count)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -269,7 +418,7 @@ impl LivestreamView {
             record: reader.required("record")?,
             indexed_at: reader.required("indexedAt")?,
             viewer_count: reader.optional("viewerCount")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -320,6 +469,7 @@ pub struct ViewerCount {
 
 impl ViewerCount {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream#viewerCount";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["count"];
 
     pub fn new(count: i64) -> Self {
         Self {
@@ -327,13 +477,31 @@ impl ViewerCount {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("count", &self.count)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ViewerCount {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("count", &self.count)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -344,7 +512,7 @@ impl ViewerCount {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             count: reader.required("count")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -404,6 +572,7 @@ pub struct TeleportArrival {
 
 impl TeleportArrival {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream#teleportArrival";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["teleportUri", "source", "chatProfile", "viewerCount", "startsAt"];
 
     pub fn new(teleport_uri: petrel_core::AtUri, source: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, viewer_count: i64, starts_at: petrel_core::Datetime) -> Self {
         Self {
@@ -415,6 +584,35 @@ impl TeleportArrival {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `chat_profile` and removes any degraded raw `"chatProfile"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_chat_profile(&mut self) {
+        self.chat_profile = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "chatProfile");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("teleportUri", &self.teleport_uri)?;
+        writer.field("source", &self.source)?;
+        writer.optional("chatProfile", &self.chat_profile)?;
+        writer.field("viewerCount", &self.viewer_count)?;
+        writer.field("startsAt", &self.starts_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for TeleportArrival {
@@ -425,7 +623,7 @@ impl petrel_core::ToValue for TeleportArrival {
         writer.optional("chatProfile", &self.chat_profile)?;
         writer.field("viewerCount", &self.viewer_count)?;
         writer.field("startsAt", &self.starts_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -440,7 +638,7 @@ impl TeleportArrival {
             chat_profile: reader.optional("chatProfile")?,
             viewer_count: reader.required("viewerCount")?,
             starts_at: reader.required("startsAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -494,6 +692,7 @@ pub struct TeleportCanceled {
 
 impl TeleportCanceled {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream#teleportCanceled";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["teleportUri", "reason"];
 
     pub fn new(teleport_uri: petrel_core::AtUri, reason: TeleportCanceledReason) -> Self {
         Self {
@@ -502,6 +701,25 @@ impl TeleportCanceled {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("teleportUri", &self.teleport_uri)?;
+        writer.field("reason", &self.reason)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for TeleportCanceled {
@@ -509,7 +727,7 @@ impl petrel_core::ToValue for TeleportCanceled {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("teleportUri", &self.teleport_uri)?;
         writer.field("reason", &self.reason)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -521,7 +739,7 @@ impl TeleportCanceled {
         Ok(Self {
             teleport_uri: reader.required("teleportUri")?,
             reason: reader.required("reason")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -572,6 +790,7 @@ pub struct StreamplaceAnything {
 
 impl StreamplaceAnything {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream#streamplaceAnything";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["livestream"];
 
     pub fn new(livestream: StreamplaceAnythingLivestream) -> Self {
         Self {
@@ -579,13 +798,31 @@ impl StreamplaceAnything {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("livestream", &self.livestream)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for StreamplaceAnything {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("livestream", &self.livestream)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -596,7 +833,7 @@ impl StreamplaceAnything {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             livestream: reader.required("livestream")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -694,6 +931,16 @@ impl petrel_core::FromValue for TeleportCanceledReason {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "deleted" => Ok(Self::Deleted),
+            "denied" => Ok(Self::Denied),
+            "expired" => Ok(Self::Expired),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for TeleportCanceledReason"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for TeleportCanceledReason {
@@ -704,10 +951,12 @@ impl petrel_core::xrpc::QueryValue for TeleportCanceledReason {
 
 impl petrel_core::xrpc::FromQueryValue for TeleportCanceledReason {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "deleted" => Ok(Self::Deleted),
+            "denied" => Ok(Self::Denied),
+            "expired" => Ok(Self::Expired),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for TeleportCanceledReason"))),
+        }
     }
 }
 

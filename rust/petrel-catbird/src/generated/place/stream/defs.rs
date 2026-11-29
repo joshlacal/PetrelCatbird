@@ -15,6 +15,7 @@ pub struct BlockView {
 
 impl BlockView {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.defs#blockView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "blocker", "record", "indexedAt"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, blocker: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, record: petrel_api::generated::app::bsky::graph::block::Block, indexed_at: petrel_core::Datetime) -> Self {
         Self {
@@ -26,6 +27,28 @@ impl BlockView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.field("blocker", &self.blocker)?;
+        writer.field("record", &self.record)?;
+        writer.field("indexedAt", &self.indexed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BlockView {
@@ -36,7 +59,7 @@ impl petrel_core::ToValue for BlockView {
         writer.field("blocker", &self.blocker)?;
         writer.field("record", &self.record)?;
         writer.field("indexedAt", &self.indexed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -51,7 +74,7 @@ impl BlockView {
             blocker: reader.required("blocker")?,
             record: reader.required("record")?,
             indexed_at: reader.required("indexedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -102,6 +125,7 @@ pub struct Renditions {
 
 impl Renditions {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.defs#renditions";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["renditions"];
 
     pub fn new(renditions: Vec<Rendition>) -> Self {
         Self {
@@ -109,13 +133,31 @@ impl Renditions {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("renditions", &self.renditions)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Renditions {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("renditions", &self.renditions)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -126,7 +168,7 @@ impl Renditions {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             renditions: reader.required("renditions")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -177,6 +219,7 @@ pub struct Rendition {
 
 impl Rendition {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.defs#rendition";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["name"];
 
     pub fn new(name: String) -> Self {
         Self {
@@ -184,13 +227,31 @@ impl Rendition {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("name", &self.name)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Rendition {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("name", &self.name)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -201,7 +262,7 @@ impl Rendition {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             name: reader.required("name")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

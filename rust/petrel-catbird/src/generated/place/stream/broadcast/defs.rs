@@ -14,6 +14,7 @@ pub struct BroadcastOriginView {
 
 impl BroadcastOriginView {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.broadcast.defs#broadcastOriginView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "author", "record"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, author: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, record: petrel_core::Value) -> Self {
         Self {
@@ -24,6 +25,27 @@ impl BroadcastOriginView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.field("author", &self.author)?;
+        writer.field("record", &self.record)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BroadcastOriginView {
@@ -33,7 +55,7 @@ impl petrel_core::ToValue for BroadcastOriginView {
         writer.field("cid", &self.cid)?;
         writer.field("author", &self.author)?;
         writer.field("record", &self.record)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -47,7 +69,7 @@ impl BroadcastOriginView {
             cid: reader.required("cid")?,
             author: reader.required("author")?,
             record: reader.required("record")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

@@ -24,6 +24,7 @@ pub struct Epoch {
 
 impl Epoch {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.epoch";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["public", "encryptedPreviousEpochNumber", "encryptedPreviousEpochRootKey", "openedBy", "revocations", "revocationsSig", "createdAt"];
 
     pub fn new(public: crate::generated::blue::catbird::labyrinth::defs::EpochPublic, opened_by: petrel_core::Bytes, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -36,6 +37,58 @@ impl Epoch {
             created_at,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `encrypted_previous_epoch_number` and removes any degraded raw `"encryptedPreviousEpochNumber"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_encrypted_previous_epoch_number(&mut self) {
+        self.encrypted_previous_epoch_number = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "encryptedPreviousEpochNumber");
+    }
+
+    /// Clears `encrypted_previous_epoch_root_key` and removes any degraded raw `"encryptedPreviousEpochRootKey"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_encrypted_previous_epoch_root_key(&mut self) {
+        self.encrypted_previous_epoch_root_key = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "encryptedPreviousEpochRootKey");
+    }
+
+    /// Clears `revocations` and removes any degraded raw `"revocations"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_revocations(&mut self) {
+        self.revocations = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "revocations");
+    }
+
+    /// Clears `revocations_sig` and removes any degraded raw `"revocationsSig"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_revocations_sig(&mut self) {
+        self.revocations_sig = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "revocationsSig");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.labyrinth.epoch");
+        writer.field("public", &self.public)?;
+        writer.optional("encryptedPreviousEpochNumber", &self.encrypted_previous_epoch_number)?;
+        writer.optional("encryptedPreviousEpochRootKey", &self.encrypted_previous_epoch_root_key)?;
+        writer.field("openedBy", &self.opened_by)?;
+        writer.optional("revocations", &self.revocations)?;
+        writer.optional("revocationsSig", &self.revocations_sig)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -71,7 +124,7 @@ impl Epoch {
             revocations: reader.optional("revocations")?,
             revocations_sig: reader.optional("revocationsSig")?,
             created_at: reader.required("createdAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

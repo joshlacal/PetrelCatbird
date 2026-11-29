@@ -19,6 +19,7 @@ pub struct SceneGroup {
 
 impl SceneGroup {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.intel.defs#sceneGroup";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["sceneId", "sceneSlug", "sceneTitle", "macroCategory", "symbolName", "cardCount", "totalEligibleAccounts", "topCommunityIds"];
 
     pub fn new(scene_id: i64, scene_slug: String, scene_title: String, macro_category: String, symbol_name: String, card_count: i64, total_eligible_accounts: i64, top_community_ids: Vec<i64>) -> Self {
         Self {
@@ -33,6 +34,31 @@ impl SceneGroup {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("sceneId", &self.scene_id)?;
+        writer.field("sceneSlug", &self.scene_slug)?;
+        writer.field("sceneTitle", &self.scene_title)?;
+        writer.field("macroCategory", &self.macro_category)?;
+        writer.field("symbolName", &self.symbol_name)?;
+        writer.field("cardCount", &self.card_count)?;
+        writer.field("totalEligibleAccounts", &self.total_eligible_accounts)?;
+        writer.field("topCommunityIds", &self.top_community_ids)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SceneGroup {
@@ -46,7 +72,7 @@ impl petrel_core::ToValue for SceneGroup {
         writer.field("cardCount", &self.card_count)?;
         writer.field("totalEligibleAccounts", &self.total_eligible_accounts)?;
         writer.field("topCommunityIds", &self.top_community_ids)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -64,7 +90,7 @@ impl SceneGroup {
             card_count: reader.required("cardCount")?,
             total_eligible_accounts: reader.required("totalEligibleAccounts")?,
             top_community_ids: reader.required("topCommunityIds")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -134,6 +160,7 @@ pub struct CommunitySummary {
 
 impl CommunitySummary {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.intel.defs#communitySummary";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["communityId", "title", "description", "sceneId", "sceneSlug", "sceneTitle", "macroCategory", "symbolName", "eligibleCount", "postCoherenceBps", "socialCoherenceBps", "curatedListTags", "neighborCommunityIds", "samplePostUris", "sampleAccountDids", "feedGeneratorUris", "starterPackUris", "alreadyFollowingCount"];
 
     pub fn new(community_id: i64, title: String, description: String, scene_id: i64, scene_slug: String, scene_title: String, macro_category: String, symbol_name: String, eligible_count: i64, post_coherence_bps: i64, social_coherence_bps: i64, curated_list_tags: Vec<String>, neighbor_community_ids: Vec<i64>, sample_post_uris: Vec<petrel_core::AtUri>, sample_account_dids: Vec<petrel_core::Did>, feed_generator_uris: Vec<petrel_core::AtUri>, starter_pack_uris: Vec<petrel_core::AtUri>) -> Self {
         Self {
@@ -158,6 +185,48 @@ impl CommunitySummary {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `already_following_count` and removes any degraded raw `"alreadyFollowingCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_already_following_count(&mut self) {
+        self.already_following_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "alreadyFollowingCount");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("communityId", &self.community_id)?;
+        writer.field("title", &self.title)?;
+        writer.field("description", &self.description)?;
+        writer.field("sceneId", &self.scene_id)?;
+        writer.field("sceneSlug", &self.scene_slug)?;
+        writer.field("sceneTitle", &self.scene_title)?;
+        writer.field("macroCategory", &self.macro_category)?;
+        writer.field("symbolName", &self.symbol_name)?;
+        writer.field("eligibleCount", &self.eligible_count)?;
+        writer.field("postCoherenceBps", &self.post_coherence_bps)?;
+        writer.field("socialCoherenceBps", &self.social_coherence_bps)?;
+        writer.field("curatedListTags", &self.curated_list_tags)?;
+        writer.field("neighborCommunityIds", &self.neighbor_community_ids)?;
+        writer.field("samplePostUris", &self.sample_post_uris)?;
+        writer.field("sampleAccountDids", &self.sample_account_dids)?;
+        writer.field("feedGeneratorUris", &self.feed_generator_uris)?;
+        writer.field("starterPackUris", &self.starter_pack_uris)?;
+        writer.optional("alreadyFollowingCount", &self.already_following_count)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CommunitySummary {
@@ -181,7 +250,7 @@ impl petrel_core::ToValue for CommunitySummary {
         writer.field("feedGeneratorUris", &self.feed_generator_uris)?;
         writer.field("starterPackUris", &self.starter_pack_uris)?;
         writer.optional("alreadyFollowingCount", &self.already_following_count)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -209,7 +278,7 @@ impl CommunitySummary {
             feed_generator_uris: reader.required("feedGeneratorUris")?,
             starter_pack_uris: reader.required("starterPackUris")?,
             already_following_count: reader.optional("alreadyFollowingCount")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -271,6 +340,7 @@ pub struct CommunityMemberRef {
 
 impl CommunityMemberRef {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.intel.defs#communityMemberRef";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["did", "role", "recommendedMode", "whyPicked", "rankScoreBps", "repostShareBps", "mediaShareBps", "estimatedPostsPerWeek", "samplePostUri", "tier"];
 
     pub fn new(did: petrel_core::Did, role: String, recommended_mode: String, why_picked: String, rank_score_bps: i64, repost_share_bps: i64, media_share_bps: i64, estimated_posts_per_week: i64) -> Self {
         Self {
@@ -287,6 +357,47 @@ impl CommunityMemberRef {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sample_post_uri` and removes any degraded raw `"samplePostUri"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sample_post_uri(&mut self) {
+        self.sample_post_uri = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "samplePostUri");
+    }
+
+    /// Clears `tier` and removes any degraded raw `"tier"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_tier(&mut self) {
+        self.tier = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "tier");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("did", &self.did)?;
+        writer.field("role", &self.role)?;
+        writer.field("recommendedMode", &self.recommended_mode)?;
+        writer.field("whyPicked", &self.why_picked)?;
+        writer.field("rankScoreBps", &self.rank_score_bps)?;
+        writer.field("repostShareBps", &self.repost_share_bps)?;
+        writer.field("mediaShareBps", &self.media_share_bps)?;
+        writer.field("estimatedPostsPerWeek", &self.estimated_posts_per_week)?;
+        writer.optional("samplePostUri", &self.sample_post_uri)?;
+        writer.optional("tier", &self.tier)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CommunityMemberRef {
@@ -302,7 +413,7 @@ impl petrel_core::ToValue for CommunityMemberRef {
         writer.field("estimatedPostsPerWeek", &self.estimated_posts_per_week)?;
         writer.optional("samplePostUri", &self.sample_post_uri)?;
         writer.optional("tier", &self.tier)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -322,7 +433,7 @@ impl CommunityMemberRef {
             estimated_posts_per_week: reader.required("estimatedPostsPerWeek")?,
             sample_post_uri: reader.optional("samplePostUri")?,
             tier: reader.optional("tier")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -377,6 +488,7 @@ pub struct PostSkeletonItem {
 
 impl PostSkeletonItem {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.intel.defs#postSkeletonItem";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["post", "communityId", "communityTitle", "authorRole"];
 
     pub fn new(post: petrel_core::AtUri, community_id: i64, community_title: String) -> Self {
         Self {
@@ -387,6 +499,34 @@ impl PostSkeletonItem {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `author_role` and removes any degraded raw `"authorRole"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_author_role(&mut self) {
+        self.author_role = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "authorRole");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("post", &self.post)?;
+        writer.field("communityId", &self.community_id)?;
+        writer.field("communityTitle", &self.community_title)?;
+        writer.optional("authorRole", &self.author_role)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PostSkeletonItem {
@@ -396,7 +536,7 @@ impl petrel_core::ToValue for PostSkeletonItem {
         writer.field("communityId", &self.community_id)?;
         writer.field("communityTitle", &self.community_title)?;
         writer.optional("authorRole", &self.author_role)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -410,7 +550,7 @@ impl PostSkeletonItem {
             community_id: reader.required("communityId")?,
             community_title: reader.required("communityTitle")?,
             author_role: reader.optional("authorRole")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

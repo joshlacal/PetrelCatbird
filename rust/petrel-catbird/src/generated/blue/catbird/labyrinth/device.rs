@@ -31,6 +31,7 @@ pub struct Device {
 
 impl Device {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.device";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["deviceKeyPubkey", "epochStorageKeyPubkey", "epochStorageKeySig", "epochStorageAuthKeyPubkey", "epochStorageAuthKeySig", "virtual", "chatBinding", "revokedAt", "revocation", "createdAt"];
 
     pub fn new(device_key_pubkey: petrel_core::Bytes, epoch_storage_key_pubkey: petrel_core::Bytes, epoch_storage_key_sig: petrel_core::Bytes, r#virtual: bool, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -46,6 +47,68 @@ impl Device {
             created_at,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `epoch_storage_auth_key_pubkey` and removes any degraded raw `"epochStorageAuthKeyPubkey"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_epoch_storage_auth_key_pubkey(&mut self) {
+        self.epoch_storage_auth_key_pubkey = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "epochStorageAuthKeyPubkey");
+    }
+
+    /// Clears `epoch_storage_auth_key_sig` and removes any degraded raw `"epochStorageAuthKeySig"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_epoch_storage_auth_key_sig(&mut self) {
+        self.epoch_storage_auth_key_sig = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "epochStorageAuthKeySig");
+    }
+
+    /// Clears `chat_binding` and removes any degraded raw `"chatBinding"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_chat_binding(&mut self) {
+        self.chat_binding = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "chatBinding");
+    }
+
+    /// Clears `revoked_at` and removes any degraded raw `"revokedAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_revoked_at(&mut self) {
+        self.revoked_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "revokedAt");
+    }
+
+    /// Clears `revocation` and removes any degraded raw `"revocation"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_revocation(&mut self) {
+        self.revocation = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "revocation");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.labyrinth.device");
+        writer.field("deviceKeyPubkey", &self.device_key_pubkey)?;
+        writer.field("epochStorageKeyPubkey", &self.epoch_storage_key_pubkey)?;
+        writer.field("epochStorageKeySig", &self.epoch_storage_key_sig)?;
+        writer.optional("epochStorageAuthKeyPubkey", &self.epoch_storage_auth_key_pubkey)?;
+        writer.optional("epochStorageAuthKeySig", &self.epoch_storage_auth_key_sig)?;
+        writer.field("virtual", &self.r#virtual)?;
+        writer.optional("chatBinding", &self.chat_binding)?;
+        writer.optional("revokedAt", &self.revoked_at)?;
+        writer.optional("revocation", &self.revocation)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -87,7 +150,7 @@ impl Device {
             revoked_at: reader.optional("revokedAt")?,
             revocation: reader.optional("revocation")?,
             created_at: reader.required("createdAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

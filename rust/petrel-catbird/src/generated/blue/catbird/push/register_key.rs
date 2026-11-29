@@ -80,7 +80,7 @@ impl serde::Serialize for Input {
 
 impl<'de> serde::Deserialize<'de> for Input {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        petrel_core::serde_bridge::deserialize(deserializer)
+        petrel_core::serde_bridge::deserialize_strict(deserializer)
     }
 }
 
@@ -277,6 +277,17 @@ impl petrel_core::FromValue for InputPlatform {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "apns" => Ok(Self::Apns),
+            "apnsSandbox" => Ok(Self::ApnsSandbox),
+            "fcm" => Ok(Self::Fcm),
+            "webpush" => Ok(Self::Webpush),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for InputPlatform"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for InputPlatform {
@@ -287,10 +298,13 @@ impl petrel_core::xrpc::QueryValue for InputPlatform {
 
 impl petrel_core::xrpc::FromQueryValue for InputPlatform {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "apns" => Ok(Self::Apns),
+            "apnsSandbox" => Ok(Self::ApnsSandbox),
+            "fcm" => Ok(Self::Fcm),
+            "webpush" => Ok(Self::Webpush),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for InputPlatform"))),
+        }
     }
 }
 

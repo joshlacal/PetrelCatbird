@@ -24,6 +24,7 @@ pub struct Origin {
 
 impl Origin {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.broadcast.origin";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["streamer", "server", "broadcaster", "updatedAt", "irohTicket", "websocketURL"];
 
     pub fn new(streamer: petrel_core::Did, server: petrel_core::Did, updated_at: petrel_core::Datetime) -> Self {
         Self {
@@ -35,6 +36,50 @@ impl Origin {
             websocket_url: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `broadcaster` and removes any degraded raw `"broadcaster"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_broadcaster(&mut self) {
+        self.broadcaster = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "broadcaster");
+    }
+
+    /// Clears `iroh_ticket` and removes any degraded raw `"irohTicket"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_iroh_ticket(&mut self) {
+        self.iroh_ticket = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "irohTicket");
+    }
+
+    /// Clears `websocket_url` and removes any degraded raw `"websocketURL"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_websocket_url(&mut self) {
+        self.websocket_url = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "websocketURL");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.broadcast.origin");
+        writer.field("streamer", &self.streamer)?;
+        writer.field("server", &self.server)?;
+        writer.optional("broadcaster", &self.broadcaster)?;
+        writer.field("updatedAt", &self.updated_at)?;
+        writer.optional("irohTicket", &self.iroh_ticket)?;
+        writer.optional("websocketURL", &self.websocket_url)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -68,7 +113,7 @@ impl Origin {
             updated_at: reader.required("updatedAt")?,
             iroh_ticket: reader.optional("irohTicket")?,
             websocket_url: reader.optional("websocketURL")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

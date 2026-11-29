@@ -23,6 +23,7 @@ pub struct Track {
 
 impl Track {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.muxl.defs#track";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["id", "codec", "width", "height", "rate", "channels"];
 
     pub fn new(id: i64, codec: String) -> Self {
         Self {
@@ -35,6 +36,57 @@ impl Track {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `width` and removes any degraded raw `"width"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_width(&mut self) {
+        self.width = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "width");
+    }
+
+    /// Clears `height` and removes any degraded raw `"height"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_height(&mut self) {
+        self.height = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "height");
+    }
+
+    /// Clears `rate` and removes any degraded raw `"rate"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_rate(&mut self) {
+        self.rate = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "rate");
+    }
+
+    /// Clears `channels` and removes any degraded raw `"channels"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_channels(&mut self) {
+        self.channels = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "channels");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("id", &self.id)?;
+        writer.field("codec", &self.codec)?;
+        writer.optional("width", &self.width)?;
+        writer.optional("height", &self.height)?;
+        writer.optional("rate", &self.rate)?;
+        writer.optional("channels", &self.channels)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Track {
@@ -46,7 +98,7 @@ impl petrel_core::ToValue for Track {
         writer.optional("height", &self.height)?;
         writer.optional("rate", &self.rate)?;
         writer.optional("channels", &self.channels)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -62,7 +114,7 @@ impl Track {
             height: reader.optional("height")?,
             rate: reader.optional("rate")?,
             channels: reader.optional("channels")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

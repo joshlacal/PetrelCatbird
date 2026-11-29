@@ -18,6 +18,7 @@ pub struct Teleport {
 
 impl Teleport {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.live.teleport";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["streamer", "startsAt", "durationSeconds"];
 
     pub fn new(streamer: petrel_core::Did, starts_at: petrel_core::Datetime) -> Self {
         Self {
@@ -26,6 +27,33 @@ impl Teleport {
             duration_seconds: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `duration_seconds` and removes any degraded raw `"durationSeconds"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_duration_seconds(&mut self) {
+        self.duration_seconds = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "durationSeconds");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.live.teleport");
+        writer.field("streamer", &self.streamer)?;
+        writer.field("startsAt", &self.starts_at)?;
+        writer.optional("durationSeconds", &self.duration_seconds)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -53,7 +81,7 @@ impl Teleport {
             streamer: reader.required("streamer")?,
             starts_at: reader.required("startsAt")?,
             duration_seconds: reader.optional("durationSeconds")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

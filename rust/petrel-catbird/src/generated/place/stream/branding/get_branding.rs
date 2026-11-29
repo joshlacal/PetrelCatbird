@@ -143,6 +143,7 @@ pub struct BrandingAsset {
 
 impl BrandingAsset {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.branding.getBranding#brandingAsset";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["key", "mimeType", "url", "data", "width", "height"];
 
     pub fn new(key: String, mime_type: String) -> Self {
         Self {
@@ -155,6 +156,57 @@ impl BrandingAsset {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `url` and removes any degraded raw `"url"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_url(&mut self) {
+        self.url = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "url");
+    }
+
+    /// Clears `data` and removes any degraded raw `"data"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_data(&mut self) {
+        self.data = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "data");
+    }
+
+    /// Clears `width` and removes any degraded raw `"width"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_width(&mut self) {
+        self.width = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "width");
+    }
+
+    /// Clears `height` and removes any degraded raw `"height"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_height(&mut self) {
+        self.height = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "height");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("key", &self.key)?;
+        writer.field("mimeType", &self.mime_type)?;
+        writer.optional("url", &self.url)?;
+        writer.optional("data", &self.data)?;
+        writer.optional("width", &self.width)?;
+        writer.optional("height", &self.height)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BrandingAsset {
@@ -166,7 +218,7 @@ impl petrel_core::ToValue for BrandingAsset {
         writer.optional("data", &self.data)?;
         writer.optional("width", &self.width)?;
         writer.optional("height", &self.height)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -182,7 +234,7 @@ impl BrandingAsset {
             data: reader.optional("data")?,
             width: reader.optional("width")?,
             height: reader.optional("height")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

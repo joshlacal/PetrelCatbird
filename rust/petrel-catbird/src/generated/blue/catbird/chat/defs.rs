@@ -34,6 +34,7 @@ pub struct ConversationCoordinates {
 
 impl ConversationCoordinates {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationCoordinates";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "generation", "stateVersion", "groupId", "epoch", "groupContextHash", "confirmationTag", "lifecycle"];
 
     pub fn new(conversation_id: OperationId, generation: i64, state_version: i64, group_id: petrel_core::Bytes, epoch: i64, group_context_hash: petrel_core::Bytes, confirmation_tag: petrel_core::Bytes, lifecycle: Lifecycle) -> Self {
         Self {
@@ -48,6 +49,31 @@ impl ConversationCoordinates {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("stateVersion", &self.state_version)?;
+        writer.field("groupId", &self.group_id)?;
+        writer.field("epoch", &self.epoch)?;
+        writer.field("groupContextHash", &self.group_context_hash)?;
+        writer.field("confirmationTag", &self.confirmation_tag)?;
+        writer.field("lifecycle", &self.lifecycle)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationCoordinates {
@@ -61,7 +87,7 @@ impl petrel_core::ToValue for ConversationCoordinates {
         writer.field("groupContextHash", &self.group_context_hash)?;
         writer.field("confirmationTag", &self.confirmation_tag)?;
         writer.field("lifecycle", &self.lifecycle)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -79,7 +105,7 @@ impl ConversationCoordinates {
             group_context_hash: reader.required("groupContextHash")?,
             confirmation_tag: reader.required("confirmationTag")?,
             lifecycle: reader.required("lifecycle")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -137,6 +163,7 @@ pub struct ApplicationFrameContext {
 
 impl ApplicationFrameContext {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#applicationFrameContext";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "generation", "stateVersion", "groupId", "epoch", "groupContextHash", "confirmationTag", "lifecycle"];
 
     pub fn new(conversation_id: petrel_core::Bytes, generation: i64, state_version: i64, group_id: petrel_core::Bytes, epoch: i64, group_context_hash: petrel_core::Bytes, confirmation_tag: petrel_core::Bytes, lifecycle: String) -> Self {
         Self {
@@ -151,6 +178,31 @@ impl ApplicationFrameContext {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("stateVersion", &self.state_version)?;
+        writer.field("groupId", &self.group_id)?;
+        writer.field("epoch", &self.epoch)?;
+        writer.field("groupContextHash", &self.group_context_hash)?;
+        writer.field("confirmationTag", &self.confirmation_tag)?;
+        writer.field("lifecycle", &self.lifecycle)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ApplicationFrameContext {
@@ -164,7 +216,7 @@ impl petrel_core::ToValue for ApplicationFrameContext {
         writer.field("groupContextHash", &self.group_context_hash)?;
         writer.field("confirmationTag", &self.confirmation_tag)?;
         writer.field("lifecycle", &self.lifecycle)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -182,7 +234,7 @@ impl ApplicationFrameContext {
             group_context_hash: reader.required("groupContextHash")?,
             confirmation_tag: reader.required("confirmationTag")?,
             lifecycle: reader.required("lifecycle")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -238,6 +290,7 @@ pub struct MetadataCryptoContext {
 
 impl MetadataCryptoContext {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataCryptoContext";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "generation", "groupId", "epoch", "groupContextHash", "confirmationTag"];
 
     pub fn new(conversation_id: petrel_core::Bytes, generation: i64, group_id: petrel_core::Bytes, epoch: i64, group_context_hash: petrel_core::Bytes, confirmation_tag: petrel_core::Bytes) -> Self {
         Self {
@@ -250,6 +303,29 @@ impl MetadataCryptoContext {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("groupId", &self.group_id)?;
+        writer.field("epoch", &self.epoch)?;
+        writer.field("groupContextHash", &self.group_context_hash)?;
+        writer.field("confirmationTag", &self.confirmation_tag)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataCryptoContext {
@@ -261,7 +337,7 @@ impl petrel_core::ToValue for MetadataCryptoContext {
         writer.field("epoch", &self.epoch)?;
         writer.field("groupContextHash", &self.group_context_hash)?;
         writer.field("confirmationTag", &self.confirmation_tag)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -277,7 +353,7 @@ impl MetadataCryptoContext {
             epoch: reader.required("epoch")?,
             group_context_hash: reader.required("groupContextHash")?,
             confirmation_tag: reader.required("confirmationTag")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -336,6 +412,7 @@ pub struct MlsAadPriorContext {
 
 impl MlsAadPriorContext {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#mlsAadPriorContext";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "generation", "stateVersion", "groupId", "epoch", "groupContextHash", "confirmationTag", "lifecycle"];
 
     pub fn new(conversation_id: petrel_core::Bytes, generation: i64, state_version: i64, group_id: petrel_core::Bytes, epoch: i64, group_context_hash: petrel_core::Bytes, confirmation_tag: petrel_core::Bytes, lifecycle: String) -> Self {
         Self {
@@ -350,6 +427,31 @@ impl MlsAadPriorContext {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("stateVersion", &self.state_version)?;
+        writer.field("groupId", &self.group_id)?;
+        writer.field("epoch", &self.epoch)?;
+        writer.field("groupContextHash", &self.group_context_hash)?;
+        writer.field("confirmationTag", &self.confirmation_tag)?;
+        writer.field("lifecycle", &self.lifecycle)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MlsAadPriorContext {
@@ -363,7 +465,7 @@ impl petrel_core::ToValue for MlsAadPriorContext {
         writer.field("groupContextHash", &self.group_context_hash)?;
         writer.field("confirmationTag", &self.confirmation_tag)?;
         writer.field("lifecycle", &self.lifecycle)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -381,7 +483,7 @@ impl MlsAadPriorContext {
             group_context_hash: reader.required("groupContextHash")?,
             confirmation_tag: reader.required("confirmationTag")?,
             lifecycle: reader.required("lifecycle")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -439,6 +541,7 @@ pub struct KeyPackageArtifact {
 
 impl KeyPackageArtifact {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#keyPackageArtifact";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["framing", "contentType", "bytes", "sha256", "keyPackageRef"];
 
     pub fn new(framing: String, content_type: String, bytes: petrel_core::Bytes, sha256: petrel_core::Bytes, key_package_ref: petrel_core::Bytes) -> Self {
         Self {
@@ -450,6 +553,28 @@ impl KeyPackageArtifact {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("framing", &self.framing)?;
+        writer.field("contentType", &self.content_type)?;
+        writer.field("bytes", &self.bytes)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.field("keyPackageRef", &self.key_package_ref)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for KeyPackageArtifact {
@@ -460,7 +585,7 @@ impl petrel_core::ToValue for KeyPackageArtifact {
         writer.field("bytes", &self.bytes)?;
         writer.field("sha256", &self.sha256)?;
         writer.field("keyPackageRef", &self.key_package_ref)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -475,7 +600,7 @@ impl KeyPackageArtifact {
             bytes: reader.required("bytes")?,
             sha256: reader.required("sha256")?,
             key_package_ref: reader.required("keyPackageRef")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -530,6 +655,7 @@ pub struct PublicCommit {
 
 impl PublicCommit {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#publicCommit";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["framing", "contentType", "bytes", "sha256"];
 
     pub fn new(framing: String, content_type: String, bytes: petrel_core::Bytes, sha256: petrel_core::Bytes) -> Self {
         Self {
@@ -540,6 +666,27 @@ impl PublicCommit {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("framing", &self.framing)?;
+        writer.field("contentType", &self.content_type)?;
+        writer.field("bytes", &self.bytes)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PublicCommit {
@@ -549,7 +696,7 @@ impl petrel_core::ToValue for PublicCommit {
         writer.field("contentType", &self.content_type)?;
         writer.field("bytes", &self.bytes)?;
         writer.field("sha256", &self.sha256)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -563,7 +710,7 @@ impl PublicCommit {
             content_type: reader.required("contentType")?,
             bytes: reader.required("bytes")?,
             sha256: reader.required("sha256")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -618,6 +765,7 @@ pub struct GroupInfoArtifact {
 
 impl GroupInfoArtifact {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#groupInfoArtifact";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["framing", "contentType", "bytes", "sha256"];
 
     pub fn new(framing: String, content_type: String, bytes: petrel_core::Bytes, sha256: petrel_core::Bytes) -> Self {
         Self {
@@ -628,6 +776,27 @@ impl GroupInfoArtifact {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("framing", &self.framing)?;
+        writer.field("contentType", &self.content_type)?;
+        writer.field("bytes", &self.bytes)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for GroupInfoArtifact {
@@ -637,7 +806,7 @@ impl petrel_core::ToValue for GroupInfoArtifact {
         writer.field("contentType", &self.content_type)?;
         writer.field("bytes", &self.bytes)?;
         writer.field("sha256", &self.sha256)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -651,7 +820,7 @@ impl GroupInfoArtifact {
             content_type: reader.required("contentType")?,
             bytes: reader.required("bytes")?,
             sha256: reader.required("sha256")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -705,6 +874,7 @@ pub struct PrivateApplicationMessage {
 
 impl PrivateApplicationMessage {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#privateApplicationMessage";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["framing", "contentType", "bytes", "sha256"];
 
     pub fn new(framing: String, content_type: String, bytes: petrel_core::Bytes, sha256: petrel_core::Bytes) -> Self {
         Self {
@@ -715,6 +885,27 @@ impl PrivateApplicationMessage {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("framing", &self.framing)?;
+        writer.field("contentType", &self.content_type)?;
+        writer.field("bytes", &self.bytes)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PrivateApplicationMessage {
@@ -724,7 +915,7 @@ impl petrel_core::ToValue for PrivateApplicationMessage {
         writer.field("contentType", &self.content_type)?;
         writer.field("bytes", &self.bytes)?;
         writer.field("sha256", &self.sha256)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -738,7 +929,7 @@ impl PrivateApplicationMessage {
             content_type: reader.required("contentType")?,
             bytes: reader.required("bytes")?,
             sha256: reader.required("sha256")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -804,6 +995,7 @@ pub struct DeviceCapability {
 
 impl DeviceCapability {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#deviceCapability";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "mlsVersion", "cipherSuite", "credentialType", "addByValue", "updatePath", "removeByValue", "ratchetTreeGroupInfo", "externalPubGroupInfo", "applicationFrameProfile", "controlProfile", "attachmentProfile", "metadataProfile", "typingProfile", "directRequestProfile"];
 
     pub fn new(protocol_version: ProtocolVersion, mls_version: String, cipher_suite: CipherSuite, credential_type: String, add_by_value: String, update_path: String, remove_by_value: String, ratchet_tree_group_info: String, external_pub_group_info: String, application_frame_profile: String, control_profile: String, attachment_profile: String, metadata_profile: String, typing_profile: String) -> Self {
         Self {
@@ -825,6 +1017,45 @@ impl DeviceCapability {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `direct_request_profile` and removes any degraded raw `"directRequestProfile"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_direct_request_profile(&mut self) {
+        self.direct_request_profile = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "directRequestProfile");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("mlsVersion", &self.mls_version)?;
+        writer.field("cipherSuite", &self.cipher_suite)?;
+        writer.field("credentialType", &self.credential_type)?;
+        writer.field("addByValue", &self.add_by_value)?;
+        writer.field("updatePath", &self.update_path)?;
+        writer.field("removeByValue", &self.remove_by_value)?;
+        writer.field("ratchetTreeGroupInfo", &self.ratchet_tree_group_info)?;
+        writer.field("externalPubGroupInfo", &self.external_pub_group_info)?;
+        writer.field("applicationFrameProfile", &self.application_frame_profile)?;
+        writer.field("controlProfile", &self.control_profile)?;
+        writer.field("attachmentProfile", &self.attachment_profile)?;
+        writer.field("metadataProfile", &self.metadata_profile)?;
+        writer.field("typingProfile", &self.typing_profile)?;
+        writer.optional("directRequestProfile", &self.direct_request_profile)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DeviceCapability {
@@ -845,7 +1076,7 @@ impl petrel_core::ToValue for DeviceCapability {
         writer.field("metadataProfile", &self.metadata_profile)?;
         writer.field("typingProfile", &self.typing_profile)?;
         writer.optional("directRequestProfile", &self.direct_request_profile)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -870,7 +1101,7 @@ impl DeviceCapability {
             metadata_profile: reader.required("metadataProfile")?,
             typing_profile: reader.required("typingProfile")?,
             direct_request_profile: reader.optional("directRequestProfile")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -933,6 +1164,7 @@ pub struct DeviceView {
 
 impl DeviceView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#deviceView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["deviceId", "keyId", "signaturePublicKey", "authGeneration", "status", "createdAt", "updatedAt", "availablePackageCount", "reservedPackageCount", "deviceName", "lastActiveAt", "dormantAt"];
 
     pub fn new(device_id: DeviceId, key_id: KeyId, signature_public_key: petrel_core::Bytes, auth_generation: i64, status: DeviceStatus, created_at: CanonicalDatetime, updated_at: CanonicalDatetime, available_package_count: i64, reserved_package_count: i64) -> Self {
         Self {
@@ -951,6 +1183,56 @@ impl DeviceView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `device_name` and removes any degraded raw `"deviceName"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_device_name(&mut self) {
+        self.device_name = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "deviceName");
+    }
+
+    /// Clears `last_active_at` and removes any degraded raw `"lastActiveAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_last_active_at(&mut self) {
+        self.last_active_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastActiveAt");
+    }
+
+    /// Clears `dormant_at` and removes any degraded raw `"dormantAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_dormant_at(&mut self) {
+        self.dormant_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "dormantAt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("deviceId", &self.device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("signaturePublicKey", &self.signature_public_key)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("status", &self.status)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.field("updatedAt", &self.updated_at)?;
+        writer.field("availablePackageCount", &self.available_package_count)?;
+        writer.field("reservedPackageCount", &self.reserved_package_count)?;
+        writer.optional("deviceName", &self.device_name)?;
+        writer.optional("lastActiveAt", &self.last_active_at)?;
+        writer.optional("dormantAt", &self.dormant_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DeviceView {
@@ -968,7 +1250,7 @@ impl petrel_core::ToValue for DeviceView {
         writer.optional("deviceName", &self.device_name)?;
         writer.optional("lastActiveAt", &self.last_active_at)?;
         writer.optional("dormantAt", &self.dormant_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -990,7 +1272,7 @@ impl DeviceView {
             device_name: reader.optional("deviceName")?,
             last_active_at: reader.optional("lastActiveAt")?,
             dormant_at: reader.optional("dormantAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1043,6 +1325,7 @@ pub struct OwnDeviceView {
 
 impl OwnDeviceView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#ownDeviceView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["device", "directRequestKeyPool"];
 
     pub fn new(device: DeviceView) -> Self {
         Self {
@@ -1051,6 +1334,32 @@ impl OwnDeviceView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `direct_request_key_pool` and removes any degraded raw `"directRequestKeyPool"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_direct_request_key_pool(&mut self) {
+        self.direct_request_key_pool = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "directRequestKeyPool");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("device", &self.device)?;
+        writer.optional("directRequestKeyPool", &self.direct_request_key_pool)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for OwnDeviceView {
@@ -1058,7 +1367,7 @@ impl petrel_core::ToValue for OwnDeviceView {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("device", &self.device)?;
         writer.optional("directRequestKeyPool", &self.direct_request_key_pool)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1070,7 +1379,7 @@ impl OwnDeviceView {
         Ok(Self {
             device: reader.required("device")?,
             direct_request_key_pool: reader.optional("directRequestKeyPool")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1125,6 +1434,7 @@ pub struct AddressableDevice {
 
 impl AddressableDevice {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#addressableDevice";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "deviceId", "keyId", "capability", "availablePackageCount"];
 
     pub fn new(user_did: BareDid, device_id: DeviceId, key_id: KeyId, capability: DeviceCapability, available_package_count: i64) -> Self {
         Self {
@@ -1136,6 +1446,28 @@ impl AddressableDevice {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("deviceId", &self.device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("capability", &self.capability)?;
+        writer.field("availablePackageCount", &self.available_package_count)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AddressableDevice {
@@ -1146,7 +1478,7 @@ impl petrel_core::ToValue for AddressableDevice {
         writer.field("keyId", &self.key_id)?;
         writer.field("capability", &self.capability)?;
         writer.field("availablePackageCount", &self.available_package_count)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1161,7 +1493,7 @@ impl AddressableDevice {
             key_id: reader.required("keyId")?,
             capability: reader.required("capability")?,
             available_package_count: reader.required("availablePackageCount")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1215,6 +1547,7 @@ pub struct InvitationProvenance {
 
 impl InvitationProvenance {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#invitationProvenance";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["invitationTransitionId", "invitedByDid", "invitedByDeviceId"];
 
     pub fn new(invitation_transition_id: OperationId, invited_by_did: BareDid, invited_by_device_id: DeviceId) -> Self {
         Self {
@@ -1224,6 +1557,26 @@ impl InvitationProvenance {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("invitationTransitionId", &self.invitation_transition_id)?;
+        writer.field("invitedByDid", &self.invited_by_did)?;
+        writer.field("invitedByDeviceId", &self.invited_by_device_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for InvitationProvenance {
@@ -1232,7 +1585,7 @@ impl petrel_core::ToValue for InvitationProvenance {
         writer.field("invitationTransitionId", &self.invitation_transition_id)?;
         writer.field("invitedByDid", &self.invited_by_did)?;
         writer.field("invitedByDeviceId", &self.invited_by_device_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1245,7 +1598,7 @@ impl InvitationProvenance {
             invitation_transition_id: reader.required("invitationTransitionId")?,
             invited_by_did: reader.required("invitedByDid")?,
             invited_by_device_id: reader.required("invitedByDeviceId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1300,6 +1653,7 @@ pub struct Participant {
 
 impl Participant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#participant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "role", "status", "invitationProvenance"];
 
     pub fn new(user_did: BareDid, role: MemberRole, status: ParticipantStatus) -> Self {
         Self {
@@ -1310,6 +1664,34 @@ impl Participant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `invitation_provenance` and removes any degraded raw `"invitationProvenance"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_invitation_provenance(&mut self) {
+        self.invitation_provenance = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "invitationProvenance");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("role", &self.role)?;
+        writer.field("status", &self.status)?;
+        writer.optional("invitationProvenance", &self.invitation_provenance)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Participant {
@@ -1319,7 +1701,7 @@ impl petrel_core::ToValue for Participant {
         writer.field("role", &self.role)?;
         writer.field("status", &self.status)?;
         writer.optional("invitationProvenance", &self.invitation_provenance)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1333,7 +1715,7 @@ impl Participant {
             role: reader.required("role")?,
             status: reader.required("status")?,
             invitation_provenance: reader.optional("invitationProvenance")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1390,6 +1772,7 @@ pub struct ParticipantView {
 
 impl ParticipantView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#participantView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "role", "status", "invitationProvenance", "leafCount", "labyrinthHead"];
 
     pub fn new(user_did: BareDid, role: MemberRole, status: ParticipantStatus, leaf_count: i64) -> Self {
         Self {
@@ -1402,6 +1785,43 @@ impl ParticipantView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `invitation_provenance` and removes any degraded raw `"invitationProvenance"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_invitation_provenance(&mut self) {
+        self.invitation_provenance = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "invitationProvenance");
+    }
+
+    /// Clears `labyrinth_head` and removes any degraded raw `"labyrinthHead"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_labyrinth_head(&mut self) {
+        self.labyrinth_head = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "labyrinthHead");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("role", &self.role)?;
+        writer.field("status", &self.status)?;
+        writer.optional("invitationProvenance", &self.invitation_provenance)?;
+        writer.field("leafCount", &self.leaf_count)?;
+        writer.optional("labyrinthHead", &self.labyrinth_head)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ParticipantView {
@@ -1413,7 +1833,7 @@ impl petrel_core::ToValue for ParticipantView {
         writer.optional("invitationProvenance", &self.invitation_provenance)?;
         writer.field("leafCount", &self.leaf_count)?;
         writer.optional("labyrinthHead", &self.labyrinth_head)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1429,7 +1849,7 @@ impl ParticipantView {
             invitation_provenance: reader.optional("invitationProvenance")?,
             leaf_count: reader.required("leafCount")?,
             labyrinth_head: reader.optional("labyrinthHead")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1483,6 +1903,7 @@ pub struct LabyrinthHead {
 
 impl LabyrinthHead {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#labyrinthHead";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["epochNumber", "epochHead", "attestationKeyId"];
 
     pub fn new(epoch_number: i64, epoch_head: petrel_core::Bytes, attestation_key_id: String) -> Self {
         Self {
@@ -1492,6 +1913,26 @@ impl LabyrinthHead {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("epochNumber", &self.epoch_number)?;
+        writer.field("epochHead", &self.epoch_head)?;
+        writer.field("attestationKeyId", &self.attestation_key_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LabyrinthHead {
@@ -1500,7 +1941,7 @@ impl petrel_core::ToValue for LabyrinthHead {
         writer.field("epochNumber", &self.epoch_number)?;
         writer.field("epochHead", &self.epoch_head)?;
         writer.field("attestationKeyId", &self.attestation_key_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1513,7 +1954,7 @@ impl LabyrinthHead {
             epoch_number: reader.required("epochNumber")?,
             epoch_head: reader.required("epochHead")?,
             attestation_key_id: reader.required("attestationKeyId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1568,6 +2009,7 @@ pub struct DeviceLeaf {
 
 impl DeviceLeaf {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#deviceLeaf";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "deviceId", "leafOrigin", "joinKeyPackageRef"];
 
     pub fn new(user_did: BareDid, device_id: DeviceId, leaf_origin: LeafOrigin) -> Self {
         Self {
@@ -1578,6 +2020,34 @@ impl DeviceLeaf {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `join_key_package_ref` and removes any degraded raw `"joinKeyPackageRef"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_join_key_package_ref(&mut self) {
+        self.join_key_package_ref = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "joinKeyPackageRef");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("deviceId", &self.device_id)?;
+        writer.field("leafOrigin", &self.leaf_origin)?;
+        writer.optional("joinKeyPackageRef", &self.join_key_package_ref)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DeviceLeaf {
@@ -1587,7 +2057,7 @@ impl petrel_core::ToValue for DeviceLeaf {
         writer.field("deviceId", &self.device_id)?;
         writer.field("leafOrigin", &self.leaf_origin)?;
         writer.optional("joinKeyPackageRef", &self.join_key_package_ref)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1601,7 +2071,7 @@ impl DeviceLeaf {
             device_id: reader.required("deviceId")?,
             leaf_origin: reader.required("leafOrigin")?,
             join_key_package_ref: reader.optional("joinKeyPackageRef")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1658,6 +2128,7 @@ pub struct DeviceLeafView {
 
 impl DeviceLeafView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#deviceLeafView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "deviceId", "leafOrigin", "joinKeyPackageRef", "keyId", "deviceStatus"];
 
     pub fn new(user_did: BareDid, device_id: DeviceId, leaf_origin: LeafOrigin, key_id: KeyId, device_status: DeviceStatus) -> Self {
         Self {
@@ -1670,6 +2141,36 @@ impl DeviceLeafView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `join_key_package_ref` and removes any degraded raw `"joinKeyPackageRef"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_join_key_package_ref(&mut self) {
+        self.join_key_package_ref = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "joinKeyPackageRef");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("deviceId", &self.device_id)?;
+        writer.field("leafOrigin", &self.leaf_origin)?;
+        writer.optional("joinKeyPackageRef", &self.join_key_package_ref)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("deviceStatus", &self.device_status)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DeviceLeafView {
@@ -1681,7 +2182,7 @@ impl petrel_core::ToValue for DeviceLeafView {
         writer.optional("joinKeyPackageRef", &self.join_key_package_ref)?;
         writer.field("keyId", &self.key_id)?;
         writer.field("deviceStatus", &self.device_status)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1697,7 +2198,7 @@ impl DeviceLeafView {
             join_key_package_ref: reader.optional("joinKeyPackageRef")?,
             key_id: reader.required("keyId")?,
             device_status: reader.required("deviceStatus")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1752,6 +2253,7 @@ pub struct AddParticipant {
 
 impl AddParticipant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#addParticipant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "role", "status", "invitationProvenance"];
 
     pub fn new(user_did: BareDid, role: String, status: String, invitation_provenance: InvitationProvenance) -> Self {
         Self {
@@ -1762,6 +2264,27 @@ impl AddParticipant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("role", &self.role)?;
+        writer.field("status", &self.status)?;
+        writer.field("invitationProvenance", &self.invitation_provenance)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AddParticipant {
@@ -1771,7 +2294,7 @@ impl petrel_core::ToValue for AddParticipant {
         writer.field("role", &self.role)?;
         writer.field("status", &self.status)?;
         writer.field("invitationProvenance", &self.invitation_provenance)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1785,7 +2308,7 @@ impl AddParticipant {
             role: reader.required("role")?,
             status: reader.required("status")?,
             invitation_provenance: reader.required("invitationProvenance")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1836,6 +2359,7 @@ pub struct RemoveParticipant {
 
 impl RemoveParticipant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#removeParticipant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid"];
 
     pub fn new(user_did: BareDid) -> Self {
         Self {
@@ -1843,13 +2367,31 @@ impl RemoveParticipant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RemoveParticipant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("userDid", &self.user_did)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1860,7 +2402,7 @@ impl RemoveParticipant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             user_did: reader.required("userDid")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1913,6 +2455,7 @@ pub struct ChangeParticipantRole {
 
 impl ChangeParticipantRole {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#changeParticipantRole";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "role"];
 
     pub fn new(user_did: BareDid, role: MemberRole) -> Self {
         Self {
@@ -1921,6 +2464,25 @@ impl ChangeParticipantRole {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("role", &self.role)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ChangeParticipantRole {
@@ -1928,7 +2490,7 @@ impl petrel_core::ToValue for ChangeParticipantRole {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("userDid", &self.user_did)?;
         writer.field("role", &self.role)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -1940,7 +2502,7 @@ impl ChangeParticipantRole {
         Ok(Self {
             user_did: reader.required("userDid")?,
             role: reader.required("role")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -1994,6 +2556,7 @@ pub struct AddLeafByRecovery {
 
 impl AddLeafByRecovery {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#addLeafByRecovery";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "deviceId", "recoveryRequestId", "keyPackageRef"];
 
     pub fn new(user_did: BareDid, device_id: DeviceId, recovery_request_id: OperationId, key_package_ref: petrel_core::Bytes) -> Self {
         Self {
@@ -2004,6 +2567,27 @@ impl AddLeafByRecovery {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("deviceId", &self.device_id)?;
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("keyPackageRef", &self.key_package_ref)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AddLeafByRecovery {
@@ -2013,7 +2597,7 @@ impl petrel_core::ToValue for AddLeafByRecovery {
         writer.field("deviceId", &self.device_id)?;
         writer.field("recoveryRequestId", &self.recovery_request_id)?;
         writer.field("keyPackageRef", &self.key_package_ref)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2027,7 +2611,7 @@ impl AddLeafByRecovery {
             device_id: reader.required("deviceId")?,
             recovery_request_id: reader.required("recoveryRequestId")?,
             key_package_ref: reader.required("keyPackageRef")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2079,6 +2663,7 @@ pub struct RemoveLeaf {
 
 impl RemoveLeaf {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#removeLeaf";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "deviceId"];
 
     pub fn new(user_did: BareDid, device_id: DeviceId) -> Self {
         Self {
@@ -2087,6 +2672,25 @@ impl RemoveLeaf {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("userDid", &self.user_did)?;
+        writer.field("deviceId", &self.device_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RemoveLeaf {
@@ -2094,7 +2698,7 @@ impl petrel_core::ToValue for RemoveLeaf {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("userDid", &self.user_did)?;
         writer.field("deviceId", &self.device_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2106,7 +2710,7 @@ impl RemoveLeaf {
         Ok(Self {
             user_did: reader.required("userDid")?,
             device_id: reader.required("deviceId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2158,6 +2762,7 @@ pub struct RecoveryWelcomeProvenance {
 
 impl RecoveryWelcomeProvenance {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#recoveryWelcomeProvenance";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryRequestId", "keyPackageRef"];
 
     pub fn new(recovery_request_id: OperationId, key_package_ref: petrel_core::Bytes) -> Self {
         Self {
@@ -2166,6 +2771,25 @@ impl RecoveryWelcomeProvenance {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("keyPackageRef", &self.key_package_ref)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RecoveryWelcomeProvenance {
@@ -2173,7 +2797,7 @@ impl petrel_core::ToValue for RecoveryWelcomeProvenance {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("recoveryRequestId", &self.recovery_request_id)?;
         writer.field("keyPackageRef", &self.key_package_ref)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2185,7 +2809,7 @@ impl RecoveryWelcomeProvenance {
         Ok(Self {
             recovery_request_id: reader.required("recoveryRequestId")?,
             key_package_ref: reader.required("keyPackageRef")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2239,6 +2863,7 @@ pub struct WelcomeDelivery {
 
 impl WelcomeDelivery {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#welcomeDelivery";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recipientDid", "recipientDeviceId", "provenance"];
 
     pub fn new(recipient_did: BareDid, recipient_device_id: DeviceId, provenance: RecoveryWelcomeProvenance) -> Self {
         Self {
@@ -2248,6 +2873,26 @@ impl WelcomeDelivery {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("provenance", &self.provenance)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for WelcomeDelivery {
@@ -2256,7 +2901,7 @@ impl petrel_core::ToValue for WelcomeDelivery {
         writer.field("recipientDid", &self.recipient_did)?;
         writer.field("recipientDeviceId", &self.recipient_device_id)?;
         writer.field("provenance", &self.provenance)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2269,7 +2914,7 @@ impl WelcomeDelivery {
             recipient_did: reader.required("recipientDid")?,
             recipient_device_id: reader.required("recipientDeviceId")?,
             provenance: reader.required("provenance")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2326,6 +2971,7 @@ pub struct WelcomeBundle {
 
 impl WelcomeBundle {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#welcomeBundle";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["welcomeId", "framing", "contentType", "opaqueWelcome", "sha256", "deliveries"];
 
     pub fn new(welcome_id: OperationId, framing: String, content_type: String, opaque_welcome: petrel_core::Bytes, sha256: petrel_core::Bytes, deliveries: Vec<WelcomeDelivery>) -> Self {
         Self {
@@ -2338,6 +2984,29 @@ impl WelcomeBundle {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("framing", &self.framing)?;
+        writer.field("contentType", &self.content_type)?;
+        writer.field("opaqueWelcome", &self.opaque_welcome)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.field("deliveries", &self.deliveries)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for WelcomeBundle {
@@ -2349,7 +3018,7 @@ impl petrel_core::ToValue for WelcomeBundle {
         writer.field("opaqueWelcome", &self.opaque_welcome)?;
         writer.field("sha256", &self.sha256)?;
         writer.field("deliveries", &self.deliveries)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2365,7 +3034,7 @@ impl WelcomeBundle {
             opaque_welcome: reader.required("opaqueWelcome")?,
             sha256: reader.required("sha256")?,
             deliveries: reader.required("deliveries")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2427,6 +3096,7 @@ pub struct WelcomeView {
 
 impl WelcomeView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#welcomeView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["welcomeId", "conversationId", "transitionSeq", "coordinates", "status", "opaqueWelcome", "sha256", "recipientDid", "recipientDeviceId", "provenance", "expiresAt"];
 
     pub fn new(welcome_id: OperationId, conversation_id: OperationId, transition_seq: i64, coordinates: ConversationCoordinates, status: WelcomeStatus, opaque_welcome: petrel_core::Bytes, sha256: petrel_core::Bytes, recipient_did: BareDid, recipient_device_id: DeviceId, provenance: RecoveryWelcomeProvenance, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -2444,6 +3114,34 @@ impl WelcomeView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("transitionSeq", &self.transition_seq)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("status", &self.status)?;
+        writer.field("opaqueWelcome", &self.opaque_welcome)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("provenance", &self.provenance)?;
+        writer.field("expiresAt", &self.expires_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for WelcomeView {
@@ -2460,7 +3158,7 @@ impl petrel_core::ToValue for WelcomeView {
         writer.field("recipientDeviceId", &self.recipient_device_id)?;
         writer.field("provenance", &self.provenance)?;
         writer.field("expiresAt", &self.expires_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2481,7 +3179,7 @@ impl WelcomeView {
             recipient_device_id: reader.required("recipientDeviceId")?,
             provenance: reader.required("provenance")?,
             expires_at: reader.required("expiresAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2537,6 +3235,7 @@ pub struct CommitAad {
 
 impl CommitAad {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#commitAad";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "conversationId", "generation", "transitionId", "prior"];
 
     pub fn new(protocol_version: ProtocolVersion, conversation_id: petrel_core::Bytes, generation: i64, transition_id: petrel_core::Bytes, prior: MlsAadPriorContext) -> Self {
         Self {
@@ -2548,6 +3247,28 @@ impl CommitAad {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("prior", &self.prior)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CommitAad {
@@ -2558,7 +3279,7 @@ impl petrel_core::ToValue for CommitAad {
         writer.field("generation", &self.generation)?;
         writer.field("transitionId", &self.transition_id)?;
         writer.field("prior", &self.prior)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2573,7 +3294,7 @@ impl CommitAad {
             generation: reader.required("generation")?,
             transition_id: reader.required("transitionId")?,
             prior: reader.required("prior")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2632,6 +3353,7 @@ pub struct ApplicationAad {
 
 impl ApplicationAad {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#applicationAad";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "conversationId", "generation", "messageId", "prior", "archiveCommitment", "originalSenderAttestation"];
 
     pub fn new(protocol_version: ProtocolVersion, conversation_id: petrel_core::Bytes, generation: i64, message_id: petrel_core::Bytes, prior: MlsAadPriorContext) -> Self {
         Self {
@@ -2645,6 +3367,44 @@ impl ApplicationAad {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `archive_commitment` and removes any degraded raw `"archiveCommitment"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_archive_commitment(&mut self) {
+        self.archive_commitment = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "archiveCommitment");
+    }
+
+    /// Clears `original_sender_attestation` and removes any degraded raw `"originalSenderAttestation"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_original_sender_attestation(&mut self) {
+        self.original_sender_attestation = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "originalSenderAttestation");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("messageId", &self.message_id)?;
+        writer.field("prior", &self.prior)?;
+        writer.optional("archiveCommitment", &self.archive_commitment)?;
+        writer.optional("originalSenderAttestation", &self.original_sender_attestation)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ApplicationAad {
@@ -2657,7 +3417,7 @@ impl petrel_core::ToValue for ApplicationAad {
         writer.field("prior", &self.prior)?;
         writer.optional("archiveCommitment", &self.archive_commitment)?;
         writer.optional("originalSenderAttestation", &self.original_sender_attestation)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2674,7 +3434,7 @@ impl ApplicationAad {
             prior: reader.required("prior")?,
             archive_commitment: reader.optional("archiveCommitment")?,
             original_sender_attestation: reader.optional("originalSenderAttestation")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2729,6 +3489,7 @@ pub struct TransitionManifest {
 
 impl TransitionManifest {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#transitionManifest";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["participantChanges", "leafChanges", "welcomeBundle", "leafRecoveryRequestId"];
 
     pub fn new(participant_changes: Vec<ParticipantChange>, leaf_changes: Vec<LeafChange>) -> Self {
         Self {
@@ -2739,6 +3500,41 @@ impl TransitionManifest {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `welcome_bundle` and removes any degraded raw `"welcomeBundle"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_welcome_bundle(&mut self) {
+        self.welcome_bundle = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "welcomeBundle");
+    }
+
+    /// Clears `leaf_recovery_request_id` and removes any degraded raw `"leafRecoveryRequestId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_leaf_recovery_request_id(&mut self) {
+        self.leaf_recovery_request_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "leafRecoveryRequestId");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("participantChanges", &self.participant_changes)?;
+        writer.field("leafChanges", &self.leaf_changes)?;
+        writer.optional("welcomeBundle", &self.welcome_bundle)?;
+        writer.optional("leafRecoveryRequestId", &self.leaf_recovery_request_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for TransitionManifest {
@@ -2748,7 +3544,7 @@ impl petrel_core::ToValue for TransitionManifest {
         writer.field("leafChanges", &self.leaf_changes)?;
         writer.optional("welcomeBundle", &self.welcome_bundle)?;
         writer.optional("leafRecoveryRequestId", &self.leaf_recovery_request_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2762,7 +3558,7 @@ impl TransitionManifest {
             leaf_changes: reader.required("leafChanges")?,
             welcome_bundle: reader.optional("welcomeBundle")?,
             leaf_recovery_request_id: reader.optional("leafRecoveryRequestId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2815,6 +3611,7 @@ pub struct CreationManifest {
 
 impl CreationManifest {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#creationManifest";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["participants", "actorLeaf"];
 
     pub fn new(participants: Vec<Participant>, actor_leaf: DeviceLeaf) -> Self {
         Self {
@@ -2823,6 +3620,25 @@ impl CreationManifest {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("participants", &self.participants)?;
+        writer.field("actorLeaf", &self.actor_leaf)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CreationManifest {
@@ -2830,7 +3646,7 @@ impl petrel_core::ToValue for CreationManifest {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("participants", &self.participants)?;
         writer.field("actorLeaf", &self.actor_leaf)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2842,7 +3658,7 @@ impl CreationManifest {
         Ok(Self {
             participants: reader.required("participants")?,
             actor_leaf: reader.required("actorLeaf")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2895,6 +3711,7 @@ pub struct ResetActivationManifest {
 
 impl ResetActivationManifest {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetActivationManifest";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["participants", "actorLeaf"];
 
     pub fn new(participants: Vec<Participant>, actor_leaf: DeviceLeaf) -> Self {
         Self {
@@ -2903,6 +3720,25 @@ impl ResetActivationManifest {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("participants", &self.participants)?;
+        writer.field("actorLeaf", &self.actor_leaf)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ResetActivationManifest {
@@ -2910,7 +3746,7 @@ impl petrel_core::ToValue for ResetActivationManifest {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("participants", &self.participants)?;
         writer.field("actorLeaf", &self.actor_leaf)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -2922,7 +3758,7 @@ impl ResetActivationManifest {
         Ok(Self {
             participants: reader.required("participants")?,
             actor_leaf: reader.required("actorLeaf")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -2986,6 +3822,7 @@ pub struct LeafRecoveryReservation {
 
 impl LeafRecoveryReservation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryReservation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryRequestId", "conversationId", "boundCoordinate", "requesterDid", "requesterDeviceId", "requesterKeyId", "requesterAuthGeneration", "keyPackageRef", "cipherSuite", "purpose", "status", "expiresAt", "keyPackage"];
 
     pub fn new(recovery_request_id: OperationId, conversation_id: OperationId, bound_coordinate: ConversationCoordinates, requester_did: BareDid, requester_device_id: DeviceId, requester_key_id: KeyId, requester_auth_generation: i64, key_package_ref: petrel_core::Bytes, cipher_suite: CipherSuite, purpose: String, status: ReservationStatus, expires_at: CanonicalDatetime, key_package: KeyPackageArtifact) -> Self {
         Self {
@@ -3005,6 +3842,36 @@ impl LeafRecoveryReservation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("boundCoordinate", &self.bound_coordinate)?;
+        writer.field("requesterDid", &self.requester_did)?;
+        writer.field("requesterDeviceId", &self.requester_device_id)?;
+        writer.field("requesterKeyId", &self.requester_key_id)?;
+        writer.field("requesterAuthGeneration", &self.requester_auth_generation)?;
+        writer.field("keyPackageRef", &self.key_package_ref)?;
+        writer.field("cipherSuite", &self.cipher_suite)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("status", &self.status)?;
+        writer.field("expiresAt", &self.expires_at)?;
+        writer.field("keyPackage", &self.key_package)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeafRecoveryReservation {
@@ -3023,7 +3890,7 @@ impl petrel_core::ToValue for LeafRecoveryReservation {
         writer.field("status", &self.status)?;
         writer.field("expiresAt", &self.expires_at)?;
         writer.field("keyPackage", &self.key_package)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3046,7 +3913,7 @@ impl LeafRecoveryReservation {
             status: reader.required("status")?,
             expires_at: reader.required("expiresAt")?,
             key_package: reader.required("keyPackage")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3101,6 +3968,7 @@ pub struct UploadedBlobBinding {
 
 impl UploadedBlobBinding {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#uploadedBlobBinding";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blobId", "ciphertextSha256", "ciphertextSize", "purpose"];
 
     pub fn new(blob_id: OperationId, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, purpose: BlobPurpose) -> Self {
         Self {
@@ -3111,6 +3979,27 @@ impl UploadedBlobBinding {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for UploadedBlobBinding {
@@ -3120,7 +4009,7 @@ impl petrel_core::ToValue for UploadedBlobBinding {
         writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
         writer.field("ciphertextSize", &self.ciphertext_size)?;
         writer.field("purpose", &self.purpose)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3134,7 +4023,7 @@ impl UploadedBlobBinding {
             ciphertext_sha256: reader.required("ciphertextSha256")?,
             ciphertext_size: reader.required("ciphertextSize")?,
             purpose: reader.required("purpose")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3189,6 +4078,7 @@ pub struct ApplicationAttachmentBinding {
 
 impl ApplicationAttachmentBinding {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#applicationAttachmentBinding";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blobId", "ciphertextSha256", "ciphertextSize", "purpose"];
 
     pub fn new(blob_id: OperationId, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, purpose: String) -> Self {
         Self {
@@ -3199,6 +4089,27 @@ impl ApplicationAttachmentBinding {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ApplicationAttachmentBinding {
@@ -3208,7 +4119,7 @@ impl petrel_core::ToValue for ApplicationAttachmentBinding {
         writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
         writer.field("ciphertextSize", &self.ciphertext_size)?;
         writer.field("purpose", &self.purpose)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3222,7 +4133,7 @@ impl ApplicationAttachmentBinding {
             ciphertext_sha256: reader.required("ciphertextSha256")?,
             ciphertext_size: reader.required("ciphertextSize")?,
             purpose: reader.required("purpose")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3277,6 +4188,7 @@ pub struct MetadataAvatarBinding {
 
 impl MetadataAvatarBinding {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataAvatarBinding";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blobId", "ciphertextSha256", "ciphertextSize", "purpose"];
 
     pub fn new(blob_id: OperationId, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, purpose: String) -> Self {
         Self {
@@ -3287,6 +4199,27 @@ impl MetadataAvatarBinding {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataAvatarBinding {
@@ -3296,7 +4229,7 @@ impl petrel_core::ToValue for MetadataAvatarBinding {
         writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
         writer.field("ciphertextSize", &self.ciphertext_size)?;
         writer.field("purpose", &self.purpose)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3310,7 +4243,7 @@ impl MetadataAvatarBinding {
             ciphertext_sha256: reader.required("ciphertextSha256")?,
             ciphertext_size: reader.required("ciphertextSize")?,
             purpose: reader.required("purpose")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3366,6 +4299,7 @@ pub struct BlobUploadView {
 
 impl BlobUploadView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#blobUploadView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blobId", "uploadTicket", "ciphertextSha256", "ciphertextSize", "purpose", "expiresAt"];
 
     pub fn new(blob_id: OperationId, upload_ticket: String, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, purpose: BlobPurpose, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -3378,6 +4312,29 @@ impl BlobUploadView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("uploadTicket", &self.upload_ticket)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("expiresAt", &self.expires_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BlobUploadView {
@@ -3389,7 +4346,7 @@ impl petrel_core::ToValue for BlobUploadView {
         writer.field("ciphertextSize", &self.ciphertext_size)?;
         writer.field("purpose", &self.purpose)?;
         writer.field("expiresAt", &self.expires_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3405,7 +4362,7 @@ impl BlobUploadView {
             ciphertext_size: reader.required("ciphertextSize")?,
             purpose: reader.required("purpose")?,
             expires_at: reader.required("expiresAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3460,6 +4417,7 @@ pub struct BlobUsageView {
 
 impl BlobUsageView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#blobUsageView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["usedBytes", "reservedBytes", "quotaBytes", "blobCount", "liveUnboundCount"];
 
     pub fn new(used_bytes: i64, reserved_bytes: i64, quota_bytes: i64, blob_count: i64, live_unbound_count: i64) -> Self {
         Self {
@@ -3471,6 +4429,28 @@ impl BlobUsageView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("usedBytes", &self.used_bytes)?;
+        writer.field("reservedBytes", &self.reserved_bytes)?;
+        writer.field("quotaBytes", &self.quota_bytes)?;
+        writer.field("blobCount", &self.blob_count)?;
+        writer.field("liveUnboundCount", &self.live_unbound_count)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BlobUsageView {
@@ -3481,7 +4461,7 @@ impl petrel_core::ToValue for BlobUsageView {
         writer.field("quotaBytes", &self.quota_bytes)?;
         writer.field("blobCount", &self.blob_count)?;
         writer.field("liveUnboundCount", &self.live_unbound_count)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3496,7 +4476,7 @@ impl BlobUsageView {
             quota_bytes: reader.required("quotaBytes")?,
             blob_count: reader.required("blobCount")?,
             live_unbound_count: reader.required("liveUnboundCount")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3558,6 +4538,7 @@ pub struct DeviceEnrollmentBody {
 
 impl DeviceEnrollmentBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#deviceEnrollmentBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "actorDid", "deviceId", "deviceName", "keyId", "signaturePublicKey", "expectedAuthGeneration", "capability", "keyPackages", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, actor_did: BareDid, device_id: DeviceId, device_name: String, key_id: KeyId, signature_public_key: petrel_core::Bytes, expected_auth_generation: i64, capability: DeviceCapability, key_packages: Vec<KeyPackageArtifact>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -3575,6 +4556,34 @@ impl DeviceEnrollmentBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("deviceId", &self.device_id)?;
+        writer.field("deviceName", &self.device_name)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("signaturePublicKey", &self.signature_public_key)?;
+        writer.field("expectedAuthGeneration", &self.expected_auth_generation)?;
+        writer.field("capability", &self.capability)?;
+        writer.field("keyPackages", &self.key_packages)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DeviceEnrollmentBody {
@@ -3591,7 +4600,7 @@ impl petrel_core::ToValue for DeviceEnrollmentBody {
         writer.field("keyPackages", &self.key_packages)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3612,7 +4621,7 @@ impl DeviceEnrollmentBody {
             key_packages: reader.required("keyPackages")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3672,6 +4681,7 @@ pub struct KeyPackageReplenishmentBody {
 
 impl KeyPackageReplenishmentBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#keyPackageReplenishmentBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "actorDid", "actorDeviceId", "keyId", "authGeneration", "signaturePublicKey", "keyPackages", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, signature_public_key: petrel_core::Bytes, key_packages: Vec<KeyPackageArtifact>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -3687,6 +4697,32 @@ impl KeyPackageReplenishmentBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("signaturePublicKey", &self.signature_public_key)?;
+        writer.field("keyPackages", &self.key_packages)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for KeyPackageReplenishmentBody {
@@ -3701,7 +4737,7 @@ impl petrel_core::ToValue for KeyPackageReplenishmentBody {
         writer.field("keyPackages", &self.key_packages)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3720,7 +4756,7 @@ impl KeyPackageReplenishmentBody {
             key_packages: reader.required("keyPackages")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3779,6 +4815,7 @@ pub struct DeviceRevocationBody {
 
 impl DeviceRevocationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#deviceRevocationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "actorDid", "actorDeviceId", "keyId", "authGeneration", "targetDeviceId", "targetAuthGeneration", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, target_device_id: DeviceId, target_auth_generation: i64, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -3794,6 +4831,32 @@ impl DeviceRevocationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("targetDeviceId", &self.target_device_id)?;
+        writer.field("targetAuthGeneration", &self.target_auth_generation)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DeviceRevocationBody {
@@ -3808,7 +4871,7 @@ impl petrel_core::ToValue for DeviceRevocationBody {
         writer.field("targetAuthGeneration", &self.target_auth_generation)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3827,7 +4890,7 @@ impl DeviceRevocationBody {
             target_auth_generation: reader.required("targetAuthGeneration")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -3888,6 +4951,7 @@ pub struct DeviceApprovalBody {
 
 impl DeviceApprovalBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#deviceApprovalBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "actorDid", "actorDeviceId", "keyId", "authGeneration", "targetDeviceId", "targetKeyId", "targetSignaturePublicKey", "targetAuthGeneration", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, target_device_id: DeviceId, target_key_id: KeyId, target_signature_public_key: petrel_core::Bytes, target_auth_generation: i64, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -3905,6 +4969,34 @@ impl DeviceApprovalBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("targetDeviceId", &self.target_device_id)?;
+        writer.field("targetKeyId", &self.target_key_id)?;
+        writer.field("targetSignaturePublicKey", &self.target_signature_public_key)?;
+        writer.field("targetAuthGeneration", &self.target_auth_generation)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DeviceApprovalBody {
@@ -3921,7 +5013,7 @@ impl petrel_core::ToValue for DeviceApprovalBody {
         writer.field("targetAuthGeneration", &self.target_auth_generation)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -3942,7 +5034,7 @@ impl DeviceApprovalBody {
             target_auth_generation: reader.required("targetAuthGeneration")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4008,6 +5100,7 @@ pub struct CreationBody {
 
 impl CreationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#creationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "conversationId", "conversationKind", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "absence", "next", "manifest", "genesisGroupInfo", "metadataSnapshot", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, conversation_id: OperationId, conversation_kind: ConversationKind, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, absence: bool, next: ConversationCoordinates, manifest: CreationManifest, genesis_group_info: GroupInfoArtifact, metadata_snapshot: MetadataSnapshot, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -4029,6 +5122,38 @@ impl CreationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("conversationKind", &self.conversation_kind)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("absence", &self.absence)?;
+        writer.field("next", &self.next)?;
+        writer.field("manifest", &self.manifest)?;
+        writer.field("genesisGroupInfo", &self.genesis_group_info)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CreationBody {
@@ -4049,7 +5174,7 @@ impl petrel_core::ToValue for CreationBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4074,7 +5199,7 @@ impl CreationBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4139,6 +5264,7 @@ pub struct CommitTransitionBody {
 
 impl CommitTransitionBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#commitTransitionBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, aad: CommitAad, manifest: TransitionManifest, commit: PublicCommit, metadata_snapshot: MetadataSnapshot, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -4159,6 +5285,37 @@ impl CommitTransitionBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("aad", &self.aad)?;
+        writer.field("manifest", &self.manifest)?;
+        writer.field("commit", &self.commit)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CommitTransitionBody {
@@ -4178,7 +5335,7 @@ impl petrel_core::ToValue for CommitTransitionBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4202,7 +5359,7 @@ impl CommitTransitionBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4264,6 +5421,7 @@ pub struct PolicyTransitionBody {
 
 impl PolicyTransitionBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#policyTransitionBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "participantChanges", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, participant_changes: Vec<ParticipantChange>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -4281,6 +5439,34 @@ impl PolicyTransitionBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("participantChanges", &self.participant_changes)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PolicyTransitionBody {
@@ -4297,7 +5483,7 @@ impl petrel_core::ToValue for PolicyTransitionBody {
         writer.field("participantChanges", &self.participant_changes)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4318,7 +5504,7 @@ impl PolicyTransitionBody {
             participant_changes: reader.required("participantChanges")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4381,6 +5567,7 @@ pub struct ParticipantAcceptanceBody {
 
 impl ParticipantAcceptanceBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#participantAcceptanceBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "recoveryRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "invitationProvenance", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, transition_id: OperationId, recovery_request_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, invitation_provenance: InvitationProvenance, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -4399,6 +5586,35 @@ impl ParticipantAcceptanceBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("invitationProvenance", &self.invitation_provenance)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ParticipantAcceptanceBody {
@@ -4416,7 +5632,7 @@ impl petrel_core::ToValue for ParticipantAcceptanceBody {
         writer.field("invitationProvenance", &self.invitation_provenance)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4438,7 +5654,7 @@ impl ParticipantAcceptanceBody {
             invitation_provenance: reader.required("invitationProvenance")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4502,6 +5718,7 @@ pub struct ApplicationSendBody {
 
 impl ApplicationSendBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#applicationSendBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "messageId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "sendCounter", "prior", "aad", "applicationMessage", "blobBindings", "signedAt"];
 
     pub fn new(signature_domain: String, message_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, send_counter: i64, prior: ConversationCoordinates, aad: ApplicationAad, application_message: PrivateApplicationMessage, blob_bindings: Vec<ApplicationAttachmentBinding>, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -4520,6 +5737,35 @@ impl ApplicationSendBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("messageId", &self.message_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("sendCounter", &self.send_counter)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("aad", &self.aad)?;
+        writer.field("applicationMessage", &self.application_message)?;
+        writer.field("blobBindings", &self.blob_bindings)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ApplicationSendBody {
@@ -4537,7 +5783,7 @@ impl petrel_core::ToValue for ApplicationSendBody {
         writer.field("applicationMessage", &self.application_message)?;
         writer.field("blobBindings", &self.blob_bindings)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4559,7 +5805,7 @@ impl ApplicationSendBody {
             application_message: reader.required("applicationMessage")?,
             blob_bindings: reader.required("blobBindings")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4615,6 +5861,7 @@ pub struct MessageTarget {
 
 impl MessageTarget {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#messageTarget";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["targetSeq", "targetMessageId"];
 
     pub fn new(target_seq: i64, target_message_id: petrel_core::Bytes) -> Self {
         Self {
@@ -4623,6 +5870,25 @@ impl MessageTarget {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("targetSeq", &self.target_seq)?;
+        writer.field("targetMessageId", &self.target_message_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MessageTarget {
@@ -4630,7 +5896,7 @@ impl petrel_core::ToValue for MessageTarget {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("targetSeq", &self.target_seq)?;
         writer.field("targetMessageId", &self.target_message_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4642,7 +5908,7 @@ impl MessageTarget {
         Ok(Self {
             target_seq: reader.required("targetSeq")?,
             target_message_id: reader.required("targetMessageId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4708,6 +5974,7 @@ pub struct EncryptedImageEmbed {
 
 impl EncryptedImageEmbed {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#encryptedImageEmbed";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blobId", "purpose", "algorithm", "key", "nonce", "ciphertextSha256", "ciphertextSize", "plaintextSize", "mimeType", "width", "height", "altText", "blurhash", "setterDid", "spaceBlobCid"];
 
     pub fn new(blob_id: petrel_core::Bytes, purpose: String, algorithm: String, key: petrel_core::Bytes, nonce: petrel_core::Bytes, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, plaintext_size: i64, mime_type: EncryptedImageEmbedMimeType, width: i64, height: i64) -> Self {
         Self {
@@ -4729,6 +5996,66 @@ impl EncryptedImageEmbed {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `alt_text` and removes any degraded raw `"altText"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_alt_text(&mut self) {
+        self.alt_text = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "altText");
+    }
+
+    /// Clears `blurhash` and removes any degraded raw `"blurhash"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_blurhash(&mut self) {
+        self.blurhash = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "blurhash");
+    }
+
+    /// Clears `setter_did` and removes any degraded raw `"setterDid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_setter_did(&mut self) {
+        self.setter_did = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "setterDid");
+    }
+
+    /// Clears `space_blob_cid` and removes any degraded raw `"spaceBlobCid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_space_blob_cid(&mut self) {
+        self.space_blob_cid = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "spaceBlobCid");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("algorithm", &self.algorithm)?;
+        writer.field("key", &self.key)?;
+        writer.field("nonce", &self.nonce)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("plaintextSize", &self.plaintext_size)?;
+        writer.field("mimeType", &self.mime_type)?;
+        writer.field("width", &self.width)?;
+        writer.field("height", &self.height)?;
+        writer.optional("altText", &self.alt_text)?;
+        writer.optional("blurhash", &self.blurhash)?;
+        writer.optional("setterDid", &self.setter_did)?;
+        writer.optional("spaceBlobCid", &self.space_blob_cid)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EncryptedImageEmbed {
@@ -4749,7 +6076,7 @@ impl petrel_core::ToValue for EncryptedImageEmbed {
         writer.optional("blurhash", &self.blurhash)?;
         writer.optional("setterDid", &self.setter_did)?;
         writer.optional("spaceBlobCid", &self.space_blob_cid)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4774,7 +6101,7 @@ impl EncryptedImageEmbed {
             blurhash: reader.optional("blurhash")?,
             setter_did: reader.optional("setterDid")?,
             space_blob_cid: reader.optional("spaceBlobCid")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4839,6 +6166,7 @@ pub struct EncryptedAudioEmbed {
 
 impl EncryptedAudioEmbed {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#encryptedAudioEmbed";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blobId", "purpose", "algorithm", "key", "nonce", "ciphertextSha256", "ciphertextSize", "plaintextSize", "mimeType", "durationMillis", "waveform", "transcript", "setterDid", "spaceBlobCid"];
 
     pub fn new(blob_id: petrel_core::Bytes, purpose: String, algorithm: String, key: petrel_core::Bytes, nonce: petrel_core::Bytes, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, plaintext_size: i64, mime_type: EncryptedAudioEmbedMimeType, duration_millis: i64, waveform: petrel_core::Bytes) -> Self {
         Self {
@@ -4859,6 +6187,58 @@ impl EncryptedAudioEmbed {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `transcript` and removes any degraded raw `"transcript"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_transcript(&mut self) {
+        self.transcript = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "transcript");
+    }
+
+    /// Clears `setter_did` and removes any degraded raw `"setterDid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_setter_did(&mut self) {
+        self.setter_did = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "setterDid");
+    }
+
+    /// Clears `space_blob_cid` and removes any degraded raw `"spaceBlobCid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_space_blob_cid(&mut self) {
+        self.space_blob_cid = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "spaceBlobCid");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("algorithm", &self.algorithm)?;
+        writer.field("key", &self.key)?;
+        writer.field("nonce", &self.nonce)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("plaintextSize", &self.plaintext_size)?;
+        writer.field("mimeType", &self.mime_type)?;
+        writer.field("durationMillis", &self.duration_millis)?;
+        writer.field("waveform", &self.waveform)?;
+        writer.optional("transcript", &self.transcript)?;
+        writer.optional("setterDid", &self.setter_did)?;
+        writer.optional("spaceBlobCid", &self.space_blob_cid)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EncryptedAudioEmbed {
@@ -4878,7 +6258,7 @@ impl petrel_core::ToValue for EncryptedAudioEmbed {
         writer.optional("transcript", &self.transcript)?;
         writer.optional("setterDid", &self.setter_did)?;
         writer.optional("spaceBlobCid", &self.space_blob_cid)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4902,7 +6282,7 @@ impl EncryptedAudioEmbed {
             transcript: reader.optional("transcript")?,
             setter_did: reader.optional("setterDid")?,
             space_blob_cid: reader.optional("spaceBlobCid")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -4955,6 +6335,7 @@ pub struct AtprotoRecordEmbed {
 
 impl AtprotoRecordEmbed {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#atprotoRecordEmbed";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString) -> Self {
         Self {
@@ -4963,6 +6344,25 @@ impl AtprotoRecordEmbed {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AtprotoRecordEmbed {
@@ -4970,7 +6370,7 @@ impl petrel_core::ToValue for AtprotoRecordEmbed {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("uri", &self.uri)?;
         writer.field("cid", &self.cid)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -4982,7 +6382,7 @@ impl AtprotoRecordEmbed {
         Ok(Self {
             uri: reader.required("uri")?,
             cid: reader.required("cid")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5036,6 +6436,7 @@ pub struct ExternalLinkEmbed {
 
 impl ExternalLinkEmbed {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#externalLinkEmbed";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "title", "description"];
 
     pub fn new(uri: petrel_core::Uri) -> Self {
         Self {
@@ -5045,6 +6446,40 @@ impl ExternalLinkEmbed {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `title` and removes any degraded raw `"title"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_title(&mut self) {
+        self.title = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "title");
+    }
+
+    /// Clears `description` and removes any degraded raw `"description"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_description(&mut self) {
+        self.description = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "description");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.optional("title", &self.title)?;
+        writer.optional("description", &self.description)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ExternalLinkEmbed {
@@ -5053,7 +6488,7 @@ impl petrel_core::ToValue for ExternalLinkEmbed {
         writer.field("uri", &self.uri)?;
         writer.optional("title", &self.title)?;
         writer.optional("description", &self.description)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5066,7 +6501,7 @@ impl ExternalLinkEmbed {
             uri: reader.required("uri")?,
             title: reader.optional("title")?,
             description: reader.optional("description")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5117,6 +6552,7 @@ pub struct EncryptedImageEmbedVariant {
 
 impl EncryptedImageEmbedVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#encryptedImageEmbedVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["encryptedImage"];
 
     pub fn new(encrypted_image: EncryptedImageEmbed) -> Self {
         Self {
@@ -5124,13 +6560,31 @@ impl EncryptedImageEmbedVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("encryptedImage", &self.encrypted_image)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EncryptedImageEmbedVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("encryptedImage", &self.encrypted_image)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5141,7 +6595,7 @@ impl EncryptedImageEmbedVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             encrypted_image: reader.required("encryptedImage")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5192,6 +6646,7 @@ pub struct EncryptedAudioEmbedVariant {
 
 impl EncryptedAudioEmbedVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#encryptedAudioEmbedVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["encryptedAudio"];
 
     pub fn new(encrypted_audio: EncryptedAudioEmbed) -> Self {
         Self {
@@ -5199,13 +6654,31 @@ impl EncryptedAudioEmbedVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("encryptedAudio", &self.encrypted_audio)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EncryptedAudioEmbedVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("encryptedAudio", &self.encrypted_audio)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5216,7 +6689,7 @@ impl EncryptedAudioEmbedVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             encrypted_audio: reader.required("encryptedAudio")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5267,6 +6740,7 @@ pub struct AtprotoRecordEmbedVariant {
 
 impl AtprotoRecordEmbedVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#atprotoRecordEmbedVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["atprotoRecord"];
 
     pub fn new(atproto_record: AtprotoRecordEmbed) -> Self {
         Self {
@@ -5274,13 +6748,31 @@ impl AtprotoRecordEmbedVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("atprotoRecord", &self.atproto_record)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AtprotoRecordEmbedVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("atprotoRecord", &self.atproto_record)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5291,7 +6783,7 @@ impl AtprotoRecordEmbedVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             atproto_record: reader.required("atprotoRecord")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5342,6 +6834,7 @@ pub struct ExternalLinkEmbedVariant {
 
 impl ExternalLinkEmbedVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#externalLinkEmbedVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["externalLink"];
 
     pub fn new(external_link: ExternalLinkEmbed) -> Self {
         Self {
@@ -5349,13 +6842,31 @@ impl ExternalLinkEmbedVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("externalLink", &self.external_link)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ExternalLinkEmbedVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("externalLink", &self.external_link)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5366,7 +6877,7 @@ impl ExternalLinkEmbedVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             external_link: reader.required("externalLink")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5420,6 +6931,7 @@ pub struct MessageFrameBody {
 
 impl MessageFrameBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#messageFrameBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["text", "replyTo", "embed"];
 
     pub fn new() -> Self {
         Self {
@@ -5428,6 +6940,47 @@ impl MessageFrameBody {
             embed: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `text` and removes any degraded raw `"text"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_text(&mut self) {
+        self.text = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "text");
+    }
+
+    /// Clears `reply_to` and removes any degraded raw `"replyTo"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_reply_to(&mut self) {
+        self.reply_to = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "replyTo");
+    }
+
+    /// Clears `embed` and removes any degraded raw `"embed"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_embed(&mut self) {
+        self.embed = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "embed");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.optional("text", &self.text)?;
+        writer.optional("replyTo", &self.reply_to)?;
+        writer.optional("embed", &self.embed)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
     }
 }
 
@@ -5443,7 +6996,7 @@ impl petrel_core::ToValue for MessageFrameBody {
         writer.optional("text", &self.text)?;
         writer.optional("replyTo", &self.reply_to)?;
         writer.optional("embed", &self.embed)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5456,7 +7009,7 @@ impl MessageFrameBody {
             text: reader.optional("text")?,
             reply_to: reader.optional("replyTo")?,
             embed: reader.optional("embed")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5510,6 +7063,7 @@ pub struct ReactionFrameBody {
 
 impl ReactionFrameBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#reactionFrameBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["target", "emoji", "operation"];
 
     pub fn new(target: MessageTarget, emoji: String, operation: ReactionFrameBodyOperation) -> Self {
         Self {
@@ -5519,6 +7073,26 @@ impl ReactionFrameBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("target", &self.target)?;
+        writer.field("emoji", &self.emoji)?;
+        writer.field("operation", &self.operation)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ReactionFrameBody {
@@ -5527,7 +7101,7 @@ impl petrel_core::ToValue for ReactionFrameBody {
         writer.field("target", &self.target)?;
         writer.field("emoji", &self.emoji)?;
         writer.field("operation", &self.operation)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5540,7 +7114,7 @@ impl ReactionFrameBody {
             target: reader.required("target")?,
             emoji: reader.required("emoji")?,
             operation: reader.required("operation")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5593,6 +7167,7 @@ pub struct EditFrameBody {
 
 impl EditFrameBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#editFrameBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["target", "replacementText"];
 
     pub fn new(target: MessageTarget, replacement_text: String) -> Self {
         Self {
@@ -5601,6 +7176,25 @@ impl EditFrameBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("target", &self.target)?;
+        writer.field("replacementText", &self.replacement_text)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EditFrameBody {
@@ -5608,7 +7202,7 @@ impl petrel_core::ToValue for EditFrameBody {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("target", &self.target)?;
         writer.field("replacementText", &self.replacement_text)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5620,7 +7214,7 @@ impl EditFrameBody {
         Ok(Self {
             target: reader.required("target")?,
             replacement_text: reader.required("replacementText")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5672,6 +7266,7 @@ pub struct TombstoneFrameBody {
 
 impl TombstoneFrameBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#tombstoneFrameBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["target"];
 
     pub fn new(target: MessageTarget) -> Self {
         Self {
@@ -5679,13 +7274,31 @@ impl TombstoneFrameBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("target", &self.target)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for TombstoneFrameBody {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("target", &self.target)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5696,7 +7309,7 @@ impl TombstoneFrameBody {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             target: reader.required("target")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5749,6 +7362,7 @@ pub struct ReadStateFrameBody {
 
 impl ReadStateFrameBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#readStateFrameBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["throughSeq", "throughMessageId"];
 
     pub fn new(through_seq: i64, through_message_id: petrel_core::Bytes) -> Self {
         Self {
@@ -5757,6 +7371,25 @@ impl ReadStateFrameBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("throughSeq", &self.through_seq)?;
+        writer.field("throughMessageId", &self.through_message_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ReadStateFrameBody {
@@ -5764,7 +7397,7 @@ impl petrel_core::ToValue for ReadStateFrameBody {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("throughSeq", &self.through_seq)?;
         writer.field("throughMessageId", &self.through_message_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5776,7 +7409,7 @@ impl ReadStateFrameBody {
         Ok(Self {
             through_seq: reader.required("throughSeq")?,
             through_message_id: reader.required("throughMessageId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5827,6 +7460,7 @@ pub struct MessageFrameVariant {
 
 impl MessageFrameVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#messageFrameVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["message"];
 
     pub fn new(message: MessageFrameBody) -> Self {
         Self {
@@ -5834,13 +7468,31 @@ impl MessageFrameVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("message", &self.message)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MessageFrameVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("message", &self.message)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5851,7 +7503,7 @@ impl MessageFrameVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             message: reader.required("message")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5902,6 +7554,7 @@ pub struct ReactionFrameVariant {
 
 impl ReactionFrameVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#reactionFrameVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["reaction"];
 
     pub fn new(reaction: ReactionFrameBody) -> Self {
         Self {
@@ -5909,13 +7562,31 @@ impl ReactionFrameVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("reaction", &self.reaction)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ReactionFrameVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("reaction", &self.reaction)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -5926,7 +7597,7 @@ impl ReactionFrameVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             reaction: reader.required("reaction")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -5977,6 +7648,7 @@ pub struct EditFrameVariant {
 
 impl EditFrameVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#editFrameVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["edit"];
 
     pub fn new(edit: EditFrameBody) -> Self {
         Self {
@@ -5984,13 +7656,31 @@ impl EditFrameVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("edit", &self.edit)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EditFrameVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("edit", &self.edit)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6001,7 +7691,7 @@ impl EditFrameVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             edit: reader.required("edit")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6052,6 +7742,7 @@ pub struct TombstoneFrameVariant {
 
 impl TombstoneFrameVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#tombstoneFrameVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["tombstone"];
 
     pub fn new(tombstone: TombstoneFrameBody) -> Self {
         Self {
@@ -6059,13 +7750,31 @@ impl TombstoneFrameVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("tombstone", &self.tombstone)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for TombstoneFrameVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("tombstone", &self.tombstone)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6076,7 +7785,7 @@ impl TombstoneFrameVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             tombstone: reader.required("tombstone")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6127,6 +7836,7 @@ pub struct ReadStateFrameVariant {
 
 impl ReadStateFrameVariant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#readStateFrameVariant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["readState"];
 
     pub fn new(read_state: ReadStateFrameBody) -> Self {
         Self {
@@ -6134,13 +7844,31 @@ impl ReadStateFrameVariant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("readState", &self.read_state)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ReadStateFrameVariant {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("readState", &self.read_state)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6151,7 +7879,7 @@ impl ReadStateFrameVariant {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             read_state: reader.required("readState")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6207,6 +7935,7 @@ pub struct ApplicationFrame {
 
 impl ApplicationFrame {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#applicationFrame";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocol", "version", "messageId", "context", "body"];
 
     pub fn new(protocol: String, version: i64, message_id: petrel_core::Bytes, context: ApplicationFrameContext, body: ApplicationFrameBody) -> Self {
         Self {
@@ -6218,6 +7947,28 @@ impl ApplicationFrame {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocol", &self.protocol)?;
+        writer.field("version", &self.version)?;
+        writer.field("messageId", &self.message_id)?;
+        writer.field("context", &self.context)?;
+        writer.field("body", &self.body)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ApplicationFrame {
@@ -6228,7 +7979,7 @@ impl petrel_core::ToValue for ApplicationFrame {
         writer.field("messageId", &self.message_id)?;
         writer.field("context", &self.context)?;
         writer.field("body", &self.body)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6243,7 +7994,7 @@ impl ApplicationFrame {
             message_id: reader.required("messageId")?,
             context: reader.required("context")?,
             body: reader.required("body")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6302,6 +8053,7 @@ pub struct BlobAad {
 
 impl BlobAad {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#blobAad";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocol", "context", "messageId", "attachmentIndex", "blobId", "purpose", "mediaType", "plaintextSize"];
 
     pub fn new(protocol: String, context: ApplicationFrameContext, message_id: petrel_core::Bytes, attachment_index: i64, blob_id: petrel_core::Bytes, purpose: String, media_type: String, plaintext_size: i64) -> Self {
         Self {
@@ -6316,6 +8068,31 @@ impl BlobAad {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocol", &self.protocol)?;
+        writer.field("context", &self.context)?;
+        writer.field("messageId", &self.message_id)?;
+        writer.field("attachmentIndex", &self.attachment_index)?;
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("mediaType", &self.media_type)?;
+        writer.field("plaintextSize", &self.plaintext_size)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BlobAad {
@@ -6329,7 +8106,7 @@ impl petrel_core::ToValue for BlobAad {
         writer.field("purpose", &self.purpose)?;
         writer.field("mediaType", &self.media_type)?;
         writer.field("plaintextSize", &self.plaintext_size)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6347,7 +8124,7 @@ impl BlobAad {
             purpose: reader.required("purpose")?,
             media_type: reader.required("mediaType")?,
             plaintext_size: reader.required("plaintextSize")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6415,6 +8192,7 @@ pub struct MetadataAvatarEmbed {
 
 impl MetadataAvatarEmbed {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataAvatarEmbed";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blobId", "purpose", "algorithm", "key", "nonce", "ciphertextSha256", "ciphertextSize", "plaintextSize", "mimeType", "width", "height", "altText", "blurhash", "originTransitionId", "originalMetadataVersion", "setterDid", "spaceBlobCid"];
 
     pub fn new(blob_id: petrel_core::Bytes, purpose: String, algorithm: String, key: petrel_core::Bytes, nonce: petrel_core::Bytes, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, plaintext_size: i64, mime_type: MetadataAvatarEmbedMimeType, width: i64, height: i64, origin_transition_id: petrel_core::Bytes, original_metadata_version: i64) -> Self {
         Self {
@@ -6438,6 +8216,68 @@ impl MetadataAvatarEmbed {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `alt_text` and removes any degraded raw `"altText"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_alt_text(&mut self) {
+        self.alt_text = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "altText");
+    }
+
+    /// Clears `blurhash` and removes any degraded raw `"blurhash"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_blurhash(&mut self) {
+        self.blurhash = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "blurhash");
+    }
+
+    /// Clears `setter_did` and removes any degraded raw `"setterDid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_setter_did(&mut self) {
+        self.setter_did = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "setterDid");
+    }
+
+    /// Clears `space_blob_cid` and removes any degraded raw `"spaceBlobCid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_space_blob_cid(&mut self) {
+        self.space_blob_cid = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "spaceBlobCid");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("algorithm", &self.algorithm)?;
+        writer.field("key", &self.key)?;
+        writer.field("nonce", &self.nonce)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("plaintextSize", &self.plaintext_size)?;
+        writer.field("mimeType", &self.mime_type)?;
+        writer.field("width", &self.width)?;
+        writer.field("height", &self.height)?;
+        writer.optional("altText", &self.alt_text)?;
+        writer.optional("blurhash", &self.blurhash)?;
+        writer.field("originTransitionId", &self.origin_transition_id)?;
+        writer.field("originalMetadataVersion", &self.original_metadata_version)?;
+        writer.optional("setterDid", &self.setter_did)?;
+        writer.optional("spaceBlobCid", &self.space_blob_cid)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataAvatarEmbed {
@@ -6460,7 +8300,7 @@ impl petrel_core::ToValue for MetadataAvatarEmbed {
         writer.field("originalMetadataVersion", &self.original_metadata_version)?;
         writer.optional("setterDid", &self.setter_did)?;
         writer.optional("spaceBlobCid", &self.space_blob_cid)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6487,7 +8327,7 @@ impl MetadataAvatarEmbed {
             original_metadata_version: reader.required("originalMetadataVersion")?,
             setter_did: reader.optional("setterDid")?,
             space_blob_cid: reader.optional("spaceBlobCid")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6546,6 +8386,7 @@ pub struct MetadataAvatarBlobAad {
 
 impl MetadataAvatarBlobAad {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataAvatarBlobAad";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocol", "conversationId", "originTransitionId", "originalMetadataVersion", "blobId", "purpose", "mediaType", "plaintextSize"];
 
     pub fn new(protocol: String, conversation_id: petrel_core::Bytes, origin_transition_id: petrel_core::Bytes, original_metadata_version: i64, blob_id: petrel_core::Bytes, purpose: String, media_type: String, plaintext_size: i64) -> Self {
         Self {
@@ -6560,6 +8401,31 @@ impl MetadataAvatarBlobAad {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocol", &self.protocol)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("originTransitionId", &self.origin_transition_id)?;
+        writer.field("originalMetadataVersion", &self.original_metadata_version)?;
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("mediaType", &self.media_type)?;
+        writer.field("plaintextSize", &self.plaintext_size)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataAvatarBlobAad {
@@ -6573,7 +8439,7 @@ impl petrel_core::ToValue for MetadataAvatarBlobAad {
         writer.field("purpose", &self.purpose)?;
         writer.field("mediaType", &self.media_type)?;
         writer.field("plaintextSize", &self.plaintext_size)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6591,7 +8457,7 @@ impl MetadataAvatarBlobAad {
             purpose: reader.required("purpose")?,
             media_type: reader.required("mediaType")?,
             plaintext_size: reader.required("plaintextSize")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6649,6 +8515,7 @@ pub struct MetadataExporterContext {
 
 impl MetadataExporterContext {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataExporterContext";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocol", "version", "conversationId", "generation", "epoch", "groupContextHash", "metadataVersion"];
 
     pub fn new(protocol: String, version: i64, conversation_id: petrel_core::Bytes, generation: i64, epoch: i64, group_context_hash: petrel_core::Bytes, metadata_version: i64) -> Self {
         Self {
@@ -6662,6 +8529,30 @@ impl MetadataExporterContext {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocol", &self.protocol)?;
+        writer.field("version", &self.version)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("epoch", &self.epoch)?;
+        writer.field("groupContextHash", &self.group_context_hash)?;
+        writer.field("metadataVersion", &self.metadata_version)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataExporterContext {
@@ -6674,7 +8565,7 @@ impl petrel_core::ToValue for MetadataExporterContext {
         writer.field("epoch", &self.epoch)?;
         writer.field("groupContextHash", &self.group_context_hash)?;
         writer.field("metadataVersion", &self.metadata_version)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6691,7 +8582,7 @@ impl MetadataExporterContext {
             epoch: reader.required("epoch")?,
             group_context_hash: reader.required("groupContextHash")?,
             metadata_version: reader.required("metadataVersion")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6745,6 +8636,7 @@ pub struct MetadataAadAvatarBinding {
 
 impl MetadataAadAvatarBinding {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataAadAvatarBinding";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blobId", "ciphertextSha256", "ciphertextSize", "purpose"];
 
     pub fn new(blob_id: petrel_core::Bytes, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, purpose: String) -> Self {
         Self {
@@ -6755,6 +8647,27 @@ impl MetadataAadAvatarBinding {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataAadAvatarBinding {
@@ -6764,7 +8677,7 @@ impl petrel_core::ToValue for MetadataAadAvatarBinding {
         writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
         writer.field("ciphertextSize", &self.ciphertext_size)?;
         writer.field("purpose", &self.purpose)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6778,7 +8691,7 @@ impl MetadataAadAvatarBinding {
             ciphertext_sha256: reader.required("ciphertextSha256")?,
             ciphertext_size: reader.required("ciphertextSize")?,
             purpose: reader.required("purpose")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6836,6 +8749,7 @@ pub struct MetadataAad {
 
 impl MetadataAad {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataAad";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocol", "version", "coordinate", "metadataVersion", "originTransitionId", "ciphertextSize", "avatarBinding"];
 
     pub fn new(protocol: String, version: i64, coordinate: MetadataCryptoContext, metadata_version: i64, origin_transition_id: petrel_core::Bytes, ciphertext_size: i64) -> Self {
         Self {
@@ -6849,6 +8763,37 @@ impl MetadataAad {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `avatar_binding` and removes any degraded raw `"avatarBinding"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_avatar_binding(&mut self) {
+        self.avatar_binding = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "avatarBinding");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocol", &self.protocol)?;
+        writer.field("version", &self.version)?;
+        writer.field("coordinate", &self.coordinate)?;
+        writer.field("metadataVersion", &self.metadata_version)?;
+        writer.field("originTransitionId", &self.origin_transition_id)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.optional("avatarBinding", &self.avatar_binding)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataAad {
@@ -6861,7 +8806,7 @@ impl petrel_core::ToValue for MetadataAad {
         writer.field("originTransitionId", &self.origin_transition_id)?;
         writer.field("ciphertextSize", &self.ciphertext_size)?;
         writer.optional("avatarBinding", &self.avatar_binding)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6878,7 +8823,7 @@ impl MetadataAad {
             origin_transition_id: reader.required("originTransitionId")?,
             ciphertext_size: reader.required("ciphertextSize")?,
             avatar_binding: reader.optional("avatarBinding")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -6938,6 +8883,7 @@ pub struct MetadataAuthorProof {
 
 impl MetadataAuthorProof {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataAuthorProof";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["authorDid", "authorDeviceId", "authorKeyId", "signaturePublicKey", "authGenerationAtOrigin", "originTransitionId", "originSeq", "roleAtOrigin", "deviceStatusAtOrigin"];
 
     pub fn new(author_did: BareDid, author_device_id: DeviceId, author_key_id: KeyId, signature_public_key: petrel_core::Bytes, auth_generation_at_origin: i64, origin_transition_id: OperationId, origin_seq: i64, role_at_origin: String, device_status_at_origin: String) -> Self {
         Self {
@@ -6953,6 +8899,32 @@ impl MetadataAuthorProof {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("authorDid", &self.author_did)?;
+        writer.field("authorDeviceId", &self.author_device_id)?;
+        writer.field("authorKeyId", &self.author_key_id)?;
+        writer.field("signaturePublicKey", &self.signature_public_key)?;
+        writer.field("authGenerationAtOrigin", &self.auth_generation_at_origin)?;
+        writer.field("originTransitionId", &self.origin_transition_id)?;
+        writer.field("originSeq", &self.origin_seq)?;
+        writer.field("roleAtOrigin", &self.role_at_origin)?;
+        writer.field("deviceStatusAtOrigin", &self.device_status_at_origin)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataAuthorProof {
@@ -6967,7 +8939,7 @@ impl petrel_core::ToValue for MetadataAuthorProof {
         writer.field("originSeq", &self.origin_seq)?;
         writer.field("roleAtOrigin", &self.role_at_origin)?;
         writer.field("deviceStatusAtOrigin", &self.device_status_at_origin)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -6986,7 +8958,7 @@ impl MetadataAuthorProof {
             origin_seq: reader.required("originSeq")?,
             role_at_origin: reader.required("roleAtOrigin")?,
             device_status_at_origin: reader.required("deviceStatusAtOrigin")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7046,6 +9018,7 @@ pub struct MetadataContentProjection {
 
 impl MetadataContentProjection {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataContentProjection";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocol", "version", "originTransitionId", "metadataVersion", "authorDid", "authorDeviceId", "authorKeyId", "title", "description", "avatar"];
 
     pub fn new(protocol: String, version: i64, origin_transition_id: petrel_core::Bytes, metadata_version: i64, author_did: BareDid, author_device_id: petrel_core::Bytes, author_key_id: KeyId, title: String) -> Self {
         Self {
@@ -7062,6 +9035,47 @@ impl MetadataContentProjection {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `description` and removes any degraded raw `"description"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_description(&mut self) {
+        self.description = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "description");
+    }
+
+    /// Clears `avatar` and removes any degraded raw `"avatar"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_avatar(&mut self) {
+        self.avatar = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "avatar");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocol", &self.protocol)?;
+        writer.field("version", &self.version)?;
+        writer.field("originTransitionId", &self.origin_transition_id)?;
+        writer.field("metadataVersion", &self.metadata_version)?;
+        writer.field("authorDid", &self.author_did)?;
+        writer.field("authorDeviceId", &self.author_device_id)?;
+        writer.field("authorKeyId", &self.author_key_id)?;
+        writer.field("title", &self.title)?;
+        writer.optional("description", &self.description)?;
+        writer.optional("avatar", &self.avatar)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataContentProjection {
@@ -7077,7 +9091,7 @@ impl petrel_core::ToValue for MetadataContentProjection {
         writer.field("title", &self.title)?;
         writer.optional("description", &self.description)?;
         writer.optional("avatar", &self.avatar)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7097,7 +9111,7 @@ impl MetadataContentProjection {
             title: reader.required("title")?,
             description: reader.optional("description")?,
             avatar: reader.optional("avatar")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7150,6 +9164,7 @@ pub struct MetadataPlaintext {
 
 impl MetadataPlaintext {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataPlaintext";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["content", "contentSignature"];
 
     pub fn new(content: MetadataContentProjection, content_signature: petrel_core::Bytes) -> Self {
         Self {
@@ -7158,6 +9173,25 @@ impl MetadataPlaintext {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("content", &self.content)?;
+        writer.field("contentSignature", &self.content_signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataPlaintext {
@@ -7165,7 +9199,7 @@ impl petrel_core::ToValue for MetadataPlaintext {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("content", &self.content)?;
         writer.field("contentSignature", &self.content_signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7177,7 +9211,7 @@ impl MetadataPlaintext {
         Ok(Self {
             content: reader.required("content")?,
             content_signature: reader.required("contentSignature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7237,6 +9271,7 @@ pub struct MetadataSnapshot {
 
 impl MetadataSnapshot {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataSnapshot";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["coordinate", "originTransitionId", "metadataVersion", "nonce", "ciphertext", "ciphertextSha256", "ciphertextSize", "avatarBinding", "authorProof"];
 
     pub fn new(coordinate: MetadataCryptoContext, origin_transition_id: OperationId, metadata_version: i64, nonce: petrel_core::Bytes, ciphertext: petrel_core::Bytes, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, author_proof: MetadataAuthorProof) -> Self {
         Self {
@@ -7252,6 +9287,39 @@ impl MetadataSnapshot {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `avatar_binding` and removes any degraded raw `"avatarBinding"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_avatar_binding(&mut self) {
+        self.avatar_binding = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "avatarBinding");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("coordinate", &self.coordinate)?;
+        writer.field("originTransitionId", &self.origin_transition_id)?;
+        writer.field("metadataVersion", &self.metadata_version)?;
+        writer.field("nonce", &self.nonce)?;
+        writer.field("ciphertext", &self.ciphertext)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.optional("avatarBinding", &self.avatar_binding)?;
+        writer.field("authorProof", &self.author_proof)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataSnapshot {
@@ -7266,7 +9334,7 @@ impl petrel_core::ToValue for MetadataSnapshot {
         writer.field("ciphertextSize", &self.ciphertext_size)?;
         writer.optional("avatarBinding", &self.avatar_binding)?;
         writer.field("authorProof", &self.author_proof)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7285,7 +9353,7 @@ impl MetadataSnapshot {
             ciphertext_size: reader.required("ciphertextSize")?,
             avatar_binding: reader.optional("avatarBinding")?,
             author_proof: reader.required("authorProof")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7347,6 +9415,7 @@ pub struct MetadataTransitionBody {
 
 impl MetadataTransitionBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataTransitionBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "metadataSnapshot", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, metadata_snapshot: MetadataSnapshot, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -7364,6 +9433,34 @@ impl MetadataTransitionBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataTransitionBody {
@@ -7380,7 +9477,7 @@ impl petrel_core::ToValue for MetadataTransitionBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7401,7 +9498,7 @@ impl MetadataTransitionBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7461,6 +9558,7 @@ pub struct TypingBody {
 
 impl TypingBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#typingBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "typingId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "coordinates", "isTyping", "signedAt"];
 
     pub fn new(signature_domain: String, typing_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, coordinates: ConversationCoordinates, is_typing: bool, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -7476,6 +9574,32 @@ impl TypingBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("typingId", &self.typing_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("isTyping", &self.is_typing)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for TypingBody {
@@ -7490,7 +9614,7 @@ impl petrel_core::ToValue for TypingBody {
         writer.field("coordinates", &self.coordinates)?;
         writer.field("isTyping", &self.is_typing)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7509,7 +9633,7 @@ impl TypingBody {
             coordinates: reader.required("coordinates")?,
             is_typing: reader.required("isTyping")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7566,6 +9690,7 @@ pub struct TypingEvent {
 
 impl TypingEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#typingEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["typingId", "conversationId", "actorDid", "actorDeviceId", "isTyping", "expiresAt"];
 
     pub fn new(typing_id: OperationId, conversation_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, is_typing: bool, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -7578,6 +9703,29 @@ impl TypingEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("typingId", &self.typing_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("isTyping", &self.is_typing)?;
+        writer.field("expiresAt", &self.expires_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for TypingEvent {
@@ -7589,7 +9737,7 @@ impl petrel_core::ToValue for TypingEvent {
         writer.field("actorDeviceId", &self.actor_device_id)?;
         writer.field("isTyping", &self.is_typing)?;
         writer.field("expiresAt", &self.expires_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7605,7 +9753,7 @@ impl TypingEvent {
             actor_device_id: reader.required("actorDeviceId")?,
             is_typing: reader.required("isTyping")?,
             expires_at: reader.required("expiresAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7670,6 +9818,7 @@ pub struct BlobUploadPreparationBody {
 
 impl BlobUploadPreparationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#blobUploadPreparationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "blobId", "conversationId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "ciphertextSha256", "ciphertextSize", "mediaType", "plaintextSize", "purpose", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, blob_id: OperationId, conversation_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, ciphertext_sha256: petrel_core::Bytes, ciphertext_size: i64, media_type: String, plaintext_size: i64, purpose: BlobPurpose, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -7691,6 +9840,38 @@ impl BlobUploadPreparationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("ciphertextSha256", &self.ciphertext_sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.field("mediaType", &self.media_type)?;
+        writer.field("plaintextSize", &self.plaintext_size)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BlobUploadPreparationBody {
@@ -7711,7 +9892,7 @@ impl petrel_core::ToValue for BlobUploadPreparationBody {
         writer.field("purpose", &self.purpose)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7736,7 +9917,7 @@ impl BlobUploadPreparationBody {
             purpose: reader.required("purpose")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7794,6 +9975,7 @@ pub struct BlobDeletionBody {
 
 impl BlobDeletionBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#blobDeletionBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "blobId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, blob_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -7808,6 +9990,31 @@ impl BlobDeletionBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("blobId", &self.blob_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BlobDeletionBody {
@@ -7821,7 +10028,7 @@ impl petrel_core::ToValue for BlobDeletionBody {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7839,7 +10046,7 @@ impl BlobDeletionBody {
             auth_generation: reader.required("authGeneration")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -7899,6 +10106,7 @@ pub struct ResetRequestBody {
 
 impl ResetRequestBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetRequestBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "resetRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "reason", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, reset_request_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, reason: ResetReason, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -7915,6 +10123,33 @@ impl ResetRequestBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("resetRequestId", &self.reset_request_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("reason", &self.reason)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ResetRequestBody {
@@ -7930,7 +10165,7 @@ impl petrel_core::ToValue for ResetRequestBody {
         writer.field("reason", &self.reason)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -7950,7 +10185,7 @@ impl ResetRequestBody {
             reason: reader.required("reason")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8017,6 +10252,7 @@ pub struct ResetActivationBody {
 
 impl ResetActivationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetActivationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "resetRequestId", "transitionId", "conversationKind", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "retired", "successor", "manifest", "genesisGroupInfo", "metadataSnapshot", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, reset_request_id: OperationId, transition_id: OperationId, conversation_kind: ConversationKind, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, retired: ConversationCoordinates, successor: ConversationCoordinates, manifest: ResetActivationManifest, genesis_group_info: GroupInfoArtifact, metadata_snapshot: MetadataSnapshot, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -8039,6 +10275,39 @@ impl ResetActivationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("resetRequestId", &self.reset_request_id)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("conversationKind", &self.conversation_kind)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("retired", &self.retired)?;
+        writer.field("successor", &self.successor)?;
+        writer.field("manifest", &self.manifest)?;
+        writer.field("genesisGroupInfo", &self.genesis_group_info)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ResetActivationBody {
@@ -8060,7 +10329,7 @@ impl petrel_core::ToValue for ResetActivationBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8086,7 +10355,7 @@ impl ResetActivationBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8145,6 +10414,7 @@ pub struct ResetRequestView {
 
 impl ResetRequestView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetRequestView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["resetRequestId", "conversationId", "requesterDid", "requesterDeviceId", "prior", "reason", "status", "requestedAt", "expiresAt"];
 
     pub fn new(reset_request_id: OperationId, conversation_id: OperationId, requester_did: BareDid, requester_device_id: DeviceId, prior: ConversationCoordinates, reason: ResetReason, status: ResetRequestViewStatus, requested_at: CanonicalDatetime, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -8160,6 +10430,32 @@ impl ResetRequestView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("resetRequestId", &self.reset_request_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("requesterDid", &self.requester_did)?;
+        writer.field("requesterDeviceId", &self.requester_device_id)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("reason", &self.reason)?;
+        writer.field("status", &self.status)?;
+        writer.field("requestedAt", &self.requested_at)?;
+        writer.field("expiresAt", &self.expires_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ResetRequestView {
@@ -8174,7 +10470,7 @@ impl petrel_core::ToValue for ResetRequestView {
         writer.field("status", &self.status)?;
         writer.field("requestedAt", &self.requested_at)?;
         writer.field("expiresAt", &self.expires_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8193,7 +10489,7 @@ impl ResetRequestView {
             status: reader.required("status")?,
             requested_at: reader.required("requestedAt")?,
             expires_at: reader.required("expiresAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8254,6 +10550,7 @@ pub struct LeafRecoveryRequestBody {
 
 impl LeafRecoveryRequestBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryRequestBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "recoveryRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "recoveryKind", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, recovery_request_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, recovery_kind: LeafRecoveryKind, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -8270,6 +10567,33 @@ impl LeafRecoveryRequestBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("recoveryKind", &self.recovery_kind)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeafRecoveryRequestBody {
@@ -8285,7 +10609,7 @@ impl petrel_core::ToValue for LeafRecoveryRequestBody {
         writer.field("recoveryKind", &self.recovery_kind)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8305,7 +10629,7 @@ impl LeafRecoveryRequestBody {
             recovery_kind: reader.required("recoveryKind")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8363,6 +10687,7 @@ pub struct LeafRecoveryCancellationBody {
 
 impl LeafRecoveryCancellationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryCancellationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "recoveryRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, recovery_request_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -8377,6 +10702,31 @@ impl LeafRecoveryCancellationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeafRecoveryCancellationBody {
@@ -8390,7 +10740,7 @@ impl petrel_core::ToValue for LeafRecoveryCancellationBody {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8408,7 +10758,7 @@ impl LeafRecoveryCancellationBody {
             auth_generation: reader.required("authGeneration")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8474,6 +10824,7 @@ pub struct LeafRecoveryFulfillmentBody {
 
 impl LeafRecoveryFulfillmentBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryFulfillmentBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "recoveryRequestId", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, recovery_request_id: OperationId, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, aad: CommitAad, manifest: TransitionManifest, commit: PublicCommit, metadata_snapshot: MetadataSnapshot, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -8495,6 +10846,38 @@ impl LeafRecoveryFulfillmentBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("aad", &self.aad)?;
+        writer.field("manifest", &self.manifest)?;
+        writer.field("commit", &self.commit)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeafRecoveryFulfillmentBody {
@@ -8515,7 +10898,7 @@ impl petrel_core::ToValue for LeafRecoveryFulfillmentBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8540,7 +10923,7 @@ impl LeafRecoveryFulfillmentBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8602,6 +10985,7 @@ pub struct LeafRecoveryView {
 
 impl LeafRecoveryView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryRequestId", "conversationId", "requesterDid", "requesterDeviceId", "recoveryKind", "boundCoordinate", "reservation", "status", "requestedAt", "expiresAt", "signedRequest"];
 
     pub fn new(recovery_request_id: OperationId, conversation_id: OperationId, requester_did: BareDid, requester_device_id: DeviceId, recovery_kind: LeafRecoveryKind, bound_coordinate: ConversationCoordinates, reservation: LeafRecoveryReservation, status: LeafRecoveryStatus, requested_at: CanonicalDatetime, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -8619,6 +11003,41 @@ impl LeafRecoveryView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `signed_request` and removes any degraded raw `"signedRequest"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_signed_request(&mut self) {
+        self.signed_request = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "signedRequest");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("requesterDid", &self.requester_did)?;
+        writer.field("requesterDeviceId", &self.requester_device_id)?;
+        writer.field("recoveryKind", &self.recovery_kind)?;
+        writer.field("boundCoordinate", &self.bound_coordinate)?;
+        writer.field("reservation", &self.reservation)?;
+        writer.field("status", &self.status)?;
+        writer.field("requestedAt", &self.requested_at)?;
+        writer.field("expiresAt", &self.expires_at)?;
+        writer.optional("signedRequest", &self.signed_request)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeafRecoveryView {
@@ -8635,7 +11054,7 @@ impl petrel_core::ToValue for LeafRecoveryView {
         writer.field("requestedAt", &self.requested_at)?;
         writer.field("expiresAt", &self.expires_at)?;
         writer.optional("signedRequest", &self.signed_request)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8656,7 +11075,7 @@ impl LeafRecoveryView {
             requested_at: reader.required("requestedAt")?,
             expires_at: reader.required("expiresAt")?,
             signed_request: reader.optional("signedRequest")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8716,6 +11135,7 @@ pub struct RecoveryWorkPendingView {
 
 impl RecoveryWorkPendingView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#recoveryWorkPendingView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryWorkId", "conversationId", "recipientDid", "recipientDeviceId", "sourceKind", "sourceId", "sourceCoordinate", "status", "createdAt"];
 
     pub fn new(recovery_work_id: OperationId, conversation_id: OperationId, recipient_did: BareDid, recipient_device_id: DeviceId, source_kind: RecoveryWorkSourceKind, source_id: OperationId, source_coordinate: ConversationCoordinates, status: String, created_at: CanonicalDatetime) -> Self {
         Self {
@@ -8731,6 +11151,32 @@ impl RecoveryWorkPendingView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recoveryWorkId", &self.recovery_work_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("sourceKind", &self.source_kind)?;
+        writer.field("sourceId", &self.source_id)?;
+        writer.field("sourceCoordinate", &self.source_coordinate)?;
+        writer.field("status", &self.status)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RecoveryWorkPendingView {
@@ -8745,7 +11191,7 @@ impl petrel_core::ToValue for RecoveryWorkPendingView {
         writer.field("sourceCoordinate", &self.source_coordinate)?;
         writer.field("status", &self.status)?;
         writer.field("createdAt", &self.created_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8764,7 +11210,7 @@ impl RecoveryWorkPendingView {
             source_coordinate: reader.required("sourceCoordinate")?,
             status: reader.required("status")?,
             created_at: reader.required("createdAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8826,6 +11272,7 @@ pub struct RecoveryWorkCompletedByTransitionView {
 
 impl RecoveryWorkCompletedByTransitionView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#recoveryWorkCompletedByTransitionView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryWorkId", "conversationId", "recipientDid", "recipientDeviceId", "sourceKind", "sourceId", "sourceCoordinate", "status", "createdAt", "terminalTransitionId", "terminalAt"];
 
     pub fn new(recovery_work_id: OperationId, conversation_id: OperationId, recipient_did: BareDid, recipient_device_id: DeviceId, source_kind: RecoveryWorkSourceKind, source_id: OperationId, source_coordinate: ConversationCoordinates, status: String, created_at: CanonicalDatetime, terminal_transition_id: OperationId, terminal_at: CanonicalDatetime) -> Self {
         Self {
@@ -8843,6 +11290,34 @@ impl RecoveryWorkCompletedByTransitionView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recoveryWorkId", &self.recovery_work_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("sourceKind", &self.source_kind)?;
+        writer.field("sourceId", &self.source_id)?;
+        writer.field("sourceCoordinate", &self.source_coordinate)?;
+        writer.field("status", &self.status)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.field("terminalTransitionId", &self.terminal_transition_id)?;
+        writer.field("terminalAt", &self.terminal_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RecoveryWorkCompletedByTransitionView {
@@ -8859,7 +11334,7 @@ impl petrel_core::ToValue for RecoveryWorkCompletedByTransitionView {
         writer.field("createdAt", &self.created_at)?;
         writer.field("terminalTransitionId", &self.terminal_transition_id)?;
         writer.field("terminalAt", &self.terminal_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8880,7 +11355,7 @@ impl RecoveryWorkCompletedByTransitionView {
             created_at: reader.required("createdAt")?,
             terminal_transition_id: reader.required("terminalTransitionId")?,
             terminal_at: reader.required("terminalAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -8942,6 +11417,7 @@ pub struct RecoveryWorkSupersededByTransitionView {
 
 impl RecoveryWorkSupersededByTransitionView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#recoveryWorkSupersededByTransitionView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryWorkId", "conversationId", "recipientDid", "recipientDeviceId", "sourceKind", "sourceId", "sourceCoordinate", "status", "createdAt", "terminalTransitionId", "terminalAt"];
 
     pub fn new(recovery_work_id: OperationId, conversation_id: OperationId, recipient_did: BareDid, recipient_device_id: DeviceId, source_kind: RecoveryWorkSourceKind, source_id: OperationId, source_coordinate: ConversationCoordinates, status: String, created_at: CanonicalDatetime, terminal_transition_id: OperationId, terminal_at: CanonicalDatetime) -> Self {
         Self {
@@ -8959,6 +11435,34 @@ impl RecoveryWorkSupersededByTransitionView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recoveryWorkId", &self.recovery_work_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("sourceKind", &self.source_kind)?;
+        writer.field("sourceId", &self.source_id)?;
+        writer.field("sourceCoordinate", &self.source_coordinate)?;
+        writer.field("status", &self.status)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.field("terminalTransitionId", &self.terminal_transition_id)?;
+        writer.field("terminalAt", &self.terminal_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RecoveryWorkSupersededByTransitionView {
@@ -8975,7 +11479,7 @@ impl petrel_core::ToValue for RecoveryWorkSupersededByTransitionView {
         writer.field("createdAt", &self.created_at)?;
         writer.field("terminalTransitionId", &self.terminal_transition_id)?;
         writer.field("terminalAt", &self.terminal_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -8996,7 +11500,7 @@ impl RecoveryWorkSupersededByTransitionView {
             created_at: reader.required("createdAt")?,
             terminal_transition_id: reader.required("terminalTransitionId")?,
             terminal_at: reader.required("terminalAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9058,6 +11562,7 @@ pub struct RecoveryWorkSupersededByRevocationView {
 
 impl RecoveryWorkSupersededByRevocationView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#recoveryWorkSupersededByRevocationView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryWorkId", "conversationId", "recipientDid", "recipientDeviceId", "sourceKind", "sourceId", "sourceCoordinate", "status", "createdAt", "terminalRevocationId", "terminalAt"];
 
     pub fn new(recovery_work_id: OperationId, conversation_id: OperationId, recipient_did: BareDid, recipient_device_id: DeviceId, source_kind: RecoveryWorkSourceKind, source_id: OperationId, source_coordinate: ConversationCoordinates, status: String, created_at: CanonicalDatetime, terminal_revocation_id: OperationId, terminal_at: CanonicalDatetime) -> Self {
         Self {
@@ -9075,6 +11580,34 @@ impl RecoveryWorkSupersededByRevocationView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recoveryWorkId", &self.recovery_work_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("sourceKind", &self.source_kind)?;
+        writer.field("sourceId", &self.source_id)?;
+        writer.field("sourceCoordinate", &self.source_coordinate)?;
+        writer.field("status", &self.status)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.field("terminalRevocationId", &self.terminal_revocation_id)?;
+        writer.field("terminalAt", &self.terminal_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RecoveryWorkSupersededByRevocationView {
@@ -9091,7 +11624,7 @@ impl petrel_core::ToValue for RecoveryWorkSupersededByRevocationView {
         writer.field("createdAt", &self.created_at)?;
         writer.field("terminalRevocationId", &self.terminal_revocation_id)?;
         writer.field("terminalAt", &self.terminal_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9112,7 +11645,7 @@ impl RecoveryWorkSupersededByRevocationView {
             created_at: reader.required("createdAt")?,
             terminal_revocation_id: reader.required("terminalRevocationId")?,
             terminal_at: reader.required("terminalAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9174,6 +11707,7 @@ pub struct ConversationCloseBody {
 
 impl ConversationCloseBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationCloseBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "conversationKind", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "retired", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, transition_id: OperationId, conversation_kind: ConversationKind, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, retired: ConversationCoordinates, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -9191,6 +11725,34 @@ impl ConversationCloseBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("conversationKind", &self.conversation_kind)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("retired", &self.retired)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationCloseBody {
@@ -9207,7 +11769,7 @@ impl petrel_core::ToValue for ConversationCloseBody {
         writer.field("retired", &self.retired)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9228,7 +11790,7 @@ impl ConversationCloseBody {
             retired: reader.required("retired")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9288,6 +11850,7 @@ pub struct LeaveRequestBody {
 
 impl LeaveRequestBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveRequestBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "leaveRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, leave_request_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -9303,6 +11866,32 @@ impl LeaveRequestBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("leaveRequestId", &self.leave_request_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeaveRequestBody {
@@ -9317,7 +11906,7 @@ impl petrel_core::ToValue for LeaveRequestBody {
         writer.field("prior", &self.prior)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9336,7 +11925,7 @@ impl LeaveRequestBody {
             prior: reader.required("prior")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9397,6 +11986,7 @@ pub struct ZeroLeafLeaveBody {
 
 impl ZeroLeafLeaveBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#zeroLeafLeaveBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -9413,6 +12003,33 @@ impl ZeroLeafLeaveBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ZeroLeafLeaveBody {
@@ -9428,7 +12045,7 @@ impl petrel_core::ToValue for ZeroLeafLeaveBody {
         writer.field("next", &self.next)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9448,7 +12065,7 @@ impl ZeroLeafLeaveBody {
             next: reader.required("next")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9508,6 +12125,7 @@ pub struct LeaveCancellationBody {
 
 impl LeaveCancellationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveCancellationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "conversationId", "leaveRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, conversation_id: OperationId, leave_request_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -9523,6 +12141,32 @@ impl LeaveCancellationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("leaveRequestId", &self.leave_request_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeaveCancellationBody {
@@ -9537,7 +12181,7 @@ impl petrel_core::ToValue for LeaveCancellationBody {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9556,7 +12200,7 @@ impl LeaveCancellationBody {
             auth_generation: reader.required("authGeneration")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9622,6 +12266,7 @@ pub struct LeaveCommitFulfillmentBody {
 
 impl LeaveCommitFulfillmentBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveCommitFulfillmentBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "leaveRequestId", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, leave_request_id: OperationId, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, aad: CommitAad, manifest: TransitionManifest, commit: PublicCommit, metadata_snapshot: MetadataSnapshot, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -9643,6 +12288,38 @@ impl LeaveCommitFulfillmentBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("leaveRequestId", &self.leave_request_id)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("aad", &self.aad)?;
+        writer.field("manifest", &self.manifest)?;
+        writer.field("commit", &self.commit)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeaveCommitFulfillmentBody {
@@ -9663,7 +12340,7 @@ impl petrel_core::ToValue for LeaveCommitFulfillmentBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9688,7 +12365,7 @@ impl LeaveCommitFulfillmentBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9746,6 +12423,7 @@ pub struct LeaveRequestView {
 
 impl LeaveRequestView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveRequestView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["leaveRequestId", "conversationId", "requesterDid", "requesterDeviceId", "prior", "status", "requestedAt", "expiresAt"];
 
     pub fn new(leave_request_id: OperationId, conversation_id: OperationId, requester_did: BareDid, requester_device_id: DeviceId, prior: ConversationCoordinates, status: LeaveRequestStatus, requested_at: CanonicalDatetime, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -9760,6 +12438,31 @@ impl LeaveRequestView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("leaveRequestId", &self.leave_request_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("requesterDid", &self.requester_did)?;
+        writer.field("requesterDeviceId", &self.requester_device_id)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("status", &self.status)?;
+        writer.field("requestedAt", &self.requested_at)?;
+        writer.field("expiresAt", &self.expires_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeaveRequestView {
@@ -9773,7 +12476,7 @@ impl petrel_core::ToValue for LeaveRequestView {
         writer.field("status", &self.status)?;
         writer.field("requestedAt", &self.requested_at)?;
         writer.field("expiresAt", &self.expires_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9791,7 +12494,7 @@ impl LeaveRequestView {
             status: reader.required("status")?,
             requested_at: reader.required("requestedAt")?,
             expires_at: reader.required("expiresAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9843,6 +12546,7 @@ pub struct DurableLeaveRequestResult {
 
 impl DurableLeaveRequestResult {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#durableLeaveRequestResult";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["leaveRequest", "entry"];
 
     pub fn new(leave_request: LeaveRequestView, entry: LeaveRequestEntry) -> Self {
         Self {
@@ -9851,6 +12555,25 @@ impl DurableLeaveRequestResult {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("leaveRequest", &self.leave_request)?;
+        writer.field("entry", &self.entry)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DurableLeaveRequestResult {
@@ -9858,7 +12581,7 @@ impl petrel_core::ToValue for DurableLeaveRequestResult {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("leaveRequest", &self.leave_request)?;
         writer.field("entry", &self.entry)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9870,7 +12593,7 @@ impl DurableLeaveRequestResult {
         Ok(Self {
             leave_request: reader.required("leaveRequest")?,
             entry: reader.required("entry")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -9922,6 +12645,7 @@ pub struct ZeroLeafLeaveResult {
 
 impl ZeroLeafLeaveResult {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#zeroLeafLeaveResult";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["coordinates", "entry"];
 
     pub fn new(coordinates: ConversationCoordinates, entry: ZeroLeafLeaveEntry) -> Self {
         Self {
@@ -9930,6 +12654,25 @@ impl ZeroLeafLeaveResult {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("entry", &self.entry)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ZeroLeafLeaveResult {
@@ -9937,7 +12680,7 @@ impl petrel_core::ToValue for ZeroLeafLeaveResult {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("coordinates", &self.coordinates)?;
         writer.field("entry", &self.entry)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -9949,7 +12692,7 @@ impl ZeroLeafLeaveResult {
         Ok(Self {
             coordinates: reader.required("coordinates")?,
             entry: reader.required("entry")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10001,6 +12744,7 @@ pub struct ConversationCreatedResult {
 
 impl ConversationCreatedResult {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationCreatedResult";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["coordinates", "entry"];
 
     pub fn new(coordinates: ConversationCoordinates, entry: CreationEntry) -> Self {
         Self {
@@ -10009,6 +12753,25 @@ impl ConversationCreatedResult {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("entry", &self.entry)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationCreatedResult {
@@ -10016,7 +12779,7 @@ impl petrel_core::ToValue for ConversationCreatedResult {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("coordinates", &self.coordinates)?;
         writer.field("entry", &self.entry)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10028,7 +12791,7 @@ impl ConversationCreatedResult {
         Ok(Self {
             coordinates: reader.required("coordinates")?,
             entry: reader.required("entry")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10082,6 +12845,7 @@ pub struct ExistingDirectConversationResult {
 
 impl ExistingDirectConversationResult {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#existingDirectConversationResult";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationKind", "conversationId", "coordinates"];
 
     pub fn new(conversation_kind: String, conversation_id: OperationId, coordinates: ConversationCoordinates) -> Self {
         Self {
@@ -10091,6 +12855,26 @@ impl ExistingDirectConversationResult {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationKind", &self.conversation_kind)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ExistingDirectConversationResult {
@@ -10099,7 +12883,7 @@ impl petrel_core::ToValue for ExistingDirectConversationResult {
         writer.field("conversationKind", &self.conversation_kind)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("coordinates", &self.coordinates)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10112,7 +12896,7 @@ impl ExistingDirectConversationResult {
             conversation_kind: reader.required("conversationKind")?,
             conversation_id: reader.required("conversationId")?,
             coordinates: reader.required("coordinates")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10172,6 +12956,7 @@ pub struct WelcomeAcknowledgementBody {
 
 impl WelcomeAcknowledgementBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#welcomeAcknowledgementBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "welcomeId", "transitionSeq", "coordinates", "actorDid", "actorDeviceId", "keyId", "authGeneration", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, welcome_id: OperationId, transition_seq: i64, coordinates: ConversationCoordinates, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -10188,6 +12973,33 @@ impl WelcomeAcknowledgementBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("transitionSeq", &self.transition_seq)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for WelcomeAcknowledgementBody {
@@ -10203,7 +13015,7 @@ impl petrel_core::ToValue for WelcomeAcknowledgementBody {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10223,7 +13035,7 @@ impl WelcomeAcknowledgementBody {
             auth_generation: reader.required("authGeneration")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10284,6 +13096,7 @@ pub struct WelcomeRejectionBody {
 
 impl WelcomeRejectionBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#welcomeRejectionBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "welcomeId", "transitionSeq", "coordinates", "reason", "actorDid", "actorDeviceId", "keyId", "authGeneration", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, welcome_id: OperationId, transition_seq: i64, coordinates: ConversationCoordinates, reason: WelcomeRejectionReason, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -10301,6 +13114,34 @@ impl WelcomeRejectionBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("transitionSeq", &self.transition_seq)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("reason", &self.reason)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for WelcomeRejectionBody {
@@ -10317,7 +13158,7 @@ impl petrel_core::ToValue for WelcomeRejectionBody {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10338,7 +13179,7 @@ impl WelcomeRejectionBody {
             auth_generation: reader.required("authGeneration")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10390,6 +13231,7 @@ pub struct SignedDeviceEnrollment {
 
 impl SignedDeviceEnrollment {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDeviceEnrollment";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDeviceEnrollmentBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -10398,6 +13240,25 @@ impl SignedDeviceEnrollment {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDeviceEnrollment {
@@ -10405,7 +13266,7 @@ impl petrel_core::ToValue for SignedDeviceEnrollment {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10417,7 +13278,7 @@ impl SignedDeviceEnrollment {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10469,6 +13330,7 @@ pub struct SignedKeyPackageReplenishment {
 
 impl SignedKeyPackageReplenishment {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedKeyPackageReplenishment";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedKeyPackageReplenishmentBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -10477,6 +13339,25 @@ impl SignedKeyPackageReplenishment {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedKeyPackageReplenishment {
@@ -10484,7 +13365,7 @@ impl petrel_core::ToValue for SignedKeyPackageReplenishment {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10496,7 +13377,7 @@ impl SignedKeyPackageReplenishment {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10548,6 +13429,7 @@ pub struct SignedDeviceRevocation {
 
 impl SignedDeviceRevocation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDeviceRevocation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDeviceRevocationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -10556,6 +13438,25 @@ impl SignedDeviceRevocation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDeviceRevocation {
@@ -10563,7 +13464,7 @@ impl petrel_core::ToValue for SignedDeviceRevocation {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10575,7 +13476,7 @@ impl SignedDeviceRevocation {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10627,6 +13528,7 @@ pub struct SignedDeviceApproval {
 
 impl SignedDeviceApproval {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDeviceApproval";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDeviceApprovalBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -10635,6 +13537,25 @@ impl SignedDeviceApproval {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDeviceApproval {
@@ -10642,7 +13563,7 @@ impl petrel_core::ToValue for SignedDeviceApproval {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10654,7 +13575,7 @@ impl SignedDeviceApproval {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10706,6 +13627,7 @@ pub struct SignedBlobUploadPreparation {
 
 impl SignedBlobUploadPreparation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedBlobUploadPreparation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedBlobUploadPreparationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -10714,6 +13636,25 @@ impl SignedBlobUploadPreparation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedBlobUploadPreparation {
@@ -10721,7 +13662,7 @@ impl petrel_core::ToValue for SignedBlobUploadPreparation {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10733,7 +13674,7 @@ impl SignedBlobUploadPreparation {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10785,6 +13726,7 @@ pub struct SignedBlobDeletion {
 
 impl SignedBlobDeletion {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedBlobDeletion";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedBlobDeletionBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -10793,6 +13735,25 @@ impl SignedBlobDeletion {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedBlobDeletion {
@@ -10800,7 +13761,7 @@ impl petrel_core::ToValue for SignedBlobDeletion {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10812,7 +13773,7 @@ impl SignedBlobDeletion {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10864,6 +13825,7 @@ pub struct SignedCreation {
 
 impl SignedCreation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedCreation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedCreationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -10872,6 +13834,25 @@ impl SignedCreation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedCreation {
@@ -10879,7 +13860,7 @@ impl petrel_core::ToValue for SignedCreation {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10891,7 +13872,7 @@ impl SignedCreation {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -10943,6 +13924,7 @@ pub struct SignedCommitTransition {
 
 impl SignedCommitTransition {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedCommitTransition";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedCommitTransitionBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -10951,6 +13933,25 @@ impl SignedCommitTransition {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedCommitTransition {
@@ -10958,7 +13959,7 @@ impl petrel_core::ToValue for SignedCommitTransition {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -10970,7 +13971,7 @@ impl SignedCommitTransition {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11022,6 +14023,7 @@ pub struct SignedPolicyTransition {
 
 impl SignedPolicyTransition {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedPolicyTransition";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedPolicyTransitionBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11030,6 +14032,25 @@ impl SignedPolicyTransition {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedPolicyTransition {
@@ -11037,7 +14058,7 @@ impl petrel_core::ToValue for SignedPolicyTransition {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11049,7 +14070,7 @@ impl SignedPolicyTransition {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11101,6 +14122,7 @@ pub struct SignedParticipantAcceptance {
 
 impl SignedParticipantAcceptance {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedParticipantAcceptance";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedParticipantAcceptanceBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11109,6 +14131,25 @@ impl SignedParticipantAcceptance {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedParticipantAcceptance {
@@ -11116,7 +14157,7 @@ impl petrel_core::ToValue for SignedParticipantAcceptance {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11128,7 +14169,7 @@ impl SignedParticipantAcceptance {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11180,6 +14221,7 @@ pub struct SignedApplicationSend {
 
 impl SignedApplicationSend {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedApplicationSend";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedApplicationSendBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11188,6 +14230,25 @@ impl SignedApplicationSend {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedApplicationSend {
@@ -11195,7 +14256,7 @@ impl petrel_core::ToValue for SignedApplicationSend {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11207,7 +14268,7 @@ impl SignedApplicationSend {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11259,6 +14320,7 @@ pub struct SignedTyping {
 
 impl SignedTyping {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedTyping";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedTypingBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11267,6 +14329,25 @@ impl SignedTyping {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedTyping {
@@ -11274,7 +14355,7 @@ impl petrel_core::ToValue for SignedTyping {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11286,7 +14367,7 @@ impl SignedTyping {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11338,6 +14419,7 @@ pub struct SignedMetadataTransition {
 
 impl SignedMetadataTransition {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedMetadataTransition";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedMetadataTransitionBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11346,6 +14428,25 @@ impl SignedMetadataTransition {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedMetadataTransition {
@@ -11353,7 +14454,7 @@ impl petrel_core::ToValue for SignedMetadataTransition {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11365,7 +14466,7 @@ impl SignedMetadataTransition {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11417,6 +14518,7 @@ pub struct SignedResetRequest {
 
 impl SignedResetRequest {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedResetRequest";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedResetRequestBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11425,6 +14527,25 @@ impl SignedResetRequest {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedResetRequest {
@@ -11432,7 +14553,7 @@ impl petrel_core::ToValue for SignedResetRequest {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11444,7 +14565,7 @@ impl SignedResetRequest {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11496,6 +14617,7 @@ pub struct SignedResetActivation {
 
 impl SignedResetActivation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedResetActivation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedResetActivationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11504,6 +14626,25 @@ impl SignedResetActivation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedResetActivation {
@@ -11511,7 +14652,7 @@ impl petrel_core::ToValue for SignedResetActivation {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11523,7 +14664,7 @@ impl SignedResetActivation {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11575,6 +14716,7 @@ pub struct SignedLeafRecoveryRequest {
 
 impl SignedLeafRecoveryRequest {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedLeafRecoveryRequest";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedLeafRecoveryRequestBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11583,6 +14725,25 @@ impl SignedLeafRecoveryRequest {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedLeafRecoveryRequest {
@@ -11590,7 +14751,7 @@ impl petrel_core::ToValue for SignedLeafRecoveryRequest {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11602,7 +14763,7 @@ impl SignedLeafRecoveryRequest {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11654,6 +14815,7 @@ pub struct SignedLeafRecoveryCancellation {
 
 impl SignedLeafRecoveryCancellation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedLeafRecoveryCancellation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedLeafRecoveryCancellationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11662,6 +14824,25 @@ impl SignedLeafRecoveryCancellation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedLeafRecoveryCancellation {
@@ -11669,7 +14850,7 @@ impl petrel_core::ToValue for SignedLeafRecoveryCancellation {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11681,7 +14862,7 @@ impl SignedLeafRecoveryCancellation {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11733,6 +14914,7 @@ pub struct SignedLeafRecoveryFulfillment {
 
 impl SignedLeafRecoveryFulfillment {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedLeafRecoveryFulfillment";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedLeafRecoveryFulfillmentBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11741,6 +14923,25 @@ impl SignedLeafRecoveryFulfillment {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedLeafRecoveryFulfillment {
@@ -11748,7 +14949,7 @@ impl petrel_core::ToValue for SignedLeafRecoveryFulfillment {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11760,7 +14961,7 @@ impl SignedLeafRecoveryFulfillment {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11812,6 +15013,7 @@ pub struct SignedConversationClose {
 
 impl SignedConversationClose {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedConversationClose";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedConversationCloseBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11820,6 +15022,25 @@ impl SignedConversationClose {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedConversationClose {
@@ -11827,7 +15048,7 @@ impl petrel_core::ToValue for SignedConversationClose {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11839,7 +15060,7 @@ impl SignedConversationClose {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11891,6 +15112,7 @@ pub struct SignedLeaveRequest {
 
 impl SignedLeaveRequest {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedLeaveRequest";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedLeaveRequestBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11899,6 +15121,25 @@ impl SignedLeaveRequest {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedLeaveRequest {
@@ -11906,7 +15147,7 @@ impl petrel_core::ToValue for SignedLeaveRequest {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11918,7 +15159,7 @@ impl SignedLeaveRequest {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -11970,6 +15211,7 @@ pub struct SignedZeroLeafLeave {
 
 impl SignedZeroLeafLeave {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedZeroLeafLeave";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedZeroLeafLeaveBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -11978,6 +15220,25 @@ impl SignedZeroLeafLeave {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedZeroLeafLeave {
@@ -11985,7 +15246,7 @@ impl petrel_core::ToValue for SignedZeroLeafLeave {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -11997,7 +15258,7 @@ impl SignedZeroLeafLeave {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12049,6 +15310,7 @@ pub struct SignedLeaveCancellation {
 
 impl SignedLeaveCancellation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedLeaveCancellation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedLeaveCancellationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -12057,6 +15319,25 @@ impl SignedLeaveCancellation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedLeaveCancellation {
@@ -12064,7 +15345,7 @@ impl petrel_core::ToValue for SignedLeaveCancellation {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12076,7 +15357,7 @@ impl SignedLeaveCancellation {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12128,6 +15409,7 @@ pub struct SignedLeaveCommitFulfillment {
 
 impl SignedLeaveCommitFulfillment {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedLeaveCommitFulfillment";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedLeaveCommitFulfillmentBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -12136,6 +15418,25 @@ impl SignedLeaveCommitFulfillment {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedLeaveCommitFulfillment {
@@ -12143,7 +15444,7 @@ impl petrel_core::ToValue for SignedLeaveCommitFulfillment {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12155,7 +15456,7 @@ impl SignedLeaveCommitFulfillment {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12207,6 +15508,7 @@ pub struct SignedWelcomeAcknowledgement {
 
 impl SignedWelcomeAcknowledgement {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedWelcomeAcknowledgement";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedWelcomeAcknowledgementBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -12215,6 +15517,25 @@ impl SignedWelcomeAcknowledgement {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedWelcomeAcknowledgement {
@@ -12222,7 +15543,7 @@ impl petrel_core::ToValue for SignedWelcomeAcknowledgement {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12234,7 +15555,7 @@ impl SignedWelcomeAcknowledgement {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12286,6 +15607,7 @@ pub struct SignedWelcomeRejection {
 
 impl SignedWelcomeRejection {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedWelcomeRejection";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedWelcomeRejectionBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -12294,6 +15616,25 @@ impl SignedWelcomeRejection {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedWelcomeRejection {
@@ -12301,7 +15642,7 @@ impl petrel_core::ToValue for SignedWelcomeRejection {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12313,7 +15654,7 @@ impl SignedWelcomeRejection {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12374,6 +15715,7 @@ pub struct ConversationState {
 
 impl ConversationState {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationState";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationKind", "coordinates", "cipherSuite", "participants", "leaves", "metadataSnapshot", "snapshotSeq", "sequencerDid", "sequencerTerm", "directRequest"];
 
     pub fn new(conversation_kind: ConversationKind, coordinates: ConversationCoordinates, cipher_suite: CipherSuite, participants: Vec<ParticipantView>, leaves: Vec<DeviceLeafView>, metadata_snapshot: MetadataSnapshot, snapshot_seq: i64) -> Self {
         Self {
@@ -12390,6 +15732,54 @@ impl ConversationState {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_did` and removes any degraded raw `"sequencerDid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_did(&mut self) {
+        self.sequencer_did = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerDid");
+    }
+
+    /// Clears `sequencer_term` and removes any degraded raw `"sequencerTerm"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_term(&mut self) {
+        self.sequencer_term = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerTerm");
+    }
+
+    /// Clears `direct_request` and removes any degraded raw `"directRequest"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_direct_request(&mut self) {
+        self.direct_request = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "directRequest");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationKind", &self.conversation_kind)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("cipherSuite", &self.cipher_suite)?;
+        writer.field("participants", &self.participants)?;
+        writer.field("leaves", &self.leaves)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.field("snapshotSeq", &self.snapshot_seq)?;
+        writer.optional("sequencerDid", &self.sequencer_did)?;
+        writer.optional("sequencerTerm", &self.sequencer_term)?;
+        writer.optional("directRequest", &self.direct_request)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationState {
@@ -12405,7 +15795,7 @@ impl petrel_core::ToValue for ConversationState {
         writer.optional("sequencerDid", &self.sequencer_did)?;
         writer.optional("sequencerTerm", &self.sequencer_term)?;
         writer.optional("directRequest", &self.direct_request)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12425,7 +15815,7 @@ impl ConversationState {
             sequencer_did: reader.optional("sequencerDid")?,
             sequencer_term: reader.optional("sequencerTerm")?,
             direct_request: reader.optional("directRequest")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12477,6 +15867,7 @@ pub struct ConversationInventoryState {
 
 impl ConversationInventoryState {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationInventoryState";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["state", "directRequest"];
 
     pub fn new(state: ConversationState) -> Self {
         Self {
@@ -12485,6 +15876,32 @@ impl ConversationInventoryState {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `direct_request` and removes any degraded raw `"directRequest"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_direct_request(&mut self) {
+        self.direct_request = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "directRequest");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("state", &self.state)?;
+        writer.optional("directRequest", &self.direct_request)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationInventoryState {
@@ -12492,7 +15909,7 @@ impl petrel_core::ToValue for ConversationInventoryState {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("state", &self.state)?;
         writer.optional("directRequest", &self.direct_request)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12504,7 +15921,7 @@ impl ConversationInventoryState {
         Ok(Self {
             state: reader.required("state")?,
             direct_request: reader.optional("directRequest")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12561,6 +15978,7 @@ pub struct ConversationRemovalTombstone {
 
 impl ConversationRemovalTombstone {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationRemovalTombstone";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "membershipIntervalId", "userDid", "deviceId", "terminalSeq", "removedAt"];
 
     pub fn new(conversation_id: OperationId, membership_interval_id: OperationId, user_did: BareDid, device_id: DeviceId, terminal_seq: i64, removed_at: CanonicalDatetime) -> Self {
         Self {
@@ -12573,6 +15991,29 @@ impl ConversationRemovalTombstone {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("membershipIntervalId", &self.membership_interval_id)?;
+        writer.field("userDid", &self.user_did)?;
+        writer.field("deviceId", &self.device_id)?;
+        writer.field("terminalSeq", &self.terminal_seq)?;
+        writer.field("removedAt", &self.removed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationRemovalTombstone {
@@ -12584,7 +16025,7 @@ impl petrel_core::ToValue for ConversationRemovalTombstone {
         writer.field("deviceId", &self.device_id)?;
         writer.field("terminalSeq", &self.terminal_seq)?;
         writer.field("removedAt", &self.removed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12600,7 +16041,7 @@ impl ConversationRemovalTombstone {
             device_id: reader.required("deviceId")?,
             terminal_seq: reader.required("terminalSeq")?,
             removed_at: reader.required("removedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12658,6 +16099,7 @@ pub struct ConversationCloseTombstone {
 
 impl ConversationCloseTombstone {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationCloseTombstone";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "conversationKind", "retired", "closedByDid", "closedByDeviceId", "terminalSeq", "closedAt"];
 
     pub fn new(conversation_id: OperationId, conversation_kind: ConversationKind, retired: ConversationCoordinates, closed_by_did: BareDid, closed_by_device_id: DeviceId, terminal_seq: i64, closed_at: CanonicalDatetime) -> Self {
         Self {
@@ -12671,6 +16113,30 @@ impl ConversationCloseTombstone {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("conversationKind", &self.conversation_kind)?;
+        writer.field("retired", &self.retired)?;
+        writer.field("closedByDid", &self.closed_by_did)?;
+        writer.field("closedByDeviceId", &self.closed_by_device_id)?;
+        writer.field("terminalSeq", &self.terminal_seq)?;
+        writer.field("closedAt", &self.closed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationCloseTombstone {
@@ -12683,7 +16149,7 @@ impl petrel_core::ToValue for ConversationCloseTombstone {
         writer.field("closedByDeviceId", &self.closed_by_device_id)?;
         writer.field("terminalSeq", &self.terminal_seq)?;
         writer.field("closedAt", &self.closed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12700,7 +16166,7 @@ impl ConversationCloseTombstone {
             closed_by_device_id: reader.required("closedByDeviceId")?,
             terminal_seq: reader.required("terminalSeq")?,
             closed_at: reader.required("closedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12752,6 +16218,7 @@ pub struct ConversationCloseResult {
 
 impl ConversationCloseResult {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationCloseResult";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["tombstone", "entry"];
 
     pub fn new(tombstone: ConversationCloseTombstone, entry: ConversationCloseEntry) -> Self {
         Self {
@@ -12760,6 +16227,25 @@ impl ConversationCloseResult {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("tombstone", &self.tombstone)?;
+        writer.field("entry", &self.entry)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationCloseResult {
@@ -12767,7 +16253,7 @@ impl petrel_core::ToValue for ConversationCloseResult {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("tombstone", &self.tombstone)?;
         writer.field("entry", &self.entry)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12779,7 +16265,7 @@ impl ConversationCloseResult {
         Ok(Self {
             tombstone: reader.required("tombstone")?,
             entry: reader.required("entry")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12843,6 +16329,7 @@ pub struct SequencerReceipt {
 
 impl SequencerReceipt {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#sequencerReceipt";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "generation", "groupId", "epoch", "entryId", "seq", "senderDid", "senderDeviceId", "archiveCommitment", "issuedAtMs", "sequencerDid", "kid", "signature"];
 
     pub fn new(conversation_id: OperationId, generation: i64, group_id: petrel_core::Bytes, epoch: i64, entry_id: OperationId, seq: i64, sender_did: BareDid, sender_device_id: DeviceId, archive_commitment: petrel_core::Bytes, issued_at_ms: i64, sequencer_did: BareDid, kid: String, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -12862,6 +16349,36 @@ impl SequencerReceipt {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("groupId", &self.group_id)?;
+        writer.field("epoch", &self.epoch)?;
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("senderDid", &self.sender_did)?;
+        writer.field("senderDeviceId", &self.sender_device_id)?;
+        writer.field("archiveCommitment", &self.archive_commitment)?;
+        writer.field("issuedAtMs", &self.issued_at_ms)?;
+        writer.field("sequencerDid", &self.sequencer_did)?;
+        writer.field("kid", &self.kid)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SequencerReceipt {
@@ -12880,7 +16397,7 @@ impl petrel_core::ToValue for SequencerReceipt {
         writer.field("sequencerDid", &self.sequencer_did)?;
         writer.field("kid", &self.kid)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -12903,7 +16420,7 @@ impl SequencerReceipt {
             sequencer_did: reader.required("sequencerDid")?,
             kid: reader.required("kid")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -12962,6 +16479,7 @@ pub struct ApplicationEntry {
 
 impl ApplicationEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#applicationEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "payloadPruned", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -12975,6 +16493,51 @@ impl ApplicationEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `signed_request` and removes any degraded raw `"signedRequest"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_signed_request(&mut self) {
+        self.signed_request = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "signedRequest");
+    }
+
+    /// Clears `payload_pruned` and removes any degraded raw `"payloadPruned"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_payload_pruned(&mut self) {
+        self.payload_pruned = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "payloadPruned");
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.optional("signedRequest", &self.signed_request)?;
+        writer.optional("payloadPruned", &self.payload_pruned)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ApplicationEntry {
@@ -12987,7 +16550,7 @@ impl petrel_core::ToValue for ApplicationEntry {
         writer.optional("payloadPruned", &self.payload_pruned)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13004,7 +16567,7 @@ impl ApplicationEntry {
             payload_pruned: reader.optional("payloadPruned")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13060,6 +16623,7 @@ pub struct CommitEntry {
 
 impl CommitEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#commitEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedCommitTransition, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13072,6 +16636,36 @@ impl CommitEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CommitEntry {
@@ -13083,7 +16677,7 @@ impl petrel_core::ToValue for CommitEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13099,7 +16693,7 @@ impl CommitEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13155,6 +16749,7 @@ pub struct PolicyEntry {
 
 impl PolicyEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#policyEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedPolicyTransition, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13167,6 +16762,36 @@ impl PolicyEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PolicyEntry {
@@ -13178,7 +16803,7 @@ impl petrel_core::ToValue for PolicyEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13194,7 +16819,7 @@ impl PolicyEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13250,6 +16875,7 @@ pub struct MetadataEntry {
 
 impl MetadataEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedMetadataTransition, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13262,6 +16888,36 @@ impl MetadataEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MetadataEntry {
@@ -13273,7 +16929,7 @@ impl petrel_core::ToValue for MetadataEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13289,7 +16945,7 @@ impl MetadataEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13345,6 +17001,7 @@ pub struct CreationEntry {
 
 impl CreationEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#creationEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedCreation, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13357,6 +17014,36 @@ impl CreationEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CreationEntry {
@@ -13368,7 +17055,7 @@ impl petrel_core::ToValue for CreationEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13384,7 +17071,7 @@ impl CreationEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13442,6 +17129,7 @@ pub struct ParticipantAcceptanceEntry {
 
 impl ParticipantAcceptanceEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#participantAcceptanceEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "recovery", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedParticipantAcceptance, recovery: LeafRecoveryView, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13455,6 +17143,37 @@ impl ParticipantAcceptanceEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.field("recovery", &self.recovery)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ParticipantAcceptanceEntry {
@@ -13467,7 +17186,7 @@ impl petrel_core::ToValue for ParticipantAcceptanceEntry {
         writer.field("recovery", &self.recovery)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13484,7 +17203,7 @@ impl ParticipantAcceptanceEntry {
             recovery: reader.required("recovery")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13541,6 +17260,7 @@ pub struct ConversationCloseEntry {
 
 impl ConversationCloseEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationCloseEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "tombstone", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedConversationClose, tombstone: ConversationCloseTombstone, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13554,6 +17274,37 @@ impl ConversationCloseEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.field("tombstone", &self.tombstone)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationCloseEntry {
@@ -13566,7 +17317,7 @@ impl petrel_core::ToValue for ConversationCloseEntry {
         writer.field("tombstone", &self.tombstone)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13583,7 +17334,7 @@ impl ConversationCloseEntry {
             tombstone: reader.required("tombstone")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13639,6 +17390,7 @@ pub struct ResetRequestEntry {
 
 impl ResetRequestEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetRequestEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedResetRequest, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13651,6 +17403,36 @@ impl ResetRequestEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ResetRequestEntry {
@@ -13662,7 +17444,7 @@ impl petrel_core::ToValue for ResetRequestEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13678,7 +17460,7 @@ impl ResetRequestEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13734,6 +17516,7 @@ pub struct ResetActivationEntry {
 
 impl ResetActivationEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetActivationEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedResetActivation, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13746,6 +17529,36 @@ impl ResetActivationEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ResetActivationEntry {
@@ -13757,7 +17570,7 @@ impl petrel_core::ToValue for ResetActivationEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13773,7 +17586,7 @@ impl ResetActivationEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13829,6 +17642,7 @@ pub struct LeafRecoveryFulfillmentEntry {
 
 impl LeafRecoveryFulfillmentEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryFulfillmentEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedLeafRecoveryFulfillment, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13841,6 +17655,36 @@ impl LeafRecoveryFulfillmentEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeafRecoveryFulfillmentEntry {
@@ -13852,7 +17696,7 @@ impl petrel_core::ToValue for LeafRecoveryFulfillmentEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13868,7 +17712,7 @@ impl LeafRecoveryFulfillmentEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -13924,6 +17768,7 @@ pub struct LeaveRequestEntry {
 
 impl LeaveRequestEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveRequestEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedLeaveRequest, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -13936,6 +17781,36 @@ impl LeaveRequestEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeaveRequestEntry {
@@ -13947,7 +17822,7 @@ impl petrel_core::ToValue for LeaveRequestEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -13963,7 +17838,7 @@ impl LeaveRequestEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14019,6 +17894,7 @@ pub struct ZeroLeafLeaveEntry {
 
 impl ZeroLeafLeaveEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#zeroLeafLeaveEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedZeroLeafLeave, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -14031,6 +17907,36 @@ impl ZeroLeafLeaveEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ZeroLeafLeaveEntry {
@@ -14042,7 +17948,7 @@ impl petrel_core::ToValue for ZeroLeafLeaveEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14058,7 +17964,7 @@ impl ZeroLeafLeaveEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14114,6 +18020,7 @@ pub struct LeaveCancellationEntry {
 
 impl LeaveCancellationEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveCancellationEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedLeaveCancellation, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -14126,6 +18033,36 @@ impl LeaveCancellationEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeaveCancellationEntry {
@@ -14137,7 +18074,7 @@ impl petrel_core::ToValue for LeaveCancellationEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14153,7 +18090,7 @@ impl LeaveCancellationEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14209,6 +18146,7 @@ pub struct LeaveCommitFulfillmentEntry {
 
 impl LeaveCommitFulfillmentEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveCommitFulfillmentEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedLeaveCommitFulfillment, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -14221,6 +18159,36 @@ impl LeaveCommitFulfillmentEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeaveCommitFulfillmentEntry {
@@ -14232,7 +18200,7 @@ impl petrel_core::ToValue for LeaveCommitFulfillmentEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14248,7 +18216,7 @@ impl LeaveCommitFulfillmentEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14302,6 +18270,7 @@ pub struct AccountDeletionAuthority {
 
 impl AccountDeletionAuthority {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#accountDeletionAuthority";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["sequencerDid", "keyId", "signature"];
 
     pub fn new(sequencer_did: BareDid, key_id: String, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -14311,6 +18280,26 @@ impl AccountDeletionAuthority {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("sequencerDid", &self.sequencer_did)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AccountDeletionAuthority {
@@ -14319,7 +18308,7 @@ impl petrel_core::ToValue for AccountDeletionAuthority {
         writer.field("sequencerDid", &self.sequencer_did)?;
         writer.field("keyId", &self.key_id)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14332,7 +18321,7 @@ impl AccountDeletionAuthority {
             sequencer_did: reader.required("sequencerDid")?,
             key_id: reader.required("keyId")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14397,6 +18386,7 @@ pub struct AccountDeletedEntry {
 
 impl AccountDeletedEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#accountDeletedEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "deletedDid", "sequencerDid", "sequencerAuthority", "signature", "receivedAt", "actorWrite", "keyProof", "revocationProof"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, deleted_did: BareDid, sequencer_did: BareDid, sequencer_authority: AccountDeletionAuthority, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -14414,6 +18404,62 @@ impl AccountDeletedEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `signature` and removes any degraded raw `"signature"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_signature(&mut self) {
+        self.signature = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "signature");
+    }
+
+    /// Clears `actor_write` and removes any degraded raw `"actorWrite"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_actor_write(&mut self) {
+        self.actor_write = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "actorWrite");
+    }
+
+    /// Clears `key_proof` and removes any degraded raw `"keyProof"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_key_proof(&mut self) {
+        self.key_proof = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "keyProof");
+    }
+
+    /// Clears `revocation_proof` and removes any degraded raw `"revocationProof"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_revocation_proof(&mut self) {
+        self.revocation_proof = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "revocationProof");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("deletedDid", &self.deleted_did)?;
+        writer.field("sequencerDid", &self.sequencer_did)?;
+        writer.field("sequencerAuthority", &self.sequencer_authority)?;
+        writer.optional("signature", &self.signature)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.optional("actorWrite", &self.actor_write)?;
+        writer.optional("keyProof", &self.key_proof)?;
+        writer.optional("revocationProof", &self.revocation_proof)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AccountDeletedEntry {
@@ -14430,7 +18476,7 @@ impl petrel_core::ToValue for AccountDeletedEntry {
         writer.optional("actorWrite", &self.actor_write)?;
         writer.optional("keyProof", &self.key_proof)?;
         writer.optional("revocationProof", &self.revocation_proof)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14451,7 +18497,7 @@ impl AccountDeletedEntry {
             actor_write: reader.optional("actorWrite")?,
             key_proof: reader.optional("keyProof")?,
             revocation_proof: reader.optional("revocationProof")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14506,6 +18552,7 @@ pub struct AccountDeletionActorWrite {
 
 impl AccountDeletionActorWrite {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#accountDeletionActorWrite";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["writeBody", "signature", "payloadBytes"];
 
     pub fn new(write_body: petrel_core::Bytes, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -14515,6 +18562,33 @@ impl AccountDeletionActorWrite {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `payload_bytes` and removes any degraded raw `"payloadBytes"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_payload_bytes(&mut self) {
+        self.payload_bytes = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "payloadBytes");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("writeBody", &self.write_body)?;
+        writer.field("signature", &self.signature)?;
+        writer.optional("payloadBytes", &self.payload_bytes)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AccountDeletionActorWrite {
@@ -14523,7 +18597,7 @@ impl petrel_core::ToValue for AccountDeletionActorWrite {
         writer.field("writeBody", &self.write_body)?;
         writer.field("signature", &self.signature)?;
         writer.optional("payloadBytes", &self.payload_bytes)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14536,7 +18610,7 @@ impl AccountDeletionActorWrite {
             write_body: reader.required("writeBody")?,
             signature: reader.required("signature")?,
             payload_bytes: reader.optional("payloadBytes")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14587,6 +18661,7 @@ pub struct ConversationChangedEvent {
 
 impl ConversationChangedEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationChangedEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId"];
 
     pub fn new(conversation_id: OperationId) -> Self {
         Self {
@@ -14594,13 +18669,31 @@ impl ConversationChangedEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationChangedEvent {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("conversationId", &self.conversation_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14611,7 +18704,7 @@ impl ConversationChangedEvent {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             conversation_id: reader.required("conversationId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14664,6 +18757,7 @@ pub struct ConversationClosedEvent {
 
 impl ConversationClosedEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationClosedEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "conversationKind", "terminalSeq"];
 
     pub fn new(conversation_id: OperationId, conversation_kind: ConversationKind, terminal_seq: i64) -> Self {
         Self {
@@ -14673,6 +18767,26 @@ impl ConversationClosedEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("conversationKind", &self.conversation_kind)?;
+        writer.field("terminalSeq", &self.terminal_seq)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ConversationClosedEvent {
@@ -14681,7 +18795,7 @@ impl petrel_core::ToValue for ConversationClosedEvent {
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("conversationKind", &self.conversation_kind)?;
         writer.field("terminalSeq", &self.terminal_seq)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14694,7 +18808,7 @@ impl ConversationClosedEvent {
             conversation_id: reader.required("conversationId")?,
             conversation_kind: reader.required("conversationKind")?,
             terminal_seq: reader.required("terminalSeq")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14746,6 +18860,7 @@ pub struct MessageAvailableEvent {
 
 impl MessageAvailableEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#messageAvailableEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "seq"];
 
     pub fn new(conversation_id: OperationId, seq: i64) -> Self {
         Self {
@@ -14754,6 +18869,25 @@ impl MessageAvailableEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MessageAvailableEvent {
@@ -14761,7 +18895,7 @@ impl petrel_core::ToValue for MessageAvailableEvent {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("seq", &self.seq)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14773,7 +18907,7 @@ impl MessageAvailableEvent {
         Ok(Self {
             conversation_id: reader.required("conversationId")?,
             seq: reader.required("seq")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14825,6 +18959,7 @@ pub struct WelcomeAvailableEvent {
 
 impl WelcomeAvailableEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#welcomeAvailableEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["welcomeId", "conversationId"];
 
     pub fn new(welcome_id: OperationId, conversation_id: OperationId) -> Self {
         Self {
@@ -14833,6 +18968,25 @@ impl WelcomeAvailableEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for WelcomeAvailableEvent {
@@ -14840,7 +18994,7 @@ impl petrel_core::ToValue for WelcomeAvailableEvent {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("welcomeId", &self.welcome_id)?;
         writer.field("conversationId", &self.conversation_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14852,7 +19006,7 @@ impl WelcomeAvailableEvent {
         Ok(Self {
             welcome_id: reader.required("welcomeId")?,
             conversation_id: reader.required("conversationId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14904,6 +19058,7 @@ pub struct WelcomeDispositionEvent {
 
 impl WelcomeDispositionEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#welcomeDispositionEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["welcomeId", "status"];
 
     pub fn new(welcome_id: OperationId, status: WelcomeStatus) -> Self {
         Self {
@@ -14912,6 +19067,25 @@ impl WelcomeDispositionEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("status", &self.status)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for WelcomeDispositionEvent {
@@ -14919,7 +19093,7 @@ impl petrel_core::ToValue for WelcomeDispositionEvent {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("welcomeId", &self.welcome_id)?;
         writer.field("status", &self.status)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -14931,7 +19105,7 @@ impl WelcomeDispositionEvent {
         Ok(Self {
             welcome_id: reader.required("welcomeId")?,
             status: reader.required("status")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -14983,6 +19157,7 @@ pub struct ResetRequestedEvent {
 
 impl ResetRequestedEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetRequestedEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["resetRequestId", "conversationId"];
 
     pub fn new(reset_request_id: OperationId, conversation_id: OperationId) -> Self {
         Self {
@@ -14991,6 +19166,25 @@ impl ResetRequestedEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("resetRequestId", &self.reset_request_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ResetRequestedEvent {
@@ -14998,7 +19192,7 @@ impl petrel_core::ToValue for ResetRequestedEvent {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("resetRequestId", &self.reset_request_id)?;
         writer.field("conversationId", &self.conversation_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15010,7 +19204,7 @@ impl ResetRequestedEvent {
         Ok(Self {
             reset_request_id: reader.required("resetRequestId")?,
             conversation_id: reader.required("conversationId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15063,6 +19257,7 @@ pub struct LeafRecoveryEvent {
 
 impl LeafRecoveryEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryRequestId", "conversationId", "status"];
 
     pub fn new(recovery_request_id: OperationId, conversation_id: OperationId, status: LeafRecoveryStatus) -> Self {
         Self {
@@ -15072,6 +19267,26 @@ impl LeafRecoveryEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("status", &self.status)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeafRecoveryEvent {
@@ -15080,7 +19295,7 @@ impl petrel_core::ToValue for LeafRecoveryEvent {
         writer.field("recoveryRequestId", &self.recovery_request_id)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("status", &self.status)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15093,7 +19308,7 @@ impl LeafRecoveryEvent {
             recovery_request_id: reader.required("recoveryRequestId")?,
             conversation_id: reader.required("conversationId")?,
             status: reader.required("status")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15146,6 +19361,7 @@ pub struct LeaveRequestEvent {
 
 impl LeaveRequestEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveRequestEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["leaveRequestId", "conversationId", "status"];
 
     pub fn new(leave_request_id: OperationId, conversation_id: OperationId, status: LeaveRequestStatus) -> Self {
         Self {
@@ -15155,6 +19371,26 @@ impl LeaveRequestEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("leaveRequestId", &self.leave_request_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("status", &self.status)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LeaveRequestEvent {
@@ -15163,7 +19399,7 @@ impl petrel_core::ToValue for LeaveRequestEvent {
         writer.field("leaveRequestId", &self.leave_request_id)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("status", &self.status)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15176,7 +19412,7 @@ impl LeaveRequestEvent {
             leave_request_id: reader.required("leaveRequestId")?,
             conversation_id: reader.required("conversationId")?,
             status: reader.required("status")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15232,6 +19468,7 @@ pub struct AccessEndedEvent {
 
 impl AccessEndedEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#accessEndedEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "membershipIntervalId", "userDid", "deviceId", "terminalSeq"];
 
     pub fn new(conversation_id: OperationId, membership_interval_id: OperationId, user_did: BareDid, device_id: DeviceId, terminal_seq: i64) -> Self {
         Self {
@@ -15243,6 +19480,28 @@ impl AccessEndedEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("membershipIntervalId", &self.membership_interval_id)?;
+        writer.field("userDid", &self.user_did)?;
+        writer.field("deviceId", &self.device_id)?;
+        writer.field("terminalSeq", &self.terminal_seq)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for AccessEndedEvent {
@@ -15253,7 +19512,7 @@ impl petrel_core::ToValue for AccessEndedEvent {
         writer.field("userDid", &self.user_did)?;
         writer.field("deviceId", &self.device_id)?;
         writer.field("terminalSeq", &self.terminal_seq)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15268,7 +19527,7 @@ impl AccessEndedEvent {
             user_did: reader.required("userDid")?,
             device_id: reader.required("deviceId")?,
             terminal_seq: reader.required("terminalSeq")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15319,6 +19578,7 @@ pub struct WatermarkEvent {
 
 impl WatermarkEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#watermarkEvent";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["issuedAt"];
 
     pub fn new(issued_at: CanonicalDatetime) -> Self {
         Self {
@@ -15326,13 +19586,31 @@ impl WatermarkEvent {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("issuedAt", &self.issued_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for WatermarkEvent {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("issuedAt", &self.issued_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15343,7 +19621,7 @@ impl WatermarkEvent {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             issued_at: reader.required("issuedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15397,6 +19675,7 @@ pub struct EventEnvelope {
 
 impl EventEnvelope {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#eventEnvelope";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["previousCursor", "cursor", "payload", "createdAt"];
 
     pub fn new(previous_cursor: String, cursor: String, payload: ProtocolEventPayload, created_at: CanonicalDatetime) -> Self {
         Self {
@@ -15407,6 +19686,27 @@ impl EventEnvelope {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("previousCursor", &self.previous_cursor)?;
+        writer.field("cursor", &self.cursor)?;
+        writer.field("payload", &self.payload)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EventEnvelope {
@@ -15416,7 +19716,7 @@ impl petrel_core::ToValue for EventEnvelope {
         writer.field("cursor", &self.cursor)?;
         writer.field("payload", &self.payload)?;
         writer.field("createdAt", &self.created_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15430,7 +19730,7 @@ impl EventEnvelope {
             cursor: reader.required("cursor")?,
             payload: reader.required("payload")?,
             created_at: reader.required("createdAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15488,11 +19788,29 @@ pub struct FreshDirectOrigin {
 
 impl FreshDirectOrigin {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#freshDirectOrigin";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &[];
 
     pub fn new() -> Self {
         Self {
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
     }
 }
 
@@ -15505,7 +19823,7 @@ impl Default for FreshDirectOrigin {
 impl petrel_core::ToValue for FreshDirectOrigin {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15515,7 +19833,7 @@ impl FreshDirectOrigin {
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15567,6 +19885,7 @@ pub struct LegacyPendingDirectOrigin {
 
 impl LegacyPendingDirectOrigin {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#legacyPendingDirectOrigin";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["exactPrior", "originalInvitationProvenance"];
 
     pub fn new(exact_prior: ConversationCoordinates, original_invitation_provenance: InvitationProvenance) -> Self {
         Self {
@@ -15575,6 +19894,25 @@ impl LegacyPendingDirectOrigin {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("exactPrior", &self.exact_prior)?;
+        writer.field("originalInvitationProvenance", &self.original_invitation_provenance)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for LegacyPendingDirectOrigin {
@@ -15582,7 +19920,7 @@ impl petrel_core::ToValue for LegacyPendingDirectOrigin {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("exactPrior", &self.exact_prior)?;
         writer.field("originalInvitationProvenance", &self.original_invitation_provenance)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15594,7 +19932,7 @@ impl LegacyPendingDirectOrigin {
         Ok(Self {
             exact_prior: reader.required("exactPrior")?,
             original_invitation_provenance: reader.required("originalInvitationProvenance")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15650,6 +19988,7 @@ pub struct GroupInvitationReference {
 
 impl GroupInvitationReference {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#groupInvitationReference";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["authorityDid", "conversationId", "invitationTransitionId", "invitedByDid", "invitedByDeviceId", "recipientDid"];
 
     pub fn new(authority_did: BareDid, conversation_id: OperationId, invitation_transition_id: OperationId, invited_by_did: BareDid, invited_by_device_id: DeviceId, recipient_did: BareDid) -> Self {
         Self {
@@ -15662,6 +20001,29 @@ impl GroupInvitationReference {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("authorityDid", &self.authority_did)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("invitationTransitionId", &self.invitation_transition_id)?;
+        writer.field("invitedByDid", &self.invited_by_did)?;
+        writer.field("invitedByDeviceId", &self.invited_by_device_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for GroupInvitationReference {
@@ -15673,7 +20035,7 @@ impl petrel_core::ToValue for GroupInvitationReference {
         writer.field("invitedByDid", &self.invited_by_did)?;
         writer.field("invitedByDeviceId", &self.invited_by_device_id)?;
         writer.field("recipientDid", &self.recipient_did)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15689,7 +20051,7 @@ impl GroupInvitationReference {
             invited_by_did: reader.required("invitedByDid")?,
             invited_by_device_id: reader.required("invitedByDeviceId")?,
             recipient_did: reader.required("recipientDid")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15754,6 +20116,7 @@ pub struct DirectRequestGrantBody {
 
 impl DirectRequestGrantBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestGrantBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "protocolVersion", "actorDid", "actorDeviceId", "keyId", "authGeneration", "grantId", "grantRevision", "purpose", "profile", "keyPackageRef", "keyPackageSha256", "expiresAt", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, protocol_version: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, grant_id: OperationId, grant_revision: i64, purpose: String, profile: DirectRequestProfile, key_package_ref: petrel_core::Bytes, key_package_sha256: petrel_core::Bytes, expires_at: CanonicalDatetime, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -15775,6 +20138,38 @@ impl DirectRequestGrantBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("grantId", &self.grant_id)?;
+        writer.field("grantRevision", &self.grant_revision)?;
+        writer.field("purpose", &self.purpose)?;
+        writer.field("profile", &self.profile)?;
+        writer.field("keyPackageRef", &self.key_package_ref)?;
+        writer.field("keyPackageSha256", &self.key_package_sha256)?;
+        writer.field("expiresAt", &self.expires_at)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestGrantBody {
@@ -15795,7 +20190,7 @@ impl petrel_core::ToValue for DirectRequestGrantBody {
         writer.field("expiresAt", &self.expires_at)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15820,7 +20215,7 @@ impl DirectRequestGrantBody {
             expires_at: reader.required("expiresAt")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15872,6 +20267,7 @@ pub struct SignedDirectRequestGrant {
 
 impl SignedDirectRequestGrant {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDirectRequestGrant";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDirectRequestGrantBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -15880,6 +20276,25 @@ impl SignedDirectRequestGrant {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDirectRequestGrant {
@@ -15887,7 +20302,7 @@ impl petrel_core::ToValue for SignedDirectRequestGrant {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15899,7 +20314,7 @@ impl SignedDirectRequestGrant {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -15951,6 +20366,7 @@ pub struct DirectRequestKey {
 
 impl DirectRequestKey {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestKey";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["keyPackage", "grant"];
 
     pub fn new(key_package: KeyPackageArtifact, grant: SignedDirectRequestGrant) -> Self {
         Self {
@@ -15959,6 +20375,25 @@ impl DirectRequestKey {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("keyPackage", &self.key_package)?;
+        writer.field("grant", &self.grant)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestKey {
@@ -15966,7 +20401,7 @@ impl petrel_core::ToValue for DirectRequestKey {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("keyPackage", &self.key_package)?;
         writer.field("grant", &self.grant)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -15978,7 +20413,7 @@ impl DirectRequestKey {
         Ok(Self {
             key_package: reader.required("keyPackage")?,
             grant: reader.required("grant")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16039,6 +20474,7 @@ pub struct DirectRequestKeysPublicationBody {
 
 impl DirectRequestKeysPublicationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestKeysPublicationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "protocolVersion", "actorDid", "actorDeviceId", "keyId", "authGeneration", "revision", "enabled", "keys", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, protocol_version: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, revision: i64, enabled: bool, keys: Vec<DirectRequestKey>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -16056,6 +20492,34 @@ impl DirectRequestKeysPublicationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("revision", &self.revision)?;
+        writer.field("enabled", &self.enabled)?;
+        writer.field("keys", &self.keys)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestKeysPublicationBody {
@@ -16072,7 +20536,7 @@ impl petrel_core::ToValue for DirectRequestKeysPublicationBody {
         writer.field("keys", &self.keys)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16093,7 +20557,7 @@ impl DirectRequestKeysPublicationBody {
             keys: reader.required("keys")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16145,6 +20609,7 @@ pub struct SignedDirectRequestKeysPublication {
 
 impl SignedDirectRequestKeysPublication {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDirectRequestKeysPublication";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDirectRequestKeysPublicationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -16153,6 +20618,25 @@ impl SignedDirectRequestKeysPublication {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDirectRequestKeysPublication {
@@ -16160,7 +20644,7 @@ impl petrel_core::ToValue for SignedDirectRequestKeysPublication {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16172,7 +20656,7 @@ impl SignedDirectRequestKeysPublication {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16236,6 +20720,7 @@ pub struct DirectRequestPreparationBody {
 
 impl DirectRequestPreparationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestPreparationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "protocolVersion", "actorDid", "actorDeviceId", "keyId", "authGeneration", "requestId", "firstMessageId", "conversationId", "recipientDid", "origin", "profile", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, protocol_version: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, request_id: OperationId, first_message_id: OperationId, conversation_id: OperationId, recipient_did: BareDid, origin: DirectRequestOrigin, profile: DirectRequestProfile, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -16256,6 +20741,37 @@ impl DirectRequestPreparationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestId", &self.request_id)?;
+        writer.field("firstMessageId", &self.first_message_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("origin", &self.origin)?;
+        writer.field("profile", &self.profile)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestPreparationBody {
@@ -16275,7 +20791,7 @@ impl petrel_core::ToValue for DirectRequestPreparationBody {
         writer.field("profile", &self.profile)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16299,7 +20815,7 @@ impl DirectRequestPreparationBody {
             profile: reader.required("profile")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16351,6 +20867,7 @@ pub struct SignedDirectRequestPreparation {
 
 impl SignedDirectRequestPreparation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDirectRequestPreparation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDirectRequestPreparationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -16359,6 +20876,25 @@ impl SignedDirectRequestPreparation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDirectRequestPreparation {
@@ -16366,7 +20902,7 @@ impl petrel_core::ToValue for SignedDirectRequestPreparation {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16378,7 +20914,7 @@ impl SignedDirectRequestPreparation {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16434,6 +20970,7 @@ pub struct DirectRequestSelectedDevice {
 
 impl DirectRequestSelectedDevice {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestSelectedDevice";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["actorDid", "actorDeviceId", "keyId", "authGeneration", "keyPackage", "grant"];
 
     pub fn new(actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, key_package: KeyPackageArtifact, grant: SignedDirectRequestGrant) -> Self {
         Self {
@@ -16446,6 +20983,29 @@ impl DirectRequestSelectedDevice {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("keyPackage", &self.key_package)?;
+        writer.field("grant", &self.grant)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestSelectedDevice {
@@ -16457,7 +21017,7 @@ impl petrel_core::ToValue for DirectRequestSelectedDevice {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("keyPackage", &self.key_package)?;
         writer.field("grant", &self.grant)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16473,7 +21033,7 @@ impl DirectRequestSelectedDevice {
             auth_generation: reader.required("authGeneration")?,
             key_package: reader.required("keyPackage")?,
             grant: reader.required("grant")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16527,6 +21087,7 @@ pub struct DirectRequestCreator {
 
 impl DirectRequestCreator {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestCreator";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["actorDid", "actorDeviceId", "keyId", "authGeneration"];
 
     pub fn new(actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64) -> Self {
         Self {
@@ -16537,6 +21098,27 @@ impl DirectRequestCreator {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestCreator {
@@ -16546,7 +21128,7 @@ impl petrel_core::ToValue for DirectRequestCreator {
         writer.field("actorDeviceId", &self.actor_device_id)?;
         writer.field("keyId", &self.key_id)?;
         writer.field("authGeneration", &self.auth_generation)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16560,7 +21142,7 @@ impl DirectRequestCreator {
             actor_device_id: reader.required("actorDeviceId")?,
             key_id: reader.required("keyId")?,
             auth_generation: reader.required("authGeneration")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16629,6 +21211,7 @@ pub struct DirectRequestPreparationView {
 
 impl DirectRequestPreparationView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestPreparationView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "requestId", "firstMessageId", "conversationId", "recipientDid", "origin", "profile", "preparationDigest", "preparationSignature", "creator", "selectedDevices", "preparedAt", "leaseExpiresAt", "minimumImportUntil", "preparationRequestDigest", "authorityDid", "receiptKeyId"];
 
     pub fn new(protocol_version: String, request_id: OperationId, first_message_id: OperationId, conversation_id: OperationId, recipient_did: BareDid, origin: DirectRequestOrigin, profile: DirectRequestProfile, preparation_digest: petrel_core::Bytes, preparation_signature: petrel_core::Bytes, creator: DirectRequestCreator, selected_devices: Vec<DirectRequestSelectedDevice>, prepared_at: CanonicalDatetime, lease_expires_at: CanonicalDatetime, minimum_import_until: CanonicalDatetime, preparation_request_digest: petrel_core::Bytes, authority_did: BareDid, receipt_key_id: DirectRequestReceiptKeyId) -> Self {
         Self {
@@ -16652,6 +21235,40 @@ impl DirectRequestPreparationView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("requestId", &self.request_id)?;
+        writer.field("firstMessageId", &self.first_message_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("origin", &self.origin)?;
+        writer.field("profile", &self.profile)?;
+        writer.field("preparationDigest", &self.preparation_digest)?;
+        writer.field("preparationSignature", &self.preparation_signature)?;
+        writer.field("creator", &self.creator)?;
+        writer.field("selectedDevices", &self.selected_devices)?;
+        writer.field("preparedAt", &self.prepared_at)?;
+        writer.field("leaseExpiresAt", &self.lease_expires_at)?;
+        writer.field("minimumImportUntil", &self.minimum_import_until)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.field("authorityDid", &self.authority_did)?;
+        writer.field("receiptKeyId", &self.receipt_key_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestPreparationView {
@@ -16674,7 +21291,7 @@ impl petrel_core::ToValue for DirectRequestPreparationView {
         writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
         writer.field("authorityDid", &self.authority_did)?;
         writer.field("receiptKeyId", &self.receipt_key_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16701,7 +21318,7 @@ impl DirectRequestPreparationView {
             preparation_request_digest: reader.required("preparationRequestDigest")?,
             authority_did: reader.required("authorityDid")?,
             receipt_key_id: reader.required("receiptKeyId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16761,6 +21378,7 @@ pub struct DirectRequestContext {
 
 impl DirectRequestContext {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestContext";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "requestId", "firstMessageId", "conversationId", "origin", "actorDid", "actorDeviceId", "actorKeyId", "recipientDid", "preparationDigest"];
 
     pub fn new(protocol_version: String, request_id: OperationId, first_message_id: OperationId, conversation_id: OperationId, origin: DirectRequestOrigin, actor_did: BareDid, actor_device_id: DeviceId, actor_key_id: KeyId, recipient_did: BareDid, preparation_digest: petrel_core::Bytes) -> Self {
         Self {
@@ -16777,6 +21395,33 @@ impl DirectRequestContext {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("requestId", &self.request_id)?;
+        writer.field("firstMessageId", &self.first_message_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("origin", &self.origin)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("actorKeyId", &self.actor_key_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("preparationDigest", &self.preparation_digest)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestContext {
@@ -16792,7 +21437,7 @@ impl petrel_core::ToValue for DirectRequestContext {
         writer.field("actorKeyId", &self.actor_key_id)?;
         writer.field("recipientDid", &self.recipient_did)?;
         writer.field("preparationDigest", &self.preparation_digest)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16812,7 +21457,7 @@ impl DirectRequestContext {
             actor_key_id: reader.required("actorKeyId")?,
             recipient_did: reader.required("recipientDid")?,
             preparation_digest: reader.required("preparationDigest")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16864,6 +21509,7 @@ pub struct DirectRequestCommitAad {
 
 impl DirectRequestCommitAad {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestCommitAad";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "contextHash"];
 
     pub fn new(protocol_version: String, context_hash: petrel_core::Bytes) -> Self {
         Self {
@@ -16872,6 +21518,25 @@ impl DirectRequestCommitAad {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("contextHash", &self.context_hash)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestCommitAad {
@@ -16879,7 +21544,7 @@ impl petrel_core::ToValue for DirectRequestCommitAad {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("protocolVersion", &self.protocol_version)?;
         writer.field("contextHash", &self.context_hash)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16891,7 +21556,7 @@ impl DirectRequestCommitAad {
         Ok(Self {
             protocol_version: reader.required("protocolVersion")?,
             context_hash: reader.required("contextHash")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -16947,6 +21612,7 @@ pub struct DirectRequestApplicationAad {
 
 impl DirectRequestApplicationAad {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestApplicationAad";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "contextHash", "coordinates", "messageId", "archiveCommitment"];
 
     pub fn new(protocol_version: String, context_hash: petrel_core::Bytes, coordinates: ConversationCoordinates, message_id: OperationId, archive_commitment: petrel_core::Bytes) -> Self {
         Self {
@@ -16958,6 +21624,28 @@ impl DirectRequestApplicationAad {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("contextHash", &self.context_hash)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("messageId", &self.message_id)?;
+        writer.field("archiveCommitment", &self.archive_commitment)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestApplicationAad {
@@ -16968,7 +21656,7 @@ impl petrel_core::ToValue for DirectRequestApplicationAad {
         writer.field("coordinates", &self.coordinates)?;
         writer.field("messageId", &self.message_id)?;
         writer.field("archiveCommitment", &self.archive_commitment)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -16983,7 +21671,7 @@ impl DirectRequestApplicationAad {
             coordinates: reader.required("coordinates")?,
             message_id: reader.required("messageId")?,
             archive_commitment: reader.required("archiveCommitment")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17036,6 +21724,7 @@ pub struct DirectRequestIntroduction {
 
 impl DirectRequestIntroduction {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestIntroduction";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["text", "invitation"];
 
     pub fn new(text: String) -> Self {
         Self {
@@ -17044,6 +21733,32 @@ impl DirectRequestIntroduction {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `invitation` and removes any degraded raw `"invitation"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_invitation(&mut self) {
+        self.invitation = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "invitation");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("text", &self.text)?;
+        writer.optional("invitation", &self.invitation)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestIntroduction {
@@ -17051,7 +21766,7 @@ impl petrel_core::ToValue for DirectRequestIntroduction {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("text", &self.text)?;
         writer.optional("invitation", &self.invitation)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17063,7 +21778,7 @@ impl DirectRequestIntroduction {
         Ok(Self {
             text: reader.required("text")?,
             invitation: reader.optional("invitation")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17121,6 +21836,7 @@ pub struct DirectRequestWelcomeProvenance {
 
 impl DirectRequestWelcomeProvenance {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestWelcomeProvenance";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["requestId", "preparationDigest", "contextHash", "grantId", "grantRevision", "keyPackageRef", "importUntil"];
 
     pub fn new(request_id: OperationId, preparation_digest: petrel_core::Bytes, context_hash: petrel_core::Bytes, grant_id: OperationId, grant_revision: i64, key_package_ref: petrel_core::Bytes, import_until: CanonicalDatetime) -> Self {
         Self {
@@ -17134,6 +21850,30 @@ impl DirectRequestWelcomeProvenance {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("requestId", &self.request_id)?;
+        writer.field("preparationDigest", &self.preparation_digest)?;
+        writer.field("contextHash", &self.context_hash)?;
+        writer.field("grantId", &self.grant_id)?;
+        writer.field("grantRevision", &self.grant_revision)?;
+        writer.field("keyPackageRef", &self.key_package_ref)?;
+        writer.field("importUntil", &self.import_until)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestWelcomeProvenance {
@@ -17146,7 +21886,7 @@ impl petrel_core::ToValue for DirectRequestWelcomeProvenance {
         writer.field("grantRevision", &self.grant_revision)?;
         writer.field("keyPackageRef", &self.key_package_ref)?;
         writer.field("importUntil", &self.import_until)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17163,7 +21903,7 @@ impl DirectRequestWelcomeProvenance {
             grant_revision: reader.required("grantRevision")?,
             key_package_ref: reader.required("keyPackageRef")?,
             import_until: reader.required("importUntil")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17216,6 +21956,7 @@ pub struct DirectRequestWelcomeDelivery {
 
 impl DirectRequestWelcomeDelivery {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestWelcomeDelivery";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recipientDid", "recipientDeviceId", "provenance"];
 
     pub fn new(recipient_did: BareDid, recipient_device_id: DeviceId, provenance: DirectRequestWelcomeProvenance) -> Self {
         Self {
@@ -17225,6 +21966,26 @@ impl DirectRequestWelcomeDelivery {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("provenance", &self.provenance)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestWelcomeDelivery {
@@ -17233,7 +21994,7 @@ impl petrel_core::ToValue for DirectRequestWelcomeDelivery {
         writer.field("recipientDid", &self.recipient_did)?;
         writer.field("recipientDeviceId", &self.recipient_device_id)?;
         writer.field("provenance", &self.provenance)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17246,7 +22007,7 @@ impl DirectRequestWelcomeDelivery {
             recipient_did: reader.required("recipientDid")?,
             recipient_device_id: reader.required("recipientDeviceId")?,
             provenance: reader.required("provenance")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17300,6 +22061,7 @@ pub struct DirectRequestWelcomeBundle {
 
 impl DirectRequestWelcomeBundle {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestWelcomeBundle";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["opaqueWelcome", "sha256", "deliveries"];
 
     pub fn new(opaque_welcome: petrel_core::Bytes, sha256: petrel_core::Bytes, deliveries: Vec<DirectRequestWelcomeDelivery>) -> Self {
         Self {
@@ -17309,6 +22071,26 @@ impl DirectRequestWelcomeBundle {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("opaqueWelcome", &self.opaque_welcome)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.field("deliveries", &self.deliveries)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestWelcomeBundle {
@@ -17317,7 +22099,7 @@ impl petrel_core::ToValue for DirectRequestWelcomeBundle {
         writer.field("opaqueWelcome", &self.opaque_welcome)?;
         writer.field("sha256", &self.sha256)?;
         writer.field("deliveries", &self.deliveries)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17330,7 +22112,7 @@ impl DirectRequestWelcomeBundle {
             opaque_welcome: reader.required("opaqueWelcome")?,
             sha256: reader.required("sha256")?,
             deliveries: reader.required("deliveries")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17387,6 +22169,7 @@ pub struct DirectRequestBootstrapArtifacts {
 
 impl DirectRequestBootstrapArtifacts {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestBootstrapArtifacts";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["genesisGroupInfo", "addCommit", "finalGroupInfo", "welcome", "metadataSnapshot", "initialCiphertext"];
 
     pub fn new(genesis_group_info: GroupInfoArtifact, add_commit: PublicCommit, final_group_info: GroupInfoArtifact, welcome: DirectRequestWelcomeBundle, metadata_snapshot: MetadataSnapshot, initial_ciphertext: petrel_core::Bytes) -> Self {
         Self {
@@ -17399,6 +22182,29 @@ impl DirectRequestBootstrapArtifacts {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("genesisGroupInfo", &self.genesis_group_info)?;
+        writer.field("addCommit", &self.add_commit)?;
+        writer.field("finalGroupInfo", &self.final_group_info)?;
+        writer.field("welcome", &self.welcome)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.field("initialCiphertext", &self.initial_ciphertext)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestBootstrapArtifacts {
@@ -17410,7 +22216,7 @@ impl petrel_core::ToValue for DirectRequestBootstrapArtifacts {
         writer.field("welcome", &self.welcome)?;
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("initialCiphertext", &self.initial_ciphertext)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17426,7 +22232,7 @@ impl DirectRequestBootstrapArtifacts {
             welcome: reader.required("welcome")?,
             metadata_snapshot: reader.required("metadataSnapshot")?,
             initial_ciphertext: reader.required("initialCiphertext")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17500,6 +22306,7 @@ pub struct DirectRequestPublicationBody {
 
 impl DirectRequestPublicationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestPublicationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "protocolVersion", "actorDid", "actorDeviceId", "keyId", "authGeneration", "requestId", "firstMessageId", "conversationId", "recipientDid", "origin", "profile", "preparationDigest", "contextHash", "next", "importUntil", "artifacts", "idempotencyKey", "signedAt", "preparationRequestDigest", "archiveCommitment", "originalSenderAttestation"];
 
     pub fn new(signature_domain: String, protocol_version: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, request_id: OperationId, first_message_id: OperationId, conversation_id: OperationId, recipient_did: BareDid, origin: DirectRequestOrigin, profile: DirectRequestProfile, preparation_digest: petrel_core::Bytes, context_hash: petrel_core::Bytes, next: ConversationCoordinates, import_until: CanonicalDatetime, artifacts: DirectRequestBootstrapArtifacts, idempotency_key: OperationId, signed_at: CanonicalDatetime, preparation_request_digest: petrel_core::Bytes, archive_commitment: petrel_core::Bytes, original_sender_attestation: DirectRequestPublicationBodyOriginalSenderAttestation) -> Self {
         Self {
@@ -17528,6 +22335,45 @@ impl DirectRequestPublicationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestId", &self.request_id)?;
+        writer.field("firstMessageId", &self.first_message_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("origin", &self.origin)?;
+        writer.field("profile", &self.profile)?;
+        writer.field("preparationDigest", &self.preparation_digest)?;
+        writer.field("contextHash", &self.context_hash)?;
+        writer.field("next", &self.next)?;
+        writer.field("importUntil", &self.import_until)?;
+        writer.field("artifacts", &self.artifacts)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.field("archiveCommitment", &self.archive_commitment)?;
+        writer.field("originalSenderAttestation", &self.original_sender_attestation)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestPublicationBody {
@@ -17555,7 +22401,7 @@ impl petrel_core::ToValue for DirectRequestPublicationBody {
         writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
         writer.field("archiveCommitment", &self.archive_commitment)?;
         writer.field("originalSenderAttestation", &self.original_sender_attestation)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17587,7 +22433,7 @@ impl DirectRequestPublicationBody {
             preparation_request_digest: reader.required("preparationRequestDigest")?,
             archive_commitment: reader.required("archiveCommitment")?,
             original_sender_attestation: reader.required("originalSenderAttestation")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17639,6 +22485,7 @@ pub struct SignedDirectRequestPublication {
 
 impl SignedDirectRequestPublication {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDirectRequestPublication";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDirectRequestPublicationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -17647,6 +22494,25 @@ impl SignedDirectRequestPublication {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDirectRequestPublication {
@@ -17654,7 +22520,7 @@ impl petrel_core::ToValue for SignedDirectRequestPublication {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17666,7 +22532,7 @@ impl SignedDirectRequestPublication {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17727,6 +22593,7 @@ pub struct DirectRequestCancellationBody {
 
 impl DirectRequestCancellationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestCancellationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "protocolVersion", "actorDid", "actorDeviceId", "keyId", "authGeneration", "requestId", "idempotencyKey", "signedAt", "recipientDid", "preparationRequestDigest"];
 
     pub fn new(signature_domain: String, protocol_version: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, request_id: OperationId, idempotency_key: OperationId, signed_at: CanonicalDatetime, recipient_did: BareDid, preparation_request_digest: petrel_core::Bytes) -> Self {
         Self {
@@ -17744,6 +22611,34 @@ impl DirectRequestCancellationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestId", &self.request_id)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestCancellationBody {
@@ -17760,7 +22655,7 @@ impl petrel_core::ToValue for DirectRequestCancellationBody {
         writer.field("signedAt", &self.signed_at)?;
         writer.field("recipientDid", &self.recipient_did)?;
         writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17781,7 +22676,7 @@ impl DirectRequestCancellationBody {
             signed_at: reader.required("signedAt")?,
             recipient_did: reader.required("recipientDid")?,
             preparation_request_digest: reader.required("preparationRequestDigest")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17833,6 +22728,7 @@ pub struct SignedDirectRequestCancellation {
 
 impl SignedDirectRequestCancellation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDirectRequestCancellation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDirectRequestCancellationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -17841,6 +22737,25 @@ impl SignedDirectRequestCancellation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDirectRequestCancellation {
@@ -17848,7 +22763,7 @@ impl petrel_core::ToValue for SignedDirectRequestCancellation {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17860,7 +22775,7 @@ impl SignedDirectRequestCancellation {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -17923,6 +22838,7 @@ pub struct DirectRequestAcceptanceBody {
 
 impl DirectRequestAcceptanceBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestAcceptanceBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "protocolVersion", "actorDid", "actorDeviceId", "keyId", "authGeneration", "requestId", "transitionId", "prior", "next", "invitationProvenance", "idempotencyKey", "signedAt"];
 
     pub fn new(signature_domain: String, protocol_version: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, request_id: OperationId, transition_id: OperationId, prior: ConversationCoordinates, next: ConversationCoordinates, invitation_provenance: InvitationProvenance, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -17942,6 +22858,36 @@ impl DirectRequestAcceptanceBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestId", &self.request_id)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("invitationProvenance", &self.invitation_provenance)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestAcceptanceBody {
@@ -17960,7 +22906,7 @@ impl petrel_core::ToValue for DirectRequestAcceptanceBody {
         writer.field("invitationProvenance", &self.invitation_provenance)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -17983,7 +22929,7 @@ impl DirectRequestAcceptanceBody {
             invitation_provenance: reader.required("invitationProvenance")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18035,6 +22981,7 @@ pub struct SignedDirectRequestAcceptance {
 
 impl SignedDirectRequestAcceptance {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDirectRequestAcceptance";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDirectRequestAcceptanceBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -18043,6 +22990,25 @@ impl SignedDirectRequestAcceptance {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDirectRequestAcceptance {
@@ -18050,7 +23016,7 @@ impl petrel_core::ToValue for SignedDirectRequestAcceptance {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18062,7 +23028,7 @@ impl SignedDirectRequestAcceptance {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18113,6 +23079,7 @@ pub struct DirectRequestUnknownOutcome {
 
 impl DirectRequestUnknownOutcome {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestUnknownOutcome";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["requestId"];
 
     pub fn new(request_id: OperationId) -> Self {
         Self {
@@ -18120,13 +23087,31 @@ impl DirectRequestUnknownOutcome {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("requestId", &self.request_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestUnknownOutcome {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("requestId", &self.request_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18137,7 +23122,7 @@ impl DirectRequestUnknownOutcome {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             request_id: reader.required("requestId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18188,6 +23173,7 @@ pub struct DirectRequestPreparedOutcome {
 
 impl DirectRequestPreparedOutcome {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestPreparedOutcome";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["preparation"];
 
     pub fn new(preparation: DirectRequestPreparationView) -> Self {
         Self {
@@ -18195,13 +23181,31 @@ impl DirectRequestPreparedOutcome {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("preparation", &self.preparation)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestPreparedOutcome {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("preparation", &self.preparation)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18212,7 +23216,7 @@ impl DirectRequestPreparedOutcome {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             preparation: reader.required("preparation")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18275,6 +23279,7 @@ pub struct DirectRequestPublishedReceipt {
 
 impl DirectRequestPublishedReceipt {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestPublishedReceipt";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["requestId", "requestDigest", "recordedAt", "conversationId", "firstMessageId", "coordinates", "preparationRequestDigest", "actorDid", "actorDeviceId", "actorKeyId", "authGeneration", "requestKind", "sequencerReceipt"];
 
     pub fn new(request_id: OperationId, request_digest: petrel_core::Bytes, recorded_at: CanonicalDatetime, conversation_id: OperationId, first_message_id: OperationId, coordinates: ConversationCoordinates, preparation_request_digest: petrel_core::Bytes, actor_did: BareDid, actor_device_id: DeviceId, actor_key_id: KeyId, auth_generation: i64, request_kind: String, sequencer_receipt: SequencerReceipt) -> Self {
         Self {
@@ -18294,6 +23299,36 @@ impl DirectRequestPublishedReceipt {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("requestId", &self.request_id)?;
+        writer.field("requestDigest", &self.request_digest)?;
+        writer.field("recordedAt", &self.recorded_at)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("firstMessageId", &self.first_message_id)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("actorKeyId", &self.actor_key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestKind", &self.request_kind)?;
+        writer.field("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestPublishedReceipt {
@@ -18312,7 +23347,7 @@ impl petrel_core::ToValue for DirectRequestPublishedReceipt {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("requestKind", &self.request_kind)?;
         writer.field("sequencerReceipt", &self.sequencer_receipt)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18335,7 +23370,7 @@ impl DirectRequestPublishedReceipt {
             auth_generation: reader.required("authGeneration")?,
             request_kind: reader.required("requestKind")?,
             sequencer_receipt: reader.required("sequencerReceipt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18394,6 +23429,7 @@ pub struct DirectRequestCancelledReceipt {
 
 impl DirectRequestCancelledReceipt {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestCancelledReceipt";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["requestId", "requestDigest", "recordedAt", "preparationRequestDigest", "actorDid", "actorDeviceId", "actorKeyId", "authGeneration", "requestKind"];
 
     pub fn new(request_id: OperationId, request_digest: petrel_core::Bytes, recorded_at: CanonicalDatetime, preparation_request_digest: petrel_core::Bytes, actor_did: BareDid, actor_device_id: DeviceId, actor_key_id: KeyId, auth_generation: i64, request_kind: String) -> Self {
         Self {
@@ -18409,6 +23445,32 @@ impl DirectRequestCancelledReceipt {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("requestId", &self.request_id)?;
+        writer.field("requestDigest", &self.request_digest)?;
+        writer.field("recordedAt", &self.recorded_at)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("actorKeyId", &self.actor_key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestKind", &self.request_kind)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestCancelledReceipt {
@@ -18423,7 +23485,7 @@ impl petrel_core::ToValue for DirectRequestCancelledReceipt {
         writer.field("actorKeyId", &self.actor_key_id)?;
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("requestKind", &self.request_kind)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18442,7 +23504,7 @@ impl DirectRequestCancelledReceipt {
             actor_key_id: reader.required("actorKeyId")?,
             auth_generation: reader.required("authGeneration")?,
             request_kind: reader.required("requestKind")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18501,6 +23563,7 @@ pub struct DirectRequestExpiredReceipt {
 
 impl DirectRequestExpiredReceipt {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestExpiredReceipt";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["requestId", "requestDigest", "recordedAt", "preparationRequestDigest", "actorDid", "actorDeviceId", "actorKeyId", "authGeneration", "requestKind"];
 
     pub fn new(request_id: OperationId, request_digest: petrel_core::Bytes, recorded_at: CanonicalDatetime, preparation_request_digest: petrel_core::Bytes, actor_did: BareDid, actor_device_id: DeviceId, actor_key_id: KeyId, auth_generation: i64, request_kind: String) -> Self {
         Self {
@@ -18516,6 +23579,32 @@ impl DirectRequestExpiredReceipt {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("requestId", &self.request_id)?;
+        writer.field("requestDigest", &self.request_digest)?;
+        writer.field("recordedAt", &self.recorded_at)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("actorKeyId", &self.actor_key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestKind", &self.request_kind)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestExpiredReceipt {
@@ -18530,7 +23619,7 @@ impl petrel_core::ToValue for DirectRequestExpiredReceipt {
         writer.field("actorKeyId", &self.actor_key_id)?;
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("requestKind", &self.request_kind)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18549,7 +23638,7 @@ impl DirectRequestExpiredReceipt {
             actor_key_id: reader.required("actorKeyId")?,
             auth_generation: reader.required("authGeneration")?,
             request_kind: reader.required("requestKind")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18609,6 +23698,7 @@ pub struct DirectRequestRejectedReceipt {
 
 impl DirectRequestRejectedReceipt {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestRejectedReceipt";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["requestId", "requestDigest", "recordedAt", "code", "preparationRequestDigest", "actorDid", "actorDeviceId", "actorKeyId", "authGeneration", "requestKind"];
 
     pub fn new(request_id: OperationId, request_digest: petrel_core::Bytes, recorded_at: CanonicalDatetime, code: DirectRequestErrorCode, preparation_request_digest: petrel_core::Bytes, actor_did: BareDid, actor_device_id: DeviceId, actor_key_id: KeyId, auth_generation: i64, request_kind: DirectRequestRejectedReceiptRequestKind) -> Self {
         Self {
@@ -18625,6 +23715,33 @@ impl DirectRequestRejectedReceipt {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("requestId", &self.request_id)?;
+        writer.field("requestDigest", &self.request_digest)?;
+        writer.field("recordedAt", &self.recorded_at)?;
+        writer.field("code", &self.code)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("actorKeyId", &self.actor_key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestKind", &self.request_kind)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestRejectedReceipt {
@@ -18640,7 +23757,7 @@ impl petrel_core::ToValue for DirectRequestRejectedReceipt {
         writer.field("actorKeyId", &self.actor_key_id)?;
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("requestKind", &self.request_kind)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18660,7 +23777,7 @@ impl DirectRequestRejectedReceipt {
             actor_key_id: reader.required("actorKeyId")?,
             auth_generation: reader.required("authGeneration")?,
             request_kind: reader.required("requestKind")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18721,6 +23838,7 @@ pub struct DirectRequestExistingDirectReceipt {
 
 impl DirectRequestExistingDirectReceipt {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestExistingDirectReceipt";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["requestId", "requestDigest", "recordedAt", "conversationId", "requiresAcceptance", "preparationRequestDigest", "actorDid", "actorDeviceId", "actorKeyId", "authGeneration", "requestKind"];
 
     pub fn new(request_id: OperationId, request_digest: petrel_core::Bytes, recorded_at: CanonicalDatetime, conversation_id: OperationId, requires_acceptance: bool, preparation_request_digest: petrel_core::Bytes, actor_did: BareDid, actor_device_id: DeviceId, actor_key_id: KeyId, auth_generation: i64, request_kind: DirectRequestExistingDirectReceiptRequestKind) -> Self {
         Self {
@@ -18738,6 +23856,34 @@ impl DirectRequestExistingDirectReceipt {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("requestId", &self.request_id)?;
+        writer.field("requestDigest", &self.request_digest)?;
+        writer.field("recordedAt", &self.recorded_at)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("requiresAcceptance", &self.requires_acceptance)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("actorKeyId", &self.actor_key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("requestKind", &self.request_kind)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestExistingDirectReceipt {
@@ -18754,7 +23900,7 @@ impl petrel_core::ToValue for DirectRequestExistingDirectReceipt {
         writer.field("actorKeyId", &self.actor_key_id)?;
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("requestKind", &self.request_kind)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18775,7 +23921,7 @@ impl DirectRequestExistingDirectReceipt {
             actor_key_id: reader.required("actorKeyId")?,
             auth_generation: reader.required("authGeneration")?,
             request_kind: reader.required("requestKind")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18830,6 +23976,7 @@ pub struct DirectRequestReceiptBody {
 
 impl DirectRequestReceiptBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestReceiptBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "protocolVersion", "authorityDid", "keyId", "receipt"];
 
     pub fn new(signature_domain: String, protocol_version: String, authority_did: BareDid, key_id: DirectRequestReceiptKeyId, receipt: DirectRequestTerminalReceipt) -> Self {
         Self {
@@ -18841,6 +23988,28 @@ impl DirectRequestReceiptBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("authorityDid", &self.authority_did)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("receipt", &self.receipt)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestReceiptBody {
@@ -18851,7 +24020,7 @@ impl petrel_core::ToValue for DirectRequestReceiptBody {
         writer.field("authorityDid", &self.authority_did)?;
         writer.field("keyId", &self.key_id)?;
         writer.field("receipt", &self.receipt)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18866,7 +24035,7 @@ impl DirectRequestReceiptBody {
             authority_did: reader.required("authorityDid")?,
             key_id: reader.required("keyId")?,
             receipt: reader.required("receipt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18918,6 +24087,7 @@ pub struct SignedDirectRequestReceipt {
 
 impl SignedDirectRequestReceipt {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDirectRequestReceipt";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDirectRequestReceiptBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -18926,6 +24096,25 @@ impl SignedDirectRequestReceipt {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDirectRequestReceipt {
@@ -18933,7 +24122,7 @@ impl petrel_core::ToValue for SignedDirectRequestReceipt {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -18945,7 +24134,7 @@ impl SignedDirectRequestReceipt {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -18999,6 +24188,7 @@ pub struct DirectRequestCoverage {
 
 impl DirectRequestCoverage {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestCoverage";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["accountDid", "includedDeviceIds", "unavailableDeviceIds"];
 
     pub fn new(account_did: BareDid, included_device_ids: Vec<DeviceId>, unavailable_device_ids: Vec<DeviceId>) -> Self {
         Self {
@@ -19008,6 +24198,26 @@ impl DirectRequestCoverage {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("accountDid", &self.account_did)?;
+        writer.field("includedDeviceIds", &self.included_device_ids)?;
+        writer.field("unavailableDeviceIds", &self.unavailable_device_ids)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestCoverage {
@@ -19016,7 +24226,7 @@ impl petrel_core::ToValue for DirectRequestCoverage {
         writer.field("accountDid", &self.account_did)?;
         writer.field("includedDeviceIds", &self.included_device_ids)?;
         writer.field("unavailableDeviceIds", &self.unavailable_device_ids)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19029,7 +24239,7 @@ impl DirectRequestCoverage {
             account_did: reader.required("accountDid")?,
             included_device_ids: reader.required("includedDeviceIds")?,
             unavailable_device_ids: reader.required("unavailableDeviceIds")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19089,6 +24299,7 @@ pub struct DirectRequestState {
 
 impl DirectRequestState {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestState";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["requestId", "firstMessageId", "senderDid", "recipientDid", "consent", "importUntil", "contextHash", "preparationDigest", "acceptanceProof"];
 
     pub fn new(request_id: OperationId, first_message_id: OperationId, sender_did: BareDid, recipient_did: BareDid, consent: DirectRequestStateConsent, import_until: CanonicalDatetime, context_hash: petrel_core::Bytes, preparation_digest: petrel_core::Bytes) -> Self {
         Self {
@@ -19104,6 +24315,39 @@ impl DirectRequestState {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `acceptance_proof` and removes any degraded raw `"acceptanceProof"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_acceptance_proof(&mut self) {
+        self.acceptance_proof = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "acceptanceProof");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("requestId", &self.request_id)?;
+        writer.field("firstMessageId", &self.first_message_id)?;
+        writer.field("senderDid", &self.sender_did)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("consent", &self.consent)?;
+        writer.field("importUntil", &self.import_until)?;
+        writer.field("contextHash", &self.context_hash)?;
+        writer.field("preparationDigest", &self.preparation_digest)?;
+        writer.optional("acceptanceProof", &self.acceptance_proof)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestState {
@@ -19118,7 +24362,7 @@ impl petrel_core::ToValue for DirectRequestState {
         writer.field("contextHash", &self.context_hash)?;
         writer.field("preparationDigest", &self.preparation_digest)?;
         writer.optional("acceptanceProof", &self.acceptance_proof)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19137,7 +24381,7 @@ impl DirectRequestState {
             context_hash: reader.required("contextHash")?,
             preparation_digest: reader.required("preparationDigest")?,
             acceptance_proof: reader.optional("acceptanceProof")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19197,6 +24441,7 @@ pub struct DirectRequestEntry {
 
 impl DirectRequestEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "payloadPruned", "receivedAt", "sequencerReceipt", "publicationReceipt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, received_at: CanonicalDatetime, sequencer_receipt: SequencerReceipt, publication_receipt: DirectRequestEntryPublicationReceipt) -> Self {
         Self {
@@ -19211,6 +24456,45 @@ impl DirectRequestEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `signed_request` and removes any degraded raw `"signedRequest"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_signed_request(&mut self) {
+        self.signed_request = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "signedRequest");
+    }
+
+    /// Clears `payload_pruned` and removes any degraded raw `"payloadPruned"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_payload_pruned(&mut self) {
+        self.payload_pruned = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "payloadPruned");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.optional("signedRequest", &self.signed_request)?;
+        writer.optional("payloadPruned", &self.payload_pruned)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.field("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("publicationReceipt", &self.publication_receipt)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestEntry {
@@ -19224,7 +24508,7 @@ impl petrel_core::ToValue for DirectRequestEntry {
         writer.field("receivedAt", &self.received_at)?;
         writer.field("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("publicationReceipt", &self.publication_receipt)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19242,7 +24526,7 @@ impl DirectRequestEntry {
             received_at: reader.required("receivedAt")?,
             sequencer_receipt: reader.required("sequencerReceipt")?,
             publication_receipt: reader.required("publicationReceipt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19298,6 +24582,7 @@ pub struct DirectRequestAcceptanceEntry {
 
 impl DirectRequestAcceptanceEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestAcceptanceEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
 
     pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedDirectRequestAcceptance, received_at: CanonicalDatetime) -> Self {
         Self {
@@ -19310,6 +24595,36 @@ impl DirectRequestAcceptanceEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestAcceptanceEntry {
@@ -19321,7 +24636,7 @@ impl petrel_core::ToValue for DirectRequestAcceptanceEntry {
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.field("receivedAt", &self.received_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19337,7 +24652,7 @@ impl DirectRequestAcceptanceEntry {
             signed_request: reader.required("signedRequest")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             received_at: reader.required("receivedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19397,6 +24712,7 @@ pub struct DirectRequestWelcomeView {
 
 impl DirectRequestWelcomeView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestWelcomeView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["welcomeId", "conversationId", "transitionSeq", "coordinates", "status", "opaqueWelcome", "sha256", "recipientDid", "recipientDeviceId", "provenance"];
 
     pub fn new(welcome_id: OperationId, conversation_id: OperationId, transition_seq: i64, coordinates: ConversationCoordinates, status: WelcomeStatus, opaque_welcome: petrel_core::Bytes, sha256: petrel_core::Bytes, recipient_did: BareDid, recipient_device_id: DeviceId, provenance: DirectRequestWelcomeProvenance) -> Self {
         Self {
@@ -19413,6 +24729,33 @@ impl DirectRequestWelcomeView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("transitionSeq", &self.transition_seq)?;
+        writer.field("coordinates", &self.coordinates)?;
+        writer.field("status", &self.status)?;
+        writer.field("opaqueWelcome", &self.opaque_welcome)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("provenance", &self.provenance)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestWelcomeView {
@@ -19428,7 +24771,7 @@ impl petrel_core::ToValue for DirectRequestWelcomeView {
         writer.field("recipientDid", &self.recipient_did)?;
         writer.field("recipientDeviceId", &self.recipient_device_id)?;
         writer.field("provenance", &self.provenance)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19448,7 +24791,7 @@ impl DirectRequestWelcomeView {
             recipient_did: reader.required("recipientDid")?,
             recipient_device_id: reader.required("recipientDeviceId")?,
             provenance: reader.required("provenance")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19500,6 +24843,7 @@ pub struct DirectRequestInventoryScope {
 
 impl DirectRequestInventoryScope {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestInventoryScope";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["supportedProtocolVersions", "scopeDigest"];
 
     pub fn new(supported_protocol_versions: Vec<ProtocolVersion>, scope_digest: petrel_core::Bytes) -> Self {
         Self {
@@ -19508,6 +24852,25 @@ impl DirectRequestInventoryScope {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("supportedProtocolVersions", &self.supported_protocol_versions)?;
+        writer.field("scopeDigest", &self.scope_digest)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestInventoryScope {
@@ -19515,7 +24878,7 @@ impl petrel_core::ToValue for DirectRequestInventoryScope {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("supportedProtocolVersions", &self.supported_protocol_versions)?;
         writer.field("scopeDigest", &self.scope_digest)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19527,7 +24890,7 @@ impl DirectRequestInventoryScope {
         Ok(Self {
             supported_protocol_versions: reader.required("supportedProtocolVersions")?,
             scope_digest: reader.required("scopeDigest")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19594,6 +24957,7 @@ pub struct DirectRequestPreparationSnapshot {
 
 impl DirectRequestPreparationSnapshot {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestPreparationSnapshot";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "requestId", "firstMessageId", "conversationId", "recipientDid", "origin", "profile", "creator", "selectedDevices", "preparedAt", "leaseExpiresAt", "minimumImportUntil", "preparationRequestDigest", "authorityDid", "receiptKeyId"];
 
     pub fn new(protocol_version: String, request_id: OperationId, first_message_id: OperationId, conversation_id: OperationId, recipient_did: BareDid, origin: DirectRequestOrigin, profile: DirectRequestProfile, creator: DirectRequestCreator, selected_devices: Vec<DirectRequestSelectedDevice>, prepared_at: CanonicalDatetime, lease_expires_at: CanonicalDatetime, minimum_import_until: CanonicalDatetime, preparation_request_digest: petrel_core::Bytes, authority_did: BareDid, receipt_key_id: DirectRequestReceiptKeyId) -> Self {
         Self {
@@ -19615,6 +24979,38 @@ impl DirectRequestPreparationSnapshot {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("requestId", &self.request_id)?;
+        writer.field("firstMessageId", &self.first_message_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("origin", &self.origin)?;
+        writer.field("profile", &self.profile)?;
+        writer.field("creator", &self.creator)?;
+        writer.field("selectedDevices", &self.selected_devices)?;
+        writer.field("preparedAt", &self.prepared_at)?;
+        writer.field("leaseExpiresAt", &self.lease_expires_at)?;
+        writer.field("minimumImportUntil", &self.minimum_import_until)?;
+        writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
+        writer.field("authorityDid", &self.authority_did)?;
+        writer.field("receiptKeyId", &self.receipt_key_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestPreparationSnapshot {
@@ -19635,7 +25031,7 @@ impl petrel_core::ToValue for DirectRequestPreparationSnapshot {
         writer.field("preparationRequestDigest", &self.preparation_request_digest)?;
         writer.field("authorityDid", &self.authority_did)?;
         writer.field("receiptKeyId", &self.receipt_key_id)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19660,7 +25056,7 @@ impl DirectRequestPreparationSnapshot {
             preparation_request_digest: reader.required("preparationRequestDigest")?,
             authority_did: reader.required("authorityDid")?,
             receipt_key_id: reader.required("receiptKeyId")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19723,6 +25119,7 @@ pub struct DirectRequestAcceptanceCommitReceiptBody {
 
 impl DirectRequestAcceptanceCommitReceiptBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestAcceptanceCommitReceiptBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "protocolVersion", "authorityDid", "keyId", "requestId", "acceptanceDigest", "entryHash", "prior", "next", "recordedAt"];
 
     pub fn new(signature_domain: String, protocol_version: String, authority_did: BareDid, key_id: DirectRequestReceiptKeyId, request_id: OperationId, acceptance_digest: petrel_core::Bytes, entry_hash: petrel_core::Bytes, prior: ConversationCoordinates, next: ConversationCoordinates, recorded_at: CanonicalDatetime) -> Self {
         Self {
@@ -19739,6 +25136,33 @@ impl DirectRequestAcceptanceCommitReceiptBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("authorityDid", &self.authority_did)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("requestId", &self.request_id)?;
+        writer.field("acceptanceDigest", &self.acceptance_digest)?;
+        writer.field("entryHash", &self.entry_hash)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("recordedAt", &self.recorded_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestAcceptanceCommitReceiptBody {
@@ -19754,7 +25178,7 @@ impl petrel_core::ToValue for DirectRequestAcceptanceCommitReceiptBody {
         writer.field("prior", &self.prior)?;
         writer.field("next", &self.next)?;
         writer.field("recordedAt", &self.recorded_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19774,7 +25198,7 @@ impl DirectRequestAcceptanceCommitReceiptBody {
             prior: reader.required("prior")?,
             next: reader.required("next")?,
             recorded_at: reader.required("recordedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19826,6 +25250,7 @@ pub struct SignedDirectRequestAcceptanceCommitReceipt {
 
 impl SignedDirectRequestAcceptanceCommitReceipt {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedDirectRequestAcceptanceCommitReceipt";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: SignedDirectRequestAcceptanceCommitReceiptBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -19834,6 +25259,25 @@ impl SignedDirectRequestAcceptanceCommitReceipt {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedDirectRequestAcceptanceCommitReceipt {
@@ -19841,7 +25285,7 @@ impl petrel_core::ToValue for SignedDirectRequestAcceptanceCommitReceipt {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19853,7 +25297,7 @@ impl SignedDirectRequestAcceptanceCommitReceipt {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19905,6 +25349,7 @@ pub struct DirectRequestAcceptanceProof {
 
 impl DirectRequestAcceptanceProof {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestAcceptanceProof";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entry", "receipt"];
 
     pub fn new(entry: DirectRequestAcceptanceEntry, receipt: SignedDirectRequestAcceptanceCommitReceipt) -> Self {
         Self {
@@ -19913,6 +25358,25 @@ impl DirectRequestAcceptanceProof {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entry", &self.entry)?;
+        writer.field("receipt", &self.receipt)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestAcceptanceProof {
@@ -19920,7 +25384,7 @@ impl petrel_core::ToValue for DirectRequestAcceptanceProof {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("entry", &self.entry)?;
         writer.field("receipt", &self.receipt)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -19932,7 +25396,7 @@ impl DirectRequestAcceptanceProof {
         Ok(Self {
             entry: reader.required("entry")?,
             receipt: reader.required("receipt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -19989,6 +25453,7 @@ pub struct DirectRequestKeyPoolStats {
 
 impl DirectRequestKeyPoolStats {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#directRequestKeyPoolStats";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["enabled", "revision", "usableCount", "reservedCount", "asOf", "usableUntil"];
 
     pub fn new(enabled: bool, revision: i64, usable_count: i64, reserved_count: i64, as_of: CanonicalDatetime, usable_until: CanonicalDatetime) -> Self {
         Self {
@@ -20001,6 +25466,29 @@ impl DirectRequestKeyPoolStats {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("enabled", &self.enabled)?;
+        writer.field("revision", &self.revision)?;
+        writer.field("usableCount", &self.usable_count)?;
+        writer.field("reservedCount", &self.reserved_count)?;
+        writer.field("asOf", &self.as_of)?;
+        writer.field("usableUntil", &self.usable_until)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestKeyPoolStats {
@@ -20012,7 +25500,7 @@ impl petrel_core::ToValue for DirectRequestKeyPoolStats {
         writer.field("reservedCount", &self.reserved_count)?;
         writer.field("asOf", &self.as_of)?;
         writer.field("usableUntil", &self.usable_until)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -20028,7 +25516,7 @@ impl DirectRequestKeyPoolStats {
             reserved_count: reader.required("reservedCount")?,
             as_of: reader.required("asOf")?,
             usable_until: reader.required("usableUntil")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -20093,6 +25581,7 @@ pub struct PushRegistrationBody {
 
 impl PushRegistrationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#pushRegistrationBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "signatureDomain", "authorityDid", "actorDid", "actorDeviceId", "keyId", "authGeneration", "registrationId", "provider", "appId", "tokenGeneration", "tokenSha256", "enabled", "signedAt"];
 
     pub fn new(protocol_version: PushRegistrationBodyProtocolVersion, signature_domain: String, authority_did: String, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, registration_id: OperationId, provider: PushRegistrationBodyProvider, app_id: String, token_generation: i64, token_sha256: petrel_core::Bytes, enabled: bool, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -20113,6 +25602,37 @@ impl PushRegistrationBody {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("authorityDid", &self.authority_did)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("registrationId", &self.registration_id)?;
+        writer.field("provider", &self.provider)?;
+        writer.field("appId", &self.app_id)?;
+        writer.field("tokenGeneration", &self.token_generation)?;
+        writer.field("tokenSha256", &self.token_sha256)?;
+        writer.field("enabled", &self.enabled)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PushRegistrationBody {
@@ -20132,7 +25652,7 @@ impl petrel_core::ToValue for PushRegistrationBody {
         writer.field("tokenSha256", &self.token_sha256)?;
         writer.field("enabled", &self.enabled)?;
         writer.field("signedAt", &self.signed_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -20156,7 +25676,7 @@ impl PushRegistrationBody {
             token_sha256: reader.required("tokenSha256")?,
             enabled: reader.required("enabled")?,
             signed_at: reader.required("signedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -20208,6 +25728,7 @@ pub struct SignedPushRegistration {
 
 impl SignedPushRegistration {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedPushRegistration";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
 
     pub fn new(body: PushRegistrationBody, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -20216,6 +25737,25 @@ impl SignedPushRegistration {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SignedPushRegistration {
@@ -20223,7 +25763,7 @@ impl petrel_core::ToValue for SignedPushRegistration {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -20235,7 +25775,7 @@ impl SignedPushRegistration {
         Ok(Self {
             body: reader.required("body")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -20288,6 +25828,7 @@ pub struct PushRegistrationBinding {
 
 impl PushRegistrationBinding {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#pushRegistrationBinding";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "bindingDigest"];
 
     pub fn new(body: PushRegistrationBody, binding_digest: petrel_core::Bytes) -> Self {
         Self {
@@ -20296,6 +25837,25 @@ impl PushRegistrationBinding {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("bindingDigest", &self.binding_digest)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PushRegistrationBinding {
@@ -20303,7 +25863,7 @@ impl petrel_core::ToValue for PushRegistrationBinding {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("body", &self.body)?;
         writer.field("bindingDigest", &self.binding_digest)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -20315,7 +25875,7 @@ impl PushRegistrationBinding {
         Ok(Self {
             body: reader.required("body")?,
             binding_digest: reader.required("bindingDigest")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -20369,6 +25929,7 @@ pub struct ApplicationAadOriginalSenderAttestation {
 
 impl ApplicationAadOriginalSenderAttestation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#ApplicationAadOriginalSenderAttestation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["senderDid", "senderDeviceId", "senderTransportPubkey", "signature"];
 
     pub fn new(sender_did: BareDid, sender_device_id: DeviceId, sender_transport_pubkey: petrel_core::Bytes, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -20379,6 +25940,27 @@ impl ApplicationAadOriginalSenderAttestation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("senderDid", &self.sender_did)?;
+        writer.field("senderDeviceId", &self.sender_device_id)?;
+        writer.field("senderTransportPubkey", &self.sender_transport_pubkey)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ApplicationAadOriginalSenderAttestation {
@@ -20388,7 +25970,7 @@ impl petrel_core::ToValue for ApplicationAadOriginalSenderAttestation {
         writer.field("senderDeviceId", &self.sender_device_id)?;
         writer.field("senderTransportPubkey", &self.sender_transport_pubkey)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -20402,7 +25984,7 @@ impl ApplicationAadOriginalSenderAttestation {
             sender_device_id: reader.required("senderDeviceId")?,
             sender_transport_pubkey: reader.required("senderTransportPubkey")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -20456,6 +26038,7 @@ pub struct DirectRequestPublicationBodyOriginalSenderAttestation {
 
 impl DirectRequestPublicationBodyOriginalSenderAttestation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#DirectRequestPublicationBodyOriginalSenderAttestation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["senderDid", "senderDeviceId", "senderTransportPubkey", "signature"];
 
     pub fn new(sender_did: BareDid, sender_device_id: DeviceId, sender_transport_pubkey: petrel_core::Bytes, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -20466,6 +26049,27 @@ impl DirectRequestPublicationBodyOriginalSenderAttestation {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("senderDid", &self.sender_did)?;
+        writer.field("senderDeviceId", &self.sender_device_id)?;
+        writer.field("senderTransportPubkey", &self.sender_transport_pubkey)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DirectRequestPublicationBodyOriginalSenderAttestation {
@@ -20475,7 +26079,7 @@ impl petrel_core::ToValue for DirectRequestPublicationBodyOriginalSenderAttestat
         writer.field("senderDeviceId", &self.sender_device_id)?;
         writer.field("senderTransportPubkey", &self.sender_transport_pubkey)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -20489,7 +26093,7 @@ impl DirectRequestPublicationBodyOriginalSenderAttestation {
             sender_device_id: reader.required("senderDeviceId")?,
             sender_transport_pubkey: reader.required("senderTransportPubkey")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -20583,6 +26187,15 @@ impl petrel_core::FromValue for ProtocolVersion {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "1" => Ok(Self::Value1),
+            "2" => Ok(Self::Value2),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ProtocolVersion"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ProtocolVersion {
@@ -20593,10 +26206,11 @@ impl petrel_core::xrpc::QueryValue for ProtocolVersion {
 
 impl petrel_core::xrpc::FromQueryValue for ProtocolVersion {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "1" => Ok(Self::Value1),
+            "2" => Ok(Self::Value2),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ProtocolVersion"))),
+        }
     }
 }
 
@@ -20675,6 +26289,14 @@ impl petrel_core::FromValue for CipherSuite {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519" => Ok(Self::MLS256XWINGCHACHA20POLY1305SHA256Ed25519),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for CipherSuite"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for CipherSuite {
@@ -20685,10 +26307,10 @@ impl petrel_core::xrpc::QueryValue for CipherSuite {
 
 impl petrel_core::xrpc::FromQueryValue for CipherSuite {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519" => Ok(Self::MLS256XWINGCHACHA20POLY1305SHA256Ed25519),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for CipherSuite"))),
+        }
     }
 }
 
@@ -20771,6 +26393,15 @@ impl petrel_core::FromValue for Lifecycle {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "active" => Ok(Self::Active),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for Lifecycle"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for Lifecycle {
@@ -20781,10 +26412,11 @@ impl petrel_core::xrpc::QueryValue for Lifecycle {
 
 impl petrel_core::xrpc::FromQueryValue for Lifecycle {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "active" => Ok(Self::Active),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for Lifecycle"))),
+        }
     }
 }
 
@@ -20867,6 +26499,15 @@ impl petrel_core::FromValue for ConversationKind {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "direct" => Ok(Self::Direct),
+            "group" => Ok(Self::Group),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ConversationKind"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ConversationKind {
@@ -20877,10 +26518,11 @@ impl petrel_core::xrpc::QueryValue for ConversationKind {
 
 impl petrel_core::xrpc::FromQueryValue for ConversationKind {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "direct" => Ok(Self::Direct),
+            "group" => Ok(Self::Group),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ConversationKind"))),
+        }
     }
 }
 
@@ -20963,6 +26605,15 @@ impl petrel_core::FromValue for MemberRole {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "admin" => Ok(Self::Admin),
+            "member" => Ok(Self::Member),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for MemberRole"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for MemberRole {
@@ -20973,10 +26624,11 @@ impl petrel_core::xrpc::QueryValue for MemberRole {
 
 impl petrel_core::xrpc::FromQueryValue for MemberRole {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "admin" => Ok(Self::Admin),
+            "member" => Ok(Self::Member),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for MemberRole"))),
+        }
     }
 }
 
@@ -21059,6 +26711,15 @@ impl petrel_core::FromValue for ParticipantStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "pending" => Ok(Self::Pending),
+            "active" => Ok(Self::Active),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ParticipantStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ParticipantStatus {
@@ -21069,10 +26730,11 @@ impl petrel_core::xrpc::QueryValue for ParticipantStatus {
 
 impl petrel_core::xrpc::FromQueryValue for ParticipantStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "pending" => Ok(Self::Pending),
+            "active" => Ok(Self::Active),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ParticipantStatus"))),
+        }
     }
 }
 
@@ -21159,6 +26821,16 @@ impl petrel_core::FromValue for IncomingConsentPolicy {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "all" => Ok(Self::All),
+            "none" => Ok(Self::None),
+            "following" => Ok(Self::Following),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for IncomingConsentPolicy"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for IncomingConsentPolicy {
@@ -21169,10 +26841,12 @@ impl petrel_core::xrpc::QueryValue for IncomingConsentPolicy {
 
 impl petrel_core::xrpc::FromQueryValue for IncomingConsentPolicy {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "all" => Ok(Self::All),
+            "none" => Ok(Self::None),
+            "following" => Ok(Self::Following),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for IncomingConsentPolicy"))),
+        }
     }
 }
 
@@ -21259,6 +26933,16 @@ impl petrel_core::FromValue for DeviceStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "active" => Ok(Self::Active),
+            "pending_approval" => Ok(Self::PendingApproval),
+            "revoked" => Ok(Self::Revoked),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for DeviceStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for DeviceStatus {
@@ -21269,10 +26953,12 @@ impl petrel_core::xrpc::QueryValue for DeviceStatus {
 
 impl petrel_core::xrpc::FromQueryValue for DeviceStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "active" => Ok(Self::Active),
+            "pending_approval" => Ok(Self::PendingApproval),
+            "revoked" => Ok(Self::Revoked),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for DeviceStatus"))),
+        }
     }
 }
 
@@ -21367,6 +27053,18 @@ impl petrel_core::FromValue for PackageStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "available" => Ok(Self::Available),
+            "reserved" => Ok(Self::Reserved),
+            "consumed" => Ok(Self::Consumed),
+            "expired" => Ok(Self::Expired),
+            "revoked" => Ok(Self::Revoked),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for PackageStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for PackageStatus {
@@ -21377,10 +27075,14 @@ impl petrel_core::xrpc::QueryValue for PackageStatus {
 
 impl petrel_core::xrpc::FromQueryValue for PackageStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "available" => Ok(Self::Available),
+            "reserved" => Ok(Self::Reserved),
+            "consumed" => Ok(Self::Consumed),
+            "expired" => Ok(Self::Expired),
+            "revoked" => Ok(Self::Revoked),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for PackageStatus"))),
+        }
     }
 }
 
@@ -21471,6 +27173,17 @@ impl petrel_core::FromValue for ReservationStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "active" => Ok(Self::Active),
+            "consumed" => Ok(Self::Consumed),
+            "expired" => Ok(Self::Expired),
+            "released" => Ok(Self::Released),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ReservationStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ReservationStatus {
@@ -21481,10 +27194,13 @@ impl petrel_core::xrpc::QueryValue for ReservationStatus {
 
 impl petrel_core::xrpc::FromQueryValue for ReservationStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "active" => Ok(Self::Active),
+            "consumed" => Ok(Self::Consumed),
+            "expired" => Ok(Self::Expired),
+            "released" => Ok(Self::Released),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ReservationStatus"))),
+        }
     }
 }
 
@@ -21579,6 +27295,18 @@ impl petrel_core::FromValue for WelcomeStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "pending" => Ok(Self::Pending),
+            "acknowledged" => Ok(Self::Acknowledged),
+            "rejected" => Ok(Self::Rejected),
+            "expired" => Ok(Self::Expired),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for WelcomeStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for WelcomeStatus {
@@ -21589,10 +27317,14 @@ impl petrel_core::xrpc::QueryValue for WelcomeStatus {
 
 impl petrel_core::xrpc::FromQueryValue for WelcomeStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "pending" => Ok(Self::Pending),
+            "acknowledged" => Ok(Self::Acknowledged),
+            "rejected" => Ok(Self::Rejected),
+            "expired" => Ok(Self::Expired),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for WelcomeStatus"))),
+        }
     }
 }
 
@@ -21687,6 +27419,18 @@ impl petrel_core::FromValue for WelcomeRejectionReason {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "noMatchingKeyPackage" => Ok(Self::NoMatchingKeyPackage),
+            "invalidWelcome" => Ok(Self::InvalidWelcome),
+            "unsupportedCipherSuite" => Ok(Self::UnsupportedCipherSuite),
+            "coordinateMismatch" => Ok(Self::CoordinateMismatch),
+            "localStateConflict" => Ok(Self::LocalStateConflict),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for WelcomeRejectionReason"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for WelcomeRejectionReason {
@@ -21697,10 +27441,14 @@ impl petrel_core::xrpc::QueryValue for WelcomeRejectionReason {
 
 impl petrel_core::xrpc::FromQueryValue for WelcomeRejectionReason {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "noMatchingKeyPackage" => Ok(Self::NoMatchingKeyPackage),
+            "invalidWelcome" => Ok(Self::InvalidWelcome),
+            "unsupportedCipherSuite" => Ok(Self::UnsupportedCipherSuite),
+            "coordinateMismatch" => Ok(Self::CoordinateMismatch),
+            "localStateConflict" => Ok(Self::LocalStateConflict),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for WelcomeRejectionReason"))),
+        }
     }
 }
 
@@ -21795,6 +27543,18 @@ impl petrel_core::FromValue for LeafRecoveryStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "open" => Ok(Self::Open),
+            "fulfilled" => Ok(Self::Fulfilled),
+            "cancelled" => Ok(Self::Cancelled),
+            "expired" => Ok(Self::Expired),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for LeafRecoveryStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for LeafRecoveryStatus {
@@ -21805,10 +27565,14 @@ impl petrel_core::xrpc::QueryValue for LeafRecoveryStatus {
 
 impl petrel_core::xrpc::FromQueryValue for LeafRecoveryStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "open" => Ok(Self::Open),
+            "fulfilled" => Ok(Self::Fulfilled),
+            "cancelled" => Ok(Self::Cancelled),
+            "expired" => Ok(Self::Expired),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for LeafRecoveryStatus"))),
+        }
     }
 }
 
@@ -21891,6 +27655,15 @@ impl petrel_core::FromValue for RecoveryWorkSourceKind {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "welcomeExpired" => Ok(Self::WelcomeExpired),
+            "welcomeRejected" => Ok(Self::WelcomeRejected),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for RecoveryWorkSourceKind"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for RecoveryWorkSourceKind {
@@ -21901,10 +27674,11 @@ impl petrel_core::xrpc::QueryValue for RecoveryWorkSourceKind {
 
 impl petrel_core::xrpc::FromQueryValue for RecoveryWorkSourceKind {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "welcomeExpired" => Ok(Self::WelcomeExpired),
+            "welcomeRejected" => Ok(Self::WelcomeRejected),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for RecoveryWorkSourceKind"))),
+        }
     }
 }
 
@@ -21991,6 +27765,16 @@ impl petrel_core::FromValue for RecoveryWorkStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "pending" => Ok(Self::Pending),
+            "completed" => Ok(Self::Completed),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for RecoveryWorkStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for RecoveryWorkStatus {
@@ -22001,10 +27785,12 @@ impl petrel_core::xrpc::QueryValue for RecoveryWorkStatus {
 
 impl petrel_core::xrpc::FromQueryValue for RecoveryWorkStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "pending" => Ok(Self::Pending),
+            "completed" => Ok(Self::Completed),
+            "superseded" => Ok(Self::Superseded),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for RecoveryWorkStatus"))),
+        }
     }
 }
 
@@ -22099,6 +27885,18 @@ impl petrel_core::FromValue for LeaveRequestStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "pending" => Ok(Self::Pending),
+            "fulfilled" => Ok(Self::Fulfilled),
+            "cancelled" => Ok(Self::Cancelled),
+            "expired" => Ok(Self::Expired),
+            "stale" => Ok(Self::Stale),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for LeaveRequestStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for LeaveRequestStatus {
@@ -22109,10 +27907,14 @@ impl petrel_core::xrpc::QueryValue for LeaveRequestStatus {
 
 impl petrel_core::xrpc::FromQueryValue for LeaveRequestStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "pending" => Ok(Self::Pending),
+            "fulfilled" => Ok(Self::Fulfilled),
+            "cancelled" => Ok(Self::Cancelled),
+            "expired" => Ok(Self::Expired),
+            "stale" => Ok(Self::Stale),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for LeaveRequestStatus"))),
+        }
     }
 }
 
@@ -22195,6 +27997,15 @@ impl petrel_core::FromValue for LeafRecoveryKind {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "add" => Ok(Self::Add),
+            "replace" => Ok(Self::Replace),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for LeafRecoveryKind"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for LeafRecoveryKind {
@@ -22205,10 +28016,11 @@ impl petrel_core::xrpc::QueryValue for LeafRecoveryKind {
 
 impl petrel_core::xrpc::FromQueryValue for LeafRecoveryKind {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "add" => Ok(Self::Add),
+            "replace" => Ok(Self::Replace),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for LeafRecoveryKind"))),
+        }
     }
 }
 
@@ -22291,6 +28103,15 @@ impl petrel_core::FromValue for LeafOrigin {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "genesis" => Ok(Self::Genesis),
+            "keyPackage" => Ok(Self::KeyPackage),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for LeafOrigin"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for LeafOrigin {
@@ -22301,10 +28122,11 @@ impl petrel_core::xrpc::QueryValue for LeafOrigin {
 
 impl petrel_core::xrpc::FromQueryValue for LeafOrigin {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "genesis" => Ok(Self::Genesis),
+            "keyPackage" => Ok(Self::KeyPackage),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for LeafOrigin"))),
+        }
     }
 }
 
@@ -22395,6 +28217,17 @@ impl petrel_core::FromValue for ResetReason {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "localStateLost" => Ok(Self::LocalStateLost),
+            "poisonedState" => Ok(Self::PoisonedState),
+            "epochDivergence" => Ok(Self::EpochDivergence),
+            "manualRecovery" => Ok(Self::ManualRecovery),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ResetReason"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ResetReason {
@@ -22405,10 +28238,13 @@ impl petrel_core::xrpc::QueryValue for ResetReason {
 
 impl petrel_core::xrpc::FromQueryValue for ResetReason {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "localStateLost" => Ok(Self::LocalStateLost),
+            "poisonedState" => Ok(Self::PoisonedState),
+            "epochDivergence" => Ok(Self::EpochDivergence),
+            "manualRecovery" => Ok(Self::ManualRecovery),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ResetReason"))),
+        }
     }
 }
 
@@ -22491,6 +28327,15 @@ impl petrel_core::FromValue for BlobPurpose {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "attachment" => Ok(Self::Attachment),
+            "metadata" => Ok(Self::Metadata),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for BlobPurpose"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for BlobPurpose {
@@ -22501,10 +28346,11 @@ impl petrel_core::xrpc::QueryValue for BlobPurpose {
 
 impl petrel_core::xrpc::FromQueryValue for BlobPurpose {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "attachment" => Ok(Self::Attachment),
+            "metadata" => Ok(Self::Metadata),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for BlobPurpose"))),
+        }
     }
 }
 
@@ -22728,6 +28574,18 @@ impl petrel_core::FromValue for EncryptedImageEmbedMimeType {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "image/heic" => Ok(Self::ImageHeic),
+            "image/jpeg" => Ok(Self::ImageJpeg),
+            "image/png" => Ok(Self::ImagePng),
+            "image/webp" => Ok(Self::ImageWebp),
+            "image/gif" => Ok(Self::ImageGif),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for EncryptedImageEmbedMimeType"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for EncryptedImageEmbedMimeType {
@@ -22738,10 +28596,14 @@ impl petrel_core::xrpc::QueryValue for EncryptedImageEmbedMimeType {
 
 impl petrel_core::xrpc::FromQueryValue for EncryptedImageEmbedMimeType {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "image/heic" => Ok(Self::ImageHeic),
+            "image/jpeg" => Ok(Self::ImageJpeg),
+            "image/png" => Ok(Self::ImagePng),
+            "image/webp" => Ok(Self::ImageWebp),
+            "image/gif" => Ok(Self::ImageGif),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for EncryptedImageEmbedMimeType"))),
+        }
     }
 }
 
@@ -22832,6 +28694,17 @@ impl petrel_core::FromValue for EncryptedAudioEmbedMimeType {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "audio/aac" => Ok(Self::AudioAac),
+            "audio/mp4" => Ok(Self::AudioMp4),
+            "audio/ogg" => Ok(Self::AudioOgg),
+            "audio/opus" => Ok(Self::AudioOpus),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for EncryptedAudioEmbedMimeType"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for EncryptedAudioEmbedMimeType {
@@ -22842,10 +28715,13 @@ impl petrel_core::xrpc::QueryValue for EncryptedAudioEmbedMimeType {
 
 impl petrel_core::xrpc::FromQueryValue for EncryptedAudioEmbedMimeType {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "audio/aac" => Ok(Self::AudioAac),
+            "audio/mp4" => Ok(Self::AudioMp4),
+            "audio/ogg" => Ok(Self::AudioOgg),
+            "audio/opus" => Ok(Self::AudioOpus),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for EncryptedAudioEmbedMimeType"))),
+        }
     }
 }
 
@@ -22997,6 +28873,15 @@ impl petrel_core::FromValue for ReactionFrameBodyOperation {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "add" => Ok(Self::Add),
+            "remove" => Ok(Self::Remove),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ReactionFrameBodyOperation"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ReactionFrameBodyOperation {
@@ -23007,10 +28892,11 @@ impl petrel_core::xrpc::QueryValue for ReactionFrameBodyOperation {
 
 impl petrel_core::xrpc::FromQueryValue for ReactionFrameBodyOperation {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "add" => Ok(Self::Add),
+            "remove" => Ok(Self::Remove),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ReactionFrameBodyOperation"))),
+        }
     }
 }
 
@@ -23173,6 +29059,17 @@ impl petrel_core::FromValue for MetadataAvatarEmbedMimeType {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "image/heic" => Ok(Self::ImageHeic),
+            "image/jpeg" => Ok(Self::ImageJpeg),
+            "image/png" => Ok(Self::ImagePng),
+            "image/webp" => Ok(Self::ImageWebp),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for MetadataAvatarEmbedMimeType"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for MetadataAvatarEmbedMimeType {
@@ -23183,10 +29080,13 @@ impl petrel_core::xrpc::QueryValue for MetadataAvatarEmbedMimeType {
 
 impl petrel_core::xrpc::FromQueryValue for MetadataAvatarEmbedMimeType {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "image/heic" => Ok(Self::ImageHeic),
+            "image/jpeg" => Ok(Self::ImageJpeg),
+            "image/png" => Ok(Self::ImagePng),
+            "image/webp" => Ok(Self::ImageWebp),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for MetadataAvatarEmbedMimeType"))),
+        }
     }
 }
 
@@ -23281,6 +29181,18 @@ impl petrel_core::FromValue for ResetRequestViewStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "pending" => Ok(Self::Pending),
+            "stale" => Ok(Self::Stale),
+            "consumed" => Ok(Self::Consumed),
+            "expired" => Ok(Self::Expired),
+            "revoked" => Ok(Self::Revoked),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ResetRequestViewStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ResetRequestViewStatus {
@@ -23291,10 +29203,14 @@ impl petrel_core::xrpc::QueryValue for ResetRequestViewStatus {
 
 impl petrel_core::xrpc::FromQueryValue for ResetRequestViewStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "pending" => Ok(Self::Pending),
+            "stale" => Ok(Self::Stale),
+            "consumed" => Ok(Self::Consumed),
+            "expired" => Ok(Self::Expired),
+            "revoked" => Ok(Self::Revoked),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ResetRequestViewStatus"))),
+        }
     }
 }
 
@@ -26094,6 +32010,32 @@ impl petrel_core::FromValue for DirectRequestErrorCode {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "RecipientKeysUnavailable" => Ok(Self::RecipientKeysUnavailable),
+            "RequestPolicyDenied" => Ok(Self::RequestPolicyDenied),
+            "PreparationExpired" => Ok(Self::PreparationExpired),
+            "PreparationCancelled" => Ok(Self::PreparationCancelled),
+            "PreparationRevoked" => Ok(Self::PreparationRevoked),
+            "PreparationConflict" => Ok(Self::PreparationConflict),
+            "ExistingDirect" => Ok(Self::ExistingDirect),
+            "ArtifactTooLarge" => Ok(Self::ArtifactTooLarge),
+            "CapacityUnavailable" => Ok(Self::CapacityUnavailable),
+            "InvalidBootstrap" => Ok(Self::InvalidBootstrap),
+            "ImportHorizonTooShort" => Ok(Self::ImportHorizonTooShort),
+            "StaleLegacyPrior" => Ok(Self::StaleLegacyPrior),
+            "InvalidSignature" => Ok(Self::InvalidSignature),
+            "IdempotencyConflict" => Ok(Self::IdempotencyConflict),
+            "ProtocolUpgradeRequired" => Ok(Self::ProtocolUpgradeRequired),
+            "RequestNotAccepted" => Ok(Self::RequestNotAccepted),
+            "UnavailableIntroduction" => Ok(Self::UnavailableIntroduction),
+            "RateLimited" => Ok(Self::RateLimited),
+            "RecipientAuthorityUnsupported" => Ok(Self::RecipientAuthorityUnsupported),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for DirectRequestErrorCode"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for DirectRequestErrorCode {
@@ -26104,10 +32046,28 @@ impl petrel_core::xrpc::QueryValue for DirectRequestErrorCode {
 
 impl petrel_core::xrpc::FromQueryValue for DirectRequestErrorCode {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "RecipientKeysUnavailable" => Ok(Self::RecipientKeysUnavailable),
+            "RequestPolicyDenied" => Ok(Self::RequestPolicyDenied),
+            "PreparationExpired" => Ok(Self::PreparationExpired),
+            "PreparationCancelled" => Ok(Self::PreparationCancelled),
+            "PreparationRevoked" => Ok(Self::PreparationRevoked),
+            "PreparationConflict" => Ok(Self::PreparationConflict),
+            "ExistingDirect" => Ok(Self::ExistingDirect),
+            "ArtifactTooLarge" => Ok(Self::ArtifactTooLarge),
+            "CapacityUnavailable" => Ok(Self::CapacityUnavailable),
+            "InvalidBootstrap" => Ok(Self::InvalidBootstrap),
+            "ImportHorizonTooShort" => Ok(Self::ImportHorizonTooShort),
+            "StaleLegacyPrior" => Ok(Self::StaleLegacyPrior),
+            "InvalidSignature" => Ok(Self::InvalidSignature),
+            "IdempotencyConflict" => Ok(Self::IdempotencyConflict),
+            "ProtocolUpgradeRequired" => Ok(Self::ProtocolUpgradeRequired),
+            "RequestNotAccepted" => Ok(Self::RequestNotAccepted),
+            "UnavailableIntroduction" => Ok(Self::UnavailableIntroduction),
+            "RateLimited" => Ok(Self::RateLimited),
+            "RecipientAuthorityUnsupported" => Ok(Self::RecipientAuthorityUnsupported),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for DirectRequestErrorCode"))),
+        }
     }
 }
 
@@ -26190,6 +32150,15 @@ impl petrel_core::FromValue for DirectRequestRejectedReceiptRequestKind {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "prepare" => Ok(Self::Prepare),
+            "publish" => Ok(Self::Publish),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for DirectRequestRejectedReceiptRequestKind"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for DirectRequestRejectedReceiptRequestKind {
@@ -26200,10 +32169,11 @@ impl petrel_core::xrpc::QueryValue for DirectRequestRejectedReceiptRequestKind {
 
 impl petrel_core::xrpc::FromQueryValue for DirectRequestRejectedReceiptRequestKind {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "prepare" => Ok(Self::Prepare),
+            "publish" => Ok(Self::Publish),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for DirectRequestRejectedReceiptRequestKind"))),
+        }
     }
 }
 
@@ -26286,6 +32256,15 @@ impl petrel_core::FromValue for DirectRequestExistingDirectReceiptRequestKind {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "prepare" => Ok(Self::Prepare),
+            "publish" => Ok(Self::Publish),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for DirectRequestExistingDirectReceiptRequestKind"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for DirectRequestExistingDirectReceiptRequestKind {
@@ -26296,10 +32275,11 @@ impl petrel_core::xrpc::QueryValue for DirectRequestExistingDirectReceiptRequest
 
 impl petrel_core::xrpc::FromQueryValue for DirectRequestExistingDirectReceiptRequestKind {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "prepare" => Ok(Self::Prepare),
+            "publish" => Ok(Self::Publish),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for DirectRequestExistingDirectReceiptRequestKind"))),
+        }
     }
 }
 
@@ -26588,6 +32568,17 @@ impl petrel_core::FromValue for DirectRequestStateConsent {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "incomingPending" => Ok(Self::IncomingPending),
+            "outgoingPending" => Ok(Self::OutgoingPending),
+            "accepted" => Ok(Self::Accepted),
+            "closed" => Ok(Self::Closed),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for DirectRequestStateConsent"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for DirectRequestStateConsent {
@@ -26598,10 +32589,13 @@ impl petrel_core::xrpc::QueryValue for DirectRequestStateConsent {
 
 impl petrel_core::xrpc::FromQueryValue for DirectRequestStateConsent {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "incomingPending" => Ok(Self::IncomingPending),
+            "outgoingPending" => Ok(Self::OutgoingPending),
+            "accepted" => Ok(Self::Accepted),
+            "closed" => Ok(Self::Closed),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for DirectRequestStateConsent"))),
+        }
     }
 }
 
@@ -26800,6 +32794,14 @@ impl petrel_core::FromValue for PushRegistrationBodyProtocolVersion {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "2" => Ok(Self::Value2),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for PushRegistrationBodyProtocolVersion"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for PushRegistrationBodyProtocolVersion {
@@ -26810,10 +32812,10 @@ impl petrel_core::xrpc::QueryValue for PushRegistrationBodyProtocolVersion {
 
 impl petrel_core::xrpc::FromQueryValue for PushRegistrationBodyProtocolVersion {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "2" => Ok(Self::Value2),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for PushRegistrationBodyProtocolVersion"))),
+        }
     }
 }
 
@@ -26896,6 +32898,15 @@ impl petrel_core::FromValue for PushRegistrationBodyProvider {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "apns" => Ok(Self::Apns),
+            "fcm" => Ok(Self::Fcm),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for PushRegistrationBodyProvider"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for PushRegistrationBodyProvider {
@@ -26906,10 +32917,11 @@ impl petrel_core::xrpc::QueryValue for PushRegistrationBodyProvider {
 
 impl petrel_core::xrpc::FromQueryValue for PushRegistrationBodyProvider {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "apns" => Ok(Self::Apns),
+            "fcm" => Ok(Self::Fcm),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for PushRegistrationBodyProvider"))),
+        }
     }
 }
 

@@ -22,6 +22,7 @@ pub struct ContentRights {
 
 impl ContentRights {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.metadata.contentRights";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["creator", "copyrightNotice", "copyrightYear", "license", "creditLine"];
 
     pub fn new() -> Self {
         Self {
@@ -32,6 +33,63 @@ impl ContentRights {
             credit_line: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `creator` and removes any degraded raw `"creator"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_creator(&mut self) {
+        self.creator = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "creator");
+    }
+
+    /// Clears `copyright_notice` and removes any degraded raw `"copyrightNotice"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_copyright_notice(&mut self) {
+        self.copyright_notice = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "copyrightNotice");
+    }
+
+    /// Clears `copyright_year` and removes any degraded raw `"copyrightYear"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_copyright_year(&mut self) {
+        self.copyright_year = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "copyrightYear");
+    }
+
+    /// Clears `license` and removes any degraded raw `"license"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_license(&mut self) {
+        self.license = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "license");
+    }
+
+    /// Clears `credit_line` and removes any degraded raw `"creditLine"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_credit_line(&mut self) {
+        self.credit_line = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "creditLine");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.optional("creator", &self.creator)?;
+        writer.optional("copyrightNotice", &self.copyright_notice)?;
+        writer.optional("copyrightYear", &self.copyright_year)?;
+        writer.optional("license", &self.license)?;
+        writer.optional("creditLine", &self.credit_line)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
     }
 }
 
@@ -49,7 +107,7 @@ impl petrel_core::ToValue for ContentRights {
         writer.optional("copyrightYear", &self.copyright_year)?;
         writer.optional("license", &self.license)?;
         writer.optional("creditLine", &self.credit_line)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -64,7 +122,7 @@ impl ContentRights {
             copyright_year: reader.optional("copyrightYear")?,
             license: reader.optional("license")?,
             credit_line: reader.optional("creditLine")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

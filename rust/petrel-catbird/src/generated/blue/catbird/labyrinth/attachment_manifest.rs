@@ -21,6 +21,7 @@ pub struct AttachmentManifest {
 
 impl AttachmentManifest {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.attachmentManifest";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["blob", "sha256", "ciphertextSize", "mimeTypeHint", "createdAt"];
 
     pub fn new(blob: petrel_core::Blob, sha256: petrel_core::Bytes, ciphertext_size: i64, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -31,6 +32,35 @@ impl AttachmentManifest {
             created_at,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `mime_type_hint` and removes any degraded raw `"mimeTypeHint"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_mime_type_hint(&mut self) {
+        self.mime_type_hint = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "mimeTypeHint");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.labyrinth.attachmentManifest");
+        writer.field("blob", &self.blob)?;
+        writer.field("sha256", &self.sha256)?;
+        writer.field("ciphertextSize", &self.ciphertext_size)?;
+        writer.optional("mimeTypeHint", &self.mime_type_hint)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -62,7 +92,7 @@ impl AttachmentManifest {
             ciphertext_size: reader.required("ciphertextSize")?,
             mime_type_hint: reader.optional("mimeTypeHint")?,
             created_at: reader.required("createdAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

@@ -20,6 +20,7 @@ pub struct Permission {
 
 impl Permission {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.moderation.permission";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["moderator", "permissions", "createdAt", "expirationTime"];
 
     pub fn new(moderator: petrel_core::Did, permissions: Vec<PermissionPermissions>, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -29,6 +30,34 @@ impl Permission {
             expiration_time: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `expiration_time` and removes any degraded raw `"expirationTime"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_expiration_time(&mut self) {
+        self.expiration_time = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "expirationTime");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.moderation.permission");
+        writer.field("moderator", &self.moderator)?;
+        writer.field("permissions", &self.permissions)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("expirationTime", &self.expiration_time)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -58,7 +87,7 @@ impl Permission {
             permissions: reader.required("permissions")?,
             created_at: reader.required("createdAt")?,
             expiration_time: reader.optional("expirationTime")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -160,6 +189,17 @@ impl petrel_core::FromValue for PermissionPermissions {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "ban" => Ok(Self::Ban),
+            "hide" => Ok(Self::Hide),
+            "livestream.manage" => Ok(Self::LivestreamManage),
+            "message.pin" => Ok(Self::MessagePin),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for PermissionPermissions"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for PermissionPermissions {
@@ -170,10 +210,13 @@ impl petrel_core::xrpc::QueryValue for PermissionPermissions {
 
 impl petrel_core::xrpc::FromQueryValue for PermissionPermissions {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "ban" => Ok(Self::Ban),
+            "hide" => Ok(Self::Hide),
+            "livestream.manage" => Ok(Self::LivestreamManage),
+            "message.pin" => Ok(Self::MessagePin),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for PermissionPermissions"))),
+        }
     }
 }
 

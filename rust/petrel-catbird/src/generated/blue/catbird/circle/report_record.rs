@@ -90,7 +90,7 @@ impl serde::Serialize for Input {
 
 impl<'de> serde::Deserialize<'de> for Input {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
-        petrel_core::serde_bridge::deserialize(deserializer)
+        petrel_core::serde_bridge::deserialize_strict(deserializer)
     }
 }
 
@@ -237,6 +237,7 @@ pub struct DisclosedMedia {
 
 impl DisclosedMedia {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.reportRecord#disclosedMedia";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["cid", "key", "iv"];
 
     pub fn new(cid: String, key: petrel_core::Bytes, iv: petrel_core::Bytes) -> Self {
         Self {
@@ -246,6 +247,26 @@ impl DisclosedMedia {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("cid", &self.cid)?;
+        writer.field("key", &self.key)?;
+        writer.field("iv", &self.iv)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for DisclosedMedia {
@@ -254,7 +275,7 @@ impl petrel_core::ToValue for DisclosedMedia {
         writer.field("cid", &self.cid)?;
         writer.field("key", &self.key)?;
         writer.field("iv", &self.iv)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -267,7 +288,7 @@ impl DisclosedMedia {
             cid: reader.required("cid")?,
             key: reader.required("key")?,
             iv: reader.required("iv")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -365,6 +386,16 @@ impl petrel_core::FromValue for InputReason {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "spam" => Ok(Self::Spam),
+            "abuse" => Ok(Self::Abuse),
+            "other" => Ok(Self::Other),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for InputReason"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for InputReason {
@@ -375,10 +406,12 @@ impl petrel_core::xrpc::QueryValue for InputReason {
 
 impl petrel_core::xrpc::FromQueryValue for InputReason {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "spam" => Ok(Self::Spam),
+            "abuse" => Ok(Self::Abuse),
+            "other" => Ok(Self::Other),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for InputReason"))),
+        }
     }
 }
 

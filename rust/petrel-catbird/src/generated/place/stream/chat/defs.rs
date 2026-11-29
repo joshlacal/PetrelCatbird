@@ -21,6 +21,7 @@ pub struct MessageView {
 
 impl MessageView {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.chat.defs#messageView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "author", "record", "indexedAt", "chatProfile", "replyTo", "deleted", "badges"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, author: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, record: petrel_core::Value, indexed_at: petrel_core::Datetime) -> Self {
         Self {
@@ -36,6 +37,60 @@ impl MessageView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `chat_profile` and removes any degraded raw `"chatProfile"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_chat_profile(&mut self) {
+        self.chat_profile = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "chatProfile");
+    }
+
+    /// Clears `reply_to` and removes any degraded raw `"replyTo"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_reply_to(&mut self) {
+        self.reply_to = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "replyTo");
+    }
+
+    /// Clears `deleted` and removes any degraded raw `"deleted"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_deleted(&mut self) {
+        self.deleted = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "deleted");
+    }
+
+    /// Clears `badges` and removes any degraded raw `"badges"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_badges(&mut self) {
+        self.badges = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "badges");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.field("author", &self.author)?;
+        writer.field("record", &self.record)?;
+        writer.field("indexedAt", &self.indexed_at)?;
+        writer.optional("chatProfile", &self.chat_profile)?;
+        writer.optional("replyTo", &self.reply_to)?;
+        writer.optional("deleted", &self.deleted)?;
+        writer.optional("badges", &self.badges)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MessageView {
@@ -50,7 +105,7 @@ impl petrel_core::ToValue for MessageView {
         writer.optional("replyTo", &self.reply_to)?;
         writer.optional("deleted", &self.deleted)?;
         writer.optional("badges", &self.badges)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -69,7 +124,7 @@ impl MessageView {
             reply_to: reader.optional("replyTo")?,
             deleted: reader.optional("deleted")?,
             badges: reader.optional("badges")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -126,6 +181,7 @@ pub struct PinnedRecordView {
 
 impl PinnedRecordView {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.chat.defs#pinnedRecordView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "record", "indexedAt", "pinnedBy", "message"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, record: crate::generated::place::stream::chat::pinned_record::PinnedRecord, indexed_at: petrel_core::Datetime) -> Self {
         Self {
@@ -138,6 +194,43 @@ impl PinnedRecordView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `pinned_by` and removes any degraded raw `"pinnedBy"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_pinned_by(&mut self) {
+        self.pinned_by = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "pinnedBy");
+    }
+
+    /// Clears `message` and removes any degraded raw `"message"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_message(&mut self) {
+        self.message = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "message");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.field("record", &self.record)?;
+        writer.field("indexedAt", &self.indexed_at)?;
+        writer.optional("pinnedBy", &self.pinned_by)?;
+        writer.optional("message", &self.message)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PinnedRecordView {
@@ -149,7 +242,7 @@ impl petrel_core::ToValue for PinnedRecordView {
         writer.field("indexedAt", &self.indexed_at)?;
         writer.optional("pinnedBy", &self.pinned_by)?;
         writer.optional("message", &self.message)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -165,7 +258,7 @@ impl PinnedRecordView {
             indexed_at: reader.required("indexedAt")?,
             pinned_by: reader.optional("pinnedBy")?,
             message: reader.optional("message")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
