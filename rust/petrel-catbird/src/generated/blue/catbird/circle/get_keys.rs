@@ -192,6 +192,7 @@ pub struct KeyEntry {
 
 impl KeyEntry {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.getKeys#keyEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "keyVersion", "record"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, key_version: i64, record: crate::generated::blue::catbird::circle::key::Key) -> Self {
         Self {
@@ -202,6 +203,27 @@ impl KeyEntry {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.field("keyVersion", &self.key_version)?;
+        writer.field("record", &self.record)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for KeyEntry {
@@ -211,7 +233,7 @@ impl petrel_core::ToValue for KeyEntry {
         writer.field("cid", &self.cid)?;
         writer.field("keyVersion", &self.key_version)?;
         writer.field("record", &self.record)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -225,7 +247,7 @@ impl KeyEntry {
             cid: reader.required("cid")?,
             key_version: reader.required("keyVersion")?,
             record: reader.required("record")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

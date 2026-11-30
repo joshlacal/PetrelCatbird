@@ -202,6 +202,7 @@ pub struct ShareView {
 
 impl ShareView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.listRecoveryShares#shareView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["vdeviceId", "mechanism", "createdAt", "createdByDeviceId", "lastFetchedAt", "fetchCount"];
 
     pub fn new(vdevice_id: petrel_core::Bytes, mechanism: String, created_at: petrel_core::Datetime, fetch_count: i64) -> Self {
         Self {
@@ -214,6 +215,43 @@ impl ShareView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `created_by_device_id` and removes any degraded raw `"createdByDeviceId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_created_by_device_id(&mut self) {
+        self.created_by_device_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "createdByDeviceId");
+    }
+
+    /// Clears `last_fetched_at` and removes any degraded raw `"lastFetchedAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_last_fetched_at(&mut self) {
+        self.last_fetched_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastFetchedAt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("vdeviceId", &self.vdevice_id)?;
+        writer.field("mechanism", &self.mechanism)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("createdByDeviceId", &self.created_by_device_id)?;
+        writer.optional("lastFetchedAt", &self.last_fetched_at)?;
+        writer.field("fetchCount", &self.fetch_count)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ShareView {
@@ -225,7 +263,7 @@ impl petrel_core::ToValue for ShareView {
         writer.optional("createdByDeviceId", &self.created_by_device_id)?;
         writer.optional("lastFetchedAt", &self.last_fetched_at)?;
         writer.field("fetchCount", &self.fetch_count)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -241,7 +279,7 @@ impl ShareView {
             created_by_device_id: reader.optional("createdByDeviceId")?,
             last_fetched_at: reader.optional("lastFetchedAt")?,
             fetch_count: reader.required("fetchCount")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

@@ -200,6 +200,7 @@ pub struct Event {
 
 impl Event {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.listRecoveryShareEvents#event";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["id", "vdeviceId", "kind", "actorDeviceId", "at"];
 
     pub fn new(id: String, vdevice_id: petrel_core::Bytes, kind: String, at: petrel_core::Datetime) -> Self {
         Self {
@@ -211,6 +212,35 @@ impl Event {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `actor_device_id` and removes any degraded raw `"actorDeviceId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_actor_device_id(&mut self) {
+        self.actor_device_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "actorDeviceId");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("id", &self.id)?;
+        writer.field("vdeviceId", &self.vdevice_id)?;
+        writer.field("kind", &self.kind)?;
+        writer.optional("actorDeviceId", &self.actor_device_id)?;
+        writer.field("at", &self.at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Event {
@@ -221,7 +251,7 @@ impl petrel_core::ToValue for Event {
         writer.field("kind", &self.kind)?;
         writer.optional("actorDeviceId", &self.actor_device_id)?;
         writer.field("at", &self.at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -236,7 +266,7 @@ impl Event {
             kind: reader.required("kind")?,
             actor_device_id: reader.optional("actorDeviceId")?,
             at: reader.required("at")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

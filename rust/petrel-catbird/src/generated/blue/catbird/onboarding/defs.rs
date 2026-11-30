@@ -13,6 +13,7 @@ pub struct CommunitySelection {
 
 impl CommunitySelection {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#communitySelection";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["communityId", "weight"];
 
     pub fn new(community_id: i64, weight: i64) -> Self {
         Self {
@@ -21,6 +22,25 @@ impl CommunitySelection {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("communityId", &self.community_id)?;
+        writer.field("weight", &self.weight)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CommunitySelection {
@@ -28,7 +48,7 @@ impl petrel_core::ToValue for CommunitySelection {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("communityId", &self.community_id)?;
         writer.field("weight", &self.weight)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -40,7 +60,7 @@ impl CommunitySelection {
         Ok(Self {
             community_id: reader.required("communityId")?,
             weight: reader.required("weight")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -95,6 +115,7 @@ pub struct CalibrationOption {
 
 impl CalibrationOption {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#calibrationOption";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["communityId", "title", "subtitle", "sceneTitle", "samplePostUris"];
 
     pub fn new(community_id: i64, title: String, subtitle: String, scene_title: String, sample_post_uris: Vec<petrel_core::AtUri>) -> Self {
         Self {
@@ -106,6 +127,28 @@ impl CalibrationOption {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("communityId", &self.community_id)?;
+        writer.field("title", &self.title)?;
+        writer.field("subtitle", &self.subtitle)?;
+        writer.field("sceneTitle", &self.scene_title)?;
+        writer.field("samplePostUris", &self.sample_post_uris)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CalibrationOption {
@@ -116,7 +159,7 @@ impl petrel_core::ToValue for CalibrationOption {
         writer.field("subtitle", &self.subtitle)?;
         writer.field("sceneTitle", &self.scene_title)?;
         writer.field("samplePostUris", &self.sample_post_uris)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -131,7 +174,7 @@ impl CalibrationOption {
             subtitle: reader.required("subtitle")?,
             scene_title: reader.required("sceneTitle")?,
             sample_post_uris: reader.required("samplePostUris")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -187,6 +230,7 @@ pub struct CalibrationSwipeCard {
 
 impl CalibrationSwipeCard {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#calibrationSwipeCard";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["swipeId", "step", "kind", "prompt", "optionA", "optionB"];
 
     pub fn new(swipe_id: String, step: i64, kind: String, prompt: String, option_a: CalibrationOption, option_b: CalibrationOption) -> Self {
         Self {
@@ -199,6 +243,29 @@ impl CalibrationSwipeCard {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("swipeId", &self.swipe_id)?;
+        writer.field("step", &self.step)?;
+        writer.field("kind", &self.kind)?;
+        writer.field("prompt", &self.prompt)?;
+        writer.field("optionA", &self.option_a)?;
+        writer.field("optionB", &self.option_b)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CalibrationSwipeCard {
@@ -210,7 +277,7 @@ impl petrel_core::ToValue for CalibrationSwipeCard {
         writer.field("prompt", &self.prompt)?;
         writer.field("optionA", &self.option_a)?;
         writer.field("optionB", &self.option_b)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -226,7 +293,7 @@ impl CalibrationSwipeCard {
             prompt: reader.required("prompt")?,
             option_a: reader.required("optionA")?,
             option_b: reader.required("optionB")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -280,6 +347,7 @@ pub struct CalibrationSwipeAnswer {
 
 impl CalibrationSwipeAnswer {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#calibrationSwipeAnswer";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["swipeId", "communityA", "communityB", "choice"];
 
     pub fn new(swipe_id: String, community_a: i64, community_b: i64, choice: CalibrationSwipeAnswerChoice) -> Self {
         Self {
@@ -290,6 +358,27 @@ impl CalibrationSwipeAnswer {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("swipeId", &self.swipe_id)?;
+        writer.field("communityA", &self.community_a)?;
+        writer.field("communityB", &self.community_b)?;
+        writer.field("choice", &self.choice)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CalibrationSwipeAnswer {
@@ -299,7 +388,7 @@ impl petrel_core::ToValue for CalibrationSwipeAnswer {
         writer.field("communityA", &self.community_a)?;
         writer.field("communityB", &self.community_b)?;
         writer.field("choice", &self.choice)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -313,7 +402,7 @@ impl CalibrationSwipeAnswer {
             community_a: reader.required("communityA")?,
             community_b: reader.required("communityB")?,
             choice: reader.required("choice")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -365,6 +454,7 @@ pub struct BundleControls {
 
 impl BundleControls {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#bundleControls";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["pace", "originalsOnlyForHeavyReposters"];
 
     pub fn new(pace: BundleControlsPace, originals_only_for_heavy_reposters: bool) -> Self {
         Self {
@@ -373,6 +463,25 @@ impl BundleControls {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("pace", &self.pace)?;
+        writer.field("originalsOnlyForHeavyReposters", &self.originals_only_for_heavy_reposters)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BundleControls {
@@ -380,7 +489,7 @@ impl petrel_core::ToValue for BundleControls {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("pace", &self.pace)?;
         writer.field("originalsOnlyForHeavyReposters", &self.originals_only_for_heavy_reposters)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -392,7 +501,7 @@ impl BundleControls {
         Ok(Self {
             pace: reader.required("pace")?,
             originals_only_for_heavy_reposters: reader.required("originalsOnlyForHeavyReposters")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -452,6 +561,7 @@ pub struct RecommendedFollow {
 
 impl RecommendedFollow {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#recommendedFollow";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["did", "communityId", "communityTitle", "role", "deliveryMode", "hideReposts", "whyPicked", "estimatedPostsPerWeek", "samplePostUri"];
 
     pub fn new(did: petrel_core::Did, community_id: i64, community_title: String, role: String, delivery_mode: String, hide_reposts: bool, why_picked: String, estimated_posts_per_week: i64) -> Self {
         Self {
@@ -467,6 +577,39 @@ impl RecommendedFollow {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sample_post_uri` and removes any degraded raw `"samplePostUri"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sample_post_uri(&mut self) {
+        self.sample_post_uri = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "samplePostUri");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("did", &self.did)?;
+        writer.field("communityId", &self.community_id)?;
+        writer.field("communityTitle", &self.community_title)?;
+        writer.field("role", &self.role)?;
+        writer.field("deliveryMode", &self.delivery_mode)?;
+        writer.field("hideReposts", &self.hide_reposts)?;
+        writer.field("whyPicked", &self.why_picked)?;
+        writer.field("estimatedPostsPerWeek", &self.estimated_posts_per_week)?;
+        writer.optional("samplePostUri", &self.sample_post_uri)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RecommendedFollow {
@@ -481,7 +624,7 @@ impl petrel_core::ToValue for RecommendedFollow {
         writer.field("whyPicked", &self.why_picked)?;
         writer.field("estimatedPostsPerWeek", &self.estimated_posts_per_week)?;
         writer.optional("samplePostUri", &self.sample_post_uri)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -500,7 +643,7 @@ impl RecommendedFollow {
             why_picked: reader.required("whyPicked")?,
             estimated_posts_per_week: reader.required("estimatedPostsPerWeek")?,
             sample_post_uri: reader.optional("samplePostUri")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -553,6 +696,7 @@ pub struct RecommendedFeed {
 
 impl RecommendedFeed {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#recommendedFeed";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "communityId", "communityTitle"];
 
     pub fn new(uri: petrel_core::AtUri, community_id: i64, community_title: String) -> Self {
         Self {
@@ -562,6 +706,26 @@ impl RecommendedFeed {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("communityId", &self.community_id)?;
+        writer.field("communityTitle", &self.community_title)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RecommendedFeed {
@@ -570,7 +734,7 @@ impl petrel_core::ToValue for RecommendedFeed {
         writer.field("uri", &self.uri)?;
         writer.field("communityId", &self.community_id)?;
         writer.field("communityTitle", &self.community_title)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -583,7 +747,7 @@ impl RecommendedFeed {
             uri: reader.required("uri")?,
             community_id: reader.required("communityId")?,
             community_title: reader.required("communityTitle")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -636,6 +800,7 @@ pub struct RecommendedStarterPack {
 
 impl RecommendedStarterPack {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#recommendedStarterPack";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "communityId", "communityTitle"];
 
     pub fn new(uri: petrel_core::AtUri, community_id: i64, community_title: String) -> Self {
         Self {
@@ -645,6 +810,26 @@ impl RecommendedStarterPack {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("communityId", &self.community_id)?;
+        writer.field("communityTitle", &self.community_title)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RecommendedStarterPack {
@@ -653,7 +838,7 @@ impl petrel_core::ToValue for RecommendedStarterPack {
         writer.field("uri", &self.uri)?;
         writer.field("communityId", &self.community_id)?;
         writer.field("communityTitle", &self.community_title)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -666,7 +851,7 @@ impl RecommendedStarterPack {
             uri: reader.required("uri")?,
             community_id: reader.required("communityId")?,
             community_title: reader.required("communityTitle")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -724,6 +909,7 @@ pub struct BundleSummary {
 
 impl BundleSummary {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.onboarding.defs#bundleSummary";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["totalFollows", "anchorCount", "makerCount", "conversationalCount", "curatorCount", "originalsOnlyCount", "estimatedDailyPosts", "coveredCommunities"];
 
     pub fn new(total_follows: i64, anchor_count: i64, maker_count: i64, conversational_count: i64, curator_count: i64, originals_only_count: i64, estimated_daily_posts: i64, covered_communities: i64) -> Self {
         Self {
@@ -738,6 +924,31 @@ impl BundleSummary {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("totalFollows", &self.total_follows)?;
+        writer.field("anchorCount", &self.anchor_count)?;
+        writer.field("makerCount", &self.maker_count)?;
+        writer.field("conversationalCount", &self.conversational_count)?;
+        writer.field("curatorCount", &self.curator_count)?;
+        writer.field("originalsOnlyCount", &self.originals_only_count)?;
+        writer.field("estimatedDailyPosts", &self.estimated_daily_posts)?;
+        writer.field("coveredCommunities", &self.covered_communities)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for BundleSummary {
@@ -751,7 +962,7 @@ impl petrel_core::ToValue for BundleSummary {
         writer.field("originalsOnlyCount", &self.originals_only_count)?;
         writer.field("estimatedDailyPosts", &self.estimated_daily_posts)?;
         writer.field("coveredCommunities", &self.covered_communities)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -769,7 +980,7 @@ impl BundleSummary {
             originals_only_count: reader.required("originalsOnlyCount")?,
             estimated_daily_posts: reader.required("estimatedDailyPosts")?,
             covered_communities: reader.required("coveredCommunities")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -871,6 +1082,17 @@ impl petrel_core::FromValue for CalibrationSwipeAnswerChoice {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "a" => Ok(Self::A),
+            "b" => Ok(Self::B),
+            "both" => Ok(Self::Both),
+            "neither" => Ok(Self::Neither),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for CalibrationSwipeAnswerChoice"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for CalibrationSwipeAnswerChoice {
@@ -881,10 +1103,13 @@ impl petrel_core::xrpc::QueryValue for CalibrationSwipeAnswerChoice {
 
 impl petrel_core::xrpc::FromQueryValue for CalibrationSwipeAnswerChoice {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "a" => Ok(Self::A),
+            "b" => Ok(Self::B),
+            "both" => Ok(Self::Both),
+            "neither" => Ok(Self::Neither),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for CalibrationSwipeAnswerChoice"))),
+        }
     }
 }
 
@@ -971,6 +1196,16 @@ impl petrel_core::FromValue for BundleControlsPace {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "calm" => Ok(Self::Calm),
+            "balanced" => Ok(Self::Balanced),
+            "lively" => Ok(Self::Lively),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for BundleControlsPace"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for BundleControlsPace {
@@ -981,10 +1216,12 @@ impl petrel_core::xrpc::QueryValue for BundleControlsPace {
 
 impl petrel_core::xrpc::FromQueryValue for BundleControlsPace {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "calm" => Ok(Self::Calm),
+            "balanced" => Ok(Self::Balanced),
+            "lively" => Ok(Self::Lively),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for BundleControlsPace"))),
+        }
     }
 }
 

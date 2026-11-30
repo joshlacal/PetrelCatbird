@@ -204,6 +204,7 @@ pub struct MemberDevice {
 
 impl MemberDevice {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.getMemberDevices#memberDevice";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["keyId", "signingPublicKey", "joinedSeq", "removedSeq"];
 
     pub fn new(key_id: String, signing_public_key: petrel_core::Bytes, joined_seq: i64) -> Self {
         Self {
@@ -214,6 +215,34 @@ impl MemberDevice {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `removed_seq` and removes any degraded raw `"removedSeq"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_removed_seq(&mut self) {
+        self.removed_seq = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "removedSeq");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("keyId", &self.key_id)?;
+        writer.field("signingPublicKey", &self.signing_public_key)?;
+        writer.field("joinedSeq", &self.joined_seq)?;
+        writer.optional("removedSeq", &self.removed_seq)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for MemberDevice {
@@ -223,7 +252,7 @@ impl petrel_core::ToValue for MemberDevice {
         writer.field("signingPublicKey", &self.signing_public_key)?;
         writer.field("joinedSeq", &self.joined_seq)?;
         writer.optional("removedSeq", &self.removed_seq)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -237,7 +266,7 @@ impl MemberDevice {
             signing_public_key: reader.required("signingPublicKey")?,
             joined_seq: reader.required("joinedSeq")?,
             removed_seq: reader.optional("removedSeq")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

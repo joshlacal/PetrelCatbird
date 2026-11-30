@@ -652,17 +652,16 @@ fn parity_captured_appview_and_local_private_captures() {
     // Private captured MLS payloads live strictly outside the public PetrelCatbird git tree
     // (under /tmp/petrel-catbird-b2-private when present locally).
     let priv_root = std::path::Path::new("/tmp/petrel-catbird-b2-private/fixtures");
-    if priv_root.exists() {
-        let c21 = std::fs::read(priv_root.join(
-            "blue.catbird.chat.getConversationState/captured_c21_direct_request_accepted.json",
-        ))
-        .unwrap();
+    let c21_path = priv_root
+        .join("blue.catbird.chat.getConversationState/captured_c21_direct_request_accepted.json");
+    if c21_path.is_file() {
+        let c21 = std::fs::read(&c21_path).unwrap();
         assert!(petrel_core::from_json::<GetConversationStateOutput>(&c21).is_err());
-
-        let hist = std::fs::read(priv_root.join(
-            "blue.catbird.chat.createConversation/historical_466e60e0_legacy_wire_body.json",
-        ))
-        .unwrap();
+    }
+    let hist_path = priv_root
+        .join("blue.catbird.chat.createConversation/historical_466e60e0_legacy_wire_body.json");
+    if hist_path.is_file() {
+        let hist = std::fs::read(&hist_path).unwrap();
         assert!(petrel_core::from_json::<CreateConversationInput>(&hist).is_err());
     }
 }

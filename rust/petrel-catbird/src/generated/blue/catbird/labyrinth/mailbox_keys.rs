@@ -16,6 +16,7 @@ pub struct MailboxKeys {
 
 impl MailboxKeys {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.mailboxKeys";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["current", "backend", "updatedAt"];
 
     pub fn new(current: crate::generated::blue::catbird::labyrinth::defs::EpochPublic, updated_at: petrel_core::Datetime) -> Self {
         Self {
@@ -24,6 +25,33 @@ impl MailboxKeys {
             updated_at,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `backend` and removes any degraded raw `"backend"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_backend(&mut self) {
+        self.backend = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "backend");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.labyrinth.mailboxKeys");
+        writer.field("current", &self.current)?;
+        writer.optional("backend", &self.backend)?;
+        writer.field("updatedAt", &self.updated_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -51,7 +79,7 @@ impl MailboxKeys {
             current: reader.required("current")?,
             backend: reader.optional("backend")?,
             updated_at: reader.required("updatedAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

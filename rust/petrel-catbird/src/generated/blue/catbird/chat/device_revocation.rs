@@ -26,6 +26,7 @@ pub struct DeviceRevocation {
 
 impl DeviceRevocation {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.deviceRevocation";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["targetDeviceId", "actorDeviceId", "signerPublicKey", "signature", "algorithm", "reason", "createdAt"];
 
     pub fn new(target_device_id: String, actor_device_id: String, signer_public_key: petrel_core::Bytes, signature: petrel_core::Bytes, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -38,6 +39,44 @@ impl DeviceRevocation {
             created_at,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `algorithm` and removes any degraded raw `"algorithm"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_algorithm(&mut self) {
+        self.algorithm = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "algorithm");
+    }
+
+    /// Clears `reason` and removes any degraded raw `"reason"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_reason(&mut self) {
+        self.reason = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "reason");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.chat.deviceRevocation");
+        writer.field("targetDeviceId", &self.target_device_id)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("signerPublicKey", &self.signer_public_key)?;
+        writer.field("signature", &self.signature)?;
+        writer.optional("algorithm", &self.algorithm)?;
+        writer.optional("reason", &self.reason)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -73,7 +112,7 @@ impl DeviceRevocation {
             algorithm: reader.optional("algorithm")?,
             reason: reader.optional("reason")?,
             created_at: reader.required("createdAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

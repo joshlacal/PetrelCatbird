@@ -21,6 +21,7 @@ pub struct EnvelopeHeaderV1 {
 
 impl EnvelopeHeaderV1 {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.mlsDS.defs#envelopeHeaderV1";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "deliveryId", "conversationId", "senderDsDid", "receiverDsDid", "sequencerDid", "sequencerTerm", "receivedAt", "payloadSha256"];
 
     pub fn new(protocol_version: ProtocolVersion, delivery_id: crate::generated::blue::catbird::chat::defs::OperationId, conversation_id: crate::generated::blue::catbird::chat::defs::OperationId, sender_ds_did: crate::generated::blue::catbird::chat::defs::BareDid, receiver_ds_did: crate::generated::blue::catbird::chat::defs::BareDid, sequencer_did: crate::generated::blue::catbird::chat::defs::BareDid, sequencer_term: i64, received_at: crate::generated::blue::catbird::chat::defs::CanonicalDatetime, payload_sha256: petrel_core::Bytes) -> Self {
         Self {
@@ -36,6 +37,32 @@ impl EnvelopeHeaderV1 {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("deliveryId", &self.delivery_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("senderDsDid", &self.sender_ds_did)?;
+        writer.field("receiverDsDid", &self.receiver_ds_did)?;
+        writer.field("sequencerDid", &self.sequencer_did)?;
+        writer.field("sequencerTerm", &self.sequencer_term)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.field("payloadSha256", &self.payload_sha256)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EnvelopeHeaderV1 {
@@ -50,7 +77,7 @@ impl petrel_core::ToValue for EnvelopeHeaderV1 {
         writer.field("sequencerTerm", &self.sequencer_term)?;
         writer.field("receivedAt", &self.received_at)?;
         writer.field("payloadSha256", &self.payload_sha256)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -69,7 +96,7 @@ impl EnvelopeHeaderV1 {
             sequencer_term: reader.required("sequencerTerm")?,
             received_at: reader.required("receivedAt")?,
             payload_sha256: reader.required("payloadSha256")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -123,6 +150,7 @@ pub struct EntryLocatorV1 {
 
 impl EntryLocatorV1 {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.mlsDS.defs#entryLocatorV1";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "seq", "acceptedPayloadSha256", "outerEntryFingerprint"];
 
     pub fn new(entry_id: crate::generated::blue::catbird::chat::defs::OperationId, seq: i64, accepted_payload_sha256: petrel_core::Bytes, outer_entry_fingerprint: petrel_core::Bytes) -> Self {
         Self {
@@ -133,6 +161,27 @@ impl EntryLocatorV1 {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("acceptedPayloadSha256", &self.accepted_payload_sha256)?;
+        writer.field("outerEntryFingerprint", &self.outer_entry_fingerprint)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EntryLocatorV1 {
@@ -142,7 +191,7 @@ impl petrel_core::ToValue for EntryLocatorV1 {
         writer.field("seq", &self.seq)?;
         writer.field("acceptedPayloadSha256", &self.accepted_payload_sha256)?;
         writer.field("outerEntryFingerprint", &self.outer_entry_fingerprint)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -156,7 +205,7 @@ impl EntryLocatorV1 {
             seq: reader.required("seq")?,
             accepted_payload_sha256: reader.required("acceptedPayloadSha256")?,
             outer_entry_fingerprint: reader.required("outerEntryFingerprint")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -219,6 +268,7 @@ pub struct FederationReceiptV1 {
 
 impl FederationReceiptV1 {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.mlsDS.defs#federationReceiptV1";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocolVersion", "endpoint", "deliveryId", "conversationId", "senderDsDid", "receiverDsDid", "sequencerDid", "sequencerTerm", "envelopeSha256", "resultSha256", "sourceLocator", "completedAt", "signature"];
 
     pub fn new(protocol_version: ProtocolVersion, endpoint: FederationEndpoint, delivery_id: crate::generated::blue::catbird::chat::defs::OperationId, conversation_id: crate::generated::blue::catbird::chat::defs::OperationId, sender_ds_did: crate::generated::blue::catbird::chat::defs::BareDid, receiver_ds_did: crate::generated::blue::catbird::chat::defs::BareDid, sequencer_did: crate::generated::blue::catbird::chat::defs::BareDid, sequencer_term: i64, envelope_sha256: petrel_core::Bytes, result_sha256: petrel_core::Bytes, source_locator: EntryLocatorV1, completed_at: crate::generated::blue::catbird::chat::defs::CanonicalDatetime, signature: petrel_core::Bytes) -> Self {
         Self {
@@ -238,6 +288,36 @@ impl FederationReceiptV1 {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("protocolVersion", &self.protocol_version)?;
+        writer.field("endpoint", &self.endpoint)?;
+        writer.field("deliveryId", &self.delivery_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("senderDsDid", &self.sender_ds_did)?;
+        writer.field("receiverDsDid", &self.receiver_ds_did)?;
+        writer.field("sequencerDid", &self.sequencer_did)?;
+        writer.field("sequencerTerm", &self.sequencer_term)?;
+        writer.field("envelopeSha256", &self.envelope_sha256)?;
+        writer.field("resultSha256", &self.result_sha256)?;
+        writer.field("sourceLocator", &self.source_locator)?;
+        writer.field("completedAt", &self.completed_at)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for FederationReceiptV1 {
@@ -256,7 +336,7 @@ impl petrel_core::ToValue for FederationReceiptV1 {
         writer.field("sourceLocator", &self.source_locator)?;
         writer.field("completedAt", &self.completed_at)?;
         writer.field("signature", &self.signature)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -279,7 +359,7 @@ impl FederationReceiptV1 {
             source_locator: reader.required("sourceLocator")?,
             completed_at: reader.required("completedAt")?,
             signature: reader.required("signature")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -369,6 +449,14 @@ impl petrel_core::FromValue for ProtocolVersion {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "1" => Ok(Self::Value1),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ProtocolVersion"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ProtocolVersion {
@@ -379,10 +467,10 @@ impl petrel_core::xrpc::QueryValue for ProtocolVersion {
 
 impl petrel_core::xrpc::FromQueryValue for ProtocolVersion {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "1" => Ok(Self::Value1),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ProtocolVersion"))),
+        }
     }
 }
 
@@ -469,6 +557,16 @@ impl petrel_core::FromValue for FederationEndpoint {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "blue.catbird.mlsDS.deliverWelcome" => Ok(Self::BlueCatbirdMlsDSDeliverWelcome),
+            "blue.catbird.mlsDS.deliverMessage" => Ok(Self::BlueCatbirdMlsDSDeliverMessage),
+            "blue.catbird.mlsDS.submitCommit" => Ok(Self::BlueCatbirdMlsDSSubmitCommit),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for FederationEndpoint"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for FederationEndpoint {
@@ -479,10 +577,12 @@ impl petrel_core::xrpc::QueryValue for FederationEndpoint {
 
 impl petrel_core::xrpc::FromQueryValue for FederationEndpoint {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "blue.catbird.mlsDS.deliverWelcome" => Ok(Self::BlueCatbirdMlsDSDeliverWelcome),
+            "blue.catbird.mlsDS.deliverMessage" => Ok(Self::BlueCatbirdMlsDSDeliverMessage),
+            "blue.catbird.mlsDS.submitCommit" => Ok(Self::BlueCatbirdMlsDSSubmitCommit),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for FederationEndpoint"))),
+        }
     }
 }
 

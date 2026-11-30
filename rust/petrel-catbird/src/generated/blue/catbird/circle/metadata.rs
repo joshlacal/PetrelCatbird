@@ -24,6 +24,7 @@ pub struct Metadata {
 
 impl Metadata {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.metadata";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["circleId", "name", "createdAt", "migratedFrom", "migratedTo", "historyForNewMembers", "encryption"];
 
     pub fn new(circle_id: petrel_core::Tid, name: String, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -36,6 +37,58 @@ impl Metadata {
             encryption: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `migrated_from` and removes any degraded raw `"migratedFrom"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_migrated_from(&mut self) {
+        self.migrated_from = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "migratedFrom");
+    }
+
+    /// Clears `migrated_to` and removes any degraded raw `"migratedTo"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_migrated_to(&mut self) {
+        self.migrated_to = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "migratedTo");
+    }
+
+    /// Clears `history_for_new_members` and removes any degraded raw `"historyForNewMembers"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_history_for_new_members(&mut self) {
+        self.history_for_new_members = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "historyForNewMembers");
+    }
+
+    /// Clears `encryption` and removes any degraded raw `"encryption"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_encryption(&mut self) {
+        self.encryption = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "encryption");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.circle.metadata");
+        writer.field("circleId", &self.circle_id)?;
+        writer.field("name", &self.name)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("migratedFrom", &self.migrated_from)?;
+        writer.optional("migratedTo", &self.migrated_to)?;
+        writer.optional("historyForNewMembers", &self.history_for_new_members)?;
+        writer.optional("encryption", &self.encryption)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -71,7 +124,7 @@ impl Metadata {
             migrated_to: reader.optional("migratedTo")?,
             history_for_new_members: reader.optional("historyForNewMembers")?,
             encryption: reader.optional("encryption")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -123,6 +176,7 @@ pub struct Encryption {
 
 impl Encryption {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.metadata#encryption";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["scheme"];
 
     pub fn new(scheme: EncryptionScheme) -> Self {
         Self {
@@ -130,13 +184,31 @@ impl Encryption {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("scheme", &self.scheme)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Encryption {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("scheme", &self.scheme)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -147,7 +219,7 @@ impl Encryption {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             scheme: reader.required("scheme")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -237,6 +309,14 @@ impl petrel_core::FromValue for EncryptionScheme {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "circle-v1" => Ok(Self::CircleV1),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for EncryptionScheme"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for EncryptionScheme {
@@ -247,10 +327,10 @@ impl petrel_core::xrpc::QueryValue for EncryptionScheme {
 
 impl petrel_core::xrpc::FromQueryValue for EncryptionScheme {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "circle-v1" => Ok(Self::CircleV1),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for EncryptionScheme"))),
+        }
     }
 }
 

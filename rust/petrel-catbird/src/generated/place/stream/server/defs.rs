@@ -39,6 +39,7 @@ pub struct Webhook {
 
 impl Webhook {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.server.defs#webhook";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["id", "url", "events", "active", "prefix", "suffix", "rewrite", "createdAt", "updatedAt", "name", "description", "lastTriggered", "errorCount", "muteWords"];
 
     pub fn new(id: String, url: petrel_core::Uri, events: Vec<WebhookEvents>, active: bool, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -59,6 +60,100 @@ impl Webhook {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `prefix` and removes any degraded raw `"prefix"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_prefix(&mut self) {
+        self.prefix = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "prefix");
+    }
+
+    /// Clears `suffix` and removes any degraded raw `"suffix"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_suffix(&mut self) {
+        self.suffix = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "suffix");
+    }
+
+    /// Clears `rewrite` and removes any degraded raw `"rewrite"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_rewrite(&mut self) {
+        self.rewrite = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "rewrite");
+    }
+
+    /// Clears `updated_at` and removes any degraded raw `"updatedAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_updated_at(&mut self) {
+        self.updated_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "updatedAt");
+    }
+
+    /// Clears `name` and removes any degraded raw `"name"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_name(&mut self) {
+        self.name = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "name");
+    }
+
+    /// Clears `description` and removes any degraded raw `"description"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_description(&mut self) {
+        self.description = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "description");
+    }
+
+    /// Clears `last_triggered` and removes any degraded raw `"lastTriggered"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_last_triggered(&mut self) {
+        self.last_triggered = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastTriggered");
+    }
+
+    /// Clears `error_count` and removes any degraded raw `"errorCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_error_count(&mut self) {
+        self.error_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "errorCount");
+    }
+
+    /// Clears `mute_words` and removes any degraded raw `"muteWords"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_mute_words(&mut self) {
+        self.mute_words = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "muteWords");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("id", &self.id)?;
+        writer.field("url", &self.url)?;
+        writer.field("events", &self.events)?;
+        writer.field("active", &self.active)?;
+        writer.optional("prefix", &self.prefix)?;
+        writer.optional("suffix", &self.suffix)?;
+        writer.optional("rewrite", &self.rewrite)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("updatedAt", &self.updated_at)?;
+        writer.optional("name", &self.name)?;
+        writer.optional("description", &self.description)?;
+        writer.optional("lastTriggered", &self.last_triggered)?;
+        writer.optional("errorCount", &self.error_count)?;
+        writer.optional("muteWords", &self.mute_words)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Webhook {
@@ -78,7 +173,7 @@ impl petrel_core::ToValue for Webhook {
         writer.optional("lastTriggered", &self.last_triggered)?;
         writer.optional("errorCount", &self.error_count)?;
         writer.optional("muteWords", &self.mute_words)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -102,7 +197,7 @@ impl Webhook {
             last_triggered: reader.optional("lastTriggered")?,
             error_count: reader.optional("errorCount")?,
             mute_words: reader.optional("muteWords")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -156,6 +251,7 @@ pub struct RewriteRule {
 
 impl RewriteRule {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.server.defs#rewriteRule";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["from", "to"];
 
     pub fn new(from: String, to: String) -> Self {
         Self {
@@ -164,6 +260,25 @@ impl RewriteRule {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("from", &self.from)?;
+        writer.field("to", &self.to)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for RewriteRule {
@@ -171,7 +286,7 @@ impl petrel_core::ToValue for RewriteRule {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("from", &self.from)?;
         writer.field("to", &self.to)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -183,7 +298,7 @@ impl RewriteRule {
         Ok(Self {
             from: reader.required("from")?,
             to: reader.required("to")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -285,6 +400,17 @@ impl petrel_core::FromValue for WebhookEvents {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "chat" => Ok(Self::Chat),
+            "livestream" => Ok(Self::Livestream),
+            "follow" => Ok(Self::Follow),
+            "mention" => Ok(Self::Mention),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for WebhookEvents"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for WebhookEvents {
@@ -295,10 +421,13 @@ impl petrel_core::xrpc::QueryValue for WebhookEvents {
 
 impl petrel_core::xrpc::FromQueryValue for WebhookEvents {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "chat" => Ok(Self::Chat),
+            "livestream" => Ok(Self::Livestream),
+            "follow" => Ok(Self::Follow),
+            "mention" => Ok(Self::Mention),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for WebhookEvents"))),
+        }
     }
 }
 

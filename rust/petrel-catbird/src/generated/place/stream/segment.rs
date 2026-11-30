@@ -28,6 +28,7 @@ pub struct Segment {
 
 impl Segment {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.segment";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["id", "signingKey", "startTime", "duration", "creator", "video", "audio", "size", "contentWarnings", "contentRights", "distributionPolicy"];
 
     pub fn new(id: String, signing_key: String, start_time: petrel_core::Datetime, creator: petrel_core::Did) -> Self {
         Self {
@@ -44,6 +45,83 @@ impl Segment {
             distribution_policy: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `duration` and removes any degraded raw `"duration"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_duration(&mut self) {
+        self.duration = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "duration");
+    }
+
+    /// Clears `video` and removes any degraded raw `"video"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_video(&mut self) {
+        self.video = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "video");
+    }
+
+    /// Clears `audio` and removes any degraded raw `"audio"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_audio(&mut self) {
+        self.audio = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "audio");
+    }
+
+    /// Clears `size` and removes any degraded raw `"size"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_size(&mut self) {
+        self.size = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "size");
+    }
+
+    /// Clears `content_warnings` and removes any degraded raw `"contentWarnings"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_content_warnings(&mut self) {
+        self.content_warnings = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "contentWarnings");
+    }
+
+    /// Clears `content_rights` and removes any degraded raw `"contentRights"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_content_rights(&mut self) {
+        self.content_rights = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "contentRights");
+    }
+
+    /// Clears `distribution_policy` and removes any degraded raw `"distributionPolicy"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_distribution_policy(&mut self) {
+        self.distribution_policy = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "distributionPolicy");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.segment");
+        writer.field("id", &self.id)?;
+        writer.field("signingKey", &self.signing_key)?;
+        writer.field("startTime", &self.start_time)?;
+        writer.optional("duration", &self.duration)?;
+        writer.field("creator", &self.creator)?;
+        writer.optional("video", &self.video)?;
+        writer.optional("audio", &self.audio)?;
+        writer.optional("size", &self.size)?;
+        writer.optional("contentWarnings", &self.content_warnings)?;
+        writer.optional("contentRights", &self.content_rights)?;
+        writer.optional("distributionPolicy", &self.distribution_policy)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -87,7 +165,7 @@ impl Segment {
             content_warnings: reader.optional("contentWarnings")?,
             content_rights: reader.optional("contentRights")?,
             distribution_policy: reader.optional("distributionPolicy")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -140,6 +218,7 @@ pub struct Audio {
 
 impl Audio {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.segment#audio";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["codec", "rate", "channels"];
 
     pub fn new(codec: AudioCodec, rate: i64, channels: i64) -> Self {
         Self {
@@ -149,6 +228,26 @@ impl Audio {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("codec", &self.codec)?;
+        writer.field("rate", &self.rate)?;
+        writer.field("channels", &self.channels)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Audio {
@@ -157,7 +256,7 @@ impl petrel_core::ToValue for Audio {
         writer.field("codec", &self.codec)?;
         writer.field("rate", &self.rate)?;
         writer.field("channels", &self.channels)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -170,7 +269,7 @@ impl Audio {
             codec: reader.required("codec")?,
             rate: reader.required("rate")?,
             channels: reader.required("channels")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -225,6 +324,7 @@ pub struct Video {
 
 impl Video {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.segment#video";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["codec", "width", "height", "framerate", "bframes"];
 
     pub fn new(codec: VideoCodec, width: i64, height: i64) -> Self {
         Self {
@@ -236,6 +336,42 @@ impl Video {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `framerate` and removes any degraded raw `"framerate"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_framerate(&mut self) {
+        self.framerate = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "framerate");
+    }
+
+    /// Clears `bframes` and removes any degraded raw `"bframes"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_bframes(&mut self) {
+        self.bframes = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "bframes");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("codec", &self.codec)?;
+        writer.field("width", &self.width)?;
+        writer.field("height", &self.height)?;
+        writer.optional("framerate", &self.framerate)?;
+        writer.optional("bframes", &self.bframes)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Video {
@@ -246,7 +382,7 @@ impl petrel_core::ToValue for Video {
         writer.field("height", &self.height)?;
         writer.optional("framerate", &self.framerate)?;
         writer.optional("bframes", &self.bframes)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -261,7 +397,7 @@ impl Video {
             height: reader.required("height")?,
             framerate: reader.optional("framerate")?,
             bframes: reader.optional("bframes")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -313,6 +449,7 @@ pub struct Framerate {
 
 impl Framerate {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.segment#framerate";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["num", "den"];
 
     pub fn new(num: i64, den: i64) -> Self {
         Self {
@@ -321,6 +458,25 @@ impl Framerate {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("num", &self.num)?;
+        writer.field("den", &self.den)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Framerate {
@@ -328,7 +484,7 @@ impl petrel_core::ToValue for Framerate {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("num", &self.num)?;
         writer.field("den", &self.den)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -340,7 +496,7 @@ impl Framerate {
         Ok(Self {
             num: reader.required("num")?,
             den: reader.required("den")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -392,6 +548,7 @@ pub struct SegmentView {
 
 impl SegmentView {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.segment#segmentView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["cid", "record"];
 
     pub fn new(cid: petrel_core::CidString, record: petrel_core::Value) -> Self {
         Self {
@@ -400,6 +557,25 @@ impl SegmentView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("cid", &self.cid)?;
+        writer.field("record", &self.record)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for SegmentView {
@@ -407,7 +583,7 @@ impl petrel_core::ToValue for SegmentView {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("cid", &self.cid)?;
         writer.field("record", &self.record)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -419,7 +595,7 @@ impl SegmentView {
         Ok(Self {
             cid: reader.required("cid")?,
             record: reader.required("record")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -509,6 +685,14 @@ impl petrel_core::FromValue for AudioCodec {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "opus" => Ok(Self::Opus),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for AudioCodec"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for AudioCodec {
@@ -519,10 +703,10 @@ impl petrel_core::xrpc::QueryValue for AudioCodec {
 
 impl petrel_core::xrpc::FromQueryValue for AudioCodec {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "opus" => Ok(Self::Opus),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for AudioCodec"))),
+        }
     }
 }
 
@@ -601,6 +785,14 @@ impl petrel_core::FromValue for VideoCodec {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "h264" => Ok(Self::H264),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for VideoCodec"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for VideoCodec {
@@ -611,10 +803,10 @@ impl petrel_core::xrpc::QueryValue for VideoCodec {
 
 impl petrel_core::xrpc::FromQueryValue for VideoCodec {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "h264" => Ok(Self::H264),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for VideoCodec"))),
+        }
     }
 }
 

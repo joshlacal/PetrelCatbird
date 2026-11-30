@@ -26,6 +26,7 @@ pub struct Post {
 
 impl Post {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.post";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["circleId", "keyVersion", "createdAt", "ciphertext", "sig", "authorEpochHead", "reply", "attachments"];
 
     pub fn new(circle_id: petrel_core::Tid, key_version: i64, created_at: petrel_core::Datetime, ciphertext: petrel_core::Bytes, sig: petrel_core::Bytes, author_epoch_head: petrel_core::Bytes) -> Self {
         Self {
@@ -39,6 +40,45 @@ impl Post {
             attachments: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `reply` and removes any degraded raw `"reply"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_reply(&mut self) {
+        self.reply = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "reply");
+    }
+
+    /// Clears `attachments` and removes any degraded raw `"attachments"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_attachments(&mut self) {
+        self.attachments = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "attachments");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.circle.post");
+        writer.field("circleId", &self.circle_id)?;
+        writer.field("keyVersion", &self.key_version)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.field("ciphertext", &self.ciphertext)?;
+        writer.field("sig", &self.sig)?;
+        writer.field("authorEpochHead", &self.author_epoch_head)?;
+        writer.optional("reply", &self.reply)?;
+        writer.optional("attachments", &self.attachments)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -76,7 +116,7 @@ impl Post {
             author_epoch_head: reader.required("authorEpochHead")?,
             reply: reader.optional("reply")?,
             attachments: reader.optional("attachments")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

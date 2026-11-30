@@ -254,6 +254,17 @@ impl petrel_core::FromValue for ParametersEvent {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "chat" => Ok(Self::Chat),
+            "livestream" => Ok(Self::Livestream),
+            "follow" => Ok(Self::Follow),
+            "mention" => Ok(Self::Mention),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ParametersEvent"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for ParametersEvent {
@@ -264,10 +275,13 @@ impl petrel_core::xrpc::QueryValue for ParametersEvent {
 
 impl petrel_core::xrpc::FromQueryValue for ParametersEvent {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "chat" => Ok(Self::Chat),
+            "livestream" => Ok(Self::Livestream),
+            "follow" => Ok(Self::Follow),
+            "mention" => Ok(Self::Mention),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ParametersEvent"))),
+        }
     }
 }
 

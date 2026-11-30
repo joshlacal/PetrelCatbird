@@ -14,6 +14,7 @@ pub struct AuthorRedaction {
 
 impl AuthorRedaction {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.authorRedaction";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["threadId", "messageId", "redaction", "createdAt"];
 
     pub fn new(thread_id: String, message_id: String, redaction: crate::generated::blue::catbird::labyrinth::defs::Redaction, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -23,6 +24,27 @@ impl AuthorRedaction {
             created_at,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.labyrinth.authorRedaction");
+        writer.field("threadId", &self.thread_id)?;
+        writer.field("messageId", &self.message_id)?;
+        writer.field("redaction", &self.redaction)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -52,7 +74,7 @@ impl AuthorRedaction {
             message_id: reader.required("messageId")?,
             redaction: reader.required("redaction")?,
             created_at: reader.required("createdAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

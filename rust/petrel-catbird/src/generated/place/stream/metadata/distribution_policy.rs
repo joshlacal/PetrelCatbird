@@ -16,6 +16,7 @@ pub struct DistributionPolicy {
 
 impl DistributionPolicy {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.metadata.distributionPolicy";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["deleteAfter", "allowedBroadcasters"];
 
     pub fn new() -> Self {
         Self {
@@ -23,6 +24,39 @@ impl DistributionPolicy {
             allowed_broadcasters: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `delete_after` and removes any degraded raw `"deleteAfter"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_delete_after(&mut self) {
+        self.delete_after = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "deleteAfter");
+    }
+
+    /// Clears `allowed_broadcasters` and removes any degraded raw `"allowedBroadcasters"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_allowed_broadcasters(&mut self) {
+        self.allowed_broadcasters = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "allowedBroadcasters");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.optional("deleteAfter", &self.delete_after)?;
+        writer.optional("allowedBroadcasters", &self.allowed_broadcasters)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
     }
 }
 
@@ -37,7 +71,7 @@ impl petrel_core::ToValue for DistributionPolicy {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.optional("deleteAfter", &self.delete_after)?;
         writer.optional("allowedBroadcasters", &self.allowed_broadcasters)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -49,7 +83,7 @@ impl DistributionPolicy {
         Ok(Self {
             delete_after: reader.optional("deleteAfter")?,
             allowed_broadcasters: reader.optional("allowedBroadcasters")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

@@ -41,6 +41,7 @@ pub struct VirtualDevice {
 
 impl VirtualDevice {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.virtualDevice";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["formatVersion", "vdeviceId", "encryptedDeviceKeyPriv", "encryptedEpochStorageKeyPriv", "encryptedEpochRootKey", "encryptedEpochNumber", "deviceKeyPubkey", "epochStorageKeyPubkey", "epochStorageKeySig", "mechanism", "passkeyWrappedCode", "passkeyCredentialId", "createdAt", "metadataSig", "lastUsedAt"];
 
     pub fn new(format_version: i64, vdevice_id: petrel_core::Bytes, encrypted_device_key_priv: petrel_core::Bytes, encrypted_epoch_storage_key_priv: petrel_core::Bytes, encrypted_epoch_root_key: petrel_core::Bytes, encrypted_epoch_number: petrel_core::Bytes, device_key_pubkey: petrel_core::Bytes, epoch_storage_key_pubkey: petrel_core::Bytes, epoch_storage_key_sig: petrel_core::Bytes, mechanism: String, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -61,6 +62,66 @@ impl VirtualDevice {
             last_used_at: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `passkey_wrapped_code` and removes any degraded raw `"passkeyWrappedCode"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_passkey_wrapped_code(&mut self) {
+        self.passkey_wrapped_code = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "passkeyWrappedCode");
+    }
+
+    /// Clears `passkey_credential_id` and removes any degraded raw `"passkeyCredentialId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_passkey_credential_id(&mut self) {
+        self.passkey_credential_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "passkeyCredentialId");
+    }
+
+    /// Clears `metadata_sig` and removes any degraded raw `"metadataSig"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_metadata_sig(&mut self) {
+        self.metadata_sig = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "metadataSig");
+    }
+
+    /// Clears `last_used_at` and removes any degraded raw `"lastUsedAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_last_used_at(&mut self) {
+        self.last_used_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastUsedAt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("blue.catbird.labyrinth.virtualDevice");
+        writer.field("formatVersion", &self.format_version)?;
+        writer.field("vdeviceId", &self.vdevice_id)?;
+        writer.field("encryptedDeviceKeyPriv", &self.encrypted_device_key_priv)?;
+        writer.field("encryptedEpochStorageKeyPriv", &self.encrypted_epoch_storage_key_priv)?;
+        writer.field("encryptedEpochRootKey", &self.encrypted_epoch_root_key)?;
+        writer.field("encryptedEpochNumber", &self.encrypted_epoch_number)?;
+        writer.field("deviceKeyPubkey", &self.device_key_pubkey)?;
+        writer.field("epochStorageKeyPubkey", &self.epoch_storage_key_pubkey)?;
+        writer.field("epochStorageKeySig", &self.epoch_storage_key_sig)?;
+        writer.field("mechanism", &self.mechanism)?;
+        writer.optional("passkeyWrappedCode", &self.passkey_wrapped_code)?;
+        writer.optional("passkeyCredentialId", &self.passkey_credential_id)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("metadataSig", &self.metadata_sig)?;
+        writer.optional("lastUsedAt", &self.last_used_at)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -112,7 +173,7 @@ impl VirtualDevice {
             created_at: reader.required("createdAt")?,
             metadata_sig: reader.optional("metadataSig")?,
             last_used_at: reader.optional("lastUsedAt")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

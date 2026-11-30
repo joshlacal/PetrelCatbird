@@ -20,6 +20,7 @@ pub struct CircleSummary {
 
 impl CircleSummary {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.defs#circleSummary";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "circleId", "name", "owner", "memberCount", "muted", "latestKeyVersion"];
 
     pub fn new(uri: petrel_core::SpaceRef, circle_id: petrel_core::Tid, name: String, owner: petrel_core::Did) -> Self {
         Self {
@@ -33,6 +34,51 @@ impl CircleSummary {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `member_count` and removes any degraded raw `"memberCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_member_count(&mut self) {
+        self.member_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "memberCount");
+    }
+
+    /// Clears `muted` and removes any degraded raw `"muted"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_muted(&mut self) {
+        self.muted = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "muted");
+    }
+
+    /// Clears `latest_key_version` and removes any degraded raw `"latestKeyVersion"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_latest_key_version(&mut self) {
+        self.latest_key_version = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "latestKeyVersion");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("circleId", &self.circle_id)?;
+        writer.field("name", &self.name)?;
+        writer.field("owner", &self.owner)?;
+        writer.optional("memberCount", &self.member_count)?;
+        writer.optional("muted", &self.muted)?;
+        writer.optional("latestKeyVersion", &self.latest_key_version)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for CircleSummary {
@@ -45,7 +91,7 @@ impl petrel_core::ToValue for CircleSummary {
         writer.optional("memberCount", &self.member_count)?;
         writer.optional("muted", &self.muted)?;
         writer.optional("latestKeyVersion", &self.latest_key_version)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -62,7 +108,7 @@ impl CircleSummary {
             member_count: reader.optional("memberCount")?,
             muted: reader.optional("muted")?,
             latest_key_version: reader.optional("latestKeyVersion")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -114,6 +160,7 @@ pub struct FeedItem {
 
 impl FeedItem {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.defs#feedItem";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["post", "circle"];
 
     pub fn new(post: FeedItemPost, circle: CircleSummary) -> Self {
         Self {
@@ -122,6 +169,25 @@ impl FeedItem {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("post", &self.post)?;
+        writer.field("circle", &self.circle)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for FeedItem {
@@ -129,7 +195,7 @@ impl petrel_core::ToValue for FeedItem {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("post", &self.post)?;
         writer.field("circle", &self.circle)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -141,7 +207,7 @@ impl FeedItem {
         Ok(Self {
             post: reader.required("post")?,
             circle: reader.required("circle")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -198,6 +264,7 @@ pub struct Notification {
 
 impl Notification {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.defs#notification";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["id", "reason", "actor", "subject", "indexedAt", "circle"];
 
     pub fn new(id: String, reason: NotificationReason, actor: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, indexed_at: petrel_core::Datetime, circle: CircleSummary) -> Self {
         Self {
@@ -210,6 +277,36 @@ impl Notification {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `subject` and removes any degraded raw `"subject"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_subject(&mut self) {
+        self.subject = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "subject");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("id", &self.id)?;
+        writer.field("reason", &self.reason)?;
+        writer.field("actor", &self.actor)?;
+        writer.optional("subject", &self.subject)?;
+        writer.field("indexedAt", &self.indexed_at)?;
+        writer.field("circle", &self.circle)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Notification {
@@ -221,7 +318,7 @@ impl petrel_core::ToValue for Notification {
         writer.optional("subject", &self.subject)?;
         writer.field("indexedAt", &self.indexed_at)?;
         writer.field("circle", &self.circle)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -237,7 +334,7 @@ impl Notification {
             subject: reader.optional("subject")?,
             indexed_at: reader.required("indexedAt")?,
             circle: reader.required("circle")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -295,6 +392,7 @@ pub struct EncryptedPostView {
 
 impl EncryptedPostView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.circle.defs#encryptedPostView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "author", "record", "indexedAt", "likeCount", "replyCount", "viewer"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, author: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, record: crate::generated::blue::catbird::circle::post::Post, indexed_at: petrel_core::Datetime) -> Self {
         Self {
@@ -309,6 +407,52 @@ impl EncryptedPostView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `like_count` and removes any degraded raw `"likeCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_like_count(&mut self) {
+        self.like_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "likeCount");
+    }
+
+    /// Clears `reply_count` and removes any degraded raw `"replyCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_reply_count(&mut self) {
+        self.reply_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "replyCount");
+    }
+
+    /// Clears `viewer` and removes any degraded raw `"viewer"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_viewer(&mut self) {
+        self.viewer = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "viewer");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.field("author", &self.author)?;
+        writer.field("record", &self.record)?;
+        writer.field("indexedAt", &self.indexed_at)?;
+        writer.optional("likeCount", &self.like_count)?;
+        writer.optional("replyCount", &self.reply_count)?;
+        writer.optional("viewer", &self.viewer)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for EncryptedPostView {
@@ -322,7 +466,7 @@ impl petrel_core::ToValue for EncryptedPostView {
         writer.optional("likeCount", &self.like_count)?;
         writer.optional("replyCount", &self.reply_count)?;
         writer.optional("viewer", &self.viewer)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -340,7 +484,7 @@ impl EncryptedPostView {
             like_count: reader.optional("likeCount")?,
             reply_count: reader.optional("replyCount")?,
             viewer: reader.optional("viewer")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -503,6 +647,16 @@ impl petrel_core::FromValue for NotificationReason {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "reply" => Ok(Self::Reply),
+            "like" => Ok(Self::Like),
+            "invite" => Ok(Self::Invite),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for NotificationReason"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for NotificationReason {
@@ -513,10 +667,12 @@ impl petrel_core::xrpc::QueryValue for NotificationReason {
 
 impl petrel_core::xrpc::FromQueryValue for NotificationReason {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "reply" => Ok(Self::Reply),
+            "like" => Ok(Self::Like),
+            "invite" => Ok(Self::Invite),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for NotificationReason"))),
+        }
     }
 }
 

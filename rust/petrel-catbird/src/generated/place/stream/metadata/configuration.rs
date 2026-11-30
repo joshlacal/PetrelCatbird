@@ -15,6 +15,7 @@ pub struct Configuration {
 
 impl Configuration {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.metadata.configuration";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["contentWarnings", "contentRights", "distributionPolicy"];
 
     pub fn new() -> Self {
         Self {
@@ -23,6 +24,47 @@ impl Configuration {
             distribution_policy: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `content_warnings` and removes any degraded raw `"contentWarnings"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_content_warnings(&mut self) {
+        self.content_warnings = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "contentWarnings");
+    }
+
+    /// Clears `content_rights` and removes any degraded raw `"contentRights"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_content_rights(&mut self) {
+        self.content_rights = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "contentRights");
+    }
+
+    /// Clears `distribution_policy` and removes any degraded raw `"distributionPolicy"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_distribution_policy(&mut self) {
+        self.distribution_policy = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "distributionPolicy");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.metadata.configuration");
+        writer.optional("contentWarnings", &self.content_warnings)?;
+        writer.optional("contentRights", &self.content_rights)?;
+        writer.optional("distributionPolicy", &self.distribution_policy)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -56,7 +98,7 @@ impl Configuration {
             content_warnings: reader.optional("contentWarnings")?,
             content_rights: reader.optional("contentRights")?,
             distribution_policy: reader.optional("distributionPolicy")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

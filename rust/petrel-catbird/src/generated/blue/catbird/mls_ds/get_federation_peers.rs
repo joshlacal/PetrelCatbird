@@ -153,6 +153,7 @@ pub struct PeerRecord {
 
 impl PeerRecord {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.mlsDS.getFederationPeers#peerRecord";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["dsDid", "status", "trustScore", "maxRequestsPerMinute", "note", "invalidTokenCount", "rejectedRequestCount", "successfulRequestCount", "lastSeenAt", "createdAt", "updatedAt"];
 
     pub fn new(ds_did: String, status: String) -> Self {
         Self {
@@ -170,6 +171,97 @@ impl PeerRecord {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `trust_score` and removes any degraded raw `"trustScore"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_trust_score(&mut self) {
+        self.trust_score = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "trustScore");
+    }
+
+    /// Clears `max_requests_per_minute` and removes any degraded raw `"maxRequestsPerMinute"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_max_requests_per_minute(&mut self) {
+        self.max_requests_per_minute = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "maxRequestsPerMinute");
+    }
+
+    /// Clears `note` and removes any degraded raw `"note"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_note(&mut self) {
+        self.note = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "note");
+    }
+
+    /// Clears `invalid_token_count` and removes any degraded raw `"invalidTokenCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_invalid_token_count(&mut self) {
+        self.invalid_token_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "invalidTokenCount");
+    }
+
+    /// Clears `rejected_request_count` and removes any degraded raw `"rejectedRequestCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_rejected_request_count(&mut self) {
+        self.rejected_request_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "rejectedRequestCount");
+    }
+
+    /// Clears `successful_request_count` and removes any degraded raw `"successfulRequestCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_successful_request_count(&mut self) {
+        self.successful_request_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "successfulRequestCount");
+    }
+
+    /// Clears `last_seen_at` and removes any degraded raw `"lastSeenAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_last_seen_at(&mut self) {
+        self.last_seen_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastSeenAt");
+    }
+
+    /// Clears `created_at` and removes any degraded raw `"createdAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_created_at(&mut self) {
+        self.created_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "createdAt");
+    }
+
+    /// Clears `updated_at` and removes any degraded raw `"updatedAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_updated_at(&mut self) {
+        self.updated_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "updatedAt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("dsDid", &self.ds_did)?;
+        writer.field("status", &self.status)?;
+        writer.optional("trustScore", &self.trust_score)?;
+        writer.optional("maxRequestsPerMinute", &self.max_requests_per_minute)?;
+        writer.optional("note", &self.note)?;
+        writer.optional("invalidTokenCount", &self.invalid_token_count)?;
+        writer.optional("rejectedRequestCount", &self.rejected_request_count)?;
+        writer.optional("successfulRequestCount", &self.successful_request_count)?;
+        writer.optional("lastSeenAt", &self.last_seen_at)?;
+        writer.optional("createdAt", &self.created_at)?;
+        writer.optional("updatedAt", &self.updated_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for PeerRecord {
@@ -186,7 +278,7 @@ impl petrel_core::ToValue for PeerRecord {
         writer.optional("lastSeenAt", &self.last_seen_at)?;
         writer.optional("createdAt", &self.created_at)?;
         writer.optional("updatedAt", &self.updated_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -207,7 +299,7 @@ impl PeerRecord {
             last_seen_at: reader.optional("lastSeenAt")?,
             created_at: reader.optional("createdAt")?,
             updated_at: reader.optional("updatedAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

@@ -21,6 +21,7 @@ pub struct Message {
 
 impl Message {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.chat.message";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["text", "createdAt", "facets", "streamer", "reply"];
 
     pub fn new(text: String, created_at: petrel_core::Datetime, streamer: petrel_core::Did) -> Self {
         Self {
@@ -31,6 +32,42 @@ impl Message {
             reply: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `facets` and removes any degraded raw `"facets"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_facets(&mut self) {
+        self.facets = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "facets");
+    }
+
+    /// Clears `reply` and removes any degraded raw `"reply"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_reply(&mut self) {
+        self.reply = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "reply");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.chat.message");
+        writer.field("text", &self.text)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("facets", &self.facets)?;
+        writer.field("streamer", &self.streamer)?;
+        writer.optional("reply", &self.reply)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -62,7 +99,7 @@ impl Message {
             facets: reader.optional("facets")?,
             streamer: reader.required("streamer")?,
             reply: reader.optional("reply")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -114,6 +151,7 @@ pub struct ReplyRef {
 
 impl ReplyRef {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.chat.message#replyRef";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["root", "parent"];
 
     pub fn new(root: petrel_api::generated::com::atproto::repo::strong_ref::StrongRef, parent: petrel_api::generated::com::atproto::repo::strong_ref::StrongRef) -> Self {
         Self {
@@ -122,6 +160,25 @@ impl ReplyRef {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("root", &self.root)?;
+        writer.field("parent", &self.parent)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for ReplyRef {
@@ -129,7 +186,7 @@ impl petrel_core::ToValue for ReplyRef {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("root", &self.root)?;
         writer.field("parent", &self.parent)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -141,7 +198,7 @@ impl ReplyRef {
         Ok(Self {
             root: reader.required("root")?,
             parent: reader.required("parent")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }

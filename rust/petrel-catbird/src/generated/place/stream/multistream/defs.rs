@@ -14,6 +14,7 @@ pub struct TargetView {
 
 impl TargetView {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.multistream.defs#targetView";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "record", "latestEvent"];
 
     pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, record: petrel_core::Value) -> Self {
         Self {
@@ -24,6 +25,34 @@ impl TargetView {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `latest_event` and removes any degraded raw `"latestEvent"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_latest_event(&mut self) {
+        self.latest_event = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "latestEvent");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("uri", &self.uri)?;
+        writer.field("cid", &self.cid)?;
+        writer.field("record", &self.record)?;
+        writer.optional("latestEvent", &self.latest_event)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for TargetView {
@@ -33,7 +62,7 @@ impl petrel_core::ToValue for TargetView {
         writer.field("cid", &self.cid)?;
         writer.field("record", &self.record)?;
         writer.optional("latestEvent", &self.latest_event)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -47,7 +76,7 @@ impl TargetView {
             cid: reader.required("cid")?,
             record: reader.required("record")?,
             latest_event: reader.optional("latestEvent")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -100,6 +129,7 @@ pub struct Event {
 
 impl Event {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.multistream.defs#event";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["message", "status", "createdAt"];
 
     pub fn new(message: String, status: EventStatus, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -109,6 +139,26 @@ impl Event {
             extra_data: None,
         }
     }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("message", &self.message)?;
+        writer.field("status", &self.status)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
 }
 
 impl petrel_core::ToValue for Event {
@@ -117,7 +167,7 @@ impl petrel_core::ToValue for Event {
         writer.field("message", &self.message)?;
         writer.field("status", &self.status)?;
         writer.field("createdAt", &self.created_at)?;
-        writer.extra(self.extra_data.as_ref());
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
 }
@@ -130,7 +180,7 @@ impl Event {
             message: reader.required("message")?,
             status: reader.required("status")?,
             created_at: reader.required("createdAt")?,
-            extra_data: reader.finish_preserving_type(),
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
@@ -232,6 +282,17 @@ impl petrel_core::FromValue for EventStatus {
             _ => Self::Unknown(raw),
         })
     }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "inactive" => Ok(Self::Inactive),
+            "pending" => Ok(Self::Pending),
+            "active" => Ok(Self::Active),
+            "error" => Ok(Self::Error),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for EventStatus"))),
+        }
+    }
 }
 
 impl petrel_core::xrpc::QueryValue for EventStatus {
@@ -242,10 +303,13 @@ impl petrel_core::xrpc::QueryValue for EventStatus {
 
 impl petrel_core::xrpc::FromQueryValue for EventStatus {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
-        Ok(match value.parse::<Self>() {
-            Ok(parsed) => parsed,
-            Err(never) => match never {},
-        })
+        match value {
+            "inactive" => Ok(Self::Inactive),
+            "pending" => Ok(Self::Pending),
+            "active" => Ok(Self::Active),
+            "error" => Ok(Self::Error),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for EventStatus"))),
+        }
     }
 }
 

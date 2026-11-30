@@ -21,6 +21,7 @@ pub struct Video {
 
 impl Video {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.video";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["title", "duration", "createdAt", "thumb", "description"];
 
     pub fn new(title: String, created_at: petrel_core::Datetime) -> Self {
         Self {
@@ -31,6 +32,49 @@ impl Video {
             description: None,
             extra_data: None,
         }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `duration` and removes any degraded raw `"duration"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_duration(&mut self) {
+        self.duration = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "duration");
+    }
+
+    /// Clears `thumb` and removes any degraded raw `"thumb"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_thumb(&mut self) {
+        self.thumb = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "thumb");
+    }
+
+    /// Clears `description` and removes any degraded raw `"description"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_description(&mut self) {
+        self.description = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "description");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::with_type("place.stream.video");
+        writer.field("title", &self.title)?;
+        writer.optional("duration", &self.duration)?;
+        writer.field("createdAt", &self.created_at)?;
+        writer.optional("thumb", &self.thumb)?;
+        writer.optional("description", &self.description)?;
+        writer.extra_unknown_only(self.extra_data.as_ref());
+        Ok(writer.finish())
     }
 }
 
@@ -62,7 +106,7 @@ impl Video {
             created_at: reader.required("createdAt")?,
             thumb: reader.optional("thumb")?,
             description: reader.optional("description")?,
-            extra_data: reader.finish(),
+            extra_data: reader.finish_for_type(Self::TYPE_IDENTIFIER)?,
         })
     }
 }
