@@ -19,13 +19,16 @@ object BlueCatbirdChatSendMessageDefs {
 @Serializable
     data class BlueCatbirdChatSendMessageInput(
         @SerialName("signedRequest")
-        val signedRequest: BlueCatbirdChatDefsSignedApplicationSend    )
+        val signedRequest: BlueCatbirdChatDefsSignedApplicationSend,        @SerialName("acknowledge")
+        val acknowledge: BlueCatbirdChatDefsPiggybackedEntryAck? = null    )
 
     @Serializable
     data class BlueCatbirdChatSendMessageOutput(
         @SerialName("entry")
         val entry: BlueCatbirdChatDefsApplicationEntry,        @SerialName("sequencerReceipt")
-        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null    )
+        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("acknowledgedSeq")
+        val acknowledgedSeq: Long? = null,        @SerialName("prunedCount")
+        val prunedCount: Long? = null    )
 
 sealed class BlueCatbirdChatSendMessageError(val name: String, val description: String?) {
         object BlobBindingConflict: BlueCatbirdChatSendMessageError("BlobBindingConflict", null)

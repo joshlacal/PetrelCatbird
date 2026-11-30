@@ -22,6 +22,7 @@ public struct BlueCatbirdPushDeliver {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             wakeKind: WakePayloadWakeKind,
@@ -39,6 +40,7 @@ public struct BlueCatbirdPushDeliver {
             self.epoch = epoch
             self.ciphertext = ciphertext
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -63,6 +65,7 @@ public struct BlueCatbirdPushDeliver {
                 malformedFields.insert("ciphertext")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -74,6 +77,7 @@ public struct BlueCatbirdPushDeliver {
             try container.encode(self.epoch, forKey: .epoch)
             try container.encodeIfPresent(self.ciphertext, forKey: .ciphertext)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -133,7 +137,7 @@ public struct BlueCatbirdPushDeliver {
                 let ciphertextValue = try value.toCBORValue()
                 map = map.adding(key: "ciphertext", value: ciphertextValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "wakeKind", "conversationId", "generation", "seq", "epoch", "ciphertext"]
@@ -256,11 +260,62 @@ public struct BlueCatbirdPushDeliver {
         }
     }
 
-    public enum WakePayloadWakeKind: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_applicationMessage = "applicationMessage"
-        case value_controlTransition = "controlTransition"
-        case value_directRequest = "directRequest"
-        case value_welcome = "welcome"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum WakePayloadWakeKind: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_applicationMessage
+        case value_controlTransition
+        case value_directRequest
+        case value_welcome
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_applicationMessage: return "applicationMessage"
+            case .value_controlTransition: return "controlTransition"
+            case .value_directRequest: return "directRequest"
+            case .value_welcome: return "welcome"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "applicationMessage": return .value_applicationMessage
+            case "controlTransition": return .value_controlTransition
+            case "directRequest": return .value_directRequest
+            case "welcome": return .value_welcome
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? WakePayloadWakeKind else { return false }

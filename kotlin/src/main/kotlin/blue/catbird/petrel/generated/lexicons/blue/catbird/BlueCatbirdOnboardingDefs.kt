@@ -16,25 +16,103 @@ object BlueCatbirdOnboardingDefsDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs"
 }
 
-@Serializable
-enum class BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice {
-    @SerialName("a")
-    value_a,
-    @SerialName("b")
-    value_b,
-    @SerialName("both")
-    value_both,
-    @SerialName("neither")
-    value_neither}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoiceSerializer::class)
+sealed class BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice(val value: String) {
+    object value_a : BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice("a")
+    object value_b : BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice("b")
+    object value_both : BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice("both")
+    object value_neither : BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice("neither")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice(value)
 
-@Serializable
-enum class BlueCatbirdOnboardingDefsBundleControlsPace {
-    @SerialName("calm")
-    value_calm,
-    @SerialName("balanced")
-    value_balanced,
-    @SerialName("lively")
-    value_lively}
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice> by lazy {
+            listOf(value_a, value_b, value_both, value_neither)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice = when (value) {
+            "a" -> value_a
+            "b" -> value_b
+            "both" -> value_both
+            "neither" -> value_neither
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoiceSerializer : kotlinx.serialization.KSerializer<BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice =
+        BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdOnboardingDefsBundleControlsPaceSerializer::class)
+sealed class BlueCatbirdOnboardingDefsBundleControlsPace(val value: String) {
+    object value_calm : BlueCatbirdOnboardingDefsBundleControlsPace("calm")
+    object value_balanced : BlueCatbirdOnboardingDefsBundleControlsPace("balanced")
+    object value_lively : BlueCatbirdOnboardingDefsBundleControlsPace("lively")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdOnboardingDefsBundleControlsPace(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdOnboardingDefsBundleControlsPace && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdOnboardingDefsBundleControlsPace> by lazy {
+            listOf(value_calm, value_balanced, value_lively)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdOnboardingDefsBundleControlsPace = when (value) {
+            "calm" -> value_calm
+            "balanced" -> value_balanced
+            "lively" -> value_lively
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serialization.KSerializer<BlueCatbirdOnboardingDefsBundleControlsPace> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdOnboardingDefsBundleControlsPace", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdOnboardingDefsBundleControlsPace) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdOnboardingDefsBundleControlsPace =
+        BlueCatbirdOnboardingDefsBundleControlsPace.fromValue(decoder.decodeString())
+}
 
     /**
      * A user-selected community card with 1x (picked) or 2x (heart-boosted) priority weight.

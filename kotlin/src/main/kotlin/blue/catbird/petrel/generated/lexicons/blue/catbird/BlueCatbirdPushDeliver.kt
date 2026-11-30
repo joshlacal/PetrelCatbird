@@ -16,16 +16,55 @@ object BlueCatbirdPushDeliverDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.push.deliver"
 }
 
-@Serializable
-enum class BlueCatbirdPushDeliverWakePayloadWakeKind {
-    @SerialName("applicationMessage")
-    value_applicationMessage,
-    @SerialName("controlTransition")
-    value_controlTransition,
-    @SerialName("directRequest")
-    value_directRequest,
-    @SerialName("welcome")
-    value_welcome}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdPushDeliverWakePayloadWakeKindSerializer::class)
+sealed class BlueCatbirdPushDeliverWakePayloadWakeKind(val value: String) {
+    object value_applicationMessage : BlueCatbirdPushDeliverWakePayloadWakeKind("applicationMessage")
+    object value_controlTransition : BlueCatbirdPushDeliverWakePayloadWakeKind("controlTransition")
+    object value_directRequest : BlueCatbirdPushDeliverWakePayloadWakeKind("directRequest")
+    object value_welcome : BlueCatbirdPushDeliverWakePayloadWakeKind("welcome")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdPushDeliverWakePayloadWakeKind(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdPushDeliverWakePayloadWakeKind && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdPushDeliverWakePayloadWakeKind> by lazy {
+            listOf(value_applicationMessage, value_controlTransition, value_directRequest, value_welcome)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdPushDeliverWakePayloadWakeKind = when (value) {
+            "applicationMessage" -> value_applicationMessage
+            "controlTransition" -> value_controlTransition
+            "directRequest" -> value_directRequest
+            "welcome" -> value_welcome
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdPushDeliverWakePayloadWakeKindSerializer : kotlinx.serialization.KSerializer<BlueCatbirdPushDeliverWakePayloadWakeKind> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdPushDeliverWakePayloadWakeKind", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdPushDeliverWakePayloadWakeKind) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdPushDeliverWakePayloadWakeKind =
+        BlueCatbirdPushDeliverWakePayloadWakeKind.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class BlueCatbirdPushDeliverWakePayload(

@@ -4468,320 +4468,1529 @@ object BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnionSer
     }
 }
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsProtocolVersion {
-    @SerialName("1")
-    value_1,
-    @SerialName("2")
-    value_2}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsProtocolVersionSerializer::class)
+sealed class BlueCatbirdChatDefsDefsProtocolVersion(val value: String) {
+    object value_1 : BlueCatbirdChatDefsDefsProtocolVersion("1")
+    object value_2 : BlueCatbirdChatDefsDefsProtocolVersion("2")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsProtocolVersion(value)
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsCipherSuite {
-    @SerialName("MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519")
-    value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519}
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsProtocolVersion && other.value == value
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsLifecycle {
-    @SerialName("active")
-    value_active,
-    @SerialName("superseded")
-    value_superseded}
+    override fun hashCode(): Int = value.hashCode()
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsConversationKind {
-    @SerialName("direct")
-    value_direct,
-    @SerialName("group")
-    value_group}
+    override fun toString(): String = value
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsMemberRole {
-    @SerialName("admin")
-    value_admin,
-    @SerialName("member")
-    value_member}
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsProtocolVersion> by lazy {
+            listOf(value_1, value_2)
+        }
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsParticipantStatus {
-    @SerialName("pending")
-    value_pending,
-    @SerialName("active")
-    value_active}
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsProtocolVersion = when (value) {
+            "1" -> value_1
+            "2" -> value_2
+            else -> Unknown(value)
+        }
+    }
+}
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsIncomingConsentPolicy {
-    @SerialName("all")
-    value_all,
-    @SerialName("none")
-    value_none,
-    @SerialName("following")
-    value_following}
+object BlueCatbirdChatDefsDefsProtocolVersionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsProtocolVersion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsProtocolVersion", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsDeviceStatus {
-    @SerialName("active")
-    value_active,
-    @SerialName("pending_approval")
-    value_pending_u5f_approval,
-    @SerialName("revoked")
-    value_revoked}
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsProtocolVersion) {
+        encoder.encodeString(value.value)
+    }
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsPackageStatus {
-    @SerialName("available")
-    value_available,
-    @SerialName("reserved")
-    value_reserved,
-    @SerialName("consumed")
-    value_consumed,
-    @SerialName("expired")
-    value_expired,
-    @SerialName("revoked")
-    value_revoked}
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsProtocolVersion =
+        BlueCatbirdChatDefsDefsProtocolVersion.fromValue(decoder.decodeString())
+}
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsReservationStatus {
-    @SerialName("active")
-    value_active,
-    @SerialName("consumed")
-    value_consumed,
-    @SerialName("expired")
-    value_expired,
-    @SerialName("released")
-    value_released}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsCipherSuiteSerializer::class)
+sealed class BlueCatbirdChatDefsDefsCipherSuite(val value: String) {
+    object value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519 : BlueCatbirdChatDefsDefsCipherSuite("MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsCipherSuite(value)
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsWelcomeStatus {
-    @SerialName("pending")
-    value_pending,
-    @SerialName("acknowledged")
-    value_acknowledged,
-    @SerialName("rejected")
-    value_rejected,
-    @SerialName("expired")
-    value_expired,
-    @SerialName("superseded")
-    value_superseded}
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsCipherSuite && other.value == value
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsWelcomeRejectionReason {
-    @SerialName("noMatchingKeyPackage")
-    value_noMatchingKeyPackage,
-    @SerialName("invalidWelcome")
-    value_invalidWelcome,
-    @SerialName("unsupportedCipherSuite")
-    value_unsupportedCipherSuite,
-    @SerialName("coordinateMismatch")
-    value_coordinateMismatch,
-    @SerialName("localStateConflict")
-    value_localStateConflict}
+    override fun hashCode(): Int = value.hashCode()
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsLeafRecoveryStatus {
-    @SerialName("open")
-    value_open,
-    @SerialName("fulfilled")
-    value_fulfilled,
-    @SerialName("cancelled")
-    value_cancelled,
-    @SerialName("expired")
-    value_expired,
-    @SerialName("superseded")
-    value_superseded}
+    override fun toString(): String = value
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsRecoveryWorkSourceKind {
-    @SerialName("welcomeExpired")
-    value_welcomeExpired,
-    @SerialName("welcomeRejected")
-    value_welcomeRejected}
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsCipherSuite> by lazy {
+            listOf(value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519)
+        }
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsRecoveryWorkStatus {
-    @SerialName("pending")
-    value_pending,
-    @SerialName("completed")
-    value_completed,
-    @SerialName("superseded")
-    value_superseded}
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsCipherSuite = when (value) {
+            "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519" -> value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519
+            else -> Unknown(value)
+        }
+    }
+}
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsLeaveRequestStatus {
-    @SerialName("pending")
-    value_pending,
-    @SerialName("fulfilled")
-    value_fulfilled,
-    @SerialName("cancelled")
-    value_cancelled,
-    @SerialName("expired")
-    value_expired,
-    @SerialName("stale")
-    value_stale}
+object BlueCatbirdChatDefsDefsCipherSuiteSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsCipherSuite> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsCipherSuite", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsLeafRecoveryKind {
-    @SerialName("add")
-    value_add,
-    @SerialName("replace")
-    value_replace}
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsCipherSuite) {
+        encoder.encodeString(value.value)
+    }
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsLeafOrigin {
-    @SerialName("genesis")
-    value_genesis,
-    @SerialName("keyPackage")
-    value_keyPackage}
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsCipherSuite =
+        BlueCatbirdChatDefsDefsCipherSuite.fromValue(decoder.decodeString())
+}
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsResetReason {
-    @SerialName("localStateLost")
-    value_localStateLost,
-    @SerialName("poisonedState")
-    value_poisonedState,
-    @SerialName("epochDivergence")
-    value_epochDivergence,
-    @SerialName("manualRecovery")
-    value_manualRecovery}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsLifecycleSerializer::class)
+sealed class BlueCatbirdChatDefsDefsLifecycle(val value: String) {
+    object value_active : BlueCatbirdChatDefsDefsLifecycle("active")
+    object value_superseded : BlueCatbirdChatDefsDefsLifecycle("superseded")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsLifecycle(value)
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsBlobPurpose {
-    @SerialName("attachment")
-    value_attachment,
-    @SerialName("metadata")
-    value_metadata}
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsLifecycle && other.value == value
 
-@Serializable
-enum class BlueCatbirdChatDefsEncryptedImageEmbedMimeType {
-    @SerialName("image/heic")
-    value_image_u2f_heic,
-    @SerialName("image/jpeg")
-    value_image_u2f_jpeg,
-    @SerialName("image/png")
-    value_image_u2f_png,
-    @SerialName("image/webp")
-    value_image_u2f_webp,
-    @SerialName("image/gif")
-    value_image_u2f_gif}
+    override fun hashCode(): Int = value.hashCode()
 
-@Serializable
-enum class BlueCatbirdChatDefsEncryptedAudioEmbedMimeType {
-    @SerialName("audio/aac")
-    value_audio_u2f_aac,
-    @SerialName("audio/mp4")
-    value_audio_u2f_mp4,
-    @SerialName("audio/ogg")
-    value_audio_u2f_ogg,
-    @SerialName("audio/opus")
-    value_audio_u2f_opus}
+    override fun toString(): String = value
 
-@Serializable
-enum class BlueCatbirdChatDefsReactionFrameBodyOperation {
-    @SerialName("add")
-    value_add,
-    @SerialName("remove")
-    value_remove}
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsLifecycle> by lazy {
+            listOf(value_active, value_superseded)
+        }
 
-@Serializable
-enum class BlueCatbirdChatDefsMetadataAvatarEmbedMimeType {
-    @SerialName("image/heic")
-    value_image_u2f_heic,
-    @SerialName("image/jpeg")
-    value_image_u2f_jpeg,
-    @SerialName("image/png")
-    value_image_u2f_png,
-    @SerialName("image/webp")
-    value_image_u2f_webp}
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsLifecycle = when (value) {
+            "active" -> value_active
+            "superseded" -> value_superseded
+            else -> Unknown(value)
+        }
+    }
+}
 
-@Serializable
-enum class BlueCatbirdChatDefsResetRequestViewStatus {
-    @SerialName("pending")
-    value_pending,
-    @SerialName("stale")
-    value_stale,
-    @SerialName("consumed")
-    value_consumed,
-    @SerialName("expired")
-    value_expired,
-    @SerialName("revoked")
-    value_revoked}
+object BlueCatbirdChatDefsDefsLifecycleSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsLifecycle> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsLifecycle", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
 
-@Serializable
-enum class BlueCatbirdChatDefsDefsDirectRequestErrorCode {
-    @SerialName("RecipientKeysUnavailable")
-    value_RecipientKeysUnavailable,
-    @SerialName("RequestPolicyDenied")
-    value_RequestPolicyDenied,
-    @SerialName("PreparationExpired")
-    value_PreparationExpired,
-    @SerialName("PreparationCancelled")
-    value_PreparationCancelled,
-    @SerialName("PreparationRevoked")
-    value_PreparationRevoked,
-    @SerialName("PreparationConflict")
-    value_PreparationConflict,
-    @SerialName("ExistingDirect")
-    value_ExistingDirect,
-    @SerialName("ArtifactTooLarge")
-    value_ArtifactTooLarge,
-    @SerialName("CapacityUnavailable")
-    value_CapacityUnavailable,
-    @SerialName("InvalidBootstrap")
-    value_InvalidBootstrap,
-    @SerialName("ImportHorizonTooShort")
-    value_ImportHorizonTooShort,
-    @SerialName("StaleLegacyPrior")
-    value_StaleLegacyPrior,
-    @SerialName("InvalidSignature")
-    value_InvalidSignature,
-    @SerialName("IdempotencyConflict")
-    value_IdempotencyConflict,
-    @SerialName("ProtocolUpgradeRequired")
-    value_ProtocolUpgradeRequired,
-    @SerialName("RequestNotAccepted")
-    value_RequestNotAccepted,
-    @SerialName("UnavailableIntroduction")
-    value_UnavailableIntroduction,
-    @SerialName("RateLimited")
-    value_RateLimited,
-    @SerialName("RecipientAuthorityUnsupported")
-    value_RecipientAuthorityUnsupported}
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsLifecycle) {
+        encoder.encodeString(value.value)
+    }
 
-@Serializable
-enum class BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind {
-    @SerialName("prepare")
-    value_prepare,
-    @SerialName("publish")
-    value_publish}
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsLifecycle =
+        BlueCatbirdChatDefsDefsLifecycle.fromValue(decoder.decodeString())
+}
 
-@Serializable
-enum class BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind {
-    @SerialName("prepare")
-    value_prepare,
-    @SerialName("publish")
-    value_publish}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsConversationKindSerializer::class)
+sealed class BlueCatbirdChatDefsDefsConversationKind(val value: String) {
+    object value_direct : BlueCatbirdChatDefsDefsConversationKind("direct")
+    object value_group : BlueCatbirdChatDefsDefsConversationKind("group")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsConversationKind(value)
 
-@Serializable
-enum class BlueCatbirdChatDefsDirectRequestStateConsent {
-    @SerialName("incomingPending")
-    value_incomingPending,
-    @SerialName("outgoingPending")
-    value_outgoingPending,
-    @SerialName("accepted")
-    value_accepted,
-    @SerialName("closed")
-    value_closed}
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsConversationKind && other.value == value
 
-@Serializable
-enum class BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion {
-    @SerialName("2")
-    value_2}
+    override fun hashCode(): Int = value.hashCode()
 
-@Serializable
-enum class BlueCatbirdChatDefsPushRegistrationBodyProvider {
-    @SerialName("apns")
-    value_apns,
-    @SerialName("fcm")
-    value_fcm}
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsConversationKind> by lazy {
+            listOf(value_direct, value_group)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsConversationKind = when (value) {
+            "direct" -> value_direct
+            "group" -> value_group
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsConversationKindSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsConversationKind> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsConversationKind", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsConversationKind) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsConversationKind =
+        BlueCatbirdChatDefsDefsConversationKind.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsMemberRoleSerializer::class)
+sealed class BlueCatbirdChatDefsDefsMemberRole(val value: String) {
+    object value_admin : BlueCatbirdChatDefsDefsMemberRole("admin")
+    object value_member : BlueCatbirdChatDefsDefsMemberRole("member")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsMemberRole(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsMemberRole && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsMemberRole> by lazy {
+            listOf(value_admin, value_member)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsMemberRole = when (value) {
+            "admin" -> value_admin
+            "member" -> value_member
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsMemberRoleSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsMemberRole> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsMemberRole", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsMemberRole) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsMemberRole =
+        BlueCatbirdChatDefsDefsMemberRole.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsParticipantStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsParticipantStatus(val value: String) {
+    object value_pending : BlueCatbirdChatDefsDefsParticipantStatus("pending")
+    object value_active : BlueCatbirdChatDefsDefsParticipantStatus("active")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsParticipantStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsParticipantStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsParticipantStatus> by lazy {
+            listOf(value_pending, value_active)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsParticipantStatus = when (value) {
+            "pending" -> value_pending
+            "active" -> value_active
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsParticipantStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsParticipantStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsParticipantStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsParticipantStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsParticipantStatus =
+        BlueCatbirdChatDefsDefsParticipantStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsIncomingConsentPolicySerializer::class)
+sealed class BlueCatbirdChatDefsDefsIncomingConsentPolicy(val value: String) {
+    object value_all : BlueCatbirdChatDefsDefsIncomingConsentPolicy("all")
+    object value_none : BlueCatbirdChatDefsDefsIncomingConsentPolicy("none")
+    object value_following : BlueCatbirdChatDefsDefsIncomingConsentPolicy("following")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsIncomingConsentPolicy(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsIncomingConsentPolicy && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsIncomingConsentPolicy> by lazy {
+            listOf(value_all, value_none, value_following)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsIncomingConsentPolicy = when (value) {
+            "all" -> value_all
+            "none" -> value_none
+            "following" -> value_following
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsIncomingConsentPolicySerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsIncomingConsentPolicy> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsIncomingConsentPolicy", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsIncomingConsentPolicy) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsIncomingConsentPolicy =
+        BlueCatbirdChatDefsDefsIncomingConsentPolicy.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsDeviceStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsDeviceStatus(val value: String) {
+    object value_active : BlueCatbirdChatDefsDefsDeviceStatus("active")
+    object value_pending_u5f_approval : BlueCatbirdChatDefsDefsDeviceStatus("pending_approval")
+    object value_revoked : BlueCatbirdChatDefsDefsDeviceStatus("revoked")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsDeviceStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsDeviceStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsDeviceStatus> by lazy {
+            listOf(value_active, value_pending_u5f_approval, value_revoked)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsDeviceStatus = when (value) {
+            "active" -> value_active
+            "pending_approval" -> value_pending_u5f_approval
+            "revoked" -> value_revoked
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsDeviceStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsDeviceStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsDeviceStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsDeviceStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsDeviceStatus =
+        BlueCatbirdChatDefsDefsDeviceStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsPackageStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsPackageStatus(val value: String) {
+    object value_available : BlueCatbirdChatDefsDefsPackageStatus("available")
+    object value_reserved : BlueCatbirdChatDefsDefsPackageStatus("reserved")
+    object value_consumed : BlueCatbirdChatDefsDefsPackageStatus("consumed")
+    object value_expired : BlueCatbirdChatDefsDefsPackageStatus("expired")
+    object value_revoked : BlueCatbirdChatDefsDefsPackageStatus("revoked")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsPackageStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsPackageStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsPackageStatus> by lazy {
+            listOf(value_available, value_reserved, value_consumed, value_expired, value_revoked)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsPackageStatus = when (value) {
+            "available" -> value_available
+            "reserved" -> value_reserved
+            "consumed" -> value_consumed
+            "expired" -> value_expired
+            "revoked" -> value_revoked
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsPackageStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsPackageStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsPackageStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsPackageStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsPackageStatus =
+        BlueCatbirdChatDefsDefsPackageStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsReservationStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsReservationStatus(val value: String) {
+    object value_active : BlueCatbirdChatDefsDefsReservationStatus("active")
+    object value_consumed : BlueCatbirdChatDefsDefsReservationStatus("consumed")
+    object value_expired : BlueCatbirdChatDefsDefsReservationStatus("expired")
+    object value_released : BlueCatbirdChatDefsDefsReservationStatus("released")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsReservationStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsReservationStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsReservationStatus> by lazy {
+            listOf(value_active, value_consumed, value_expired, value_released)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsReservationStatus = when (value) {
+            "active" -> value_active
+            "consumed" -> value_consumed
+            "expired" -> value_expired
+            "released" -> value_released
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsReservationStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsReservationStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsReservationStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsReservationStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsReservationStatus =
+        BlueCatbirdChatDefsDefsReservationStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsWelcomeStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsWelcomeStatus(val value: String) {
+    object value_pending : BlueCatbirdChatDefsDefsWelcomeStatus("pending")
+    object value_acknowledged : BlueCatbirdChatDefsDefsWelcomeStatus("acknowledged")
+    object value_rejected : BlueCatbirdChatDefsDefsWelcomeStatus("rejected")
+    object value_expired : BlueCatbirdChatDefsDefsWelcomeStatus("expired")
+    object value_superseded : BlueCatbirdChatDefsDefsWelcomeStatus("superseded")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsWelcomeStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsWelcomeStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsWelcomeStatus> by lazy {
+            listOf(value_pending, value_acknowledged, value_rejected, value_expired, value_superseded)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsWelcomeStatus = when (value) {
+            "pending" -> value_pending
+            "acknowledged" -> value_acknowledged
+            "rejected" -> value_rejected
+            "expired" -> value_expired
+            "superseded" -> value_superseded
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsWelcomeStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsWelcomeStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsWelcomeStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsWelcomeStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsWelcomeStatus =
+        BlueCatbirdChatDefsDefsWelcomeStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsWelcomeRejectionReasonSerializer::class)
+sealed class BlueCatbirdChatDefsDefsWelcomeRejectionReason(val value: String) {
+    object value_noMatchingKeyPackage : BlueCatbirdChatDefsDefsWelcomeRejectionReason("noMatchingKeyPackage")
+    object value_invalidWelcome : BlueCatbirdChatDefsDefsWelcomeRejectionReason("invalidWelcome")
+    object value_unsupportedCipherSuite : BlueCatbirdChatDefsDefsWelcomeRejectionReason("unsupportedCipherSuite")
+    object value_coordinateMismatch : BlueCatbirdChatDefsDefsWelcomeRejectionReason("coordinateMismatch")
+    object value_localStateConflict : BlueCatbirdChatDefsDefsWelcomeRejectionReason("localStateConflict")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsWelcomeRejectionReason(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsWelcomeRejectionReason && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsWelcomeRejectionReason> by lazy {
+            listOf(value_noMatchingKeyPackage, value_invalidWelcome, value_unsupportedCipherSuite, value_coordinateMismatch, value_localStateConflict)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsWelcomeRejectionReason = when (value) {
+            "noMatchingKeyPackage" -> value_noMatchingKeyPackage
+            "invalidWelcome" -> value_invalidWelcome
+            "unsupportedCipherSuite" -> value_unsupportedCipherSuite
+            "coordinateMismatch" -> value_coordinateMismatch
+            "localStateConflict" -> value_localStateConflict
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsWelcomeRejectionReasonSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsWelcomeRejectionReason> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsWelcomeRejectionReason", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsWelcomeRejectionReason) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsWelcomeRejectionReason =
+        BlueCatbirdChatDefsDefsWelcomeRejectionReason.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsLeafRecoveryStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsLeafRecoveryStatus(val value: String) {
+    object value_open : BlueCatbirdChatDefsDefsLeafRecoveryStatus("open")
+    object value_fulfilled : BlueCatbirdChatDefsDefsLeafRecoveryStatus("fulfilled")
+    object value_cancelled : BlueCatbirdChatDefsDefsLeafRecoveryStatus("cancelled")
+    object value_expired : BlueCatbirdChatDefsDefsLeafRecoveryStatus("expired")
+    object value_superseded : BlueCatbirdChatDefsDefsLeafRecoveryStatus("superseded")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsLeafRecoveryStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsLeafRecoveryStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsLeafRecoveryStatus> by lazy {
+            listOf(value_open, value_fulfilled, value_cancelled, value_expired, value_superseded)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsLeafRecoveryStatus = when (value) {
+            "open" -> value_open
+            "fulfilled" -> value_fulfilled
+            "cancelled" -> value_cancelled
+            "expired" -> value_expired
+            "superseded" -> value_superseded
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsLeafRecoveryStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsLeafRecoveryStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsLeafRecoveryStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsLeafRecoveryStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsLeafRecoveryStatus =
+        BlueCatbirdChatDefsDefsLeafRecoveryStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsRecoveryWorkSourceKindSerializer::class)
+sealed class BlueCatbirdChatDefsDefsRecoveryWorkSourceKind(val value: String) {
+    object value_welcomeExpired : BlueCatbirdChatDefsDefsRecoveryWorkSourceKind("welcomeExpired")
+    object value_welcomeRejected : BlueCatbirdChatDefsDefsRecoveryWorkSourceKind("welcomeRejected")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsRecoveryWorkSourceKind(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsRecoveryWorkSourceKind && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsRecoveryWorkSourceKind> by lazy {
+            listOf(value_welcomeExpired, value_welcomeRejected)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsRecoveryWorkSourceKind = when (value) {
+            "welcomeExpired" -> value_welcomeExpired
+            "welcomeRejected" -> value_welcomeRejected
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsRecoveryWorkSourceKindSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsRecoveryWorkSourceKind> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsRecoveryWorkSourceKind", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsRecoveryWorkSourceKind) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsRecoveryWorkSourceKind =
+        BlueCatbirdChatDefsDefsRecoveryWorkSourceKind.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsRecoveryWorkStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsRecoveryWorkStatus(val value: String) {
+    object value_pending : BlueCatbirdChatDefsDefsRecoveryWorkStatus("pending")
+    object value_completed : BlueCatbirdChatDefsDefsRecoveryWorkStatus("completed")
+    object value_superseded : BlueCatbirdChatDefsDefsRecoveryWorkStatus("superseded")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsRecoveryWorkStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsRecoveryWorkStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsRecoveryWorkStatus> by lazy {
+            listOf(value_pending, value_completed, value_superseded)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsRecoveryWorkStatus = when (value) {
+            "pending" -> value_pending
+            "completed" -> value_completed
+            "superseded" -> value_superseded
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsRecoveryWorkStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsRecoveryWorkStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsRecoveryWorkStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsRecoveryWorkStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsRecoveryWorkStatus =
+        BlueCatbirdChatDefsDefsRecoveryWorkStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsLeaveRequestStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsLeaveRequestStatus(val value: String) {
+    object value_pending : BlueCatbirdChatDefsDefsLeaveRequestStatus("pending")
+    object value_fulfilled : BlueCatbirdChatDefsDefsLeaveRequestStatus("fulfilled")
+    object value_cancelled : BlueCatbirdChatDefsDefsLeaveRequestStatus("cancelled")
+    object value_expired : BlueCatbirdChatDefsDefsLeaveRequestStatus("expired")
+    object value_stale : BlueCatbirdChatDefsDefsLeaveRequestStatus("stale")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsLeaveRequestStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsLeaveRequestStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsLeaveRequestStatus> by lazy {
+            listOf(value_pending, value_fulfilled, value_cancelled, value_expired, value_stale)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsLeaveRequestStatus = when (value) {
+            "pending" -> value_pending
+            "fulfilled" -> value_fulfilled
+            "cancelled" -> value_cancelled
+            "expired" -> value_expired
+            "stale" -> value_stale
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsLeaveRequestStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsLeaveRequestStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsLeaveRequestStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsLeaveRequestStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsLeaveRequestStatus =
+        BlueCatbirdChatDefsDefsLeaveRequestStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsLeafRecoveryKindSerializer::class)
+sealed class BlueCatbirdChatDefsDefsLeafRecoveryKind(val value: String) {
+    object value_add : BlueCatbirdChatDefsDefsLeafRecoveryKind("add")
+    object value_replace : BlueCatbirdChatDefsDefsLeafRecoveryKind("replace")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsLeafRecoveryKind(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsLeafRecoveryKind && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsLeafRecoveryKind> by lazy {
+            listOf(value_add, value_replace)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsLeafRecoveryKind = when (value) {
+            "add" -> value_add
+            "replace" -> value_replace
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsLeafRecoveryKindSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsLeafRecoveryKind> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsLeafRecoveryKind", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsLeafRecoveryKind) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsLeafRecoveryKind =
+        BlueCatbirdChatDefsDefsLeafRecoveryKind.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsLeafOriginSerializer::class)
+sealed class BlueCatbirdChatDefsDefsLeafOrigin(val value: String) {
+    object value_genesis : BlueCatbirdChatDefsDefsLeafOrigin("genesis")
+    object value_keyPackage : BlueCatbirdChatDefsDefsLeafOrigin("keyPackage")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsLeafOrigin(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsLeafOrigin && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsLeafOrigin> by lazy {
+            listOf(value_genesis, value_keyPackage)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsLeafOrigin = when (value) {
+            "genesis" -> value_genesis
+            "keyPackage" -> value_keyPackage
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsLeafOriginSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsLeafOrigin> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsLeafOrigin", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsLeafOrigin) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsLeafOrigin =
+        BlueCatbirdChatDefsDefsLeafOrigin.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsResetReasonSerializer::class)
+sealed class BlueCatbirdChatDefsDefsResetReason(val value: String) {
+    object value_localStateLost : BlueCatbirdChatDefsDefsResetReason("localStateLost")
+    object value_poisonedState : BlueCatbirdChatDefsDefsResetReason("poisonedState")
+    object value_epochDivergence : BlueCatbirdChatDefsDefsResetReason("epochDivergence")
+    object value_manualRecovery : BlueCatbirdChatDefsDefsResetReason("manualRecovery")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsResetReason(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsResetReason && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsResetReason> by lazy {
+            listOf(value_localStateLost, value_poisonedState, value_epochDivergence, value_manualRecovery)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsResetReason = when (value) {
+            "localStateLost" -> value_localStateLost
+            "poisonedState" -> value_poisonedState
+            "epochDivergence" -> value_epochDivergence
+            "manualRecovery" -> value_manualRecovery
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsResetReasonSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsResetReason> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsResetReason", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsResetReason) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsResetReason =
+        BlueCatbirdChatDefsDefsResetReason.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsBlobPurposeSerializer::class)
+sealed class BlueCatbirdChatDefsDefsBlobPurpose(val value: String) {
+    object value_attachment : BlueCatbirdChatDefsDefsBlobPurpose("attachment")
+    object value_metadata : BlueCatbirdChatDefsDefsBlobPurpose("metadata")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsBlobPurpose(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsBlobPurpose && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsBlobPurpose> by lazy {
+            listOf(value_attachment, value_metadata)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsBlobPurpose = when (value) {
+            "attachment" -> value_attachment
+            "metadata" -> value_metadata
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsBlobPurposeSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsBlobPurpose> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsBlobPurpose", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsBlobPurpose) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsBlobPurpose =
+        BlueCatbirdChatDefsDefsBlobPurpose.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsEncryptedImageEmbedMimeTypeSerializer::class)
+sealed class BlueCatbirdChatDefsEncryptedImageEmbedMimeType(val value: String) {
+    object value_image_u2f_heic : BlueCatbirdChatDefsEncryptedImageEmbedMimeType("image/heic")
+    object value_image_u2f_jpeg : BlueCatbirdChatDefsEncryptedImageEmbedMimeType("image/jpeg")
+    object value_image_u2f_png : BlueCatbirdChatDefsEncryptedImageEmbedMimeType("image/png")
+    object value_image_u2f_webp : BlueCatbirdChatDefsEncryptedImageEmbedMimeType("image/webp")
+    object value_image_u2f_gif : BlueCatbirdChatDefsEncryptedImageEmbedMimeType("image/gif")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsEncryptedImageEmbedMimeType(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsEncryptedImageEmbedMimeType && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsEncryptedImageEmbedMimeType> by lazy {
+            listOf(value_image_u2f_heic, value_image_u2f_jpeg, value_image_u2f_png, value_image_u2f_webp, value_image_u2f_gif)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsEncryptedImageEmbedMimeType = when (value) {
+            "image/heic" -> value_image_u2f_heic
+            "image/jpeg" -> value_image_u2f_jpeg
+            "image/png" -> value_image_u2f_png
+            "image/webp" -> value_image_u2f_webp
+            "image/gif" -> value_image_u2f_gif
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsEncryptedImageEmbedMimeTypeSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsEncryptedImageEmbedMimeType> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsEncryptedImageEmbedMimeType", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsEncryptedImageEmbedMimeType) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsEncryptedImageEmbedMimeType =
+        BlueCatbirdChatDefsEncryptedImageEmbedMimeType.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsEncryptedAudioEmbedMimeTypeSerializer::class)
+sealed class BlueCatbirdChatDefsEncryptedAudioEmbedMimeType(val value: String) {
+    object value_audio_u2f_aac : BlueCatbirdChatDefsEncryptedAudioEmbedMimeType("audio/aac")
+    object value_audio_u2f_mp4 : BlueCatbirdChatDefsEncryptedAudioEmbedMimeType("audio/mp4")
+    object value_audio_u2f_ogg : BlueCatbirdChatDefsEncryptedAudioEmbedMimeType("audio/ogg")
+    object value_audio_u2f_opus : BlueCatbirdChatDefsEncryptedAudioEmbedMimeType("audio/opus")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsEncryptedAudioEmbedMimeType(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsEncryptedAudioEmbedMimeType && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsEncryptedAudioEmbedMimeType> by lazy {
+            listOf(value_audio_u2f_aac, value_audio_u2f_mp4, value_audio_u2f_ogg, value_audio_u2f_opus)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsEncryptedAudioEmbedMimeType = when (value) {
+            "audio/aac" -> value_audio_u2f_aac
+            "audio/mp4" -> value_audio_u2f_mp4
+            "audio/ogg" -> value_audio_u2f_ogg
+            "audio/opus" -> value_audio_u2f_opus
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsEncryptedAudioEmbedMimeTypeSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsEncryptedAudioEmbedMimeType> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsEncryptedAudioEmbedMimeType", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsEncryptedAudioEmbedMimeType) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsEncryptedAudioEmbedMimeType =
+        BlueCatbirdChatDefsEncryptedAudioEmbedMimeType.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsReactionFrameBodyOperationSerializer::class)
+sealed class BlueCatbirdChatDefsReactionFrameBodyOperation(val value: String) {
+    object value_add : BlueCatbirdChatDefsReactionFrameBodyOperation("add")
+    object value_remove : BlueCatbirdChatDefsReactionFrameBodyOperation("remove")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsReactionFrameBodyOperation(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsReactionFrameBodyOperation && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsReactionFrameBodyOperation> by lazy {
+            listOf(value_add, value_remove)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsReactionFrameBodyOperation = when (value) {
+            "add" -> value_add
+            "remove" -> value_remove
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsReactionFrameBodyOperationSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsReactionFrameBodyOperation> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsReactionFrameBodyOperation", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsReactionFrameBodyOperation) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsReactionFrameBodyOperation =
+        BlueCatbirdChatDefsReactionFrameBodyOperation.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsMetadataAvatarEmbedMimeTypeSerializer::class)
+sealed class BlueCatbirdChatDefsMetadataAvatarEmbedMimeType(val value: String) {
+    object value_image_u2f_heic : BlueCatbirdChatDefsMetadataAvatarEmbedMimeType("image/heic")
+    object value_image_u2f_jpeg : BlueCatbirdChatDefsMetadataAvatarEmbedMimeType("image/jpeg")
+    object value_image_u2f_png : BlueCatbirdChatDefsMetadataAvatarEmbedMimeType("image/png")
+    object value_image_u2f_webp : BlueCatbirdChatDefsMetadataAvatarEmbedMimeType("image/webp")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsMetadataAvatarEmbedMimeType(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsMetadataAvatarEmbedMimeType && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsMetadataAvatarEmbedMimeType> by lazy {
+            listOf(value_image_u2f_heic, value_image_u2f_jpeg, value_image_u2f_png, value_image_u2f_webp)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsMetadataAvatarEmbedMimeType = when (value) {
+            "image/heic" -> value_image_u2f_heic
+            "image/jpeg" -> value_image_u2f_jpeg
+            "image/png" -> value_image_u2f_png
+            "image/webp" -> value_image_u2f_webp
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsMetadataAvatarEmbedMimeTypeSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsMetadataAvatarEmbedMimeType> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsMetadataAvatarEmbedMimeType", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsMetadataAvatarEmbedMimeType) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsMetadataAvatarEmbedMimeType =
+        BlueCatbirdChatDefsMetadataAvatarEmbedMimeType.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsResetRequestViewStatusSerializer::class)
+sealed class BlueCatbirdChatDefsResetRequestViewStatus(val value: String) {
+    object value_pending : BlueCatbirdChatDefsResetRequestViewStatus("pending")
+    object value_stale : BlueCatbirdChatDefsResetRequestViewStatus("stale")
+    object value_consumed : BlueCatbirdChatDefsResetRequestViewStatus("consumed")
+    object value_expired : BlueCatbirdChatDefsResetRequestViewStatus("expired")
+    object value_revoked : BlueCatbirdChatDefsResetRequestViewStatus("revoked")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsResetRequestViewStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsResetRequestViewStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsResetRequestViewStatus> by lazy {
+            listOf(value_pending, value_stale, value_consumed, value_expired, value_revoked)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsResetRequestViewStatus = when (value) {
+            "pending" -> value_pending
+            "stale" -> value_stale
+            "consumed" -> value_consumed
+            "expired" -> value_expired
+            "revoked" -> value_revoked
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsResetRequestViewStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsResetRequestViewStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsResetRequestViewStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsResetRequestViewStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsResetRequestViewStatus =
+        BlueCatbirdChatDefsResetRequestViewStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsDirectRequestErrorCodeSerializer::class)
+sealed class BlueCatbirdChatDefsDefsDirectRequestErrorCode(val value: String) {
+    object value_RecipientKeysUnavailable : BlueCatbirdChatDefsDefsDirectRequestErrorCode("RecipientKeysUnavailable")
+    object value_RequestPolicyDenied : BlueCatbirdChatDefsDefsDirectRequestErrorCode("RequestPolicyDenied")
+    object value_PreparationExpired : BlueCatbirdChatDefsDefsDirectRequestErrorCode("PreparationExpired")
+    object value_PreparationCancelled : BlueCatbirdChatDefsDefsDirectRequestErrorCode("PreparationCancelled")
+    object value_PreparationRevoked : BlueCatbirdChatDefsDefsDirectRequestErrorCode("PreparationRevoked")
+    object value_PreparationConflict : BlueCatbirdChatDefsDefsDirectRequestErrorCode("PreparationConflict")
+    object value_ExistingDirect : BlueCatbirdChatDefsDefsDirectRequestErrorCode("ExistingDirect")
+    object value_ArtifactTooLarge : BlueCatbirdChatDefsDefsDirectRequestErrorCode("ArtifactTooLarge")
+    object value_CapacityUnavailable : BlueCatbirdChatDefsDefsDirectRequestErrorCode("CapacityUnavailable")
+    object value_InvalidBootstrap : BlueCatbirdChatDefsDefsDirectRequestErrorCode("InvalidBootstrap")
+    object value_ImportHorizonTooShort : BlueCatbirdChatDefsDefsDirectRequestErrorCode("ImportHorizonTooShort")
+    object value_StaleLegacyPrior : BlueCatbirdChatDefsDefsDirectRequestErrorCode("StaleLegacyPrior")
+    object value_InvalidSignature : BlueCatbirdChatDefsDefsDirectRequestErrorCode("InvalidSignature")
+    object value_IdempotencyConflict : BlueCatbirdChatDefsDefsDirectRequestErrorCode("IdempotencyConflict")
+    object value_ProtocolUpgradeRequired : BlueCatbirdChatDefsDefsDirectRequestErrorCode("ProtocolUpgradeRequired")
+    object value_RequestNotAccepted : BlueCatbirdChatDefsDefsDirectRequestErrorCode("RequestNotAccepted")
+    object value_UnavailableIntroduction : BlueCatbirdChatDefsDefsDirectRequestErrorCode("UnavailableIntroduction")
+    object value_RateLimited : BlueCatbirdChatDefsDefsDirectRequestErrorCode("RateLimited")
+    object value_RecipientAuthorityUnsupported : BlueCatbirdChatDefsDefsDirectRequestErrorCode("RecipientAuthorityUnsupported")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsDirectRequestErrorCode(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsDirectRequestErrorCode && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsDirectRequestErrorCode> by lazy {
+            listOf(value_RecipientKeysUnavailable, value_RequestPolicyDenied, value_PreparationExpired, value_PreparationCancelled, value_PreparationRevoked, value_PreparationConflict, value_ExistingDirect, value_ArtifactTooLarge, value_CapacityUnavailable, value_InvalidBootstrap, value_ImportHorizonTooShort, value_StaleLegacyPrior, value_InvalidSignature, value_IdempotencyConflict, value_ProtocolUpgradeRequired, value_RequestNotAccepted, value_UnavailableIntroduction, value_RateLimited, value_RecipientAuthorityUnsupported)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsDirectRequestErrorCode = when (value) {
+            "RecipientKeysUnavailable" -> value_RecipientKeysUnavailable
+            "RequestPolicyDenied" -> value_RequestPolicyDenied
+            "PreparationExpired" -> value_PreparationExpired
+            "PreparationCancelled" -> value_PreparationCancelled
+            "PreparationRevoked" -> value_PreparationRevoked
+            "PreparationConflict" -> value_PreparationConflict
+            "ExistingDirect" -> value_ExistingDirect
+            "ArtifactTooLarge" -> value_ArtifactTooLarge
+            "CapacityUnavailable" -> value_CapacityUnavailable
+            "InvalidBootstrap" -> value_InvalidBootstrap
+            "ImportHorizonTooShort" -> value_ImportHorizonTooShort
+            "StaleLegacyPrior" -> value_StaleLegacyPrior
+            "InvalidSignature" -> value_InvalidSignature
+            "IdempotencyConflict" -> value_IdempotencyConflict
+            "ProtocolUpgradeRequired" -> value_ProtocolUpgradeRequired
+            "RequestNotAccepted" -> value_RequestNotAccepted
+            "UnavailableIntroduction" -> value_UnavailableIntroduction
+            "RateLimited" -> value_RateLimited
+            "RecipientAuthorityUnsupported" -> value_RecipientAuthorityUnsupported
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsDirectRequestErrorCodeSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsDirectRequestErrorCode> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsDirectRequestErrorCode", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsDirectRequestErrorCode) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsDirectRequestErrorCode =
+        BlueCatbirdChatDefsDefsDirectRequestErrorCode.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKindSerializer::class)
+sealed class BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind(val value: String) {
+    object value_prepare : BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind("prepare")
+    object value_publish : BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind("publish")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind> by lazy {
+            listOf(value_prepare, value_publish)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind = when (value) {
+            "prepare" -> value_prepare
+            "publish" -> value_publish
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKindSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind =
+        BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKindSerializer::class)
+sealed class BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind(val value: String) {
+    object value_prepare : BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind("prepare")
+    object value_publish : BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind("publish")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind> by lazy {
+            listOf(value_prepare, value_publish)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind = when (value) {
+            "prepare" -> value_prepare
+            "publish" -> value_publish
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKindSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind =
+        BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDirectRequestStateConsentSerializer::class)
+sealed class BlueCatbirdChatDefsDirectRequestStateConsent(val value: String) {
+    object value_incomingPending : BlueCatbirdChatDefsDirectRequestStateConsent("incomingPending")
+    object value_outgoingPending : BlueCatbirdChatDefsDirectRequestStateConsent("outgoingPending")
+    object value_accepted : BlueCatbirdChatDefsDirectRequestStateConsent("accepted")
+    object value_closed : BlueCatbirdChatDefsDirectRequestStateConsent("closed")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDirectRequestStateConsent(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDirectRequestStateConsent && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDirectRequestStateConsent> by lazy {
+            listOf(value_incomingPending, value_outgoingPending, value_accepted, value_closed)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDirectRequestStateConsent = when (value) {
+            "incomingPending" -> value_incomingPending
+            "outgoingPending" -> value_outgoingPending
+            "accepted" -> value_accepted
+            "closed" -> value_closed
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDirectRequestStateConsentSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDirectRequestStateConsent> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDirectRequestStateConsent", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDirectRequestStateConsent) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDirectRequestStateConsent =
+        BlueCatbirdChatDefsDirectRequestStateConsent.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsPushRegistrationBodyProtocolVersionSerializer::class)
+sealed class BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion(val value: String) {
+    object value_2 : BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion("2")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion> by lazy {
+            listOf(value_2)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion = when (value) {
+            "2" -> value_2
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsPushRegistrationBodyProtocolVersionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion =
+        BlueCatbirdChatDefsPushRegistrationBodyProtocolVersion.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer::class)
+sealed class BlueCatbirdChatDefsPushRegistrationBodyProvider(val value: String) {
+    object value_apns : BlueCatbirdChatDefsPushRegistrationBodyProvider("apns")
+    object value_fcm : BlueCatbirdChatDefsPushRegistrationBodyProvider("fcm")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsPushRegistrationBodyProvider(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsPushRegistrationBodyProvider && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsPushRegistrationBodyProvider> by lazy {
+            listOf(value_apns, value_fcm)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsPushRegistrationBodyProvider = when (value) {
+            "apns" -> value_apns
+            "fcm" -> value_fcm
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsPushRegistrationBodyProvider> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsPushRegistrationBodyProvider", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsPushRegistrationBodyProvider) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsPushRegistrationBodyProvider =
+        BlueCatbirdChatDefsPushRegistrationBodyProvider.fromValue(decoder.decodeString())
+}
 
     /**
      * Exact UTC grammar YYYY-MM-DDTHH:MM:SS.sssZ; offsets, lowercase, leap seconds, and variable fractions are invalid.
@@ -6675,6 +7884,25 @@ enum class BlueCatbirdChatDefsPushRegistrationBodyProvider {
         }
     }
 
+    /**
+     * Device-signed entry acknowledgment piggybacked onto sendMessage, carrying the exact fields and Ed25519 signature of blue.catbird.chat.acknowledgeEntries.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsPiggybackedEntryAck(
+        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("generation")
+        val generation: Long,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("upToSeq")
+        val upToSeq: Long,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsPiggybackedEntryAck"
+        }
+    }
+
     @Serializable
     data class BlueCatbirdChatDefsSignedTyping(
         @SerialName("body")
@@ -6843,6 +8071,23 @@ enum class BlueCatbirdChatDefsPushRegistrationBodyProvider {
         val directRequest: BlueCatbirdChatDefsDirectRequestState? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationInventoryState"
+        }
+    }
+
+    /**
+     * Inline conversation state snapshot matching blue.catbird.chat.getConversationState output, returned by getEntries when includeState is true.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsConversationStateSnapshot(
+        @SerialName("state")
+        val state: BlueCatbirdChatDefsConversationState,        @SerialName("pendingResetRequests")
+        val pendingResetRequests: List<BlueCatbirdChatDefsResetRequestView>,        @SerialName("pendingLeaveRequests")
+        val pendingLeaveRequests: List<BlueCatbirdChatDefsLeaveRequestView>,        @SerialName("accountDeletions")
+        val accountDeletions: List<BlueCatbirdChatDefsAccountDeletedEntry>,        @SerialName("pendingLeafRecoveryRequests")
+        val pendingLeafRecoveryRequests: List<BlueCatbirdChatDefsLeafRecoveryView>? = null,        @SerialName("deletionsCursor")
+        val deletionsCursor: Long? = null    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationStateSnapshot"
         }
     }
 
@@ -7194,7 +8439,9 @@ enum class BlueCatbirdChatDefsPushRegistrationBodyProvider {
     data class BlueCatbirdChatDefsMessageAvailableEvent(
         @SerialName("conversationId")
         val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("seq")
-        val seq: Long    ) {
+        val seq: Long,        @SerialName("entry")
+        val entry: BlueCatbirdChatDefsApplicationEntry? = null,        @SerialName("sequencerReceipt")
+        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMessageAvailableEvent"
         }

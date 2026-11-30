@@ -18,6 +18,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             keyId: String,
@@ -27,6 +28,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
             self.keyId = keyId
             self.signature = signature
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -34,6 +36,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
             self.keyId = try container.decode(String.self, forKey: .keyId)
             self.signature = try container.decode(Bytes.self, forKey: .signature)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -41,6 +44,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
             try container.encode(self.keyId, forKey: .keyId)
             try container.encode(self.signature, forKey: .signature)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -70,7 +74,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
             map = map.adding(key: "keyId", value: keyIdValue)
             let signatureValue = try self.signature.toCBORValue()
             map = map.adding(key: "signature", value: signatureValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "keyId", "signature"]

@@ -109,6 +109,7 @@ public struct PlaceStreamChatProfile: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             red: Int,
@@ -120,6 +121,7 @@ public struct PlaceStreamChatProfile: ATProtocolCodable, ATProtocolValue {
             self.green = green
             self.blue = blue
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -128,6 +130,7 @@ public struct PlaceStreamChatProfile: ATProtocolCodable, ATProtocolValue {
             self.green = try container.decode(Int.self, forKey: .green)
             self.blue = try container.decode(Int.self, forKey: .blue)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -136,6 +139,7 @@ public struct PlaceStreamChatProfile: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.green, forKey: .green)
             try container.encode(self.blue, forKey: .blue)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -171,7 +175,7 @@ public struct PlaceStreamChatProfile: ATProtocolCodable, ATProtocolValue {
             map = map.adding(key: "green", value: greenValue)
             let blueValue = try self.blue.toCBORValue()
             map = map.adding(key: "blue", value: blueValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "red", "green", "blue"]

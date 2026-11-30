@@ -14,17 +14,23 @@ public struct BlueCatbirdChatGetEntries {
         public let conversationId: String
         public let afterSeq: Int
         public let limit: Int
+        public let includeState: Bool?
+        public let deletionsAfter: Int?
 
         public init(
             actorDeviceId: String,
             conversationId: String,
             afterSeq: Int,
-            limit: Int = 100
+            limit: Int = 100,
+            includeState: Bool? = nil,
+            deletionsAfter: Int? = nil
         ) {
             self.actorDeviceId = actorDeviceId
             self.conversationId = conversationId
             self.afterSeq = afterSeq
             self.limit = limit
+            self.includeState = includeState
+            self.deletionsAfter = deletionsAfter
 
         }
     }
@@ -34,22 +40,36 @@ public struct BlueCatbirdChatGetEntries {
         public let entries: [BlueCatbirdChatDefs.ConversationEntry]
         public let nextAfterSeq: Int
         public let hasMore: Bool
+        public let conversationState: BlueCatbirdChatDefs.ConversationStateSnapshot?
 
         public init(
             entries: [BlueCatbirdChatDefs.ConversationEntry],
             nextAfterSeq: Int,
-            hasMore: Bool
+            hasMore: Bool,
+            conversationState: BlueCatbirdChatDefs.ConversationStateSnapshot? = nil
         ) {
             self.entries = entries
             self.nextAfterSeq = nextAfterSeq
             self.hasMore = hasMore
+            self.conversationState = conversationState
         }
 
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
+            let strict = decoder.isATProtoStrictDecoding
             self.entries = try container.decode([BlueCatbirdChatDefs.ConversationEntry].self, forKey: .entries)
             self.nextAfterSeq = try container.decode(Int.self, forKey: .nextAfterSeq)
             self.hasMore = try container.decode(Bool.self, forKey: .hasMore)
+            do {
+                self.conversationState = try container.decodeIfPresent(BlueCatbirdChatDefs.ConversationStateSnapshot.self, forKey: .conversationState, rejectingNull: strict)
+            } catch {
+                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
+                // fail here. The default keeps reading what the network actually serves and
+                // drops only the malformed optional field.
+                guard !strict else { throw error }
+                LogManager.logWarning("Decoding error for optional property 'conversationState' — degrading to nil: \(error)")
+                self.conversationState = nil
+            }
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -57,6 +77,7 @@ public struct BlueCatbirdChatGetEntries {
             try container.encode(self.entries, forKey: .entries)
             try container.encode(self.nextAfterSeq, forKey: .nextAfterSeq)
             try container.encode(self.hasMore, forKey: .hasMore)
+            try container.encodeIfPresent(self.conversationState, forKey: .conversationState)
         }
 
         public func toCBORValue() throws -> Any {
@@ -67,6 +88,10 @@ public struct BlueCatbirdChatGetEntries {
             map = map.adding(key: "nextAfterSeq", value: nextAfterSeqValue)
             let hasMoreValue = try self.hasMore.toCBORValue()
             map = map.adding(key: "hasMore", value: hasMoreValue)
+            if let value = self.conversationState {
+                let conversationStateValue = try value.toCBORValue()
+                map = map.adding(key: "conversationState", value: conversationStateValue)
+            }
             return map
         }
 
@@ -74,6 +99,7 @@ public struct BlueCatbirdChatGetEntries {
             case entries
             case nextAfterSeq
             case hasMore
+            case conversationState
         }
     }
 

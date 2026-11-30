@@ -32,6 +32,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             dsDid: String,
@@ -59,6 +60,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             self.createdAt = createdAt
             self.updatedAt = updatedAt
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -176,6 +178,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                 malformedFields.insert("updatedAt")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -192,6 +195,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             try container.encodeIfPresent(self.createdAt, forKey: .createdAt)
             try container.encodeIfPresent(self.updatedAt, forKey: .updatedAt)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -329,7 +333,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                 let updatedAtValue = try value.toCBORValue()
                 map = map.adding(key: "updatedAt", value: updatedAtValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "dsDid", "status", "trustScore", "maxRequestsPerMinute", "note", "invalidTokenCount", "rejectedRequestCount", "successfulRequestCount", "lastSeenAt", "createdAt", "updatedAt"]

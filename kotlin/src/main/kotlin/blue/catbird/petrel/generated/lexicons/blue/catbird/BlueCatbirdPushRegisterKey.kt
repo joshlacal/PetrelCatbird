@@ -16,16 +16,55 @@ object BlueCatbirdPushRegisterKeyDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.push.registerKey"
 }
 
-@Serializable
-enum class BlueCatbirdPushRegisterKeyInputPlatform {
-    @SerialName("apns")
-    value_apns,
-    @SerialName("apnsSandbox")
-    value_apnsSandbox,
-    @SerialName("fcm")
-    value_fcm,
-    @SerialName("webpush")
-    value_webpush}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdPushRegisterKeyInputPlatformSerializer::class)
+sealed class BlueCatbirdPushRegisterKeyInputPlatform(val value: String) {
+    object value_apns : BlueCatbirdPushRegisterKeyInputPlatform("apns")
+    object value_apnsSandbox : BlueCatbirdPushRegisterKeyInputPlatform("apnsSandbox")
+    object value_fcm : BlueCatbirdPushRegisterKeyInputPlatform("fcm")
+    object value_webpush : BlueCatbirdPushRegisterKeyInputPlatform("webpush")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdPushRegisterKeyInputPlatform(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdPushRegisterKeyInputPlatform && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdPushRegisterKeyInputPlatform> by lazy {
+            listOf(value_apns, value_apnsSandbox, value_fcm, value_webpush)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdPushRegisterKeyInputPlatform = when (value) {
+            "apns" -> value_apns
+            "apnsSandbox" -> value_apnsSandbox
+            "fcm" -> value_fcm
+            "webpush" -> value_webpush
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdPushRegisterKeyInputPlatformSerializer : kotlinx.serialization.KSerializer<BlueCatbirdPushRegisterKeyInputPlatform> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdPushRegisterKeyInputPlatform", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdPushRegisterKeyInputPlatform) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdPushRegisterKeyInputPlatform =
+        BlueCatbirdPushRegisterKeyInputPlatform.fromValue(decoder.decodeString())
+}
 
 @Serializable
     data class BlueCatbirdPushRegisterKeyInput(

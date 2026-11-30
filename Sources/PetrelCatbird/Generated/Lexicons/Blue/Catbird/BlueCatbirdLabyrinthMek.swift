@@ -147,6 +147,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             did: DID,
@@ -158,6 +159,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
             self.senderEpochHead = senderEpochHead
             self.senderEpoch = senderEpoch
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -166,6 +168,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
             self.senderEpochHead = try container.decode(Bytes.self, forKey: .senderEpochHead)
             self.senderEpoch = try container.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self, forKey: .senderEpoch)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -174,6 +177,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.senderEpochHead, forKey: .senderEpochHead)
             try container.encode(self.senderEpoch, forKey: .senderEpoch)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -209,7 +213,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
             map = map.adding(key: "senderEpochHead", value: senderEpochHeadValue)
             let senderEpochValue = try self.senderEpoch.toCBORValue()
             map = map.adding(key: "senderEpoch", value: senderEpochValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "did", "senderEpochHead", "senderEpoch"]
@@ -233,6 +237,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             transportPubkey: Bytes,
@@ -244,6 +249,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
             self.ephemeralAuthPubkey = ephemeralAuthPubkey
             self.sig = sig
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -252,6 +258,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
             self.ephemeralAuthPubkey = try container.decode(Bytes.self, forKey: .ephemeralAuthPubkey)
             self.sig = try container.decode(Bytes.self, forKey: .sig)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -260,6 +267,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.ephemeralAuthPubkey, forKey: .ephemeralAuthPubkey)
             try container.encode(self.sig, forKey: .sig)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -295,7 +303,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
             map = map.adding(key: "ephemeralAuthPubkey", value: ephemeralAuthPubkeyValue)
             let sigValue = try self.sig.toCBORValue()
             map = map.adding(key: "sig", value: sigValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "transportPubkey", "ephemeralAuthPubkey", "sig"]
@@ -323,10 +331,10 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
 
             switch typeValue {
             case "blue.catbird.labyrinth.mek#labyrinthSender":
-                let value = try BlueCatbirdLabyrinthMek.LabyrinthSender(from: decoder)
+                let value = try BlueCatbirdLabyrinthMek.LabyrinthSender(from: ATProtoUnionMemberDecoder(decoder))
                 self = .blueCatbirdLabyrinthMekLabyrinthSender(value)
             case "blue.catbird.labyrinth.mek#transportSender":
-                let value = try BlueCatbirdLabyrinthMek.TransportSender(from: decoder)
+                let value = try BlueCatbirdLabyrinthMek.TransportSender(from: ATProtoUnionMemberDecoder(decoder))
                 self = .blueCatbirdLabyrinthMekTransportSender(value)
             default:
                 throw DecodingError.dataCorruptedError(
@@ -342,11 +350,11 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue {
 
             switch self {
             case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
+                try value.encode(to: encoder)
                 try container.encode("blue.catbird.labyrinth.mek#labyrinthSender", forKey: .type)
-                try value.encode(to: encoder)
             case .blueCatbirdLabyrinthMekTransportSender(let value):
-                try container.encode("blue.catbird.labyrinth.mek#transportSender", forKey: .type)
                 try value.encode(to: encoder)
+                try container.encode("blue.catbird.labyrinth.mek#transportSender", forKey: .type)
             }
         }
 

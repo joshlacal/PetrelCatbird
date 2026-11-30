@@ -19,6 +19,7 @@ public struct BlueCatbirdLabyrinthListEpochs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             epochId: String,
@@ -28,6 +29,7 @@ public struct BlueCatbirdLabyrinthListEpochs {
             self.epochId = epochId
             self.record = record
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -35,6 +37,7 @@ public struct BlueCatbirdLabyrinthListEpochs {
             self.epochId = try container.decode(String.self, forKey: .epochId)
             self.record = try container.decode(ATProtocolValueContainer.self, forKey: .record)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -42,6 +45,7 @@ public struct BlueCatbirdLabyrinthListEpochs {
             try container.encode(self.epochId, forKey: .epochId)
             try container.encode(self.record, forKey: .record)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -71,7 +75,7 @@ public struct BlueCatbirdLabyrinthListEpochs {
             map = map.adding(key: "epochId", value: epochIdValue)
             let recordValue = try self.record.toCBORValue()
             map = map.adding(key: "record", value: recordValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "epochId", "record"]

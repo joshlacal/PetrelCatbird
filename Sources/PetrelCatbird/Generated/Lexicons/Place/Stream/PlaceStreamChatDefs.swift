@@ -25,6 +25,7 @@ public struct PlaceStreamChatDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
@@ -48,6 +49,7 @@ public struct PlaceStreamChatDefs {
             self.deleted = deleted
             self.badges = badges
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -108,6 +110,7 @@ public struct PlaceStreamChatDefs {
                 malformedFields.insert("badges")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -122,6 +125,7 @@ public struct PlaceStreamChatDefs {
             try container.encodeIfPresent(self.deleted, forKey: .deleted)
             try container.encodeIfPresent(self.badges, forKey: .badges)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -217,7 +221,7 @@ public struct PlaceStreamChatDefs {
                 let badgesValue = try value.toCBORValue()
                 map = map.adding(key: "badges", value: badgesValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "cid", "author", "record", "indexedAt", "chatProfile", "replyTo", "deleted", "badges"]
@@ -264,6 +268,7 @@ public struct PlaceStreamChatDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
@@ -281,6 +286,7 @@ public struct PlaceStreamChatDefs {
             self.pinnedBy = pinnedBy
             self.message = message
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -316,6 +322,7 @@ public struct PlaceStreamChatDefs {
                 malformedFields.insert("message")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -327,6 +334,7 @@ public struct PlaceStreamChatDefs {
             try container.encodeIfPresent(self.pinnedBy, forKey: .pinnedBy)
             try container.encodeIfPresent(self.message, forKey: .message)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -392,7 +400,7 @@ public struct PlaceStreamChatDefs {
                 let messageValue = try value.toCBORValue()
                 map = map.adding(key: "message", value: messageValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "cid", "record", "indexedAt", "pinnedBy", "message"]
@@ -436,7 +444,7 @@ public struct PlaceStreamChatDefs {
 
             switch typeValue {
             case "place.stream.chat.defs#messageView":
-                let value = try PlaceStreamChatDefs.MessageView(from: decoder)
+                let value = try PlaceStreamChatDefs.MessageView(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamChatDefsMessageView(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -449,8 +457,8 @@ public struct PlaceStreamChatDefs {
 
             switch self {
             case .placeStreamChatDefsMessageView(let value):
-                try container.encode("place.stream.chat.defs#messageView", forKey: .type)
                 try value.encode(to: encoder)
+                try container.encode("place.stream.chat.defs#messageView", forKey: .type)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }

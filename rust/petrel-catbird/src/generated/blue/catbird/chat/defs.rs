@@ -14311,6 +14311,136 @@ impl<'de> serde::Deserialize<'de> for SignedApplicationSend {
     }
 }
 
+/// Device-signed entry acknowledgment piggybacked onto sendMessage, carrying the exact fields and Ed25519 signature of blue.catbird.chat.acknowledgeEntries.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PiggybackedEntryAck {
+    pub conversation_id: OperationId,
+    pub generation: i64,
+    pub actor_device_id: DeviceId,
+    pub key_id: KeyId,
+    pub auth_generation: i64,
+    pub up_to_seq: i64,
+    pub signed_at: CanonicalDatetime,
+    pub signature: petrel_core::Bytes,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl PiggybackedEntryAck {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#piggybackedEntryAck";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "generation", "actorDeviceId", "keyId", "authGeneration", "upToSeq", "signedAt", "signature"];
+
+    pub fn new(conversation_id: OperationId, generation: i64, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, up_to_seq: i64, signed_at: CanonicalDatetime, signature: petrel_core::Bytes) -> Self {
+        Self {
+            conversation_id,
+            generation,
+            actor_device_id,
+            key_id,
+            auth_generation,
+            up_to_seq,
+            signed_at,
+            signature,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("upToSeq", &self.up_to_seq)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for PiggybackedEntryAck {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("generation", &self.generation)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("upToSeq", &self.up_to_seq)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl PiggybackedEntryAck {
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            conversation_id: reader.required("conversationId")?,
+            generation: reader.required("generation")?,
+            actor_device_id: reader.required("actorDeviceId")?,
+            key_id: reader.required("keyId")?,
+            auth_generation: reader.required("authGeneration")?,
+            up_to_seq: reader.required("upToSeq")?,
+            signed_at: reader.required("signedAt")?,
+            signature: reader.required("signature")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::FromValue for PiggybackedEntryAck {
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+}
+
+impl petrel_core::XrpcInput for PiggybackedEntryAck {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for PiggybackedEntryAck {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for PiggybackedEntryAck {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for PiggybackedEntryAck {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct SignedTyping {
     pub body: SignedTypingBody,
@@ -15959,6 +16089,140 @@ impl serde::Serialize for ConversationInventoryState {
 }
 
 impl<'de> serde::Deserialize<'de> for ConversationInventoryState {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+/// Inline conversation state snapshot matching blue.catbird.chat.getConversationState output, returned by getEntries when includeState is true.
+#[derive(Debug, Clone, PartialEq)]
+pub struct ConversationStateSnapshot {
+    pub state: ConversationState,
+    pub pending_reset_requests: Vec<ResetRequestView>,
+    pub pending_leave_requests: Vec<LeaveRequestView>,
+    pub account_deletions: Vec<AccountDeletedEntry>,
+    pub pending_leaf_recovery_requests: Option<Vec<LeafRecoveryView>>,
+    pub deletions_cursor: Option<i64>,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl ConversationStateSnapshot {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationStateSnapshot";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["state", "pendingResetRequests", "pendingLeaveRequests", "accountDeletions", "pendingLeafRecoveryRequests", "deletionsCursor"];
+
+    pub fn new(state: ConversationState, pending_reset_requests: Vec<ResetRequestView>, pending_leave_requests: Vec<LeaveRequestView>, account_deletions: Vec<AccountDeletedEntry>) -> Self {
+        Self {
+            state,
+            pending_reset_requests,
+            pending_leave_requests,
+            account_deletions,
+            pending_leaf_recovery_requests: None,
+            deletions_cursor: None,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `pending_leaf_recovery_requests` and removes any degraded raw `"pendingLeafRecoveryRequests"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_pending_leaf_recovery_requests(&mut self) {
+        self.pending_leaf_recovery_requests = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "pendingLeafRecoveryRequests");
+    }
+
+    /// Clears `deletions_cursor` and removes any degraded raw `"deletionsCursor"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_deletions_cursor(&mut self) {
+        self.deletions_cursor = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "deletionsCursor");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("state", &self.state)?;
+        writer.field("pendingResetRequests", &self.pending_reset_requests)?;
+        writer.field("pendingLeaveRequests", &self.pending_leave_requests)?;
+        writer.field("accountDeletions", &self.account_deletions)?;
+        writer.optional("pendingLeafRecoveryRequests", &self.pending_leaf_recovery_requests)?;
+        writer.optional("deletionsCursor", &self.deletions_cursor)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for ConversationStateSnapshot {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("state", &self.state)?;
+        writer.field("pendingResetRequests", &self.pending_reset_requests)?;
+        writer.field("pendingLeaveRequests", &self.pending_leave_requests)?;
+        writer.field("accountDeletions", &self.account_deletions)?;
+        writer.optional("pendingLeafRecoveryRequests", &self.pending_leaf_recovery_requests)?;
+        writer.optional("deletionsCursor", &self.deletions_cursor)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl ConversationStateSnapshot {
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            state: reader.required("state")?,
+            pending_reset_requests: reader.required("pendingResetRequests")?,
+            pending_leave_requests: reader.required("pendingLeaveRequests")?,
+            account_deletions: reader.required("accountDeletions")?,
+            pending_leaf_recovery_requests: reader.optional("pendingLeafRecoveryRequests")?,
+            deletions_cursor: reader.optional("deletionsCursor")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::FromValue for ConversationStateSnapshot {
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+}
+
+impl petrel_core::XrpcInput for ConversationStateSnapshot {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for ConversationStateSnapshot {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for ConversationStateSnapshot {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for ConversationStateSnapshot {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         petrel_core::serde_bridge::deserialize(deserializer)
     }
@@ -18855,17 +19119,21 @@ impl<'de> serde::Deserialize<'de> for ConversationClosedEvent {
 pub struct MessageAvailableEvent {
     pub conversation_id: OperationId,
     pub seq: i64,
+    pub entry: Option<ApplicationEntry>,
+    pub sequencer_receipt: Option<SequencerReceipt>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl MessageAvailableEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#messageAvailableEvent";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "seq"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationId", "seq", "entry", "sequencerReceipt"];
 
     pub fn new(conversation_id: OperationId, seq: i64) -> Self {
         Self {
             conversation_id,
             seq,
+            entry: None,
+            sequencer_receipt: None,
             extra_data: None,
         }
     }
@@ -18879,12 +19147,28 @@ impl MessageAvailableEvent {
         );
     }
 
+    /// Clears `entry` and removes any degraded raw `"entry"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_entry(&mut self) {
+        self.entry = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "entry");
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("seq", &self.seq)?;
+        writer.optional("entry", &self.entry)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -18895,6 +19179,8 @@ impl petrel_core::ToValue for MessageAvailableEvent {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("seq", &self.seq)?;
+        writer.optional("entry", &self.entry)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -18907,6 +19193,8 @@ impl MessageAvailableEvent {
         Ok(Self {
             conversation_id: reader.required("conversationId")?,
             seq: reader.required("seq")?,
+            entry: reader.optional("entry")?,
+            sequencer_receipt: reader.optional("sequencerReceipt")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }

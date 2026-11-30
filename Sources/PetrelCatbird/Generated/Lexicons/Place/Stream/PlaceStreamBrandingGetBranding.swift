@@ -27,6 +27,7 @@ public struct PlaceStreamBrandingGetBranding {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             key: String,
@@ -44,6 +45,7 @@ public struct PlaceStreamBrandingGetBranding {
             self.width = width
             self.height = height
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -101,6 +103,7 @@ public struct PlaceStreamBrandingGetBranding {
                 malformedFields.insert("height")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -112,6 +115,7 @@ public struct PlaceStreamBrandingGetBranding {
             try container.encodeIfPresent(self.width, forKey: .width)
             try container.encodeIfPresent(self.height, forKey: .height)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -189,7 +193,7 @@ public struct PlaceStreamBrandingGetBranding {
                 let heightValue = try value.toCBORValue()
                 map = map.adding(key: "height", value: heightValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "key", "mimeType", "url", "data", "width", "height"]

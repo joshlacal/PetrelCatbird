@@ -16,14 +16,53 @@ object BlueCatbirdCircleReportRecordDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.circle.reportRecord"
 }
 
-@Serializable
-enum class BlueCatbirdCircleReportRecordInputReason {
-    @SerialName("spam")
-    value_spam,
-    @SerialName("abuse")
-    value_abuse,
-    @SerialName("other")
-    value_other}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdCircleReportRecordInputReasonSerializer::class)
+sealed class BlueCatbirdCircleReportRecordInputReason(val value: String) {
+    object value_spam : BlueCatbirdCircleReportRecordInputReason("spam")
+    object value_abuse : BlueCatbirdCircleReportRecordInputReason("abuse")
+    object value_other : BlueCatbirdCircleReportRecordInputReason("other")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdCircleReportRecordInputReason(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdCircleReportRecordInputReason && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdCircleReportRecordInputReason> by lazy {
+            listOf(value_spam, value_abuse, value_other)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdCircleReportRecordInputReason = when (value) {
+            "spam" -> value_spam
+            "abuse" -> value_abuse
+            "other" -> value_other
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdCircleReportRecordInputReasonSerializer : kotlinx.serialization.KSerializer<BlueCatbirdCircleReportRecordInputReason> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdCircleReportRecordInputReason", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdCircleReportRecordInputReason) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdCircleReportRecordInputReason =
+        BlueCatbirdCircleReportRecordInputReason.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class BlueCatbirdCircleReportRecordDisclosedMedia(

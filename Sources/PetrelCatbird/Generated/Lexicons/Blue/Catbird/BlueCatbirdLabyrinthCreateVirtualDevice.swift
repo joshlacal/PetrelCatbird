@@ -19,6 +19,7 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             deviceKeyPubkey: Bytes,
@@ -28,6 +29,7 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             self.deviceKeyPubkey = deviceKeyPubkey
             self.evolveToken = evolveToken
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -35,6 +37,7 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: .deviceKeyPubkey)
             self.evolveToken = try container.decode(Bytes.self, forKey: .evolveToken)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -42,6 +45,7 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             try container.encode(self.deviceKeyPubkey, forKey: .deviceKeyPubkey)
             try container.encode(self.evolveToken, forKey: .evolveToken)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -71,7 +75,7 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             map = map.adding(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
             let evolveTokenValue = try self.evolveToken.toCBORValue()
             map = map.adding(key: "evolveToken", value: evolveTokenValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "deviceKeyPubkey", "evolveToken"]

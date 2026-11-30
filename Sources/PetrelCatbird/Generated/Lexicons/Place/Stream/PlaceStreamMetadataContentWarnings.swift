@@ -13,6 +13,7 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
     public let extraFields: [String: ATProtocolValueContainer]
+    private let wireTypeTag: String?
 
     public init(
         warnings: [String]? = nil,
@@ -20,6 +21,7 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
     ) {
         self.warnings = warnings
         self.extraFields = extraFields
+        wireTypeTag = nil
     }
 
     public init(from decoder: Decoder) throws {
@@ -27,12 +29,14 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
         let strict = decoder.isATProtoStrictDecoding
         self.warnings = try container.decodeIfPresent([String].self, forKey: .warnings, rejectingNull: strict)
         self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
     }
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encodeIfPresent(self.warnings, forKey: .warnings)
         try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -62,7 +66,7 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
             let warningsValue = try value.toCBORValue()
             map = map.adding(key: "warnings", value: warningsValue)
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+        return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "warnings"]

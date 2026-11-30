@@ -147,7 +147,7 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
 
             switch typeValue {
             case "blue.catbird.labyrinth.mek#labyrinthSender":
-                let value = try BlueCatbirdLabyrinthMek.LabyrinthSender(from: decoder)
+                let value = try BlueCatbirdLabyrinthMek.LabyrinthSender(from: ATProtoUnionMemberDecoder(decoder))
                 self = .blueCatbirdLabyrinthMekLabyrinthSender(value)
             default:
                 throw DecodingError.dataCorruptedError(
@@ -163,8 +163,8 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
 
             switch self {
             case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
-                try container.encode("blue.catbird.labyrinth.mek#labyrinthSender", forKey: .type)
                 try value.encode(to: encoder)
+                try container.encode("blue.catbird.labyrinth.mek#labyrinthSender", forKey: .type)
             }
         }
 

@@ -16,15 +16,93 @@ object PlaceStreamSegmentDefs {
     const val TYPE_IDENTIFIER = "place.stream.segment"
 }
 
-@Serializable
-enum class PlaceStreamSegmentAudioCodec {
-    @SerialName("opus")
-    value_opus}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = PlaceStreamSegmentAudioCodecSerializer::class)
+sealed class PlaceStreamSegmentAudioCodec(val value: String) {
+    object value_opus : PlaceStreamSegmentAudioCodec("opus")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : PlaceStreamSegmentAudioCodec(value)
 
-@Serializable
-enum class PlaceStreamSegmentVideoCodec {
-    @SerialName("h264")
-    value_h264}
+    override fun equals(other: Any?): Boolean = other is PlaceStreamSegmentAudioCodec && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<PlaceStreamSegmentAudioCodec> by lazy {
+            listOf(value_opus)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): PlaceStreamSegmentAudioCodec = when (value) {
+            "opus" -> value_opus
+            else -> Unknown(value)
+        }
+    }
+}
+
+object PlaceStreamSegmentAudioCodecSerializer : kotlinx.serialization.KSerializer<PlaceStreamSegmentAudioCodec> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("PlaceStreamSegmentAudioCodec", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamSegmentAudioCodec) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamSegmentAudioCodec =
+        PlaceStreamSegmentAudioCodec.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = PlaceStreamSegmentVideoCodecSerializer::class)
+sealed class PlaceStreamSegmentVideoCodec(val value: String) {
+    object value_h264 : PlaceStreamSegmentVideoCodec("h264")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : PlaceStreamSegmentVideoCodec(value)
+
+    override fun equals(other: Any?): Boolean = other is PlaceStreamSegmentVideoCodec && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<PlaceStreamSegmentVideoCodec> by lazy {
+            listOf(value_h264)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): PlaceStreamSegmentVideoCodec = when (value) {
+            "h264" -> value_h264
+            else -> Unknown(value)
+        }
+    }
+}
+
+object PlaceStreamSegmentVideoCodecSerializer : kotlinx.serialization.KSerializer<PlaceStreamSegmentVideoCodec> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("PlaceStreamSegmentVideoCodec", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamSegmentVideoCodec) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamSegmentVideoCodec =
+        PlaceStreamSegmentVideoCodec.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class PlaceStreamSegmentAudio(

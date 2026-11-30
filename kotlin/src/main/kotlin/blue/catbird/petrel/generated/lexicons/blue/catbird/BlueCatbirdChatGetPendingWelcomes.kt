@@ -100,12 +100,51 @@ object BlueCatbirdChatGetPendingWelcomesOutputItemsUnionSerializer : kotlinx.ser
     }
 }
 
-@Serializable
-enum class BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions {
-    @SerialName("1")
-    value_1,
-    @SerialName("2")
-    value_2}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersionsSerializer::class)
+sealed class BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions(val value: String) {
+    object value_1 : BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions("1")
+    object value_2 : BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions("2")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions> by lazy {
+            listOf(value_1, value_2)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions = when (value) {
+            "1" -> value_1
+            "2" -> value_2
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersionsSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions =
+        BlueCatbirdChatGetPendingWelcomesParametersSupportedProtocolVersions.fromValue(decoder.decodeString())
+}
 
 @Serializable
     data class BlueCatbirdChatGetPendingWelcomesParameters(

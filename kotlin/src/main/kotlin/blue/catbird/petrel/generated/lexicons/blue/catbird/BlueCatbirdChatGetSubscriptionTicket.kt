@@ -16,12 +16,51 @@ object BlueCatbirdChatGetSubscriptionTicketDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.chat.getSubscriptionTicket"
 }
 
-@Serializable
-enum class BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions {
-    @SerialName("1")
-    value_1,
-    @SerialName("2")
-    value_2}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersionsSerializer::class)
+sealed class BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions(val value: String) {
+    object value_1 : BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions("1")
+    object value_2 : BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions("2")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions> by lazy {
+            listOf(value_1, value_2)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions = when (value) {
+            "1" -> value_1
+            "2" -> value_2
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersionsSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions =
+        BlueCatbirdChatGetSubscriptionTicketInputSupportedProtocolVersions.fromValue(decoder.decodeString())
+}
 
 @Serializable
     data class BlueCatbirdChatGetSubscriptionTicketInput(

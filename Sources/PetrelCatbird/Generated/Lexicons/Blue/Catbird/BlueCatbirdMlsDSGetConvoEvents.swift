@@ -36,6 +36,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             seq: Int,
@@ -67,6 +68,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             self.sequencerReceipt = sequencerReceipt
             self.outerFingerprint = outerFingerprint
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -153,6 +155,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
                 malformedFields.insert("outerFingerprint")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -171,6 +174,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             try container.encodeIfPresent(self.sequencerReceipt, forKey: .sequencerReceipt)
             try container.encodeIfPresent(self.outerFingerprint, forKey: .outerFingerprint)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -302,7 +306,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
                 let outerFingerprintValue = try value.toCBORValue()
                 map = map.adding(key: "outerFingerprint", value: outerFingerprintValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "seq", "epoch", "msgId", "messageType", "ciphertext", "paddedSize", "createdAt", "entryId", "entryKind", "acceptedPayloadSha256", "signedRequest", "sequencerReceipt", "outerFingerprint"]

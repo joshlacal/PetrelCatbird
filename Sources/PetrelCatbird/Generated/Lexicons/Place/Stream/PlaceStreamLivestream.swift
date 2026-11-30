@@ -382,6 +382,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             pushNotification: Bool? = nil,
@@ -389,6 +390,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         ) {
             self.pushNotification = pushNotification
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -408,12 +410,14 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
                 malformedFields.insert("pushNotification")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encodeIfPresent(self.pushNotification, forKey: .pushNotification)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -443,7 +447,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
                 let pushNotificationValue = try value.toCBORValue()
                 map = map.adding(key: "pushNotification", value: pushNotificationValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "pushNotification"]
@@ -474,6 +478,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
@@ -491,6 +496,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             self.indexedAt = indexedAt
             self.viewerCount = viewerCount
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -515,6 +521,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
                 malformedFields.insert("viewerCount")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -526,6 +533,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.indexedAt, forKey: .indexedAt)
             try container.encodeIfPresent(self.viewerCount, forKey: .viewerCount)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -585,7 +593,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
                 let viewerCountValue = try value.toCBORValue()
                 map = map.adding(key: "viewerCount", value: viewerCountValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "cid", "author", "record", "indexedAt", "viewerCount"]
@@ -620,6 +628,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             count: Int,
@@ -627,18 +636,21 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         ) {
             self.count = count
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             self.count = try container.decode(Int.self, forKey: .count)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.count, forKey: .count)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -662,7 +674,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             var map = OrderedCBORMap()
             let countValue = try self.count.toCBORValue()
             map = map.adding(key: "count", value: countValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "count"]
@@ -687,6 +699,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             teleportUri: ATProtocolURI,
@@ -702,6 +715,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             self.viewerCount = viewerCount
             self.startsAt = startsAt
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -725,6 +739,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             self.viewerCount = try container.decode(Int.self, forKey: .viewerCount)
             self.startsAt = try container.decode(ATProtocolDate.self, forKey: .startsAt)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -735,6 +750,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.viewerCount, forKey: .viewerCount)
             try container.encode(self.startsAt, forKey: .startsAt)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -788,7 +804,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             map = map.adding(key: "viewerCount", value: viewerCountValue)
             let startsAtValue = try self.startsAt.toCBORValue()
             map = map.adding(key: "startsAt", value: startsAtValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "teleportUri", "source", "chatProfile", "viewerCount", "startsAt"]
@@ -824,6 +840,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             teleportUri: ATProtocolURI,
@@ -833,6 +850,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             self.teleportUri = teleportUri
             self.reason = reason
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -840,6 +858,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             self.teleportUri = try container.decode(ATProtocolURI.self, forKey: .teleportUri)
             self.reason = try container.decode(TeleportCanceledReason.self, forKey: .reason)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -847,6 +866,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.teleportUri, forKey: .teleportUri)
             try container.encode(self.reason, forKey: .reason)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -876,7 +896,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             map = map.adding(key: "teleportUri", value: teleportUriValue)
             let reasonValue = try self.reason.toCBORValue()
             map = map.adding(key: "reason", value: reasonValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "teleportUri", "reason"]
@@ -893,6 +913,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             livestream: StreamplaceAnythingLivestreamUnion,
@@ -900,18 +921,21 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         ) {
             self.livestream = livestream
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             self.livestream = try container.decode(StreamplaceAnythingLivestreamUnion.self, forKey: .livestream)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.livestream, forKey: .livestream)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -935,7 +959,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
             var map = OrderedCBORMap()
             let livestreamValue = try self.livestream.toCBORValue()
             map = map.adding(key: "livestream", value: livestreamValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "livestream"]
@@ -945,10 +969,59 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
         }
     }
 
-    public enum TeleportCanceledReason: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_deleted = "deleted"
-        case value_denied = "denied"
-        case value_expired = "expired"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum TeleportCanceledReason: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_deleted
+        case value_denied
+        case value_expired
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_deleted: return "deleted"
+            case .value_denied: return "denied"
+            case .value_expired: return "expired"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "deleted": return .value_deleted
+            case "denied": return .value_denied
+            case "expired": return .value_expired
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? TeleportCanceledReason else { return false }
@@ -1007,31 +1080,31 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
 
             switch typeValue {
             case "place.stream.livestream#livestreamView":
-                let value = try PlaceStreamLivestream.LivestreamView(from: decoder)
+                let value = try PlaceStreamLivestream.LivestreamView(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamLivestreamLivestreamView(value)
             case "place.stream.livestream#viewerCount":
-                let value = try PlaceStreamLivestream.ViewerCount(from: decoder)
+                let value = try PlaceStreamLivestream.ViewerCount(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamLivestreamViewerCount(value)
             case "place.stream.livestream#teleportArrival":
-                let value = try PlaceStreamLivestream.TeleportArrival(from: decoder)
+                let value = try PlaceStreamLivestream.TeleportArrival(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamLivestreamTeleportArrival(value)
             case "place.stream.livestream#teleportCanceled":
-                let value = try PlaceStreamLivestream.TeleportCanceled(from: decoder)
+                let value = try PlaceStreamLivestream.TeleportCanceled(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamLivestreamTeleportCanceled(value)
             case "place.stream.defs#blockView":
-                let value = try PlaceStreamDefs.BlockView(from: decoder)
+                let value = try PlaceStreamDefs.BlockView(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamDefsBlockView(value)
             case "place.stream.defs#renditions":
-                let value = try PlaceStreamDefs.Renditions(from: decoder)
+                let value = try PlaceStreamDefs.Renditions(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamDefsRenditions(value)
             case "place.stream.defs#rendition":
-                let value = try PlaceStreamDefs.Rendition(from: decoder)
+                let value = try PlaceStreamDefs.Rendition(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamDefsRendition(value)
             case "place.stream.chat.defs#messageView":
-                let value = try PlaceStreamChatDefs.MessageView(from: decoder)
+                let value = try PlaceStreamChatDefs.MessageView(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamChatDefsMessageView(value)
             case "place.stream.chat.defs#pinnedRecordView":
-                let value = try PlaceStreamChatDefs.PinnedRecordView(from: decoder)
+                let value = try PlaceStreamChatDefs.PinnedRecordView(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamChatDefsPinnedRecordView(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -1044,32 +1117,32 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue {
 
             switch self {
             case .placeStreamLivestreamLivestreamView(let value):
+                try value.encode(to: encoder)
                 try container.encode("place.stream.livestream#livestreamView", forKey: .type)
-                try value.encode(to: encoder)
             case .placeStreamLivestreamViewerCount(let value):
+                try value.encode(to: encoder)
                 try container.encode("place.stream.livestream#viewerCount", forKey: .type)
-                try value.encode(to: encoder)
             case .placeStreamLivestreamTeleportArrival(let value):
+                try value.encode(to: encoder)
                 try container.encode("place.stream.livestream#teleportArrival", forKey: .type)
-                try value.encode(to: encoder)
             case .placeStreamLivestreamTeleportCanceled(let value):
+                try value.encode(to: encoder)
                 try container.encode("place.stream.livestream#teleportCanceled", forKey: .type)
-                try value.encode(to: encoder)
             case .placeStreamDefsBlockView(let value):
+                try value.encode(to: encoder)
                 try container.encode("place.stream.defs#blockView", forKey: .type)
-                try value.encode(to: encoder)
             case .placeStreamDefsRenditions(let value):
+                try value.encode(to: encoder)
                 try container.encode("place.stream.defs#renditions", forKey: .type)
-                try value.encode(to: encoder)
             case .placeStreamDefsRendition(let value):
+                try value.encode(to: encoder)
                 try container.encode("place.stream.defs#rendition", forKey: .type)
-                try value.encode(to: encoder)
             case .placeStreamChatDefsMessageView(let value):
+                try value.encode(to: encoder)
                 try container.encode("place.stream.chat.defs#messageView", forKey: .type)
-                try value.encode(to: encoder)
             case .placeStreamChatDefsPinnedRecordView(let value):
-                try container.encode("place.stream.chat.defs#pinnedRecordView", forKey: .type)
                 try value.encode(to: encoder)
+                try container.encode("place.stream.chat.defs#pinnedRecordView", forKey: .type)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }

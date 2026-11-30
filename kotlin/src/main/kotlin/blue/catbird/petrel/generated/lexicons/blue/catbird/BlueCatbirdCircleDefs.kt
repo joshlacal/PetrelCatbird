@@ -100,14 +100,53 @@ object BlueCatbirdCircleDefsFeedItemPostUnionSerializer : kotlinx.serialization.
     }
 }
 
-@Serializable
-enum class BlueCatbirdCircleDefsNotificationReason {
-    @SerialName("reply")
-    value_reply,
-    @SerialName("like")
-    value_like,
-    @SerialName("invite")
-    value_invite}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdCircleDefsNotificationReasonSerializer::class)
+sealed class BlueCatbirdCircleDefsNotificationReason(val value: String) {
+    object value_reply : BlueCatbirdCircleDefsNotificationReason("reply")
+    object value_like : BlueCatbirdCircleDefsNotificationReason("like")
+    object value_invite : BlueCatbirdCircleDefsNotificationReason("invite")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdCircleDefsNotificationReason(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdCircleDefsNotificationReason && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdCircleDefsNotificationReason> by lazy {
+            listOf(value_reply, value_like, value_invite)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdCircleDefsNotificationReason = when (value) {
+            "reply" -> value_reply
+            "like" -> value_like
+            "invite" -> value_invite
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdCircleDefsNotificationReasonSerializer : kotlinx.serialization.KSerializer<BlueCatbirdCircleDefsNotificationReason> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdCircleDefsNotificationReason", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdCircleDefsNotificationReason) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdCircleDefsNotificationReason =
+        BlueCatbirdCircleDefsNotificationReason.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class BlueCatbirdCircleDefsCircleSummary(

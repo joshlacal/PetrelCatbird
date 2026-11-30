@@ -16,16 +16,55 @@ object PlaceStreamModerationPermissionDefs {
     const val TYPE_IDENTIFIER = "place.stream.moderation.permission"
 }
 
-@Serializable
-enum class PlaceStreamModerationPermissionPermissions {
-    @SerialName("ban")
-    value_ban,
-    @SerialName("hide")
-    value_hide,
-    @SerialName("livestream.manage")
-    value_livestream_u2e_manage,
-    @SerialName("message.pin")
-    value_message_u2e_pin}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = PlaceStreamModerationPermissionPermissionsSerializer::class)
+sealed class PlaceStreamModerationPermissionPermissions(val value: String) {
+    object value_ban : PlaceStreamModerationPermissionPermissions("ban")
+    object value_hide : PlaceStreamModerationPermissionPermissions("hide")
+    object value_livestream_u2e_manage : PlaceStreamModerationPermissionPermissions("livestream.manage")
+    object value_message_u2e_pin : PlaceStreamModerationPermissionPermissions("message.pin")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : PlaceStreamModerationPermissionPermissions(value)
+
+    override fun equals(other: Any?): Boolean = other is PlaceStreamModerationPermissionPermissions && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<PlaceStreamModerationPermissionPermissions> by lazy {
+            listOf(value_ban, value_hide, value_livestream_u2e_manage, value_message_u2e_pin)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): PlaceStreamModerationPermissionPermissions = when (value) {
+            "ban" -> value_ban
+            "hide" -> value_hide
+            "livestream.manage" -> value_livestream_u2e_manage
+            "message.pin" -> value_message_u2e_pin
+            else -> Unknown(value)
+        }
+    }
+}
+
+object PlaceStreamModerationPermissionPermissionsSerializer : kotlinx.serialization.KSerializer<PlaceStreamModerationPermissionPermissions> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("PlaceStreamModerationPermissionPermissions", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamModerationPermissionPermissions) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamModerationPermissionPermissions =
+        PlaceStreamModerationPermissionPermissions.fromValue(decoder.decodeString())
+}
 
     /**
      * Record granting moderation permissions to a user for this streamer's content.

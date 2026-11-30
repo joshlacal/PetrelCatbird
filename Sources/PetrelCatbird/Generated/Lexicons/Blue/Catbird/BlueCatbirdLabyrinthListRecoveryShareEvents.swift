@@ -24,6 +24,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             id: String,
@@ -39,6 +40,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
             self.actorDeviceId = actorDeviceId
             self.at = at
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -62,6 +64,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
             }
             self.at = try container.decode(ATProtocolDate.self, forKey: .at)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -72,6 +75,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
             try container.encodeIfPresent(self.actorDeviceId, forKey: .actorDeviceId)
             try container.encode(self.at, forKey: .at)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -125,7 +129,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
             }
             let atValue = try self.at.toCBORValue()
             map = map.adding(key: "at", value: atValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "id", "vdeviceId", "kind", "actorDeviceId", "at"]
