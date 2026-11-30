@@ -16,19 +16,97 @@ object BlueCatbirdMlsDSDefsDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.mlsDS.defs"
 }
 
-@Serializable
-enum class BlueCatbirdMlsDSDefsDefsProtocolVersion {
-    @SerialName("1")
-    value_1}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdMlsDSDefsDefsProtocolVersionSerializer::class)
+sealed class BlueCatbirdMlsDSDefsDefsProtocolVersion(val value: String) {
+    object value_1 : BlueCatbirdMlsDSDefsDefsProtocolVersion("1")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdMlsDSDefsDefsProtocolVersion(value)
 
-@Serializable
-enum class BlueCatbirdMlsDSDefsDefsFederationEndpoint {
-    @SerialName("blue.catbird.mlsDS.deliverWelcome")
-    value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverWelcome,
-    @SerialName("blue.catbird.mlsDS.deliverMessage")
-    value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverMessage,
-    @SerialName("blue.catbird.mlsDS.submitCommit")
-    value_blue_u2e_catbird_u2e_mlsDS_u2e_submitCommit}
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdMlsDSDefsDefsProtocolVersion && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdMlsDSDefsDefsProtocolVersion> by lazy {
+            listOf(value_1)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdMlsDSDefsDefsProtocolVersion = when (value) {
+            "1" -> value_1
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdMlsDSDefsDefsProtocolVersionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdMlsDSDefsDefsProtocolVersion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdMlsDSDefsDefsProtocolVersion", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdMlsDSDefsDefsProtocolVersion) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdMlsDSDefsDefsProtocolVersion =
+        BlueCatbirdMlsDSDefsDefsProtocolVersion.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdMlsDSDefsDefsFederationEndpointSerializer::class)
+sealed class BlueCatbirdMlsDSDefsDefsFederationEndpoint(val value: String) {
+    object value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverWelcome : BlueCatbirdMlsDSDefsDefsFederationEndpoint("blue.catbird.mlsDS.deliverWelcome")
+    object value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverMessage : BlueCatbirdMlsDSDefsDefsFederationEndpoint("blue.catbird.mlsDS.deliverMessage")
+    object value_blue_u2e_catbird_u2e_mlsDS_u2e_submitCommit : BlueCatbirdMlsDSDefsDefsFederationEndpoint("blue.catbird.mlsDS.submitCommit")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdMlsDSDefsDefsFederationEndpoint(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdMlsDSDefsDefsFederationEndpoint && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdMlsDSDefsDefsFederationEndpoint> by lazy {
+            listOf(value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverWelcome, value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverMessage, value_blue_u2e_catbird_u2e_mlsDS_u2e_submitCommit)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdMlsDSDefsDefsFederationEndpoint = when (value) {
+            "blue.catbird.mlsDS.deliverWelcome" -> value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverWelcome
+            "blue.catbird.mlsDS.deliverMessage" -> value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverMessage
+            "blue.catbird.mlsDS.submitCommit" -> value_blue_u2e_catbird_u2e_mlsDS_u2e_submitCommit
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdMlsDSDefsDefsFederationEndpointSerializer : kotlinx.serialization.KSerializer<BlueCatbirdMlsDSDefsDefsFederationEndpoint> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdMlsDSDefsDefsFederationEndpoint", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdMlsDSDefsDefsFederationEndpoint) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdMlsDSDefsDefsFederationEndpoint =
+        BlueCatbirdMlsDSDefsDefsFederationEndpoint.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class BlueCatbirdMlsDSDefsEnvelopeHeaderV1(

@@ -17,6 +17,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             communityId: Int,
@@ -26,6 +27,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.communityId = communityId
             self.weight = weight
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -33,6 +35,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.communityId = try container.decode(Int.self, forKey: .communityId)
             self.weight = try container.decode(Int.self, forKey: .weight)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -40,6 +43,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.weight, forKey: .weight)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -69,7 +73,7 @@ public struct BlueCatbirdOnboardingDefs {
             map = map.adding(key: "communityId", value: communityIdValue)
             let weightValue = try self.weight.toCBORValue()
             map = map.adding(key: "weight", value: weightValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "communityId", "weight"]
@@ -90,6 +94,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             communityId: Int,
@@ -105,6 +110,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.sceneTitle = sceneTitle
             self.samplePostUris = samplePostUris
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -115,6 +121,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.sceneTitle = try container.decode(String.self, forKey: .sceneTitle)
             self.samplePostUris = try container.decode([ATProtocolURI].self, forKey: .samplePostUris)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -125,6 +132,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.sceneTitle, forKey: .sceneTitle)
             try container.encode(self.samplePostUris, forKey: .samplePostUris)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -172,7 +180,7 @@ public struct BlueCatbirdOnboardingDefs {
             map = map.adding(key: "sceneTitle", value: sceneTitleValue)
             let samplePostUrisValue = try self.samplePostUris.toCBORValue()
             map = map.adding(key: "samplePostUris", value: samplePostUrisValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "communityId", "title", "subtitle", "sceneTitle", "samplePostUris"]
@@ -197,6 +205,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             swipeId: String,
@@ -214,6 +223,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.optionA = optionA
             self.optionB = optionB
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -225,6 +235,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.optionA = try container.decode(CalibrationOption.self, forKey: .optionA)
             self.optionB = try container.decode(CalibrationOption.self, forKey: .optionB)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -236,6 +247,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.optionA, forKey: .optionA)
             try container.encode(self.optionB, forKey: .optionB)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -289,7 +301,7 @@ public struct BlueCatbirdOnboardingDefs {
             map = map.adding(key: "optionA", value: optionAValue)
             let optionBValue = try self.optionB.toCBORValue()
             map = map.adding(key: "optionB", value: optionBValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "swipeId", "step", "kind", "prompt", "optionA", "optionB"]
@@ -313,6 +325,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             swipeId: String,
@@ -326,6 +339,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.communityB = communityB
             self.choice = choice
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -335,6 +349,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.communityB = try container.decode(Int.self, forKey: .communityB)
             self.choice = try container.decode(CalibrationSwipeAnswerChoice.self, forKey: .choice)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -344,6 +359,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.communityB, forKey: .communityB)
             try container.encode(self.choice, forKey: .choice)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -385,7 +401,7 @@ public struct BlueCatbirdOnboardingDefs {
             map = map.adding(key: "communityB", value: communityBValue)
             let choiceValue = try self.choice.toCBORValue()
             map = map.adding(key: "choice", value: choiceValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "swipeId", "communityA", "communityB", "choice"]
@@ -405,6 +421,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             pace: BundleControlsPace,
@@ -414,6 +431,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.pace = pace
             self.originalsOnlyForHeavyReposters = originalsOnlyForHeavyReposters
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -421,6 +439,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.pace = try container.decode(BundleControlsPace.self, forKey: .pace)
             self.originalsOnlyForHeavyReposters = try container.decode(Bool.self, forKey: .originalsOnlyForHeavyReposters)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -428,6 +447,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.pace, forKey: .pace)
             try container.encode(self.originalsOnlyForHeavyReposters, forKey: .originalsOnlyForHeavyReposters)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -457,7 +477,7 @@ public struct BlueCatbirdOnboardingDefs {
             map = map.adding(key: "pace", value: paceValue)
             let originalsOnlyForHeavyRepostersValue = try self.originalsOnlyForHeavyReposters.toCBORValue()
             map = map.adding(key: "originalsOnlyForHeavyReposters", value: originalsOnlyForHeavyRepostersValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "pace", "originalsOnlyForHeavyReposters"]
@@ -483,6 +503,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             did: DID,
@@ -506,6 +527,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.estimatedPostsPerWeek = estimatedPostsPerWeek
             self.samplePostUri = samplePostUri
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -533,6 +555,7 @@ public struct BlueCatbirdOnboardingDefs {
                 malformedFields.insert("samplePostUri")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -547,6 +570,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.estimatedPostsPerWeek, forKey: .estimatedPostsPerWeek)
             try container.encodeIfPresent(self.samplePostUri, forKey: .samplePostUri)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -624,7 +648,7 @@ public struct BlueCatbirdOnboardingDefs {
                 let samplePostUriValue = try value.toCBORValue()
                 map = map.adding(key: "samplePostUri", value: samplePostUriValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "did", "communityId", "communityTitle", "role", "deliveryMode", "hideReposts", "whyPicked", "estimatedPostsPerWeek", "samplePostUri"]
@@ -667,6 +691,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
@@ -678,6 +703,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.communityId = communityId
             self.communityTitle = communityTitle
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -686,6 +712,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.communityId = try container.decode(Int.self, forKey: .communityId)
             self.communityTitle = try container.decode(String.self, forKey: .communityTitle)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -694,6 +721,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.communityTitle, forKey: .communityTitle)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -729,7 +757,7 @@ public struct BlueCatbirdOnboardingDefs {
             map = map.adding(key: "communityId", value: communityIdValue)
             let communityTitleValue = try self.communityTitle.toCBORValue()
             map = map.adding(key: "communityTitle", value: communityTitleValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "communityId", "communityTitle"]
@@ -749,6 +777,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
@@ -760,6 +789,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.communityId = communityId
             self.communityTitle = communityTitle
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -768,6 +798,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.communityId = try container.decode(Int.self, forKey: .communityId)
             self.communityTitle = try container.decode(String.self, forKey: .communityTitle)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -776,6 +807,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.communityTitle, forKey: .communityTitle)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -811,7 +843,7 @@ public struct BlueCatbirdOnboardingDefs {
             map = map.adding(key: "communityId", value: communityIdValue)
             let communityTitleValue = try self.communityTitle.toCBORValue()
             map = map.adding(key: "communityTitle", value: communityTitleValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "communityId", "communityTitle"]
@@ -836,6 +868,7 @@ public struct BlueCatbirdOnboardingDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             totalFollows: Int,
@@ -857,6 +890,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.estimatedDailyPosts = estimatedDailyPosts
             self.coveredCommunities = coveredCommunities
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -870,6 +904,7 @@ public struct BlueCatbirdOnboardingDefs {
             self.estimatedDailyPosts = try container.decode(Int.self, forKey: .estimatedDailyPosts)
             self.coveredCommunities = try container.decode(Int.self, forKey: .coveredCommunities)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -883,6 +918,7 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.estimatedDailyPosts, forKey: .estimatedDailyPosts)
             try container.encode(self.coveredCommunities, forKey: .coveredCommunities)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -948,7 +984,7 @@ public struct BlueCatbirdOnboardingDefs {
             map = map.adding(key: "estimatedDailyPosts", value: estimatedDailyPostsValue)
             let coveredCommunitiesValue = try self.coveredCommunities.toCBORValue()
             map = map.adding(key: "coveredCommunities", value: coveredCommunitiesValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "totalFollows", "anchorCount", "makerCount", "conversationalCount", "curatorCount", "originalsOnlyCount", "estimatedDailyPosts", "coveredCommunities"]
@@ -965,11 +1001,62 @@ public struct BlueCatbirdOnboardingDefs {
         }
     }
 
-    public enum CalibrationSwipeAnswerChoice: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_a = "a"
-        case value_b = "b"
-        case value_both = "both"
-        case value_neither = "neither"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum CalibrationSwipeAnswerChoice: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_a
+        case value_b
+        case value_both
+        case value_neither
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_a: return "a"
+            case .value_b: return "b"
+            case .value_both: return "both"
+            case .value_neither: return "neither"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "a": return .value_a
+            case "b": return .value_b
+            case "both": return .value_both
+            case "neither": return .value_neither
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? CalibrationSwipeAnswerChoice else { return false }
@@ -981,10 +1068,59 @@ public struct BlueCatbirdOnboardingDefs {
         }
     }
 
-    public enum BundleControlsPace: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_calm = "calm"
-        case value_balanced = "balanced"
-        case value_lively = "lively"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum BundleControlsPace: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_calm
+        case value_balanced
+        case value_lively
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_calm: return "calm"
+            case .value_balanced: return "balanced"
+            case .value_lively: return "lively"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "calm": return .value_calm
+            case "balanced": return .value_balanced
+            case "lively": return .value_lively
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? BundleControlsPace else { return false }

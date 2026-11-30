@@ -18,6 +18,7 @@ public struct BlueCatbirdCircleReportRecord {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             cid: String,
@@ -29,6 +30,7 @@ public struct BlueCatbirdCircleReportRecord {
             self.key = key
             self.iv = iv
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -37,6 +39,7 @@ public struct BlueCatbirdCircleReportRecord {
             self.key = try container.decode(Bytes.self, forKey: .key)
             self.iv = try container.decode(Bytes.self, forKey: .iv)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -45,6 +48,7 @@ public struct BlueCatbirdCircleReportRecord {
             try container.encode(self.key, forKey: .key)
             try container.encode(self.iv, forKey: .iv)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -80,7 +84,7 @@ public struct BlueCatbirdCircleReportRecord {
             map = map.adding(key: "key", value: keyValue)
             let ivValue = try self.iv.toCBORValue()
             map = map.adding(key: "iv", value: ivValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "cid", "key", "iv"]
@@ -221,10 +225,59 @@ public struct BlueCatbirdCircleReportRecord {
         }
     }
 
-    public enum InputReason: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_spam = "spam"
-        case value_abuse = "abuse"
-        case value_other = "other"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum InputReason: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_spam
+        case value_abuse
+        case value_other
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_spam: return "spam"
+            case .value_abuse: return "abuse"
+            case .value_other: return "other"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "spam": return .value_spam
+            case "abuse": return .value_abuse
+            case "other": return .value_other
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? InputReason else { return false }

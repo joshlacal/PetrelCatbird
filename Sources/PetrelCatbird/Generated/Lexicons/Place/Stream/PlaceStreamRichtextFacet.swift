@@ -14,6 +14,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
     public let extraFields: [String: ATProtocolValueContainer]
+    private let wireTypeTag: String?
 
     public init(
         index: AppBskyRichtextFacet.ByteSlice,
@@ -23,6 +24,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
         self.index = index
         self.features = features
         self.extraFields = extraFields
+        wireTypeTag = nil
     }
 
     public init(from decoder: Decoder) throws {
@@ -30,6 +32,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
         self.index = try container.decode(AppBskyRichtextFacet.ByteSlice.self, forKey: .index)
         self.features = try container.decode([PlaceStreamRichtextFacetFeaturesUnion].self, forKey: .features)
         self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -37,6 +40,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
         try container.encode(self.index, forKey: .index)
         try container.encode(self.features, forKey: .features)
         try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -66,7 +70,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
         map = map.adding(key: "index", value: indexValue)
         let featuresValue = try self.features.toCBORValue()
         map = map.adding(key: "features", value: featuresValue)
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+        return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "index", "features"]
@@ -95,10 +99,10 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
 
             switch typeValue {
             case "app.bsky.richtext.facet#mention":
-                let value = try AppBskyRichtextFacet.Mention(from: decoder)
+                let value = try AppBskyRichtextFacet.Mention(from: ATProtoUnionMemberDecoder(decoder))
                 self = .appBskyRichtextFacetMention(value)
             case "app.bsky.richtext.facet#link":
-                let value = try AppBskyRichtextFacet.Link(from: decoder)
+                let value = try AppBskyRichtextFacet.Link(from: ATProtoUnionMemberDecoder(decoder))
                 self = .appBskyRichtextFacetLink(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -111,11 +115,11 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
 
             switch self {
             case .appBskyRichtextFacetMention(let value):
+                try value.encode(to: encoder)
                 try container.encode("app.bsky.richtext.facet#mention", forKey: .type)
-                try value.encode(to: encoder)
             case .appBskyRichtextFacetLink(let value):
-                try container.encode("app.bsky.richtext.facet#link", forKey: .type)
                 try value.encode(to: encoder)
+                try container.encode("app.bsky.richtext.facet#link", forKey: .type)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }

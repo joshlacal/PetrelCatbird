@@ -16,16 +16,55 @@ object PlaceStreamServerListWebhooksDefs {
     const val TYPE_IDENTIFIER = "place.stream.server.listWebhooks"
 }
 
-@Serializable
-enum class PlaceStreamServerListWebhooksParametersEvent {
-    @SerialName("chat")
-    value_chat,
-    @SerialName("livestream")
-    value_livestream,
-    @SerialName("follow")
-    value_follow,
-    @SerialName("mention")
-    value_mention}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = PlaceStreamServerListWebhooksParametersEventSerializer::class)
+sealed class PlaceStreamServerListWebhooksParametersEvent(val value: String) {
+    object value_chat : PlaceStreamServerListWebhooksParametersEvent("chat")
+    object value_livestream : PlaceStreamServerListWebhooksParametersEvent("livestream")
+    object value_follow : PlaceStreamServerListWebhooksParametersEvent("follow")
+    object value_mention : PlaceStreamServerListWebhooksParametersEvent("mention")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : PlaceStreamServerListWebhooksParametersEvent(value)
+
+    override fun equals(other: Any?): Boolean = other is PlaceStreamServerListWebhooksParametersEvent && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<PlaceStreamServerListWebhooksParametersEvent> by lazy {
+            listOf(value_chat, value_livestream, value_follow, value_mention)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): PlaceStreamServerListWebhooksParametersEvent = when (value) {
+            "chat" -> value_chat
+            "livestream" -> value_livestream
+            "follow" -> value_follow
+            "mention" -> value_mention
+            else -> Unknown(value)
+        }
+    }
+}
+
+object PlaceStreamServerListWebhooksParametersEventSerializer : kotlinx.serialization.KSerializer<PlaceStreamServerListWebhooksParametersEvent> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("PlaceStreamServerListWebhooksParametersEvent", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamServerListWebhooksParametersEvent) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamServerListWebhooksParametersEvent =
+        PlaceStreamServerListWebhooksParametersEvent.fromValue(decoder.decodeString())
+}
 
 @Serializable
     data class PlaceStreamServerListWebhooksParameters(

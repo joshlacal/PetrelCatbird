@@ -665,3 +665,117 @@ fn parity_captured_appview_and_local_private_captures() {
         assert!(petrel_core::from_json::<CreateConversationInput>(&hist).is_err());
     }
 }
+
+#[test]
+fn parity_wire_perf_extensions() {
+    use petrel_catbird::generated::blue::catbird::chat::{
+        defs::{MessageAvailableEvent, PiggybackedEntryAck},
+        get_entries::{Output as GetEntriesOutput, Parameters as GetEntriesParams},
+        send_message::Output as SendMessageOutput,
+    };
+
+    let conv_id = "10112233-4455-4677-8899-aabbccddeeff";
+    let entry_id = "00112233-4455-4677-8899-aabbccddeeff";
+    let dev_id = "20112233-4455-4677-8899-aabbccddeeff";
+    let b32 = "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC=";
+    let b64 =
+        "DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDA==";
+
+    // WP-1: MessageAvailableEvent legacy + inline entry/sequencerReceipt roundtrip
+    let legacy_evt: MessageAvailableEvent = petrel_core::from_json(
+        serde_json::json!({
+            "conversationId": conv_id,
+            "seq": 9
+        })
+        .to_string()
+        .as_bytes(),
+    )
+    .unwrap();
+    assert_eq!(legacy_evt.seq, 9);
+    assert!(legacy_evt.entry.is_none());
+    assert!(legacy_evt.sequencer_receipt.is_none());
+
+    let rich_evt_json = serde_json::json!({
+        "conversationId": conv_id,
+        "seq": 9,
+        "entry": {
+            "entryId": entry_id,
+            "conversationId": conv_id,
+            "seq": 9,
+            "payloadPruned": true,
+            "receivedAt": "2026-11-30T12:00:00.000Z"
+        },
+        "sequencerReceipt": {
+            "conversationId": conv_id,
+            "generation": 0,
+            "groupId": { "$bytes": b32 },
+            "epoch": 3,
+            "entryId": entry_id,
+            "seq": 9,
+            "senderDid": "did:plc:abcdefghijklmnopqrstuvwx",
+            "senderDeviceId": dev_id,
+            "archiveCommitment": { "$bytes": b32 },
+            "issuedAtMs": 1_764_504_000_000_i64,
+            "sequencerDid": "did:web:mlschat.catbird.blue",
+            "kid": "did:web:mlschat.catbird.blue#mls-receipt-1",
+            "signature": { "$bytes": b64 }
+        }
+    });
+    let rich_evt: MessageAvailableEvent =
+        petrel_core::from_json(rich_evt_json.to_string().as_bytes()).unwrap();
+    assert_eq!(rich_evt.entry.as_ref().unwrap().entry_id, entry_id);
+    assert_eq!(rich_evt.sequencer_receipt.as_ref().unwrap().seq, 9);
+    let cbor = petrel_core::to_dag_cbor(&rich_evt).unwrap();
+    assert_eq!(
+        petrel_core::from_dag_cbor::<MessageAvailableEvent>(&cbor).unwrap(),
+        rich_evt
+    );
+
+    // WP-2: GetEntries query params & optional conversationState
+    let mut params = GetEntriesParams::new(dev_id.into(), conv_id.into(), 5);
+    params.include_state = Some(true);
+    params.deletions_after = Some(0);
+    let mut qp = Vec::new();
+    params.to_query_params(&mut qp);
+    assert!(qp.iter().any(|(k, v)| *k == "includeState" && v == "true"));
+    assert!(qp.iter().any(|(k, v)| *k == "deletionsAfter" && v == "0"));
+
+    let legacy_get: GetEntriesOutput =
+        petrel_core::from_json(br#"{"entries":[],"nextAfterSeq":5,"hasMore":false}"#).unwrap();
+    assert!(legacy_get.conversation_state.is_none());
+
+    // WP-3: PiggybackedEntryAck & SendMessageOutput ack fields
+    let ack_json = serde_json::json!({
+        "conversationId": conv_id,
+        "generation": 0,
+        "actorDeviceId": dev_id,
+        "keyId": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "authGeneration": 1,
+        "upToSeq": 14,
+        "signedAt": "2026-11-30T12:00:00.000Z",
+        "signature": { "$bytes": b64 }
+    });
+    let ack: PiggybackedEntryAck = petrel_core::from_json(ack_json.to_string().as_bytes()).unwrap();
+    assert_eq!(ack.up_to_seq, 14);
+    assert_eq!(
+        petrel_core::from_dag_cbor::<PiggybackedEntryAck>(&petrel_core::to_dag_cbor(&ack).unwrap())
+            .unwrap(),
+        ack
+    );
+
+    let send_out_json = serde_json::json!({
+        "entry": {
+            "entryId": entry_id,
+            "conversationId": conv_id,
+            "seq": 15,
+            "payloadPruned": true,
+            "receivedAt": "2026-11-30T12:00:01.000Z"
+        },
+        "acknowledgedSeq": 14,
+        "prunedCount": 2
+    });
+    let send_out: SendMessageOutput =
+        petrel_core::from_json(send_out_json.to_string().as_bytes()).unwrap();
+    assert_eq!(send_out.acknowledged_seq, Some(14));
+    assert_eq!(send_out.pruned_count, Some(2));
+}

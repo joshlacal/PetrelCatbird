@@ -20,6 +20,7 @@ public struct BlueCatbirdLabyrinthListOwnerBatches {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             rkey: String,
@@ -31,6 +32,7 @@ public struct BlueCatbirdLabyrinthListOwnerBatches {
             self.record = record
             self.order = order
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -39,6 +41,7 @@ public struct BlueCatbirdLabyrinthListOwnerBatches {
             self.record = try container.decode(ATProtocolValueContainer.self, forKey: .record)
             self.order = try container.decode(BlueCatbirdLabyrinthDefs.ServerOrder.self, forKey: .order)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -47,6 +50,7 @@ public struct BlueCatbirdLabyrinthListOwnerBatches {
             try container.encode(self.record, forKey: .record)
             try container.encode(self.order, forKey: .order)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -82,7 +86,7 @@ public struct BlueCatbirdLabyrinthListOwnerBatches {
             map = map.adding(key: "record", value: recordValue)
             let orderValue = try self.order.toCBORValue()
             map = map.adding(key: "order", value: orderValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "rkey", "record", "order"]

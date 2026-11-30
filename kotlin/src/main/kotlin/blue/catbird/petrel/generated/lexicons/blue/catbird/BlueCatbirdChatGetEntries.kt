@@ -22,14 +22,17 @@ object BlueCatbirdChatGetEntriesDefs {
         val actorDeviceId: String,// Canonical lowercase hyphenated RFC 4122-variant UUIDv4 conversation ID; strict runtime validation rejects every other spelling/version/variant.        @SerialName("conversationId")
         val conversationId: String,        @SerialName("afterSeq")
         val afterSeq: Long,        @SerialName("limit")
-        val limit: Int    )
+        val limit: Int,// When true, also return the current conversationStateSnapshot in conversationState so callers sync state and entries in one roundtrip.        @SerialName("includeState")
+        val includeState: Boolean? = null,// Exclusive deletion sequence cursor forwarded to the inline conversationState snapshot when includeState is true.        @SerialName("deletionsAfter")
+        val deletionsAfter: Long? = null    )
 
     @Serializable
     data class BlueCatbirdChatGetEntriesOutput(
         @SerialName("entries")
         val entries: List<BlueCatbirdChatDefsConversationEntry>,        @SerialName("nextAfterSeq")
         val nextAfterSeq: Long,        @SerialName("hasMore")
-        val hasMore: Boolean    )
+        val hasMore: Boolean,        @SerialName("conversationState")
+        val conversationState: BlueCatbirdChatDefsConversationStateSnapshot? = null    )
 
 sealed class BlueCatbirdChatGetEntriesError(val name: String, val description: String?) {
         object AccessOutsideMembershipInterval: BlueCatbirdChatGetEntriesError("AccessOutsideMembershipInterval", null)

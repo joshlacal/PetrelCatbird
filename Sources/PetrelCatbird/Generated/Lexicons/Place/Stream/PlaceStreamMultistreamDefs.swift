@@ -18,6 +18,7 @@ public struct PlaceStreamMultistreamDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
@@ -31,6 +32,7 @@ public struct PlaceStreamMultistreamDefs {
             self.record = record
             self.latestEvent = latestEvent
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -53,6 +55,7 @@ public struct PlaceStreamMultistreamDefs {
                 malformedFields.insert("latestEvent")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -62,6 +65,7 @@ public struct PlaceStreamMultistreamDefs {
             try container.encode(self.record, forKey: .record)
             try container.encodeIfPresent(self.latestEvent, forKey: .latestEvent)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -109,7 +113,7 @@ public struct PlaceStreamMultistreamDefs {
                 let latestEventValue = try value.toCBORValue()
                 map = map.adding(key: "latestEvent", value: latestEventValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "cid", "record", "latestEvent"]
@@ -142,6 +146,7 @@ public struct PlaceStreamMultistreamDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             message: String,
@@ -153,6 +158,7 @@ public struct PlaceStreamMultistreamDefs {
             self.status = status
             self.createdAt = createdAt
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -161,6 +167,7 @@ public struct PlaceStreamMultistreamDefs {
             self.status = try container.decode(EventStatus.self, forKey: .status)
             self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -169,6 +176,7 @@ public struct PlaceStreamMultistreamDefs {
             try container.encode(self.status, forKey: .status)
             try container.encode(self.createdAt, forKey: .createdAt)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -204,7 +212,7 @@ public struct PlaceStreamMultistreamDefs {
             map = map.adding(key: "status", value: statusValue)
             let createdAtValue = try self.createdAt.toCBORValue()
             map = map.adding(key: "createdAt", value: createdAtValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "message", "status", "createdAt"]
@@ -216,11 +224,62 @@ public struct PlaceStreamMultistreamDefs {
         }
     }
 
-    public enum EventStatus: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_inactive = "inactive"
-        case value_pending = "pending"
-        case value_active = "active"
-        case value_error = "error"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum EventStatus: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_inactive
+        case value_pending
+        case value_active
+        case value_error
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_inactive: return "inactive"
+            case .value_pending: return "pending"
+            case .value_active: return "active"
+            case .value_error: return "error"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "inactive": return .value_inactive
+            case "pending": return .value_pending
+            case "active": return .value_active
+            case "error": return .value_error
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? EventStatus else { return false }

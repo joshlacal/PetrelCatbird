@@ -27,6 +27,7 @@ public struct PlaceStreamMuxlDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             id: Int,
@@ -44,6 +45,7 @@ public struct PlaceStreamMuxlDefs {
             self.rate = rate
             self.channels = channels
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -101,6 +103,7 @@ public struct PlaceStreamMuxlDefs {
                 malformedFields.insert("channels")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -112,6 +115,7 @@ public struct PlaceStreamMuxlDefs {
             try container.encodeIfPresent(self.rate, forKey: .rate)
             try container.encodeIfPresent(self.channels, forKey: .channels)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -189,7 +193,7 @@ public struct PlaceStreamMuxlDefs {
                 let channelsValue = try value.toCBORValue()
                 map = map.adding(key: "channels", value: channelsValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "id", "codec", "width", "height", "rate", "channels"]

@@ -142,11 +142,62 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
         case expirationTime
     }
 
-    public enum PlaceStreamModerationPermissionPermissions: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_ban = "ban"
-        case value_hide = "hide"
-        case value_livestream_u2e_manage = "livestream.manage"
-        case value_message_u2e_pin = "message.pin"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum PlaceStreamModerationPermissionPermissions: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_ban
+        case value_hide
+        case value_livestream_u2e_manage
+        case value_message_u2e_pin
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_ban: return "ban"
+            case .value_hide: return "hide"
+            case .value_livestream_u2e_manage: return "livestream.manage"
+            case .value_message_u2e_pin: return "message.pin"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "ban": return .value_ban
+            case "hide": return .value_hide
+            case "livestream.manage": return .value_livestream_u2e_manage
+            case "message.pin": return .value_message_u2e_pin
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? PlaceStreamModerationPermissionPermissions else { return false }

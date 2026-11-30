@@ -12,6 +12,10 @@ pub struct Parameters {
     pub conversation_id: String,
     pub after_seq: i64,
     pub limit: i64,
+    /// When true, also return the current conversationStateSnapshot in conversationState so callers sync state and entries in one roundtrip.
+    pub include_state: Option<bool>,
+    /// Exclusive deletion sequence cursor forwarded to the inline conversationState snapshot when includeState is true.
+    pub deletions_after: Option<i64>,
 }
 
 impl Parameters {
@@ -21,6 +25,8 @@ impl Parameters {
             conversation_id,
             after_seq,
             limit: 100,
+            include_state: None,
+            deletions_after: None,
         }
     }
 }
@@ -31,6 +37,8 @@ impl petrel_core::ToQueryParams for Parameters {
         petrel_core::xrpc::push_param(out, "conversationId", &self.conversation_id);
         petrel_core::xrpc::push_param(out, "afterSeq", &self.after_seq);
         petrel_core::xrpc::push_param(out, "limit", &self.limit);
+        petrel_core::xrpc::push_optional_param(out, "includeState", self.include_state.as_ref());
+        petrel_core::xrpc::push_optional_param(out, "deletionsAfter", self.deletions_after.as_ref());
     }
 }
 
@@ -41,6 +49,8 @@ impl petrel_core::FromQueryParams for Parameters {
             conversation_id: petrel_core::xrpc::pull_param(params, "conversationId")?,
             after_seq: petrel_core::xrpc::pull_param(params, "afterSeq")?,
             limit: petrel_core::xrpc::pull_default_param(params, "limit", || 100)?,
+            include_state: petrel_core::xrpc::pull_optional_param(params, "includeState")?,
+            deletions_after: petrel_core::xrpc::pull_optional_param(params, "deletionsAfter")?,
         })
     }
 }
@@ -50,6 +60,7 @@ pub struct Output {
     pub entries: Vec<crate::generated::blue::catbird::chat::defs::ConversationEntry>,
     pub next_after_seq: i64,
     pub has_more: bool,
+    pub conversation_state: Option<crate::generated::blue::catbird::chat::defs::ConversationStateSnapshot>,
 }
 
 impl Output {
@@ -60,6 +71,7 @@ impl Output {
             entries,
             next_after_seq,
             has_more,
+            conversation_state: None,
         }
     }
 }
@@ -70,6 +82,7 @@ impl petrel_core::ToValue for Output {
         writer.field("entries", &self.entries)?;
         writer.field("nextAfterSeq", &self.next_after_seq)?;
         writer.field("hasMore", &self.has_more)?;
+        writer.optional("conversationState", &self.conversation_state)?;
         Ok(writer.finish())
     }
 }
@@ -82,6 +95,7 @@ impl Output {
             entries: reader.required("entries")?,
             next_after_seq: reader.required("nextAfterSeq")?,
             has_more: reader.required("hasMore")?,
+            conversation_state: reader.optional("conversationState")?,
         })
     }
 }

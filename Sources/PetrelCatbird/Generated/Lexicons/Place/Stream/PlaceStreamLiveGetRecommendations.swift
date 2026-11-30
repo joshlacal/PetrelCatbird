@@ -19,6 +19,7 @@ public struct PlaceStreamLiveGetRecommendations {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             did: DID,
@@ -28,6 +29,7 @@ public struct PlaceStreamLiveGetRecommendations {
             self.did = did
             self.source = source
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -35,6 +37,7 @@ public struct PlaceStreamLiveGetRecommendations {
             self.did = try container.decode(DID.self, forKey: .did)
             self.source = try container.decode(LivestreamRecommendationSource.self, forKey: .source)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -42,6 +45,7 @@ public struct PlaceStreamLiveGetRecommendations {
             try container.encode(self.did, forKey: .did)
             try container.encode(self.source, forKey: .source)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -71,7 +75,7 @@ public struct PlaceStreamLiveGetRecommendations {
             map = map.adding(key: "did", value: didValue)
             let sourceValue = try self.source.toCBORValue()
             map = map.adding(key: "source", value: sourceValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "did", "source"]
@@ -161,7 +165,7 @@ public struct PlaceStreamLiveGetRecommendations {
 
             switch typeValue {
             case "place.stream.live.getRecommendations#livestreamRecommendation":
-                let value = try PlaceStreamLiveGetRecommendations.LivestreamRecommendation(from: decoder)
+                let value = try PlaceStreamLiveGetRecommendations.LivestreamRecommendation(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamLiveGetRecommendationsLivestreamRecommendation(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -174,8 +178,8 @@ public struct PlaceStreamLiveGetRecommendations {
 
             switch self {
             case .placeStreamLiveGetRecommendationsLivestreamRecommendation(let value):
-                try container.encode("place.stream.live.getRecommendations#livestreamRecommendation", forKey: .type)
                 try value.encode(to: encoder)
+                try container.encode("place.stream.live.getRecommendations#livestreamRecommendation", forKey: .type)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }
@@ -242,10 +246,59 @@ public struct PlaceStreamLiveGetRecommendations {
         }
     }
 
-    public enum LivestreamRecommendationSource: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_streamer = "streamer"
-        case value_follows = "follows"
-        case value_host = "host"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum LivestreamRecommendationSource: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_streamer
+        case value_follows
+        case value_host
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_streamer: return "streamer"
+            case .value_follows: return "follows"
+            case .value_host: return "host"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "streamer": return .value_streamer
+            case "follows": return .value_follows
+            case "host": return .value_host
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? LivestreamRecommendationSource else { return false }

@@ -16,10 +16,49 @@ object BlueCatbirdCircleMetadataDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.circle.metadata"
 }
 
-@Serializable
-enum class BlueCatbirdCircleMetadataEncryptionScheme {
-    @SerialName("circle-v1")
-    value_circle_u2d_v1}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdCircleMetadataEncryptionSchemeSerializer::class)
+sealed class BlueCatbirdCircleMetadataEncryptionScheme(val value: String) {
+    object value_circle_u2d_v1 : BlueCatbirdCircleMetadataEncryptionScheme("circle-v1")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdCircleMetadataEncryptionScheme(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdCircleMetadataEncryptionScheme && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdCircleMetadataEncryptionScheme> by lazy {
+            listOf(value_circle_u2d_v1)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdCircleMetadataEncryptionScheme = when (value) {
+            "circle-v1" -> value_circle_u2d_v1
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdCircleMetadataEncryptionSchemeSerializer : kotlinx.serialization.KSerializer<BlueCatbirdCircleMetadataEncryptionScheme> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdCircleMetadataEncryptionScheme", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdCircleMetadataEncryptionScheme) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdCircleMetadataEncryptionScheme =
+        BlueCatbirdCircleMetadataEncryptionScheme.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class BlueCatbirdCircleMetadataEncryption(

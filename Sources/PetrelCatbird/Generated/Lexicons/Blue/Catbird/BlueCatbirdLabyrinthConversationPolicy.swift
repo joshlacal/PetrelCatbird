@@ -20,6 +20,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
     public let extraFields: [String: ATProtocolValueContainer]
+    private let wireTypeTag: String?
 
     public init(
         conversationId: String,
@@ -33,6 +34,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
         self.sequencerDid = sequencerDid
         self.publishPolicy = publishPolicy
         self.extraFields = extraFields
+        wireTypeTag = nil
     }
 
     public init(from decoder: Decoder) throws {
@@ -43,6 +45,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
         self.sequencerDid = try container.decode(DID.self, forKey: .sequencerDid)
         self.publishPolicy = try container.decodeIfPresent(Bool.self, forKey: .publishPolicy, rejectingNull: strict)
         self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -52,6 +55,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
         try container.encode(self.sequencerDid, forKey: .sequencerDid)
         try container.encodeIfPresent(self.publishPolicy, forKey: .publishPolicy)
         try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -99,7 +103,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
             let publishPolicyValue = try value.toCBORValue()
             map = map.adding(key: "publishPolicy", value: publishPolicyValue)
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+        return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "conversationId", "generation", "sequencerDid", "publishPolicy"]

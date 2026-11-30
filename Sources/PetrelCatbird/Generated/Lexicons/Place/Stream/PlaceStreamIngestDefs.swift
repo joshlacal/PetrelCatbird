@@ -19,6 +19,7 @@ public struct PlaceStreamIngestDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             type: String,
@@ -28,6 +29,7 @@ public struct PlaceStreamIngestDefs {
             self.type = type
             self.url = url
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -35,6 +37,7 @@ public struct PlaceStreamIngestDefs {
             self.type = try container.decode(String.self, forKey: .type)
             self.url = try container.decode(URI.self, forKey: .url)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -42,6 +45,7 @@ public struct PlaceStreamIngestDefs {
             try container.encode(self.type, forKey: .type)
             try container.encode(self.url, forKey: .url)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -71,7 +75,7 @@ public struct PlaceStreamIngestDefs {
             map = map.adding(key: "type", value: typeValue)
             let urlValue = try self.url.toCBORValue()
             map = map.adding(key: "url", value: urlValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "type", "url"]

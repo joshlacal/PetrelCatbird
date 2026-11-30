@@ -7,6 +7,7 @@ pub const NSID: &str = "blue.catbird.chat.sendMessage";
 #[derive(Debug, Clone, PartialEq)]
 pub struct Input {
     pub signed_request: crate::generated::blue::catbird::chat::defs::SignedApplicationSend,
+    pub acknowledge: Option<crate::generated::blue::catbird::chat::defs::PiggybackedEntryAck>,
 }
 
 impl Input {
@@ -15,6 +16,7 @@ impl Input {
     pub fn new(signed_request: crate::generated::blue::catbird::chat::defs::SignedApplicationSend) -> Self {
         Self {
             signed_request,
+            acknowledge: None,
         }
     }
 }
@@ -23,6 +25,7 @@ impl petrel_core::ToValue for Input {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("acknowledge", &self.acknowledge)?;
         Ok(writer.finish())
     }
 }
@@ -33,6 +36,7 @@ impl Input {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             signed_request: reader.required("signedRequest")?,
+            acknowledge: reader.optional("acknowledge")?,
         })
     }
 }
@@ -76,6 +80,8 @@ impl<'de> serde::Deserialize<'de> for Input {
 pub struct Output {
     pub entry: crate::generated::blue::catbird::chat::defs::ApplicationEntry,
     pub sequencer_receipt: Option<crate::generated::blue::catbird::chat::defs::SequencerReceipt>,
+    pub acknowledged_seq: Option<i64>,
+    pub pruned_count: Option<i64>,
 }
 
 impl Output {
@@ -85,6 +91,8 @@ impl Output {
         Self {
             entry,
             sequencer_receipt: None,
+            acknowledged_seq: None,
+            pruned_count: None,
         }
     }
 }
@@ -94,6 +102,8 @@ impl petrel_core::ToValue for Output {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("entry", &self.entry)?;
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.optional("acknowledgedSeq", &self.acknowledged_seq)?;
+        writer.optional("prunedCount", &self.pruned_count)?;
         Ok(writer.finish())
     }
 }
@@ -105,6 +115,8 @@ impl Output {
         Ok(Self {
             entry: reader.required("entry")?,
             sequencer_receipt: reader.optional("sequencerReceipt")?,
+            acknowledged_seq: reader.optional("acknowledgedSeq")?,
+            pruned_count: reader.optional("prunedCount")?,
         })
     }
 }

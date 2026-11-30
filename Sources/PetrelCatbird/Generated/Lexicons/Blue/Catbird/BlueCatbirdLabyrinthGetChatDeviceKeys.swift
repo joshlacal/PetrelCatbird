@@ -23,6 +23,7 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             keyId: String,
@@ -36,6 +37,7 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
             self.createdAt = createdAt
             self.revokedAt = revokedAt
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -58,6 +60,7 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
                 malformedFields.insert("revokedAt")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -67,6 +70,7 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
             try container.encode(self.createdAt, forKey: .createdAt)
             try container.encodeIfPresent(self.revokedAt, forKey: .revokedAt)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -114,7 +118,7 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
                 let revokedAtValue = try value.toCBORValue()
                 map = map.adding(key: "revokedAt", value: revokedAtValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "keyId", "signingPublicKey", "createdAt", "revokedAt"]

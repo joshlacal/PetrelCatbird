@@ -18,6 +18,7 @@ public struct PlaceStreamBroadcastDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
@@ -31,6 +32,7 @@ public struct PlaceStreamBroadcastDefs {
             self.author = author
             self.record = record
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -40,6 +42,7 @@ public struct PlaceStreamBroadcastDefs {
             self.author = try container.decode(AppBskyActorDefs.ProfileViewBasic.self, forKey: .author)
             self.record = try container.decode(ATProtocolValueContainer.self, forKey: .record)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -49,6 +52,7 @@ public struct PlaceStreamBroadcastDefs {
             try container.encode(self.author, forKey: .author)
             try container.encode(self.record, forKey: .record)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -90,7 +94,7 @@ public struct PlaceStreamBroadcastDefs {
             map = map.adding(key: "author", value: authorValue)
             let recordValue = try self.record.toCBORValue()
             map = map.adding(key: "record", value: recordValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "cid", "author", "record"]

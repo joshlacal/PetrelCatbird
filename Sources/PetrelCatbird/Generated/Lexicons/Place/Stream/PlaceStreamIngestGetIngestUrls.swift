@@ -64,7 +64,7 @@ public struct PlaceStreamIngestGetIngestUrls {
 
             switch typeValue {
             case "place.stream.ingest.defs#ingest":
-                let value = try PlaceStreamIngestDefs.Ingest(from: decoder)
+                let value = try PlaceStreamIngestDefs.Ingest(from: ATProtoUnionMemberDecoder(decoder))
                 self = .placeStreamIngestDefsIngest(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -77,8 +77,8 @@ public struct PlaceStreamIngestGetIngestUrls {
 
             switch self {
             case .placeStreamIngestDefsIngest(let value):
-                try container.encode("place.stream.ingest.defs#ingest", forKey: .type)
                 try value.encode(to: encoder)
+                try container.encode("place.stream.ingest.defs#ingest", forKey: .type)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }

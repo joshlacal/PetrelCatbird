@@ -79,14 +79,53 @@ object PlaceStreamLiveGetRecommendationsOutputRecommendationsUnionSerializer : k
     }
 }
 
-@Serializable
-enum class PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource {
-    @SerialName("streamer")
-    value_streamer,
-    @SerialName("follows")
-    value_follows,
-    @SerialName("host")
-    value_host}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = PlaceStreamLiveGetRecommendationsLivestreamRecommendationSourceSerializer::class)
+sealed class PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource(val value: String) {
+    object value_streamer : PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource("streamer")
+    object value_follows : PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource("follows")
+    object value_host : PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource("host")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource(value)
+
+    override fun equals(other: Any?): Boolean = other is PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource> by lazy {
+            listOf(value_streamer, value_follows, value_host)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource = when (value) {
+            "streamer" -> value_streamer
+            "follows" -> value_follows
+            "host" -> value_host
+            else -> Unknown(value)
+        }
+    }
+}
+
+object PlaceStreamLiveGetRecommendationsLivestreamRecommendationSourceSerializer : kotlinx.serialization.KSerializer<PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource =
+        PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class PlaceStreamLiveGetRecommendationsLivestreamRecommendation(

@@ -16,16 +16,55 @@ object PlaceStreamMultistreamDefsDefs {
     const val TYPE_IDENTIFIER = "place.stream.multistream.defs"
 }
 
-@Serializable
-enum class PlaceStreamMultistreamDefsEventStatus {
-    @SerialName("inactive")
-    value_inactive,
-    @SerialName("pending")
-    value_pending,
-    @SerialName("active")
-    value_active,
-    @SerialName("error")
-    value_error}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = PlaceStreamMultistreamDefsEventStatusSerializer::class)
+sealed class PlaceStreamMultistreamDefsEventStatus(val value: String) {
+    object value_inactive : PlaceStreamMultistreamDefsEventStatus("inactive")
+    object value_pending : PlaceStreamMultistreamDefsEventStatus("pending")
+    object value_active : PlaceStreamMultistreamDefsEventStatus("active")
+    object value_error : PlaceStreamMultistreamDefsEventStatus("error")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : PlaceStreamMultistreamDefsEventStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is PlaceStreamMultistreamDefsEventStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<PlaceStreamMultistreamDefsEventStatus> by lazy {
+            listOf(value_inactive, value_pending, value_active, value_error)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): PlaceStreamMultistreamDefsEventStatus = when (value) {
+            "inactive" -> value_inactive
+            "pending" -> value_pending
+            "active" -> value_active
+            "error" -> value_error
+            else -> Unknown(value)
+        }
+    }
+}
+
+object PlaceStreamMultistreamDefsEventStatusSerializer : kotlinx.serialization.KSerializer<PlaceStreamMultistreamDefsEventStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("PlaceStreamMultistreamDefsEventStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamMultistreamDefsEventStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamMultistreamDefsEventStatus =
+        PlaceStreamMultistreamDefsEventStatus.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class PlaceStreamMultistreamDefsTargetView(

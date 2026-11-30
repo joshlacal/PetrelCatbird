@@ -247,14 +247,53 @@ object PlaceStreamLivestreamStreamplaceAnythingLivestreamUnionSerializer : kotli
     }
 }
 
-@Serializable
-enum class PlaceStreamLivestreamTeleportCanceledReason {
-    @SerialName("deleted")
-    value_deleted,
-    @SerialName("denied")
-    value_denied,
-    @SerialName("expired")
-    value_expired}
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = PlaceStreamLivestreamTeleportCanceledReasonSerializer::class)
+sealed class PlaceStreamLivestreamTeleportCanceledReason(val value: String) {
+    object value_deleted : PlaceStreamLivestreamTeleportCanceledReason("deleted")
+    object value_denied : PlaceStreamLivestreamTeleportCanceledReason("denied")
+    object value_expired : PlaceStreamLivestreamTeleportCanceledReason("expired")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : PlaceStreamLivestreamTeleportCanceledReason(value)
+
+    override fun equals(other: Any?): Boolean = other is PlaceStreamLivestreamTeleportCanceledReason && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<PlaceStreamLivestreamTeleportCanceledReason> by lazy {
+            listOf(value_deleted, value_denied, value_expired)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): PlaceStreamLivestreamTeleportCanceledReason = when (value) {
+            "deleted" -> value_deleted
+            "denied" -> value_denied
+            "expired" -> value_expired
+            else -> Unknown(value)
+        }
+    }
+}
+
+object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serialization.KSerializer<PlaceStreamLivestreamTeleportCanceledReason> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("PlaceStreamLivestreamTeleportCanceledReason", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamLivestreamTeleportCanceledReason) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamLivestreamTeleportCanceledReason =
+        PlaceStreamLivestreamTeleportCanceledReason.fromValue(decoder.decodeString())
+}
 
     @Serializable
     data class PlaceStreamLivestreamNotificationSettings(

@@ -159,9 +159,56 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
     }
 
-    public enum ParametersSupportedProtocolVersions: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_1 = "1"
-        case value_2 = "2"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum ParametersSupportedProtocolVersions: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_1
+        case value_2
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_1: return "1"
+            case .value_2: return "2"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "1": return .value_1
+            case "2": return .value_2
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? ParametersSupportedProtocolVersions else { return false }
@@ -189,10 +236,10 @@ public struct BlueCatbirdChatGetPendingWelcomes {
 
             switch typeValue {
             case "blue.catbird.chat.defs#welcomeView":
-                let value = try BlueCatbirdChatDefs.WelcomeView(from: decoder)
+                let value = try BlueCatbirdChatDefs.WelcomeView(from: ATProtoUnionMemberDecoder(decoder))
                 self = .blueCatbirdChatDefsWelcomeView(value)
             case "blue.catbird.chat.defs#directRequestWelcomeView":
-                let value = try BlueCatbirdChatDefs.DirectRequestWelcomeView(from: decoder)
+                let value = try BlueCatbirdChatDefs.DirectRequestWelcomeView(from: ATProtoUnionMemberDecoder(decoder))
                 self = .blueCatbirdChatDefsDirectRequestWelcomeView(value)
             default:
                 throw DecodingError.dataCorruptedError(
@@ -208,11 +255,11 @@ public struct BlueCatbirdChatGetPendingWelcomes {
 
             switch self {
             case .blueCatbirdChatDefsWelcomeView(let value):
+                try value.encode(to: encoder)
                 try container.encode("blue.catbird.chat.defs#welcomeView", forKey: .type)
-                try value.encode(to: encoder)
             case .blueCatbirdChatDefsDirectRequestWelcomeView(let value):
-                try container.encode("blue.catbird.chat.defs#directRequestWelcomeView", forKey: .type)
                 try value.encode(to: encoder)
+                try container.encode("blue.catbird.chat.defs#directRequestWelcomeView", forKey: .type)
             }
         }
 

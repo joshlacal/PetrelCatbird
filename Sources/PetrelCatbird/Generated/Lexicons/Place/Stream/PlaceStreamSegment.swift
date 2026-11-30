@@ -345,6 +345,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             codec: AudioCodec,
@@ -356,6 +357,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             self.rate = rate
             self.channels = channels
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -364,6 +366,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             self.rate = try container.decode(Int.self, forKey: .rate)
             self.channels = try container.decode(Int.self, forKey: .channels)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -372,6 +375,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.rate, forKey: .rate)
             try container.encode(self.channels, forKey: .channels)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -407,7 +411,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             map = map.adding(key: "rate", value: rateValue)
             let channelsValue = try self.channels.toCBORValue()
             map = map.adding(key: "channels", value: channelsValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "codec", "rate", "channels"]
@@ -429,6 +433,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             codec: VideoCodec,
@@ -444,6 +449,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             self.framerate = framerate
             self.bframes = bframes
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -478,6 +484,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
                 malformedFields.insert("bframes")
             }
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -488,6 +495,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             try container.encodeIfPresent(self.framerate, forKey: .framerate)
             try container.encodeIfPresent(self.bframes, forKey: .bframes)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -547,7 +555,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
                 let bframesValue = try value.toCBORValue()
                 map = map.adding(key: "bframes", value: bframesValue)
             }
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "codec", "width", "height", "framerate", "bframes"]
@@ -581,6 +589,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             num: Int,
@@ -590,6 +599,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             self.num = num
             self.den = den
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -597,6 +607,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             self.num = try container.decode(Int.self, forKey: .num)
             self.den = try container.decode(Int.self, forKey: .den)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -604,6 +615,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.num, forKey: .num)
             try container.encode(self.den, forKey: .den)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -633,7 +645,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             map = map.adding(key: "num", value: numValue)
             let denValue = try self.den.toCBORValue()
             map = map.adding(key: "den", value: denValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "num", "den"]
@@ -651,6 +663,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
+        private let wireTypeTag: String?
 
         public init(
             cid: CIDString,
@@ -660,6 +673,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             self.cid = cid
             self.record = record
             self.extraFields = extraFields
+            wireTypeTag = nil
         }
 
         public init(from decoder: Decoder) throws {
@@ -667,6 +681,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             self.cid = try container.decode(CIDString.self, forKey: .cid)
             self.record = try container.decode(ATProtocolValueContainer.self, forKey: .record)
             self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -674,6 +689,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             try container.encode(self.cid, forKey: .cid)
             try container.encode(self.record, forKey: .record)
             try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -703,7 +719,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             map = map.adding(key: "cid", value: cidValue)
             let recordValue = try self.record.toCBORValue()
             map = map.adding(key: "record", value: recordValue)
-            return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "cid", "record"]
@@ -714,8 +730,53 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         }
     }
 
-    public enum AudioCodec: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_opus = "opus"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum AudioCodec: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_opus
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_opus: return "opus"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "opus": return .value_opus
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? AudioCodec else { return false }
@@ -727,8 +788,53 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         }
     }
 
-    public enum VideoCodec: String, Codable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_h264 = "h264"
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
+    public enum VideoCodec: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+        case value_h264
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_h264: return "h264"
+            case let .unknown(value): return value
+            }
+        }
+
+        private static func parse(_ value: String) -> Self {
+            switch value {
+            case "h264": return .value_h264
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let otherValue = other as? VideoCodec else { return false }
