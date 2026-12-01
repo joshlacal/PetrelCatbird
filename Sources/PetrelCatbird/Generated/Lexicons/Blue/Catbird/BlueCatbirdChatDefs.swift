@@ -977,7 +977,7 @@ public struct BlueCatbirdChatDefs {
             case sha256
         }
     }
-    /// Protocol v1 exact capability profile: suite 0x004D, BasicCredential, by-value Add/Remove and ordinary sender Update path. KeyPackage, LeafNode, and GroupContext extensions are empty; GroupInfo has exactly [ratchet_tree, external_pub]. External commits remain forbidden by protocol policy. Version 2 with directRequestProfile advertises parser support only; admission additionally requires active revisioned exact-package DirectRequestGrant signatures. This exact profile, including the empty KeyPackage, LeafNode and GroupContext extension lists, is fixed for protocol versions 1 and 2. A later protocol version may define optional LeafNode extensions in the RFC 9420 private-use range; such leaves appear only in conversations of that version, which the service never returns to a session whose supportedProtocolVersions does not list it. GroupContext extensions, GroupContextExtensions proposals and RequiredCapabilities stay unused. Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon.
+    /// Protocol v1 exact capability profile: suite 0x0010, BasicCredential, by-value Add/Remove and ordinary sender Update path. KeyPackage, LeafNode, and GroupContext extensions are empty; GroupInfo has exactly [ratchet_tree, external_pub]. External commits remain forbidden by protocol policy. Version 2 with directRequestProfile advertises parser support only; admission additionally requires active revisioned exact-package DirectRequestGrant signatures. This exact profile, including the empty KeyPackage, LeafNode and GroupContext extension lists, is fixed for protocol versions 1 and 2. A later protocol version may define optional LeafNode extensions in the RFC 9420 private-use range; such leaves appear only in conversations of that version, which the service never returns to a session whose supportedProtocolVersions does not list it. GroupContext extensions, GroupContextExtensions proposals and RequiredCapabilities stay unused. Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon.
     public struct DeviceCapability: ATProtocolCodable, ATProtocolValue {
         public static let typeIdentifier = "blue.catbird.chat.defs#deviceCapability"
 
@@ -28099,7 +28099,7 @@ public struct BlueCatbirdChatDefs {
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
     public enum DefsCipherSuite: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
-        case value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519
+        case value_MLS_u5f_128_u5f_MLKEM768X25519_u5f_AES128GCM_u5f_SHA256_u5f_Ed25519
         /// A value this build does not know (a newer peer added it), kept verbatim.
         case unknown(String)
 
@@ -28111,14 +28111,14 @@ public struct BlueCatbirdChatDefs {
 
         public var rawValue: String {
             switch self {
-            case .value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519: return "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519"
+            case .value_MLS_u5f_128_u5f_MLKEM768X25519_u5f_AES128GCM_u5f_SHA256_u5f_Ed25519: return "MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519"
             case let .unknown(value): return value
             }
         }
 
         private static func parse(_ value: String) -> Self {
             switch value {
-            case "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519": return .value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519
+            case "MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519": return .value_MLS_u5f_128_u5f_MLKEM768X25519_u5f_AES128GCM_u5f_SHA256_u5f_Ed25519
             default: return .unknown(value)
             }
         }
