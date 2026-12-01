@@ -972,7 +972,7 @@ impl<'de> serde::Deserialize<'de> for PrivateApplicationMessage {
     }
 }
 
-/// Protocol v1 exact capability profile: suite 0x004D, BasicCredential, by-value Add/Remove and ordinary sender Update path. KeyPackage, LeafNode, and GroupContext extensions are empty; GroupInfo has exactly [ratchet_tree, external_pub]. External commits remain forbidden by protocol policy. Version 2 with directRequestProfile advertises parser support only; admission additionally requires active revisioned exact-package DirectRequestGrant signatures. This exact profile, including the empty KeyPackage, LeafNode and GroupContext extension lists, is fixed for protocol versions 1 and 2. A later protocol version may define optional LeafNode extensions in the RFC 9420 private-use range; such leaves appear only in conversations of that version, which the service never returns to a session whose supportedProtocolVersions does not list it. GroupContext extensions, GroupContextExtensions proposals and RequiredCapabilities stay unused. Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon.
+/// Protocol v1 exact capability profile: suite 0x0010, BasicCredential, by-value Add/Remove and ordinary sender Update path. KeyPackage, LeafNode, and GroupContext extensions are empty; GroupInfo has exactly [ratchet_tree, external_pub]. External commits remain forbidden by protocol policy. Version 2 with directRequestProfile advertises parser support only; admission additionally requires active revisioned exact-package DirectRequestGrant signatures. This exact profile, including the empty KeyPackage, LeafNode and GroupContext extension lists, is fixed for protocol versions 1 and 2. A later protocol version may define optional LeafNode extensions in the RFC 9420 private-use range; such leaves appear only in conversations of that version, which the service never returns to a session whose supportedProtocolVersions does not list it. GroupContext extensions, GroupContextExtensions proposals and RequiredCapabilities stay unused. Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon.
 #[derive(Debug, Clone, PartialEq)]
 pub struct DeviceCapability {
     pub protocol_version: ProtocolVersion,
@@ -26532,7 +26532,7 @@ impl<'de> serde::Deserialize<'de> for ProtocolVersion {
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum CipherSuite {
-    MLS256XWINGCHACHA20POLY1305SHA256Ed25519,
+    MLS128MLKEM768X25519AES128GCMSHA256Ed25519,
     /// A value this build does not know (a newer peer added it), kept
     /// verbatim so it is written back unchanged.
     Unknown(String),
@@ -26541,7 +26541,7 @@ pub enum CipherSuite {
 impl CipherSuite {
     pub fn as_str(&self) -> &str {
         match self {
-            Self::MLS256XWINGCHACHA20POLY1305SHA256Ed25519 => "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519",
+            Self::MLS128MLKEM768X25519AES128GCMSHA256Ed25519 => "MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519",
             Self::Unknown(value) => value.as_str(),
         }
     }
@@ -26557,7 +26557,7 @@ impl core::str::FromStr for CipherSuite {
     type Err = core::convert::Infallible;
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Ok(match s {
-            "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519" => Self::MLS256XWINGCHACHA20POLY1305SHA256Ed25519,
+            "MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519" => Self::MLS128MLKEM768X25519AES128GCMSHA256Ed25519,
             other => Self::Unknown(other.to_owned()),
         })
     }
@@ -26573,7 +26573,7 @@ impl petrel_core::FromValue for CipherSuite {
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         let raw = String::from_value(value)?;
         Ok(match raw.as_str() {
-            "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519" => Self::MLS256XWINGCHACHA20POLY1305SHA256Ed25519,
+            "MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519" => Self::MLS128MLKEM768X25519AES128GCMSHA256Ed25519,
             _ => Self::Unknown(raw),
         })
     }
@@ -26581,7 +26581,7 @@ impl petrel_core::FromValue for CipherSuite {
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         let raw = String::from_value(value)?;
         match raw.as_str() {
-            "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519" => Ok(Self::MLS256XWINGCHACHA20POLY1305SHA256Ed25519),
+            "MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519" => Ok(Self::MLS128MLKEM768X25519AES128GCMSHA256Ed25519),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for CipherSuite"))),
         }
     }
@@ -26596,7 +26596,7 @@ impl petrel_core::xrpc::QueryValue for CipherSuite {
 impl petrel_core::xrpc::FromQueryValue for CipherSuite {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
         match value {
-            "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519" => Ok(Self::MLS256XWINGCHACHA20POLY1305SHA256Ed25519),
+            "MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519" => Ok(Self::MLS128MLKEM768X25519AES128GCMSHA256Ed25519),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for CipherSuite"))),
         }
     }

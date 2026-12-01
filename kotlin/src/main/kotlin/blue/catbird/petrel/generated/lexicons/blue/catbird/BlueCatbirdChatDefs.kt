@@ -4522,7 +4522,7 @@ object BlueCatbirdChatDefsDefsProtocolVersionSerializer : kotlinx.serialization.
  */
 @Serializable(with = BlueCatbirdChatDefsDefsCipherSuiteSerializer::class)
 sealed class BlueCatbirdChatDefsDefsCipherSuite(val value: String) {
-    object value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519 : BlueCatbirdChatDefsDefsCipherSuite("MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519")
+    object value_MLS_u5f_128_u5f_MLKEM768X25519_u5f_AES128GCM_u5f_SHA256_u5f_Ed25519 : BlueCatbirdChatDefsDefsCipherSuite("MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519")
     /** A value this build does not know (a newer peer added it), kept verbatim. */
     class Unknown(value: String) : BlueCatbirdChatDefsDefsCipherSuite(value)
 
@@ -4535,12 +4535,12 @@ sealed class BlueCatbirdChatDefsDefsCipherSuite(val value: String) {
     companion object {
         /** The values this build knows, in Lexicon order. */
         val knownValues: List<BlueCatbirdChatDefsDefsCipherSuite> by lazy {
-            listOf(value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519)
+            listOf(value_MLS_u5f_128_u5f_MLKEM768X25519_u5f_AES128GCM_u5f_SHA256_u5f_Ed25519)
         }
 
         /** The value for a wire string; one this build does not know is [Unknown]. */
         fun fromValue(value: String): BlueCatbirdChatDefsDefsCipherSuite = when (value) {
-            "MLS_256_XWING_CHACHA20POLY1305_SHA256_Ed25519" -> value_MLS_u5f_256_u5f_XWING_u5f_CHACHA20POLY1305_u5f_SHA256_u5f_Ed25519
+            "MLS_128_MLKEM768X25519_AES128GCM_SHA256_Ed25519" -> value_MLS_u5f_128_u5f_MLKEM768X25519_u5f_AES128GCM_u5f_SHA256_u5f_Ed25519
             else -> Unknown(value)
         }
     }
@@ -6143,7 +6143,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
     }
 
     /**
-     * Protocol v1 exact capability profile: suite 0x004D, BasicCredential, by-value Add/Remove and ordinary sender Update path. KeyPackage, LeafNode, and GroupContext extensions are empty; GroupInfo has exactly [ratchet_tree, external_pub]. External commits remain forbidden by protocol policy. Version 2 with directRequestProfile advertises parser support only; admission additionally requires active revisioned exact-package DirectRequestGrant signatures. This exact profile, including the empty KeyPackage, LeafNode and GroupContext extension lists, is fixed for protocol versions 1 and 2. A later protocol version may define optional LeafNode extensions in the RFC 9420 private-use range; such leaves appear only in conversations of that version, which the service never returns to a session whose supportedProtocolVersions does not list it. GroupContext extensions, GroupContextExtensions proposals and RequiredCapabilities stay unused. Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon.
+     * Protocol v1 exact capability profile: suite 0x0010, BasicCredential, by-value Add/Remove and ordinary sender Update path. KeyPackage, LeafNode, and GroupContext extensions are empty; GroupInfo has exactly [ratchet_tree, external_pub]. External commits remain forbidden by protocol policy. Version 2 with directRequestProfile advertises parser support only; admission additionally requires active revisioned exact-package DirectRequestGrant signatures. This exact profile, including the empty KeyPackage, LeafNode and GroupContext extension lists, is fixed for protocol versions 1 and 2. A later protocol version may define optional LeafNode extensions in the RFC 9420 private-use range; such leaves appear only in conversations of that version, which the service never returns to a session whose supportedProtocolVersions does not list it. GroupContext extensions, GroupContextExtensions proposals and RequiredCapabilities stay unused. Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon.
      */
     @Serializable
     data class BlueCatbirdChatDefsDeviceCapability(
