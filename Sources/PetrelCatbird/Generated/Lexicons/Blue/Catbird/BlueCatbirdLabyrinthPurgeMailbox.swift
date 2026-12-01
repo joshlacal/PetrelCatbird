@@ -4,7 +4,7 @@ import Petrel
 
 // lexicon: 1, id: blue.catbird.labyrinth.purgeMailbox
 
-/// Delete the caller's whole Labyrinth mailbox: devices, epochs, epoch members, virtual devices (recovery bundles), owner batches, every ORF state and attachment reference of the caller, and the caller's chain in the head directory, so the account can enroll again from epoch 0. Peers that pinned an old head see a directory fork on their next read, which is the intended signal of a reset. Thread records the caller sent are kept (redactMessage and deleteAccountData handle those). Mailbox endpoint on the caller's home DS. Idempotent. Requires a bound Labyrinth device (a current, non-virtual device registered by the calling chat device). Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.
+/// Delete the caller's whole Labyrinth mailbox: devices, epochs, epoch members, virtual devices (recovery bundles), owner batches, every ORF state and attachment reference of the caller, and the caller's chain in the head directory, so the account can start a new chain at restartEpochNumber. The rollback floor never moves down: after any purge a new chain starts at the highest epoch number the account ever used plus one, with no previousEpochHead or prevSig. Peers that pinned an old head see a directory fork on their next read, which is the intended signal of a reset. Thread records the caller sent are kept (redactMessage and deleteAccountData handle those). Mailbox endpoint on the caller's home DS. Idempotent: purging again repeats the same restartEpochNumber. Callable by an active chat device, or by a pending_approval chat device ('Start fresh' after losing every recovery secret) once its sibling-visible notice hold is complete and no active sibling device has been active in the last 72 hours. Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.
 public struct BlueCatbirdLabyrinthPurgeMailbox {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.purgeMailbox"
@@ -34,24 +34,46 @@ public struct BlueCatbirdLabyrinthPurgeMailbox {
 
     public struct Output: ATProtocolCodable {
 
+        /// Epoch number the caller's next epoch head must use: 0 if the account has never had a chain purged, otherwise the rollback floor plus one. Optional only for compatibility with servers that predate it.
+        public let restartEpochNumber: Int?
+
         public init(
+            restartEpochNumber: Int? = nil
         ) {
+            self.restartEpochNumber = restartEpochNumber
         }
 
         public init(from decoder: Decoder) throws {
-            _ = try decoder.container(keyedBy: CodingKeys.self)
+            let container = try decoder.container(keyedBy: CodingKeys.self)
+            let strict = decoder.isATProtoStrictDecoding
+            do {
+                self.restartEpochNumber = try container.decodeIfPresent(Int.self, forKey: .restartEpochNumber, rejectingNull: strict)
+            } catch {
+                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
+                // fail here. The default keeps reading what the network actually serves and
+                // drops only the malformed optional field.
+                guard !strict else { throw error }
+                LogManager.logWarning("Decoding error for optional property 'restartEpochNumber' — degrading to nil: \(error)")
+                self.restartEpochNumber = nil
+            }
         }
 
         public func encode(to encoder: Encoder) throws {
-            _ = encoder.container(keyedBy: CodingKeys.self)
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encodeIfPresent(self.restartEpochNumber, forKey: .restartEpochNumber)
         }
 
         public func toCBORValue() throws -> Any {
-            let map = OrderedCBORMap()
+            var map = OrderedCBORMap()
+            if let value = self.restartEpochNumber {
+                let restartEpochNumberValue = try value.toCBORValue()
+                map = map.adding(key: "restartEpochNumber", value: restartEpochNumberValue)
+            }
             return map
         }
 
-        private enum CodingKeys: CodingKey {
+        private enum CodingKeys: String, CodingKey {
+            case restartEpochNumber
         }
     }
 
@@ -70,7 +92,7 @@ public struct BlueCatbirdLabyrinthPurgeMailbox {
 
 extension ATProtoClient.Blue.Catbird.Labyrinth {
     // MARK: - purgeMailbox
-    /// Delete the caller's whole Labyrinth mailbox: devices, epochs, epoch members, virtual devices (recovery bundles), owner batches, every ORF state and attachment reference of the caller, and the caller's chain in the head directory, so the account can enroll again from epoch 0. Peers that pinned an old head see a directory fork on their next read, which is the intended signal of a reset. Thread records the caller sent are kept (redactMessage and deleteAccountData handle those). Mailbox endpoint on the caller's home DS. Idempotent. Requires a bound Labyrinth device (a current, non-virtual device registered by the calling chat device). Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.
+    /// Delete the caller's whole Labyrinth mailbox: devices, epochs, epoch members, virtual devices (recovery bundles), owner batches, every ORF state and attachment reference of the caller, and the caller's chain in the head directory, so the account can start a new chain at restartEpochNumber. The rollback floor never moves down: after any purge a new chain starts at the highest epoch number the account ever used plus one, with no previousEpochHead or prevSig. Peers that pinned an old head see a directory fork on their next read, which is the intended signal of a reset. Thread records the caller sent are kept (redactMessage and deleteAccountData handle those). Mailbox endpoint on the caller's home DS. Idempotent: purging again repeats the same restartEpochNumber. Callable by an active chat device, or by a pending_approval chat device ('Start fresh' after losing every recovery secret) once its sibling-visible notice hold is complete and no active sibling device has been active in the last 72 hours. Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.
     ///
     /// - Parameters:
     ///   - input: The request body
