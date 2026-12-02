@@ -1,8 +1,12 @@
-name: Publish DocC site
+name: Publish DocC and rustdoc site
 
-# Builds the PetrelCatbird DocC site and serves it with GitHub Pages at
-# https://joshlacal.github.io/PetrelCatbird/. Pull requests only build (no deploy).
-# Needs Settings > Pages > Source set to "GitHub Actions".
+# Builds the PetrelCatbird Swift DocC site alongside the generated
+# `petrel-catbird` Rust API reference (`/PetrelCatbird/rust/`) and serves both
+# with GitHub Pages at https://joshlacal.github.io/PetrelCatbird/.
+# Pull requests build and verify the combined site without deploying; only
+# pushes or manual runs on `main` deploy.
+#
+# Needs Settings > Pages > Build and deployment > Source set to "GitHub Actions".
 
 'on':
   push:
@@ -17,21 +21,80 @@ concurrency:
   group: docs-pages-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+env:
+  PETREL_LOCAL_INTEGRATION: '0'
+  # Match the Petrel commit `rust/petrel-catbird` is generated and tested against in rust.yml.
+  PETREL_REF: ade9a61fe6704132dc98c7b8536df966da60894f
+
 jobs:
   build-site:
-    name: Build DocC site
+    name: Build DocC and rustdoc site
     runs-on: macos-26
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
+          path: PetrelCatbird
           persist-credentials: false
-      # macos-26: its default Xcode 26 has Swift 6.2+, which swift-log 1.17 requires.
-      - name: Show toolchain
-        run: xcodebuild -version && swift --version
-      - name: Build the DocC site
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: joshlacal/Petrel
+          ref: ${{ env.PETREL_REF }}
+          path: Petrel
+          persist-credentials: false
+      # macos-26 default Xcode 26 provides Swift 6.2+, which swift-log 1.17 requires.
+      - name: Show Swift toolchain
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun swift --version
+      - name: Build the Swift DocC site
+        working-directory: PetrelCatbird
         run: Scripts/build-docs-site.sh
-      - name: Package the site for GitHub Pages
-        run: COPYFILE_DISABLE=1 tar -cf "$RUNNER_TEMP/artifact.tar" -C _site .
+      - name: Install Petrel's pinned Rust toolchain
+        run: |
+          set -euo pipefail
+          if ! command -v rustup >/dev/null 2>&1; then
+            bash Petrel/rust/petrel-e2e/ci/install-rustup.sh
+            export PATH="$HOME/.cargo/bin:$PATH"
+            echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          fi
+          channel=$(sed -n 's/^channel = "\(.*\)"$/\1/p' Petrel/rust/rust-toolchain.toml)
+          test -n "$channel"
+          rustup toolchain install "$channel" --profile minimal
+          printf 'RUSTUP_TOOLCHAIN=%s\n' "$channel" >> "$GITHUB_ENV"
+      - name: Build the petrel-catbird rustdoc reference
+        working-directory: PetrelCatbird/rust/petrel-catbird
+        run: |
+          set -euo pipefail
+          cargo doc --no-deps --locked
+          rm -rf ../../_site/rust
+          cp -R target/doc ../../_site/rust
+          test -f ../../_site/rust/petrel_catbird/index.html
+          cat > ../../_site/rust/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>petrel-catbird Rust API reference</title>
+          <link rel="canonical" href="petrel_catbird/">
+          <meta http-equiv="refresh" content="0; url=petrel_catbird/">
+          </head>
+          <body>
+          <p><a href="petrel_catbird/">petrel-catbird Rust API reference</a></p>
+          </body>
+          </html>
+          HTML
+          touch ../../_site/.nojekyll
+      - name: Package the combined site for GitHub Pages
+        run: |
+          set -euo pipefail
+          test -f PetrelCatbird/_site/documentation/petrelcatbird/index.html
+          test -f PetrelCatbird/_site/rust/petrel_catbird/index.html
+          COPYFILE_DISABLE=1 tar -cf "$RUNNER_TEMP/artifact.tar" -C PetrelCatbird/_site .
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: github-pages
@@ -41,7 +104,7 @@ jobs:
 
   deploy:
     name: Deploy to GitHub Pages
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build-site
     runs-on: ubuntu-24.04
     permissions:
