@@ -9,7 +9,7 @@ public struct BlueCatbirdChatAcknowledgeEntries {
 
     public static let typeIdentifier = "blue.catbird.chat.acknowledgeEntries"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let conversationId: BlueCatbirdChatDefs.OperationId
         public let generation: Int
@@ -41,18 +41,42 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.conversationId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: .conversationId)
-            self.generation = try container.decode(Int.self, forKey: .generation)
-            self.actorDeviceId = try container.decode(BlueCatbirdChatDefs.DeviceId.self, forKey: .actorDeviceId)
-            self.keyId = try container.decode(BlueCatbirdChatDefs.KeyId.self, forKey: .keyId)
-            self.authGeneration = try container.decode(Int.self, forKey: .authGeneration)
-            self.upToSeq = try container.decode(Int.self, forKey: .upToSeq)
-            self.signedAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: .signedAt)
-            self.signature = try container.decode(Bytes.self, forKey: .signature)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.conversationId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: "conversationId")
+            self.generation = try container.decode(Int.self, forKey: "generation")
+            self.actorDeviceId = try container.decode(BlueCatbirdChatDefs.DeviceId.self, forKey: "actorDeviceId")
+            self.keyId = try container.decode(BlueCatbirdChatDefs.KeyId.self, forKey: "keyId")
+            self.authGeneration = try container.decode(Int.self, forKey: "authGeneration")
+            self.upToSeq = try container.decode(Int.self, forKey: "upToSeq")
+            self.signedAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "signedAt")
+            self.signature = try container.decode(Bytes.self, forKey: "signature")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.conversationId, forKey: .conversationId)
             try container.encode(self.generation, forKey: .generation)
@@ -65,23 +89,23 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 8)
             let conversationIdValue = try self.conversationId.toCBORValue()
-            map = map.adding(key: "conversationId", value: conversationIdValue)
+            map.append(key: "conversationId", value: conversationIdValue)
             let generationValue = try self.generation.toCBORValue()
-            map = map.adding(key: "generation", value: generationValue)
+            map.append(key: "generation", value: generationValue)
             let actorDeviceIdValue = try self.actorDeviceId.toCBORValue()
-            map = map.adding(key: "actorDeviceId", value: actorDeviceIdValue)
+            map.append(key: "actorDeviceId", value: actorDeviceIdValue)
             let keyIdValue = try self.keyId.toCBORValue()
-            map = map.adding(key: "keyId", value: keyIdValue)
+            map.append(key: "keyId", value: keyIdValue)
             let authGenerationValue = try self.authGeneration.toCBORValue()
-            map = map.adding(key: "authGeneration", value: authGenerationValue)
+            map.append(key: "authGeneration", value: authGenerationValue)
             let upToSeqValue = try self.upToSeq.toCBORValue()
-            map = map.adding(key: "upToSeq", value: upToSeqValue)
+            map.append(key: "upToSeq", value: upToSeqValue)
             let signedAtValue = try self.signedAt.toCBORValue()
-            map = map.adding(key: "signedAt", value: signedAtValue)
+            map.append(key: "signedAt", value: signedAtValue)
             let signatureValue = try self.signature.toCBORValue()
-            map = map.adding(key: "signature", value: signatureValue)
+            map.append(key: "signature", value: signatureValue)
             return map
         }
 
@@ -97,7 +121,7 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let acknowledgedSeq: Int
         public let prunedCount: Int
@@ -111,23 +135,47 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.acknowledgedSeq = try container.decode(Int.self, forKey: .acknowledgedSeq)
-            self.prunedCount = try container.decode(Int.self, forKey: .prunedCount)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.acknowledgedSeq = try container.decode(Int.self, forKey: "acknowledgedSeq")
+            self.prunedCount = try container.decode(Int.self, forKey: "prunedCount")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.acknowledgedSeq, forKey: .acknowledgedSeq)
             try container.encode(self.prunedCount, forKey: .prunedCount)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let acknowledgedSeqValue = try self.acknowledgedSeq.toCBORValue()
-            map = map.adding(key: "acknowledgedSeq", value: acknowledgedSeqValue)
+            map.append(key: "acknowledgedSeq", value: acknowledgedSeqValue)
             let prunedCountValue = try self.prunedCount.toCBORValue()
-            map = map.adding(key: "prunedCount", value: prunedCountValue)
+            map.append(key: "prunedCount", value: prunedCountValue)
             return map
         }
 

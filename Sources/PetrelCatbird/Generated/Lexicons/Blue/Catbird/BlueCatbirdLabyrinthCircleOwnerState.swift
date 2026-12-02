@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.labyrinth.circleOwnerState
 
 /// Encrypted Circle owner membership, joinedAtVersion map, and pending ACL state in the personal mailbox Space for multi-device Circle owners. rkey = circleId. Ciphertext is DNDK-GCM sealed under the epoch root key and AAD-bound to account DID, collection, and rkey.
-public struct BlueCatbirdLabyrinthCircleOwnerState: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdLabyrinthCircleOwnerState: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.circleOwnerState"
 
@@ -35,20 +35,46 @@ public struct BlueCatbirdLabyrinthCircleOwnerState: ATProtocolCodable, ATProtoco
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.ciphertext = try container.decode(Bytes.self, forKey: .ciphertext)
-        self.epoch = try container.decode(Int.self, forKey: .epoch)
-        self.updatedAt = try container.decode(ATProtocolDate.self, forKey: .updatedAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+        let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict _: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
+        self.ciphertext = try container.decode(Bytes.self, forKey: "ciphertext")
+        self.epoch = try container.decode(Int.self, forKey: "epoch")
+        self.updatedAt = try container.decode(ATProtocolDate.self, forKey: "updatedAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.ciphertext, forKey: .ciphertext)
         try container.encode(self.epoch, forKey: .epoch)
         try container.encode(self.updatedAt, forKey: .updatedAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -60,31 +86,34 @@ public struct BlueCatbirdLabyrinthCircleOwnerState: ATProtocolCodable, ATProtoco
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.ciphertext != other.ciphertext {
-            return false
-        }
-        if self.epoch != other.epoch {
-            return false
-        }
-        if self.updatedAt != other.updatedAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.ciphertext != rhs.ciphertext {
+            return false
+        }
+        if lhs.epoch != rhs.epoch {
+            return false
+        }
+        if lhs.updatedAt != rhs.updatedAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 4)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let ciphertextValue = try self.ciphertext.toCBORValue()
-        map = map.adding(key: "ciphertext", value: ciphertextValue)
+        map.append(key: "ciphertext", value: ciphertextValue)
         let epochValue = try self.epoch.toCBORValue()
-        map = map.adding(key: "epoch", value: epochValue)
+        map.append(key: "epoch", value: epochValue)
         let updatedAtValue = try self.updatedAt.toCBORValue()
-        map = map.adding(key: "updatedAt", value: updatedAtValue)
+        map.append(key: "updatedAt", value: updatedAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
     }
 

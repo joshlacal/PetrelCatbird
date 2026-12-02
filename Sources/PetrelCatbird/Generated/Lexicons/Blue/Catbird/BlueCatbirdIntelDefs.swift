@@ -9,7 +9,7 @@ public struct BlueCatbirdIntelDefs {
     public static let typeIdentifier = "blue.catbird.intel.defs"
 
     /// A human-curated macro scene grouping related subcultural communities.
-    public struct SceneGroup: ATProtocolCodable, ATProtocolValue {
+    public struct SceneGroup: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.intel.defs#sceneGroup"
 
         public let sceneId: Int
@@ -49,20 +49,44 @@ public struct BlueCatbirdIntelDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.sceneId = try container.decode(Int.self, forKey: .sceneId)
-            self.sceneSlug = try container.decode(String.self, forKey: .sceneSlug)
-            self.sceneTitle = try container.decode(String.self, forKey: .sceneTitle)
-            self.macroCategory = try container.decode(String.self, forKey: .macroCategory)
-            self.symbolName = try container.decode(String.self, forKey: .symbolName)
-            self.cardCount = try container.decode(Int.self, forKey: .cardCount)
-            self.totalEligibleAccounts = try container.decode(Int.self, forKey: .totalEligibleAccounts)
-            self.topCommunityIds = try container.decode([Int].self, forKey: .topCommunityIds)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.sceneId = try container.decode(Int.self, forKey: "sceneId")
+            self.sceneSlug = try container.decode(String.self, forKey: "sceneSlug")
+            self.sceneTitle = try container.decode(String.self, forKey: "sceneTitle")
+            self.macroCategory = try container.decode(String.self, forKey: "macroCategory")
+            self.symbolName = try container.decode(String.self, forKey: "symbolName")
+            self.cardCount = try container.decode(Int.self, forKey: "cardCount")
+            self.totalEligibleAccounts = try container.decode(Int.self, forKey: "totalEligibleAccounts")
+            self.topCommunityIds = try container.decode(_LexiconIntArray.self, forKey: "topCommunityIds").values
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.sceneId, forKey: .sceneId)
             try container.encode(self.sceneSlug, forKey: .sceneSlug)
@@ -72,8 +96,12 @@ public struct BlueCatbirdIntelDefs {
             try container.encode(self.cardCount, forKey: .cardCount)
             try container.encode(self.totalEligibleAccounts, forKey: .totalEligibleAccounts)
             try container.encode(self.topCommunityIds, forKey: .topCommunityIds)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -90,61 +118,65 @@ public struct BlueCatbirdIntelDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.sceneId != other.sceneId {
-                return false
-            }
-            if self.sceneSlug != other.sceneSlug {
-                return false
-            }
-            if self.sceneTitle != other.sceneTitle {
-                return false
-            }
-            if self.macroCategory != other.macroCategory {
-                return false
-            }
-            if self.symbolName != other.symbolName {
-                return false
-            }
-            if self.cardCount != other.cardCount {
-                return false
-            }
-            if self.totalEligibleAccounts != other.totalEligibleAccounts {
-                return false
-            }
-            if self.topCommunityIds != other.topCommunityIds {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.sceneId != rhs.sceneId {
+                return false
+            }
+            if lhs.sceneSlug != rhs.sceneSlug {
+                return false
+            }
+            if lhs.sceneTitle != rhs.sceneTitle {
+                return false
+            }
+            if lhs.macroCategory != rhs.macroCategory {
+                return false
+            }
+            if lhs.symbolName != rhs.symbolName {
+                return false
+            }
+            if lhs.cardCount != rhs.cardCount {
+                return false
+            }
+            if lhs.totalEligibleAccounts != rhs.totalEligibleAccounts {
+                return false
+            }
+            if lhs.topCommunityIds != rhs.topCommunityIds {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 8)
             let sceneIdValue = try self.sceneId.toCBORValue()
-            map = map.adding(key: "sceneId", value: sceneIdValue)
+            map.append(key: "sceneId", value: sceneIdValue)
             let sceneSlugValue = try self.sceneSlug.toCBORValue()
-            map = map.adding(key: "sceneSlug", value: sceneSlugValue)
+            map.append(key: "sceneSlug", value: sceneSlugValue)
             let sceneTitleValue = try self.sceneTitle.toCBORValue()
-            map = map.adding(key: "sceneTitle", value: sceneTitleValue)
+            map.append(key: "sceneTitle", value: sceneTitleValue)
             let macroCategoryValue = try self.macroCategory.toCBORValue()
-            map = map.adding(key: "macroCategory", value: macroCategoryValue)
+            map.append(key: "macroCategory", value: macroCategoryValue)
             let symbolNameValue = try self.symbolName.toCBORValue()
-            map = map.adding(key: "symbolName", value: symbolNameValue)
+            map.append(key: "symbolName", value: symbolNameValue)
             let cardCountValue = try self.cardCount.toCBORValue()
-            map = map.adding(key: "cardCount", value: cardCountValue)
+            map.append(key: "cardCount", value: cardCountValue)
             let totalEligibleAccountsValue = try self.totalEligibleAccounts.toCBORValue()
-            map = map.adding(key: "totalEligibleAccounts", value: totalEligibleAccountsValue)
+            map.append(key: "totalEligibleAccounts", value: totalEligibleAccountsValue)
             let topCommunityIdsValue = try self.topCommunityIds.toCBORValue()
-            map = map.adding(key: "topCommunityIds", value: topCommunityIdsValue)
+            map.append(key: "topCommunityIds", value: topCommunityIdsValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "sceneId", "sceneSlug", "sceneTitle", "macroCategory", "symbolName", "cardCount", "totalEligibleAccounts", "topCommunityIds"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case sceneId
             case sceneSlug
             case sceneTitle
@@ -156,7 +188,7 @@ public struct BlueCatbirdIntelDefs {
         }
     }
     /// Summary card for an active community in the Catbird intelligence catalog. Contains only DIDs and AT-URI skeletons for viewer-aware client hydration.
-    public struct CommunitySummary: ATProtocolCodable, ATProtocolValue {
+    public struct CommunitySummary: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.intel.defs#communitySummary"
 
         public let communityId: Int
@@ -227,43 +259,62 @@ public struct BlueCatbirdIntelDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.communityId = try container.decode(Int.self, forKey: .communityId)
-            self.title = try container.decode(String.self, forKey: .title)
-            self.description = try container.decode(String.self, forKey: .description)
-            self.sceneId = try container.decode(Int.self, forKey: .sceneId)
-            self.sceneSlug = try container.decode(String.self, forKey: .sceneSlug)
-            self.sceneTitle = try container.decode(String.self, forKey: .sceneTitle)
-            self.macroCategory = try container.decode(String.self, forKey: .macroCategory)
-            self.symbolName = try container.decode(String.self, forKey: .symbolName)
-            self.eligibleCount = try container.decode(Int.self, forKey: .eligibleCount)
-            self.postCoherenceBps = try container.decode(Int.self, forKey: .postCoherenceBps)
-            self.socialCoherenceBps = try container.decode(Int.self, forKey: .socialCoherenceBps)
-            self.curatedListTags = try container.decode([String].self, forKey: .curatedListTags)
-            self.neighborCommunityIds = try container.decode([Int].self, forKey: .neighborCommunityIds)
-            self.samplePostUris = try container.decode([ATProtocolURI].self, forKey: .samplePostUris)
-            self.sampleAccountDids = try container.decode([DID].self, forKey: .sampleAccountDids)
-            self.feedGeneratorUris = try container.decode([ATProtocolURI].self, forKey: .feedGeneratorUris)
-            self.starterPackUris = try container.decode([ATProtocolURI].self, forKey: .starterPackUris)
+            self.communityId = try container.decode(Int.self, forKey: "communityId")
+            self.title = try container.decode(String.self, forKey: "title")
+            self.description = try container.decode(String.self, forKey: "description")
+            self.sceneId = try container.decode(Int.self, forKey: "sceneId")
+            self.sceneSlug = try container.decode(String.self, forKey: "sceneSlug")
+            self.sceneTitle = try container.decode(String.self, forKey: "sceneTitle")
+            self.macroCategory = try container.decode(String.self, forKey: "macroCategory")
+            self.symbolName = try container.decode(String.self, forKey: "symbolName")
+            self.eligibleCount = try container.decode(Int.self, forKey: "eligibleCount")
+            self.postCoherenceBps = try container.decode(Int.self, forKey: "postCoherenceBps")
+            self.socialCoherenceBps = try container.decode(Int.self, forKey: "socialCoherenceBps")
+            self.curatedListTags = try container.decode(_LexiconStringArray.self, forKey: "curatedListTags").values
+            self.neighborCommunityIds = try container.decode(_LexiconIntArray.self, forKey: "neighborCommunityIds").values
+            self.samplePostUris = try container.decode([ATProtocolURI].self, forKey: "samplePostUris")
+            self.sampleAccountDids = try container.decode([DID].self, forKey: "sampleAccountDids")
+            self.feedGeneratorUris = try container.decode([ATProtocolURI].self, forKey: "feedGeneratorUris")
+            self.starterPackUris = try container.decode([ATProtocolURI].self, forKey: "starterPackUris")
             do {
-                self.alreadyFollowingCount = try container.decodeIfPresent(Int.self, forKey: .alreadyFollowingCount, rejectingNull: strict)
+                self.alreadyFollowingCount = try container.decodeIfPresent(Int.self, forKey: "alreadyFollowingCount", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'alreadyFollowingCount' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("alreadyFollowingCount", error)
                 self.alreadyFollowingCount = nil
                 malformedFields.insert("alreadyFollowingCount")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.title, forKey: .title)
@@ -282,9 +333,15 @@ public struct BlueCatbirdIntelDefs {
             try container.encode(self.sampleAccountDids, forKey: .sampleAccountDids)
             try container.encode(self.feedGeneratorUris, forKey: .feedGeneratorUris)
             try container.encode(self.starterPackUris, forKey: .starterPackUris)
-            try container.encodeIfPresent(self.alreadyFollowingCount, forKey: .alreadyFollowingCount)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.alreadyFollowingCount {
+                try container.encode(value, forKey: .alreadyFollowingCount)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -315,106 +372,109 @@ public struct BlueCatbirdIntelDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.communityId != other.communityId {
-                return false
-            }
-            if self.title != other.title {
-                return false
-            }
-            if self.description != other.description {
-                return false
-            }
-            if self.sceneId != other.sceneId {
-                return false
-            }
-            if self.sceneSlug != other.sceneSlug {
-                return false
-            }
-            if self.sceneTitle != other.sceneTitle {
-                return false
-            }
-            if self.macroCategory != other.macroCategory {
-                return false
-            }
-            if self.symbolName != other.symbolName {
-                return false
-            }
-            if self.eligibleCount != other.eligibleCount {
-                return false
-            }
-            if self.postCoherenceBps != other.postCoherenceBps {
-                return false
-            }
-            if self.socialCoherenceBps != other.socialCoherenceBps {
-                return false
-            }
-            if self.curatedListTags != other.curatedListTags {
-                return false
-            }
-            if self.neighborCommunityIds != other.neighborCommunityIds {
-                return false
-            }
-            if self.samplePostUris != other.samplePostUris {
-                return false
-            }
-            if self.sampleAccountDids != other.sampleAccountDids {
-                return false
-            }
-            if self.feedGeneratorUris != other.feedGeneratorUris {
-                return false
-            }
-            if self.starterPackUris != other.starterPackUris {
-                return false
-            }
-            if self.alreadyFollowingCount != other.alreadyFollowingCount {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.communityId != rhs.communityId {
+                return false
+            }
+            if lhs.title != rhs.title {
+                return false
+            }
+            if lhs.description != rhs.description {
+                return false
+            }
+            if lhs.sceneId != rhs.sceneId {
+                return false
+            }
+            if lhs.sceneSlug != rhs.sceneSlug {
+                return false
+            }
+            if lhs.sceneTitle != rhs.sceneTitle {
+                return false
+            }
+            if lhs.macroCategory != rhs.macroCategory {
+                return false
+            }
+            if lhs.symbolName != rhs.symbolName {
+                return false
+            }
+            if lhs.eligibleCount != rhs.eligibleCount {
+                return false
+            }
+            if lhs.postCoherenceBps != rhs.postCoherenceBps {
+                return false
+            }
+            if lhs.socialCoherenceBps != rhs.socialCoherenceBps {
+                return false
+            }
+            if lhs.curatedListTags != rhs.curatedListTags {
+                return false
+            }
+            if lhs.neighborCommunityIds != rhs.neighborCommunityIds {
+                return false
+            }
+            if lhs.samplePostUris != rhs.samplePostUris {
+                return false
+            }
+            if lhs.sampleAccountDids != rhs.sampleAccountDids {
+                return false
+            }
+            if lhs.feedGeneratorUris != rhs.feedGeneratorUris {
+                return false
+            }
+            if lhs.starterPackUris != rhs.starterPackUris {
+                return false
+            }
+            if lhs.alreadyFollowingCount != rhs.alreadyFollowingCount {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 18)
             let communityIdValue = try self.communityId.toCBORValue()
-            map = map.adding(key: "communityId", value: communityIdValue)
+            map.append(key: "communityId", value: communityIdValue)
             let titleValue = try self.title.toCBORValue()
-            map = map.adding(key: "title", value: titleValue)
+            map.append(key: "title", value: titleValue)
             let descriptionValue = try self.description.toCBORValue()
-            map = map.adding(key: "description", value: descriptionValue)
+            map.append(key: "description", value: descriptionValue)
             let sceneIdValue = try self.sceneId.toCBORValue()
-            map = map.adding(key: "sceneId", value: sceneIdValue)
+            map.append(key: "sceneId", value: sceneIdValue)
             let sceneSlugValue = try self.sceneSlug.toCBORValue()
-            map = map.adding(key: "sceneSlug", value: sceneSlugValue)
+            map.append(key: "sceneSlug", value: sceneSlugValue)
             let sceneTitleValue = try self.sceneTitle.toCBORValue()
-            map = map.adding(key: "sceneTitle", value: sceneTitleValue)
+            map.append(key: "sceneTitle", value: sceneTitleValue)
             let macroCategoryValue = try self.macroCategory.toCBORValue()
-            map = map.adding(key: "macroCategory", value: macroCategoryValue)
+            map.append(key: "macroCategory", value: macroCategoryValue)
             let symbolNameValue = try self.symbolName.toCBORValue()
-            map = map.adding(key: "symbolName", value: symbolNameValue)
+            map.append(key: "symbolName", value: symbolNameValue)
             let eligibleCountValue = try self.eligibleCount.toCBORValue()
-            map = map.adding(key: "eligibleCount", value: eligibleCountValue)
+            map.append(key: "eligibleCount", value: eligibleCountValue)
             let postCoherenceBpsValue = try self.postCoherenceBps.toCBORValue()
-            map = map.adding(key: "postCoherenceBps", value: postCoherenceBpsValue)
+            map.append(key: "postCoherenceBps", value: postCoherenceBpsValue)
             let socialCoherenceBpsValue = try self.socialCoherenceBps.toCBORValue()
-            map = map.adding(key: "socialCoherenceBps", value: socialCoherenceBpsValue)
+            map.append(key: "socialCoherenceBps", value: socialCoherenceBpsValue)
             let curatedListTagsValue = try self.curatedListTags.toCBORValue()
-            map = map.adding(key: "curatedListTags", value: curatedListTagsValue)
+            map.append(key: "curatedListTags", value: curatedListTagsValue)
             let neighborCommunityIdsValue = try self.neighborCommunityIds.toCBORValue()
-            map = map.adding(key: "neighborCommunityIds", value: neighborCommunityIdsValue)
+            map.append(key: "neighborCommunityIds", value: neighborCommunityIdsValue)
             let samplePostUrisValue = try self.samplePostUris.toCBORValue()
-            map = map.adding(key: "samplePostUris", value: samplePostUrisValue)
+            map.append(key: "samplePostUris", value: samplePostUrisValue)
             let sampleAccountDidsValue = try self.sampleAccountDids.toCBORValue()
-            map = map.adding(key: "sampleAccountDids", value: sampleAccountDidsValue)
+            map.append(key: "sampleAccountDids", value: sampleAccountDidsValue)
             let feedGeneratorUrisValue = try self.feedGeneratorUris.toCBORValue()
-            map = map.adding(key: "feedGeneratorUris", value: feedGeneratorUrisValue)
+            map.append(key: "feedGeneratorUris", value: feedGeneratorUrisValue)
             let starterPackUrisValue = try self.starterPackUris.toCBORValue()
-            map = map.adding(key: "starterPackUris", value: starterPackUrisValue)
+            map.append(key: "starterPackUris", value: starterPackUrisValue)
             if let value = self.alreadyFollowingCount {
                 let alreadyFollowingCountValue = try value.toCBORValue()
-                map = map.adding(key: "alreadyFollowingCount", value: alreadyFollowingCountValue)
+                map.append(key: "alreadyFollowingCount", value: alreadyFollowingCountValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -448,6 +508,7 @@ public struct BlueCatbirdIntelDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case communityId
             case title
             case description
@@ -469,7 +530,7 @@ public struct BlueCatbirdIntelDefs {
         }
     }
     /// Account membership and role metadata within a community. Profile bios and display names must be hydrated by the client.
-    public struct CommunityMemberRef: ATProtocolCodable, ATProtocolValue {
+    public struct CommunityMemberRef: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.intel.defs#communityMemberRef"
 
         public let did: DID
@@ -516,46 +577,61 @@ public struct BlueCatbirdIntelDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.did = try container.decode(DID.self, forKey: .did)
-            self.role = try container.decode(String.self, forKey: .role)
-            self.recommendedMode = try container.decode(String.self, forKey: .recommendedMode)
-            self.whyPicked = try container.decode(String.self, forKey: .whyPicked)
-            self.rankScoreBps = try container.decode(Int.self, forKey: .rankScoreBps)
-            self.repostShareBps = try container.decode(Int.self, forKey: .repostShareBps)
-            self.mediaShareBps = try container.decode(Int.self, forKey: .mediaShareBps)
-            self.estimatedPostsPerWeek = try container.decode(Int.self, forKey: .estimatedPostsPerWeek)
+            self.did = try container.decode(DID.self, forKey: "did")
+            self.role = try container.decode(String.self, forKey: "role")
+            self.recommendedMode = try container.decode(String.self, forKey: "recommendedMode")
+            self.whyPicked = try container.decode(String.self, forKey: "whyPicked")
+            self.rankScoreBps = try container.decode(Int.self, forKey: "rankScoreBps")
+            self.repostShareBps = try container.decode(Int.self, forKey: "repostShareBps")
+            self.mediaShareBps = try container.decode(Int.self, forKey: "mediaShareBps")
+            self.estimatedPostsPerWeek = try container.decode(Int.self, forKey: "estimatedPostsPerWeek")
             do {
-                self.samplePostUri = try container.decodeIfPresent(ATProtocolURI.self, forKey: .samplePostUri, rejectingNull: strict)
+                self.samplePostUri = try container.decodeIfPresent(ATProtocolURI.self, forKey: "samplePostUri", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'samplePostUri' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("samplePostUri", error)
                 self.samplePostUri = nil
                 malformedFields.insert("samplePostUri")
             }
             do {
-                self.tier = try container.decodeIfPresent(String.self, forKey: .tier, rejectingNull: strict)
+                self.tier = try container.decodeIfPresent(String.self, forKey: "tier", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'tier' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("tier", error)
                 self.tier = nil
                 malformedFields.insert("tier")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.did, forKey: .did)
             try container.encode(self.role, forKey: .role)
@@ -565,10 +641,18 @@ public struct BlueCatbirdIntelDefs {
             try container.encode(self.repostShareBps, forKey: .repostShareBps)
             try container.encode(self.mediaShareBps, forKey: .mediaShareBps)
             try container.encode(self.estimatedPostsPerWeek, forKey: .estimatedPostsPerWeek)
-            try container.encodeIfPresent(self.samplePostUri, forKey: .samplePostUri)
-            try container.encodeIfPresent(self.tier, forKey: .tier)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.samplePostUri {
+                try container.encode(value, forKey: .samplePostUri)
+            }
+            if let value = self.tier {
+                try container.encode(value, forKey: .tier)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -595,68 +679,71 @@ public struct BlueCatbirdIntelDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.did != other.did {
-                return false
-            }
-            if self.role != other.role {
-                return false
-            }
-            if self.recommendedMode != other.recommendedMode {
-                return false
-            }
-            if self.whyPicked != other.whyPicked {
-                return false
-            }
-            if self.rankScoreBps != other.rankScoreBps {
-                return false
-            }
-            if self.repostShareBps != other.repostShareBps {
-                return false
-            }
-            if self.mediaShareBps != other.mediaShareBps {
-                return false
-            }
-            if self.estimatedPostsPerWeek != other.estimatedPostsPerWeek {
-                return false
-            }
-            if self.samplePostUri != other.samplePostUri {
-                return false
-            }
-            if self.tier != other.tier {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.did != rhs.did {
+                return false
+            }
+            if lhs.role != rhs.role {
+                return false
+            }
+            if lhs.recommendedMode != rhs.recommendedMode {
+                return false
+            }
+            if lhs.whyPicked != rhs.whyPicked {
+                return false
+            }
+            if lhs.rankScoreBps != rhs.rankScoreBps {
+                return false
+            }
+            if lhs.repostShareBps != rhs.repostShareBps {
+                return false
+            }
+            if lhs.mediaShareBps != rhs.mediaShareBps {
+                return false
+            }
+            if lhs.estimatedPostsPerWeek != rhs.estimatedPostsPerWeek {
+                return false
+            }
+            if lhs.samplePostUri != rhs.samplePostUri {
+                return false
+            }
+            if lhs.tier != rhs.tier {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 10)
             let didValue = try self.did.toCBORValue()
-            map = map.adding(key: "did", value: didValue)
+            map.append(key: "did", value: didValue)
             let roleValue = try self.role.toCBORValue()
-            map = map.adding(key: "role", value: roleValue)
+            map.append(key: "role", value: roleValue)
             let recommendedModeValue = try self.recommendedMode.toCBORValue()
-            map = map.adding(key: "recommendedMode", value: recommendedModeValue)
+            map.append(key: "recommendedMode", value: recommendedModeValue)
             let whyPickedValue = try self.whyPicked.toCBORValue()
-            map = map.adding(key: "whyPicked", value: whyPickedValue)
+            map.append(key: "whyPicked", value: whyPickedValue)
             let rankScoreBpsValue = try self.rankScoreBps.toCBORValue()
-            map = map.adding(key: "rankScoreBps", value: rankScoreBpsValue)
+            map.append(key: "rankScoreBps", value: rankScoreBpsValue)
             let repostShareBpsValue = try self.repostShareBps.toCBORValue()
-            map = map.adding(key: "repostShareBps", value: repostShareBpsValue)
+            map.append(key: "repostShareBps", value: repostShareBpsValue)
             let mediaShareBpsValue = try self.mediaShareBps.toCBORValue()
-            map = map.adding(key: "mediaShareBps", value: mediaShareBpsValue)
+            map.append(key: "mediaShareBps", value: mediaShareBpsValue)
             let estimatedPostsPerWeekValue = try self.estimatedPostsPerWeek.toCBORValue()
-            map = map.adding(key: "estimatedPostsPerWeek", value: estimatedPostsPerWeekValue)
+            map.append(key: "estimatedPostsPerWeek", value: estimatedPostsPerWeekValue)
             if let value = self.samplePostUri {
                 let samplePostUriValue = try value.toCBORValue()
-                map = map.adding(key: "samplePostUri", value: samplePostUriValue)
+                map.append(key: "samplePostUri", value: samplePostUriValue)
             }
             if let value = self.tier {
                 let tierValue = try value.toCBORValue()
-                map = map.adding(key: "tier", value: tierValue)
+                map.append(key: "tier", value: tierValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -682,6 +769,7 @@ public struct BlueCatbirdIntelDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case did
             case role
             case recommendedMode
@@ -695,7 +783,7 @@ public struct BlueCatbirdIntelDefs {
         }
     }
     /// Viewer-safe post AT-URI skeleton with community attribution.
-    public struct PostSkeletonItem: ATProtocolCodable, ATProtocolValue {
+    public struct PostSkeletonItem: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.intel.defs#postSkeletonItem"
 
         public let post: ATProtocolURI
@@ -723,36 +811,61 @@ public struct BlueCatbirdIntelDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.post = try container.decode(ATProtocolURI.self, forKey: .post)
-            self.communityId = try container.decode(Int.self, forKey: .communityId)
-            self.communityTitle = try container.decode(String.self, forKey: .communityTitle)
+            self.post = try container.decode(ATProtocolURI.self, forKey: "post")
+            self.communityId = try container.decode(Int.self, forKey: "communityId")
+            self.communityTitle = try container.decode(String.self, forKey: "communityTitle")
             do {
-                self.authorRole = try container.decodeIfPresent(String.self, forKey: .authorRole, rejectingNull: strict)
+                self.authorRole = try container.decodeIfPresent(String.self, forKey: "authorRole", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'authorRole' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("authorRole", error)
                 self.authorRole = nil
                 malformedFields.insert("authorRole")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.post, forKey: .post)
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.communityTitle, forKey: .communityTitle)
-            try container.encodeIfPresent(self.authorRole, forKey: .authorRole)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.authorRole {
+                try container.encode(value, forKey: .authorRole)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -769,36 +882,39 @@ public struct BlueCatbirdIntelDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.post != other.post {
-                return false
-            }
-            if self.communityId != other.communityId {
-                return false
-            }
-            if self.communityTitle != other.communityTitle {
-                return false
-            }
-            if self.authorRole != other.authorRole {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.post != rhs.post {
+                return false
+            }
+            if lhs.communityId != rhs.communityId {
+                return false
+            }
+            if lhs.communityTitle != rhs.communityTitle {
+                return false
+            }
+            if lhs.authorRole != rhs.authorRole {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let postValue = try self.post.toCBORValue()
-            map = map.adding(key: "post", value: postValue)
+            map.append(key: "post", value: postValue)
             let communityIdValue = try self.communityId.toCBORValue()
-            map = map.adding(key: "communityId", value: communityIdValue)
+            map.append(key: "communityId", value: communityIdValue)
             let communityTitleValue = try self.communityTitle.toCBORValue()
-            map = map.adding(key: "communityTitle", value: communityTitleValue)
+            map.append(key: "communityTitle", value: communityTitleValue)
             if let value = self.authorRole {
                 let authorRoleValue = try value.toCBORValue()
-                map = map.adding(key: "authorRole", value: authorRoleValue)
+                map.append(key: "authorRole", value: authorRoleValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -818,6 +934,7 @@ public struct BlueCatbirdIntelDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case post
             case communityId
             case communityTitle

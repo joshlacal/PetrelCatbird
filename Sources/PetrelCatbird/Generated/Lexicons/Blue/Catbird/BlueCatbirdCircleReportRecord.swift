@@ -9,7 +9,7 @@ public struct BlueCatbirdCircleReportRecord {
 
     public static let typeIdentifier = "blue.catbird.circle.reportRecord"
 
-    public struct DisclosedMedia: ATProtocolCodable, ATProtocolValue {
+    public struct DisclosedMedia: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.circle.reportRecord#disclosedMedia"
 
         public let cid: String
@@ -34,21 +34,49 @@ public struct BlueCatbirdCircleReportRecord {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.cid = try container.decode(String.self, forKey: .cid)
-            self.key = try container.decode(Bytes.self, forKey: .key)
-            self.iv = try container.decode(Bytes.self, forKey: .iv)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.cid = try container.decode(String.self, forKey: "cid")
+            self.key = try container.decode(Bytes.self, forKey: "key")
+            self.iv = try container.decode(Bytes.self, forKey: "iv")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.cid, forKey: .cid)
             try container.encode(self.key, forKey: .key)
             try container.encode(self.iv, forKey: .iv)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -60,43 +88,47 @@ public struct BlueCatbirdCircleReportRecord {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.cid != other.cid {
-                return false
-            }
-            if self.key != other.key {
-                return false
-            }
-            if self.iv != other.iv {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.cid != rhs.cid {
+                return false
+            }
+            if lhs.key != rhs.key {
+                return false
+            }
+            if lhs.iv != rhs.iv {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             let keyValue = try self.key.toCBORValue()
-            map = map.adding(key: "key", value: keyValue)
+            map.append(key: "key", value: keyValue)
             let ivValue = try self.iv.toCBORValue()
-            map = map.adding(key: "iv", value: ivValue)
+            map.append(key: "iv", value: ivValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "cid", "key", "iv"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case cid
             case key
             case iv
         }
     }
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let space: SpaceRef
         public let uri: ATProtocolURI
@@ -124,45 +156,74 @@ public struct BlueCatbirdCircleReportRecord {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.space = try container.decode(SpaceRef.self, forKey: .space)
-            self.uri = try container.decode(ATProtocolURI.self, forKey: .uri)
-            self.reason = try container.decode(InputReason.self, forKey: .reason)
-            self.details = try container.decodeIfPresent(String.self, forKey: .details, rejectingNull: strict)
-            self.disclosedPostKey = try container.decodeIfPresent(Bytes.self, forKey: .disclosedPostKey, rejectingNull: strict)
-            self.disclosedMedia = try container.decodeIfPresent([DisclosedMedia].self, forKey: .disclosedMedia, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.space = try container.decode(SpaceRef.self, forKey: "space")
+            self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
+            self.reason = try container.decode(InputReason.self, forKey: "reason")
+            self.details = try container.decodeIfPresent(String.self, forKey: "details", rejectingNull: strict)
+            self.disclosedPostKey = try container.decodeIfPresent(Bytes.self, forKey: "disclosedPostKey", rejectingNull: strict)
+            self.disclosedMedia = try container.decodeIfPresent([DisclosedMedia].self, forKey: "disclosedMedia", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.space, forKey: .space)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.reason, forKey: .reason)
-            try container.encodeIfPresent(self.details, forKey: .details)
-            try container.encodeIfPresent(self.disclosedPostKey, forKey: .disclosedPostKey)
-            try container.encodeIfPresent(self.disclosedMedia, forKey: .disclosedMedia)
+            if let value = self.details {
+                try container.encode(value, forKey: .details)
+            }
+            if let value = self.disclosedPostKey {
+                try container.encode(value, forKey: .disclosedPostKey)
+            }
+            if let value = self.disclosedMedia {
+                try container.encode(value, forKey: .disclosedMedia)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 6)
             let spaceValue = try self.space.toCBORValue()
-            map = map.adding(key: "space", value: spaceValue)
+            map.append(key: "space", value: spaceValue)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let reasonValue = try self.reason.toCBORValue()
-            map = map.adding(key: "reason", value: reasonValue)
+            map.append(key: "reason", value: reasonValue)
             if let value = self.details {
                 let detailsValue = try value.toCBORValue()
-                map = map.adding(key: "details", value: detailsValue)
+                map.append(key: "details", value: detailsValue)
             }
             if let value = self.disclosedPostKey {
                 let disclosedPostKeyValue = try value.toCBORValue()
-                map = map.adding(key: "disclosedPostKey", value: disclosedPostKeyValue)
+                map.append(key: "disclosedPostKey", value: disclosedPostKeyValue)
             }
             if let value = self.disclosedMedia {
                 let disclosedMediaValue = try value.toCBORValue()
-                map = map.adding(key: "disclosedMedia", value: disclosedMediaValue)
+                map.append(key: "disclosedMedia", value: disclosedMediaValue)
             }
             return map
         }
@@ -177,7 +238,7 @@ public struct BlueCatbirdCircleReportRecord {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Canonical lowercase hyphenated RFC 4122 UUID.
         public let id: String
@@ -189,19 +250,43 @@ public struct BlueCatbirdCircleReportRecord {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.id = try container.decode(String.self, forKey: .id)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.id = try container.decode(String.self, forKey: "id")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.id, forKey: .id)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let idValue = try self.id.toCBORValue()
-            map = map.adding(key: "id", value: idValue)
+            map.append(key: "id", value: idValue)
             return map
         }
 

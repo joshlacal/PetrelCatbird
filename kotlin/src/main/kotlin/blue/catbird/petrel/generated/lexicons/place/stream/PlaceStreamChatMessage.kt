@@ -22,14 +22,16 @@ object PlaceStreamChatMessageDefs {
         val root: ComAtprotoRepoStrongRef,        @SerialName("parent")
         val parent: ComAtprotoRepoStrongRef    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamChatMessageReplyRef"
+            const val TYPE_IDENTIFIER = "place.stream.chat.message#replyRef"
         }
     }
 
     /**
      * Record containing a Streamplace chat message.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamChatMessageSerializer::class)
     data class PlaceStreamChatMessage(
 /** The primary message content. May be an empty string, if there are embeds. */        @SerialName("text")
         val text: String,/** Client-declared timestamp when this message was originally created. */        @SerialName("createdAt")
@@ -38,6 +40,12 @@ object PlaceStreamChatMessageDefs {
         val streamer: DID,        @SerialName("reply")
         val reply: PlaceStreamChatMessageReplyRef? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.chat.message"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamChatMessageSerializer : RecordTaggedSerializer<PlaceStreamChatMessage>(
+        PlaceStreamChatMessage.TYPE_IDENTIFIER,
+        PlaceStreamChatMessage.generatedSerializer(),
+    )

@@ -32,50 +32,26 @@ object PlaceStreamRichtextFacetFeaturesUnionSerializer : kotlinx.serialization.K
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("PlaceStreamRichtextFacetFeaturesUnion")
 
-    private val TYPE_Mention = kotlinx.serialization.json.JsonPrimitive("app.bsky.richtext.facet#mention")
-    private val TYPE_Link = kotlinx.serialization.json.JsonPrimitive("app.bsky.richtext.facet#link")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamRichtextFacetFeaturesUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is PlaceStreamRichtextFacetFeaturesUnion.Mention -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("PlaceStreamRichtextFacetFeaturesUnion can only be serialized to JSON")
+        when (value) {
+            is PlaceStreamRichtextFacetFeaturesUnion.Mention ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "app.bsky.richtext.facet#mention",
                     blue.catbird.petrel.generated.AppBskyRichtextFacetMention.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_Mention
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_Mention)
-                }
-                obj
-            }
-            is PlaceStreamRichtextFacetFeaturesUnion.Link -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamRichtextFacetFeaturesUnion.Link ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "app.bsky.richtext.facet#link",
                     blue.catbird.petrel.generated.AppBskyRichtextFacetLink.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_Link
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_Link)
-                }
-                obj
-            }
-            is PlaceStreamRichtextFacetFeaturesUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is PlaceStreamRichtextFacetFeaturesUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamRichtextFacetFeaturesUnion {
@@ -88,12 +64,14 @@ object PlaceStreamRichtextFacetFeaturesUnionSerializer : kotlinx.serialization.K
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return PlaceStreamRichtextFacetFeaturesUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "app.bsky.richtext.facet#mention" -> PlaceStreamRichtextFacetFeaturesUnion.Mention(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.AppBskyRichtextFacetMention.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.AppBskyRichtextFacetMention.serializer(), payload)
             )
             "app.bsky.richtext.facet#link" -> PlaceStreamRichtextFacetFeaturesUnion.Link(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.AppBskyRichtextFacetLink.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.AppBskyRichtextFacetLink.serializer(), payload)
             )
             else -> PlaceStreamRichtextFacetFeaturesUnion.Unexpected(element)
         }

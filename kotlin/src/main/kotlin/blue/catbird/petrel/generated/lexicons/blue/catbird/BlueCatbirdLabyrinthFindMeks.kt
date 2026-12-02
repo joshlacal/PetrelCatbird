@@ -24,7 +24,7 @@ object BlueCatbirdLabyrinthFindMeksDefs {
         val record: JsonElement,        @SerialName("order")
         val order: BlueCatbirdLabyrinthDefsServerOrder    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthFindMeksAuthoredView"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.findMeks#authoredView"
         }
     }
 

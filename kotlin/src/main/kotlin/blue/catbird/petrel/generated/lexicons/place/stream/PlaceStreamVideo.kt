@@ -19,15 +19,23 @@ object PlaceStreamVideoDefs {
     /**
      * Record representing a video on Streamplace
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamVideoSerializer::class)
     data class PlaceStreamVideo(
 /** The title of the video. */        @SerialName("title")
         val title: String,/** The duration of the video in nanoseconds. */        @SerialName("duration")
-        val duration: Int? = null,/** Client-declared timestamp when this video was created. */        @SerialName("createdAt")
+        val duration: Long? = null,/** Client-declared timestamp when this video was created. */        @SerialName("createdAt")
         val createdAt: ATProtocolDate,        @SerialName("thumb")
         val thumb: Blob? = null,/** Optional description of the video. */        @SerialName("description")
         val description: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.video"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamVideoSerializer : RecordTaggedSerializer<PlaceStreamVideo>(
+        PlaceStreamVideo.TYPE_IDENTIFIER,
+        PlaceStreamVideo.generatedSerializer(),
+    )

@@ -19,7 +19,9 @@ object BlueCatbirdLabyrinthVirtualDeviceDefs {
     /**
      * A recovery bundle (SPEC §6.2). rkey = hex(vdeviceId). Every encrypted* field is AEAD-sealed under vdeviceDecryptionKey with the paper's AAD strings. Immutable except lastUsedAt (server-stamped); deletable by the owner (remove a recovery method, [CB-39]).
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthVirtualDeviceSerializer::class)
     data class BlueCatbirdLabyrinthVirtualDevice(
 /** Clean-slate recovery bundle format. Version 2 removes mailboxRootSalt. */        @SerialName("formatVersion")
         val formatVersion: Int,/** First 16 bytes of the recovery-code KDF output; equals the rkey. */        @SerialName("vdeviceId")
@@ -38,6 +40,12 @@ object BlueCatbirdLabyrinthVirtualDeviceDefs {
         val metadataSig: Bytes? = null,/** [CB-39] Last successful restore or keep-alive, stamped by the server from its own clock (clients never write it). Keychain and passkey bundles expire 180 days after max(createdAt, lastUsedAt). */        @SerialName("lastUsedAt")
         val lastUsedAt: ATProtocolDate? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.virtualDevice"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthVirtualDeviceSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthVirtualDevice>(
+        BlueCatbirdLabyrinthVirtualDevice.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthVirtualDevice.generatedSerializer(),
+    )

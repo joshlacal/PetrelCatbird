@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.multistream.target
 
 /// An external server for rebroadcasting a Streamplace stream
-public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.multistream.target"
 
@@ -39,35 +39,58 @@ public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.url = try container.decode(URI.self, forKey: .url)
-        self.active = try container.decode(Bool.self, forKey: .active)
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
+        self.url = try container.decode(URI.self, forKey: "url")
+        self.active = try container.decode(Bool.self, forKey: "active")
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
         do {
-            self.name = try container.decodeIfPresent(String.self, forKey: .name, rejectingNull: strict)
+            self.name = try container.decodeIfPresent(String.self, forKey: "name", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'name' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("name", error)
             self.name = nil
             malformedFields.insert("name")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.url, forKey: .url)
         try container.encode(self.active, forKey: .active)
         try container.encode(self.createdAt, forKey: .createdAt)
-        try container.encodeIfPresent(self.name, forKey: .name)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.name {
+            try container.encode(value, forKey: .name)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -84,37 +107,40 @@ public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.url != other.url {
-            return false
-        }
-        if self.active != other.active {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        if self.name != other.name {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.url != rhs.url {
+            return false
+        }
+        if lhs.active != rhs.active {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        if lhs.name != rhs.name {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 5)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let urlValue = try self.url.toCBORValue()
-        map = map.adding(key: "url", value: urlValue)
+        map.append(key: "url", value: urlValue)
         let activeValue = try self.active.toCBORValue()
-        map = map.adding(key: "active", value: activeValue)
+        map.append(key: "active", value: activeValue)
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
         if let value = self.name {
             let nameValue = try value.toCBORValue()
-            map = map.adding(key: "name", value: nameValue)
+            map.append(key: "name", value: nameValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }

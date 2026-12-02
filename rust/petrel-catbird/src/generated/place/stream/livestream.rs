@@ -20,7 +20,7 @@ pub struct Livestream {
     /// Time in seconds after which this livestream should be automatically ended if idle. Zero means no timeout.
     pub idle_timeout_seconds: Option<i64>,
     /// The post that announced this livestream.
-    pub post: Option<petrel_api::generated::com::atproto::repo::strong_ref::StrongRef>,
+    pub post: Option<Box<petrel_api::generated::com::atproto::repo::strong_ref::StrongRef>>,
     /// The source of the livestream, if available, in a User Agent format: `<product> / <product-version> <comment>` e.g. Streamplace/0.7.5 iOS
     pub agent: Option<String>,
     /// The primary URL where this livestream can be viewed, if available.
@@ -165,9 +165,67 @@ impl petrel_core::ToValue for Livestream {
         writer.extra(self.extra_data.as_ref());
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 3usize + usize::from(self.url.is_some()) + usize::from(self.last_seen_at.is_some()) + usize::from(self.ended_at.is_some()) + usize::from(self.idle_timeout_seconds.is_some()) + usize::from(self.post.is_some()) + usize::from(self.agent.is_some()) + usize::from(self.canonical_url.is_some()) + usize::from(self.thumb.is_some()) + usize::from(self.notification_settings.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some("place.stream.livestream"))?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        if type_id != "place.stream.livestream" {
+            return Err(serde::ser::Error::custom(format!(
+                "union member carries a different $type from `{type_id}`"
+            )));
+        }
+        self.serialize_value(serializer)
+    }
 }
 
 impl Livestream {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_optional(map, "agent", &self.agent)?;
+        petrel_core::serde_bridge::ser_optional(map, "canonicalUrl", &self.canonical_url)?;
+        petrel_core::serde_bridge::ser_field(map, "createdAt", &self.created_at)?;
+        petrel_core::serde_bridge::ser_optional(map, "endedAt", &self.ended_at)?;
+        petrel_core::serde_bridge::ser_optional(map, "idleTimeoutSeconds", &self.idle_timeout_seconds)?;
+        petrel_core::serde_bridge::ser_optional(map, "lastSeenAt", &self.last_seen_at)?;
+        petrel_core::serde_bridge::ser_optional(map, "notificationSettings", &self.notification_settings)?;
+        petrel_core::serde_bridge::ser_optional(map, "post", &self.post)?;
+        petrel_core::serde_bridge::ser_optional(map, "thumb", &self.thumb)?;
+        petrel_core::serde_bridge::ser_field(map, "title", &self.title)?;
+        petrel_core::serde_bridge::ser_optional(map, "url", &self.url)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -188,13 +246,187 @@ impl Livestream {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for Livestream {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        let mut f_6 = None;
+        let mut f_7 = None;
+        let mut f_8 = None;
+        let mut f_9 = None;
+        let mut f_10 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, None)?,
+                "title" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "title", &mut state)?;
+                }
+                "url" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "url", 1, &mut state)?;
+                }
+                "createdAt" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "createdAt", &mut state)?;
+                }
+                "lastSeenAt" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "lastSeenAt", 3, &mut state)?;
+                }
+                "endedAt" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "endedAt", 4, &mut state)?;
+                }
+                "idleTimeoutSeconds" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "idleTimeoutSeconds", 5, &mut state)?;
+                }
+                "post" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "post", 6, &mut state)?;
+                }
+                "agent" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "agent", 7, &mut state)?;
+                }
+                "canonicalUrl" => {
+                    if (seen_mask & (1_u64 << 8)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 8;
+                    f_8 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "canonicalUrl", 8, &mut state)?;
+                }
+                "thumb" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "thumb", 9, &mut state)?;
+                }
+                "notificationSettings" => {
+                    if (seen_mask & (1_u64 << 10)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 10;
+                    f_10 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "notificationSettings", 10, &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 5_u64) != 5_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "title", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "url", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "createdAt", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "lastSeenAt", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "endedAt", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "idleTimeoutSeconds", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "post", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "agent", f_7.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "canonicalUrl", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "thumb", f_9.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "notificationSettings", f_10.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            title: f_0.ok_or_else(|| serde::de::Error::missing_field("title"))?,
+            url: f_1,
+            created_at: f_2.ok_or_else(|| serde::de::Error::missing_field("createdAt"))?,
+            last_seen_at: f_3,
+            ended_at: f_4,
+            idle_timeout_seconds: f_5,
+            post: f_6,
+            agent: f_7,
+            canonical_url: f_8,
+            thumb: f_9,
+            notification_settings: f_10,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for Livestream {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 
@@ -283,9 +515,55 @@ impl petrel_core::ToValue for NotificationSettings {
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = usize::from(self.push_notification.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 1 + usize::from(self.push_notification.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl NotificationSettings {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_optional(map, "pushNotification", &self.push_notification)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -296,13 +574,86 @@ impl NotificationSettings {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for NotificationSettings {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "pushNotification" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "pushNotification", 0, &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        Ok(Ok(Self {
+            push_notification: f_0,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for NotificationSettings {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn try_from_value(
+        value: petrel_core::Value,
+    ) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let reader = petrel_core::ObjectReader::try_new(value)?;
+        Ok(Self::decode_fields(reader).expect("lenient all-optional struct cannot fail"))
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 
@@ -338,7 +689,7 @@ impl<'de> serde::Deserialize<'de> for NotificationSettings {
 pub struct LivestreamView {
     pub uri: petrel_core::AtUri,
     pub cid: petrel_core::CidString,
-    pub author: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic,
+    pub author: Box<petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic>,
     pub record: petrel_core::Value,
     pub indexed_at: petrel_core::Datetime,
     /// The number of viewers watching this livestream. Use when you can't reasonably use #viewerCount directly.
@@ -350,7 +701,7 @@ impl LivestreamView {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream#livestreamView";
     pub const DECLARED_FIELDS: &'static [&'static str] = &["uri", "cid", "author", "record", "indexedAt", "viewerCount"];
 
-    pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, author: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, record: petrel_core::Value, indexed_at: petrel_core::Datetime) -> Self {
+    pub fn new(uri: petrel_core::AtUri, cid: petrel_core::CidString, author: Box<petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic>, record: petrel_core::Value, indexed_at: petrel_core::Datetime) -> Self {
         Self {
             uri,
             cid,
@@ -405,9 +756,60 @@ impl petrel_core::ToValue for LivestreamView {
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 5usize + usize::from(self.viewer_count.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 6 + usize::from(self.viewer_count.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl LivestreamView {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "author", &self.author)?;
+        petrel_core::serde_bridge::ser_field(map, "cid", &self.cid)?;
+        petrel_core::serde_bridge::ser_field(map, "indexedAt", &self.indexed_at)?;
+        petrel_core::serde_bridge::ser_field(map, "record", &self.record)?;
+        petrel_core::serde_bridge::ser_field(map, "uri", &self.uri)?;
+        petrel_core::serde_bridge::ser_optional(map, "viewerCount", &self.viewer_count)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -423,13 +825,137 @@ impl LivestreamView {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for LivestreamView {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "uri" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "uri", &mut state)?;
+                }
+                "cid" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "cid", &mut state)?;
+                }
+                "author" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "author", &mut state)?;
+                }
+                "record" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "record", &mut state)?;
+                }
+                "indexedAt" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "indexedAt", &mut state)?;
+                }
+                "viewerCount" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "viewerCount", 5, &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 31_u64) != 31_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "uri", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "cid", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "author", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "record", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "indexedAt", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "viewerCount", f_5.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            uri: f_0.ok_or_else(|| serde::de::Error::missing_field("uri"))?,
+            cid: f_1.ok_or_else(|| serde::de::Error::missing_field("cid"))?,
+            author: f_2.ok_or_else(|| serde::de::Error::missing_field("author"))?,
+            record: f_3.ok_or_else(|| serde::de::Error::missing_field("record"))?,
+            indexed_at: f_4.ok_or_else(|| serde::de::Error::missing_field("indexedAt"))?,
+            viewer_count: f_5,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for LivestreamView {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 
@@ -504,9 +1030,55 @@ impl petrel_core::ToValue for ViewerCount {
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 1usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 2;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl ViewerCount {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "count", &self.count)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -517,13 +1089,87 @@ impl ViewerCount {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for ViewerCount {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "count" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "count", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 1_u64) != 1_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "count", f_0.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            count: f_0.ok_or_else(|| serde::de::Error::missing_field("count"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for ViewerCount {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 
@@ -560,9 +1206,9 @@ pub struct TeleportArrival {
     /// The URI of the teleport record
     pub teleport_uri: petrel_core::AtUri,
     /// The streamer who is teleporting their viewers here
-    pub source: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic,
+    pub source: Box<petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic>,
     /// The chat profile of the source streamer
-    pub chat_profile: Option<crate::generated::place::stream::chat::profile::Profile>,
+    pub chat_profile: Option<Box<crate::generated::place::stream::chat::profile::Profile>>,
     /// How many viewers are arriving from this teleport
     pub viewer_count: i64,
     /// When this teleport started
@@ -574,7 +1220,7 @@ impl TeleportArrival {
     pub const TYPE_IDENTIFIER: &'static str = "place.stream.livestream#teleportArrival";
     pub const DECLARED_FIELDS: &'static [&'static str] = &["teleportUri", "source", "chatProfile", "viewerCount", "startsAt"];
 
-    pub fn new(teleport_uri: petrel_core::AtUri, source: petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic, viewer_count: i64, starts_at: petrel_core::Datetime) -> Self {
+    pub fn new(teleport_uri: petrel_core::AtUri, source: Box<petrel_api::generated::app::bsky::actor::defs::ProfileViewBasic>, viewer_count: i64, starts_at: petrel_core::Datetime) -> Self {
         Self {
             teleport_uri,
             source,
@@ -626,9 +1272,59 @@ impl petrel_core::ToValue for TeleportArrival {
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 4usize + usize::from(self.chat_profile.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 5 + usize::from(self.chat_profile.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl TeleportArrival {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_optional(map, "chatProfile", &self.chat_profile)?;
+        petrel_core::serde_bridge::ser_field(map, "source", &self.source)?;
+        petrel_core::serde_bridge::ser_field(map, "startsAt", &self.starts_at)?;
+        petrel_core::serde_bridge::ser_field(map, "teleportUri", &self.teleport_uri)?;
+        petrel_core::serde_bridge::ser_field(map, "viewerCount", &self.viewer_count)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -643,13 +1339,127 @@ impl TeleportArrival {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for TeleportArrival {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "teleportUri" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "teleportUri", &mut state)?;
+                }
+                "source" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "source", &mut state)?;
+                }
+                "chatProfile" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "chatProfile", 2, &mut state)?;
+                }
+                "viewerCount" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "viewerCount", &mut state)?;
+                }
+                "startsAt" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "startsAt", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 27_u64) != 27_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "teleportUri", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "source", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "chatProfile", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "viewerCount", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "startsAt", f_4.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            teleport_uri: f_0.ok_or_else(|| serde::de::Error::missing_field("teleportUri"))?,
+            source: f_1.ok_or_else(|| serde::de::Error::missing_field("source"))?,
+            chat_profile: f_2,
+            viewer_count: f_3.ok_or_else(|| serde::de::Error::missing_field("viewerCount"))?,
+            starts_at: f_4.ok_or_else(|| serde::de::Error::missing_field("startsAt"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for TeleportArrival {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 
@@ -730,9 +1540,56 @@ impl petrel_core::ToValue for TeleportCanceled {
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 2usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 3;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl TeleportCanceled {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "reason", &self.reason)?;
+        petrel_core::serde_bridge::ser_field(map, "teleportUri", &self.teleport_uri)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -744,13 +1601,97 @@ impl TeleportCanceled {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for TeleportCanceled {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "teleportUri" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "teleportUri", &mut state)?;
+                }
+                "reason" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "reason", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 3_u64) != 3_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "teleportUri", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "reason", f_1.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            teleport_uri: f_0.ok_or_else(|| serde::de::Error::missing_field("teleportUri"))?,
+            reason: f_1.ok_or_else(|| serde::de::Error::missing_field("reason"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for TeleportCanceled {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 
@@ -825,9 +1766,55 @@ impl petrel_core::ToValue for StreamplaceAnything {
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 1usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 2;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl StreamplaceAnything {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "livestream", &self.livestream)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -838,13 +1825,87 @@ impl StreamplaceAnything {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for StreamplaceAnything {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "livestream" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "livestream", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 1_u64) != 1_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "livestream", f_0.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            livestream: f_0.ok_or_else(|| serde::de::Error::missing_field("livestream"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for StreamplaceAnything {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 
@@ -919,9 +1980,15 @@ impl petrel_core::ToValue for TeleportCanceledReason {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         Ok(petrel_core::Value::String(self.as_str().to_owned()))
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.as_str())
+    }
 }
 
 impl petrel_core::FromValue for TeleportCanceledReason {
+    const IS_LOSSLESS_FROM_VALUE: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         let raw = String::from_value(value)?;
         Ok(match raw.as_str() {
@@ -940,6 +2007,31 @@ impl petrel_core::FromValue for TeleportCanceledReason {
             "expired" => Ok(Self::Expired),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for TeleportCanceledReason"))),
         }
+    }
+
+    fn try_from_value(value: petrel_core::Value) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let raw = String::try_from_value(value)?;
+        Ok(match raw.as_str() {
+            "deleted" => Self::Deleted,
+            "denied" => Self::Denied,
+            "expired" => Self::Expired,
+            _ => Self::Unknown(raw),
+        })
+    }
+
+    fn into_lossless_value(self) -> Option<petrel_core::Value> {
+        Some(match self {
+            Self::Unknown(s) => petrel_core::Value::String(s),
+            other => petrel_core::Value::String(other.as_str().to_owned()),
+        })
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_infallible_str(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_infallible_str_opt(deserializer)
     }
 }
 
@@ -1017,6 +2109,21 @@ impl petrel_core::ToValue for StreamplaceAnythingLivestream {
             Self::Unknown(raw) => Ok(raw.clone()),
         }
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::LivestreamView(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.livestream#livestreamView", serializer),
+            Self::ViewerCount(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.livestream#viewerCount", serializer),
+            Self::TeleportArrival(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.livestream#teleportArrival", serializer),
+            Self::TeleportCanceled(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.livestream#teleportCanceled", serializer),
+            Self::BlockView(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.defs#blockView", serializer),
+            Self::Renditions(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.defs#renditions", serializer),
+            Self::Rendition(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.defs#rendition", serializer),
+            Self::MessageView(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.chat.defs#messageView", serializer),
+            Self::PinnedRecordView(member) => petrel_core::ToValue::serialize_tagged_value(member, "place.stream.chat.defs#pinnedRecordView", serializer),
+            Self::Unknown(raw) => serde::Serialize::serialize(raw, serializer),
+        }
+    }
 }
 
 impl StreamplaceAnythingLivestream {
@@ -1036,13 +2143,165 @@ impl StreamplaceAnythingLivestream {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientUnion for StreamplaceAnythingLivestream {
+    fn decode_stream_variant<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<Self, A::Error> {
+        match &*tag {
+            "place.stream.livestream#livestreamView" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::LivestreamView),
+            "place.stream.livestream#viewerCount" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::ViewerCount),
+            "place.stream.livestream#teleportArrival" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::TeleportArrival),
+            "place.stream.livestream#teleportCanceled" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::TeleportCanceled),
+            "place.stream.defs#blockView" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::BlockView),
+            "place.stream.defs#renditions" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::Renditions),
+            "place.stream.defs#rendition" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::Rendition),
+            "place.stream.chat.defs#messageView" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::MessageView),
+            "place.stream.chat.defs#pinnedRecordView" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::PinnedRecordView),
+            _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(Self::Unknown),
+        }
+    }
+
+    fn decode_stream_variant_opt<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, A::Error> {
+        match &*tag {
+            "place.stream.livestream#livestreamView" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::LivestreamView(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "place.stream.livestream#viewerCount" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::ViewerCount(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "place.stream.livestream#teleportArrival" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::TeleportArrival(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "place.stream.livestream#teleportCanceled" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::TeleportCanceled(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "place.stream.defs#blockView" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::BlockView(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "place.stream.defs#renditions" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::Renditions(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "place.stream.defs#rendition" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::Rendition(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "place.stream.chat.defs#messageView" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::MessageView(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "place.stream.chat.defs#pinnedRecordView" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::PinnedRecordView(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(|raw| petrel_core::serde_bridge::LenientOpt::Some(Self::Unknown(raw))),
+        }
+    }
+}
+
 impl petrel_core::FromValue for StreamplaceAnythingLivestream {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_member(value, false)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_member(value, true)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn try_from_value(value: petrel_core::Value) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let tag = match petrel_core::unknown::type_of(&value) {
+            Ok(tag) => tag,
+            Err(err) => return Err((err, value)),
+        };
+        match tag {
+            "place.stream.livestream#livestreamView" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::LivestreamView(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "place.stream.livestream#viewerCount" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::ViewerCount(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "place.stream.livestream#teleportArrival" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::TeleportArrival(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "place.stream.livestream#teleportCanceled" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::TeleportCanceled(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "place.stream.defs#blockView" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::BlockView(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "place.stream.defs#renditions" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::Renditions(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "place.stream.defs#rendition" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::Rendition(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "place.stream.chat.defs#messageView" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::MessageView(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "place.stream.chat.defs#pinnedRecordView" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::PinnedRecordView(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            _ => Ok(Self::Unknown(value)),
+        }
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_union::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_union_opt::<Self, D>(deserializer)
     }
 }
 

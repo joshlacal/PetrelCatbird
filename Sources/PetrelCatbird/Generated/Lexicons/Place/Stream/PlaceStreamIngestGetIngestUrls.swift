@@ -17,7 +17,7 @@ public struct PlaceStreamIngestGetIngestUrls {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let ingests: [OutputIngestsUnion]
 
@@ -28,19 +28,43 @@ public struct PlaceStreamIngestGetIngestUrls {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.ingests = try container.decode([OutputIngestsUnion].self, forKey: .ingests)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.ingests = try container.decode([OutputIngestsUnion].self, forKey: "ingests")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.ingests, forKey: .ingests)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let ingestsValue = try self.ingests.toCBORValue()
-            map = map.adding(key: "ingests", value: ingestsValue)
+            map.append(key: "ingests", value: ingestsValue)
             return map
         }
 
@@ -59,12 +83,12 @@ public struct PlaceStreamIngestGetIngestUrls {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            let typeValue = try container.decode(String.self, forKey: .type)
+            let container = try decoder.container(keyedBy: LexiconCodingKey.self)
+            let typeValue = try container.decode(String.self, forKey: "$type")
 
             switch typeValue {
             case "place.stream.ingest.defs#ingest":
-                let value = try PlaceStreamIngestDefs.Ingest(from: ATProtoUnionMemberDecoder(decoder))
+                let value = try _LexiconUnionCoding.decodeMember(PlaceStreamIngestDefs.Ingest.self, from: container, decoder: decoder)
                 self = .placeStreamIngestDefsIngest(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -73,12 +97,9 @@ public struct PlaceStreamIngestGetIngestUrls {
         }
 
         public func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-
             switch self {
             case .placeStreamIngestDefsIngest(let value):
-                try value.encode(to: encoder)
-                try container.encode("place.stream.ingest.defs#ingest", forKey: .type)
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "place.stream.ingest.defs#ingest", to: encoder)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }
@@ -95,17 +116,13 @@ public struct PlaceStreamIngestGetIngestUrls {
             }
         }
 
-        private enum CodingKeys: String, CodingKey {
-            case type = "$type"
-        }
-
         public static func == (lhs: OutputIngestsUnion, rhs: OutputIngestsUnion) -> Bool {
             switch (lhs, rhs) {
             case (.placeStreamIngestDefsIngest(let lhsValue),
                   .placeStreamIngestDefsIngest(let rhsValue)):
                 return lhsValue == rhsValue
             case (.unexpected(let lhsValue), .unexpected(let rhsValue)):
-                return lhsValue.isEqual(to: rhsValue)
+                return lhsValue == rhsValue
             default:
                 return false
             }
@@ -116,29 +133,15 @@ public struct PlaceStreamIngestGetIngestUrls {
             return self == other
         }
 
-        // DAGCBOR encoding with field ordering
+        // DAG-CBOR encoding with field ordering: `$type` first, then the variant's
+        // own entries in order (see OrderedCBORMap.unionVariant).
         public func toCBORValue() throws -> Any {
-            // Create an ordered map to maintain field order
-            var map = OrderedCBORMap()
-
             switch self {
             case .placeStreamIngestDefsIngest(let value):
-                map = map.adding(key: "$type", value: "place.stream.ingest.defs#ingest")
-
-                let valueDict = try value.toCBORValue()
-
-                // If the value is already an OrderedCBORMap, merge its entries
-                if let orderedMap = valueDict as? OrderedCBORMap {
-                    for (key, value) in orderedMap.entries where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                } else if let dict = valueDict as? [String: Any] {
-                    // Otherwise add each key-value pair from the dictionary
-                    for (key, value) in dict where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                }
-                return map
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "place.stream.ingest.defs#ingest",
+                    payload: value.toCBORValue()
+                )
             case .unexpected(let container):
                 return try container.toCBORValue()
             }

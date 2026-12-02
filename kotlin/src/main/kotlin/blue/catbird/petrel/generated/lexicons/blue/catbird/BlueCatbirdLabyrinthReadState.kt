@@ -19,13 +19,21 @@ object BlueCatbirdLabyrinthReadStateDefs {
     /**
      * Encrypted per-conversation read-watermark state in the personal mailbox Space for monotonic MAX(readThroughSeq) unread synchronization across sibling devices. rkey = conversationId. Ciphertext is DNDK-GCM sealed under the epoch root key and AAD-bound to account DID, collection, and rkey.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthReadStateSerializer::class)
     data class BlueCatbirdLabyrinthReadState(
 /** DNDK-GCM sealed read-watermark payload under the personal mailbox epoch root key. */        @SerialName("ciphertext")
         val ciphertext: Bytes,/** Mailbox epoch sequence number whose root key derived the DNDK-GCM key. */        @SerialName("epoch")
         val epoch: Long,/** Timestamp when this encrypted read watermark was written. */        @SerialName("updatedAt")
         val updatedAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.readState"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthReadStateSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthReadState>(
+        BlueCatbirdLabyrinthReadState.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthReadState.generatedSerializer(),
+    )

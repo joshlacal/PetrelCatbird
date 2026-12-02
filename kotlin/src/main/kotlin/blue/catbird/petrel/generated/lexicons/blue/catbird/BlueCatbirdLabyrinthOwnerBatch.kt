@@ -19,13 +19,21 @@ object BlueCatbirdLabyrinthOwnerBatchDefs {
     /**
      * Owner-encrypted (v1.0 mode) messages of one thread, batched to respect repo rate limits ([CB-20]). Personal mailbox space. rkey = TID.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthOwnerBatchSerializer::class)
     data class BlueCatbirdLabyrinthOwnerBatch(
 /** Conversation id; every item has the same threadId. */        @SerialName("threadId")
         val threadId: String,        @SerialName("items")
         val items: List<BlueCatbirdLabyrinthDefsOwnerMessage>,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.ownerBatch"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthOwnerBatchSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthOwnerBatch>(
+        BlueCatbirdLabyrinthOwnerBatch.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthOwnerBatch.generatedSerializer(),
+    )

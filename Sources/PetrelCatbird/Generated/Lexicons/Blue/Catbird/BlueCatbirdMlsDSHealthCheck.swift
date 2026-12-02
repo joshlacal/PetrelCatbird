@@ -9,7 +9,7 @@ public struct BlueCatbirdMlsDSHealthCheck {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.healthCheck"
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Service DID of this delivery service
         public let did: String
@@ -33,14 +33,38 @@ public struct BlueCatbirdMlsDSHealthCheck {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.did = try container.decode(String.self, forKey: .did)
-            self.version = try container.decode(String.self, forKey: .version)
-            self.uptime = try container.decode(Int.self, forKey: .uptime)
-            self.federationCapabilities = try container.decode([String].self, forKey: .federationCapabilities)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.did = try container.decode(String.self, forKey: "did")
+            self.version = try container.decode(String.self, forKey: "version")
+            self.uptime = try container.decode(Int.self, forKey: "uptime")
+            self.federationCapabilities = try container.decode(_LexiconStringArray.self, forKey: "federationCapabilities").values
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.did, forKey: .did)
             try container.encode(self.version, forKey: .version)
@@ -49,15 +73,15 @@ public struct BlueCatbirdMlsDSHealthCheck {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let didValue = try self.did.toCBORValue()
-            map = map.adding(key: "did", value: didValue)
+            map.append(key: "did", value: didValue)
             let versionValue = try self.version.toCBORValue()
-            map = map.adding(key: "version", value: versionValue)
+            map.append(key: "version", value: versionValue)
             let uptimeValue = try self.uptime.toCBORValue()
-            map = map.adding(key: "uptime", value: uptimeValue)
+            map.append(key: "uptime", value: uptimeValue)
             let federationCapabilitiesValue = try self.federationCapabilities.toCBORValue()
-            map = map.adding(key: "federationCapabilities", value: federationCapabilitiesValue)
+            map.append(key: "federationCapabilities", value: federationCapabilitiesValue)
             return map
         }
 

@@ -9,7 +9,7 @@ public struct BlueCatbirdLabyrinthPutRecoveryShare {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.putRecoveryShare"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Recovery bundle (virtual device) id: the 16-byte vid derived from the recovery code, equal to the bundle's record key in hex.
         public let vdeviceId: Bytes
@@ -33,14 +33,38 @@ public struct BlueCatbirdLabyrinthPutRecoveryShare {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.vdeviceId = try container.decode(Bytes.self, forKey: .vdeviceId)
-            self.share = try container.decode(Bytes.self, forKey: .share)
-            self.fetchVerifier = try container.decode(Bytes.self, forKey: .fetchVerifier)
-            self.mechanism = try container.decode(String.self, forKey: .mechanism)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.vdeviceId = try container.decode(Bytes.self, forKey: "vdeviceId")
+            self.share = try container.decode(Bytes.self, forKey: "share")
+            self.fetchVerifier = try container.decode(Bytes.self, forKey: "fetchVerifier")
+            self.mechanism = try container.decode(String.self, forKey: "mechanism")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.vdeviceId, forKey: .vdeviceId)
             try container.encode(self.share, forKey: .share)
@@ -49,15 +73,15 @@ public struct BlueCatbirdLabyrinthPutRecoveryShare {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let vdeviceIdValue = try self.vdeviceId.toCBORValue()
-            map = map.adding(key: "vdeviceId", value: vdeviceIdValue)
+            map.append(key: "vdeviceId", value: vdeviceIdValue)
             let shareValue = try self.share.toCBORValue()
-            map = map.adding(key: "share", value: shareValue)
+            map.append(key: "share", value: shareValue)
             let fetchVerifierValue = try self.fetchVerifier.toCBORValue()
-            map = map.adding(key: "fetchVerifier", value: fetchVerifierValue)
+            map.append(key: "fetchVerifier", value: fetchVerifierValue)
             let mechanismValue = try self.mechanism.toCBORValue()
-            map = map.adding(key: "mechanism", value: mechanismValue)
+            map.append(key: "mechanism", value: mechanismValue)
             return map
         }
 
@@ -69,7 +93,7 @@ public struct BlueCatbirdLabyrinthPutRecoveryShare {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Recovery bundle (virtual device) id: the 16-byte vid derived from the recovery code, equal to the bundle's record key in hex.
         public let vdeviceId: Bytes
@@ -84,23 +108,47 @@ public struct BlueCatbirdLabyrinthPutRecoveryShare {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.vdeviceId = try container.decode(Bytes.self, forKey: .vdeviceId)
-            self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.vdeviceId = try container.decode(Bytes.self, forKey: "vdeviceId")
+            self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.vdeviceId, forKey: .vdeviceId)
             try container.encode(self.createdAt, forKey: .createdAt)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let vdeviceIdValue = try self.vdeviceId.toCBORValue()
-            map = map.adding(key: "vdeviceId", value: vdeviceIdValue)
+            map.append(key: "vdeviceId", value: vdeviceIdValue)
             let createdAtValue = try self.createdAt.toCBORValue()
-            map = map.adding(key: "createdAt", value: createdAtValue)
+            map.append(key: "createdAt", value: createdAtValue)
             return map
         }
 

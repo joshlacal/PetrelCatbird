@@ -9,7 +9,7 @@ public struct PlaceStreamMultistreamPutTarget {
 
     public static let typeIdentifier = "place.stream.multistream.putTarget"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let multistreamTarget: PlaceStreamMultistreamTarget
         /// The Record Key.
@@ -24,25 +24,50 @@ public struct PlaceStreamMultistreamPutTarget {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.multistreamTarget = try container.decode(PlaceStreamMultistreamTarget.self, forKey: .multistreamTarget)
-            self.rkey = try container.decodeIfPresent(RecordKey.self, forKey: .rkey, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.multistreamTarget = try container.decode(PlaceStreamMultistreamTarget.self, forKey: "multistreamTarget")
+            self.rkey = try container.decodeIfPresent(RecordKey.self, forKey: "rkey", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.multistreamTarget, forKey: .multistreamTarget)
-            try container.encodeIfPresent(self.rkey, forKey: .rkey)
+            if let value = self.rkey {
+                try container.encode(value, forKey: .rkey)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let multistreamTargetValue = try self.multistreamTarget.toCBORValue()
-            map = map.adding(key: "multistreamTarget", value: multistreamTargetValue)
+            map.append(key: "multistreamTarget", value: multistreamTargetValue)
             if let value = self.rkey {
                 let rkeyValue = try value.toCBORValue()
-                map = map.adding(key: "rkey", value: rkeyValue)
+                map.append(key: "rkey", value: rkeyValue)
             }
             return map
         }

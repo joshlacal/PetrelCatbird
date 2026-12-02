@@ -19,7 +19,9 @@ object BlueCatbirdLabyrinthOtcSessionDefs {
     /**
      * Ephemeral 6-digit one-time-code pairing session in the personal mailbox Space, hardened against harvest-now-decrypt-later quantum attacks via hybrid CPace + ephemeral ML-KEM-768 encapsulation (I16). Consumed and deleted atomically inside the Gate 3 space.applyWrites epoch-rotation batch.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthOtcSessionSerializer::class)
     data class BlueCatbirdLabyrinthOtcSession(
 /** Unique session identifier (equals rkey). */        @SerialName("sessionId")
         val sessionId: String,/** New device XEdDSA public key. */        @SerialName("initiatorDeviceKeyPubkey")
@@ -32,6 +34,12 @@ object BlueCatbirdLabyrinthOtcSessionDefs {
         val expiresAt: ATProtocolDate,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.otcSession"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthOtcSessionSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthOtcSession>(
+        BlueCatbirdLabyrinthOtcSession.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthOtcSession.generatedSerializer(),
+    )

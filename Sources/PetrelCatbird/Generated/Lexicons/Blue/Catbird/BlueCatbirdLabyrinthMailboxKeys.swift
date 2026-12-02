@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.labyrinth.mailboxKeys
 
 /// Published in the account's PUBLIC repo so any sender can address MEKs to the account's latest Labyrinth epoch ([CB-19]). Works on every PDS, with or without Spaces. rkey `self` holds the latest epoch and is overwritten on rotation; rkey = epochNumber zero-padded to 12 digits holds an immutable copy of every published epoch, so senders can verify the prev_sig chain from a pinned head ([CB-29]).
-public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.mailboxKeys"
 
@@ -33,33 +33,56 @@ public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValu
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.current = try container.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self, forKey: .current)
+        self.current = try container.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self, forKey: "current")
         do {
-            self.backend = try container.decodeIfPresent(String.self, forKey: .backend, rejectingNull: strict)
+            self.backend = try container.decodeIfPresent(String.self, forKey: "backend", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'backend' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("backend", error)
             self.backend = nil
             malformedFields.insert("backend")
         }
-        self.updatedAt = try container.decode(ATProtocolDate.self, forKey: .updatedAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.updatedAt = try container.decode(ATProtocolDate.self, forKey: "updatedAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.current, forKey: .current)
-        try container.encodeIfPresent(self.backend, forKey: .backend)
+        if let value = self.backend {
+            try container.encode(value, forKey: .backend)
+        }
         try container.encode(self.updatedAt, forKey: .updatedAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -75,33 +98,36 @@ public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValu
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.current != other.current {
-            return false
-        }
-        if self.backend != other.backend {
-            return false
-        }
-        if self.updatedAt != other.updatedAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.current != rhs.current {
+            return false
+        }
+        if lhs.backend != rhs.backend {
+            return false
+        }
+        if lhs.updatedAt != rhs.updatedAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 4)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let currentValue = try self.current.toCBORValue()
-        map = map.adding(key: "current", value: currentValue)
+        map.append(key: "current", value: currentValue)
         if let value = self.backend {
             let backendValue = try value.toCBORValue()
-            map = map.adding(key: "backend", value: backendValue)
+            map.append(key: "backend", value: backendValue)
         }
         let updatedAtValue = try self.updatedAt.toCBORValue()
-        map = map.adding(key: "updatedAt", value: updatedAtValue)
+        map.append(key: "updatedAt", value: updatedAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 

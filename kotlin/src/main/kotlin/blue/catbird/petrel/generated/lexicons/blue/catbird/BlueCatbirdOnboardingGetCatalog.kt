@@ -28,7 +28,7 @@ object BlueCatbirdOnboardingGetCatalogDefs {
     data class BlueCatbirdOnboardingGetCatalogOutput(
         @SerialName("catalogVersion")
         val catalogVersion: String,        @SerialName("totalCommunities")
-        val totalCommunities: Int,        @SerialName("scenes")
+        val totalCommunities: Long,        @SerialName("scenes")
         val scenes: List<BlueCatbirdIntelDefsSceneGroup>,        @SerialName("featuredCommunities")
         val featuredCommunities: List<BlueCatbirdIntelDefsCommunitySummary>,        @SerialName("warmStartCommunities")
         val warmStartCommunities: List<BlueCatbirdIntelDefsCommunitySummary>    )

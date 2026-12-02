@@ -22,16 +22,16 @@ object BlueCatbirdIntelDefsDefs {
     @Serializable
     data class BlueCatbirdIntelDefsSceneGroup(
         @SerialName("sceneId")
-        val sceneId: Int,        @SerialName("sceneSlug")
+        val sceneId: Long,        @SerialName("sceneSlug")
         val sceneSlug: String,        @SerialName("sceneTitle")
         val sceneTitle: String,        @SerialName("macroCategory")
         val macroCategory: String,        @SerialName("symbolName")
         val symbolName: String,        @SerialName("cardCount")
-        val cardCount: Int,        @SerialName("totalEligibleAccounts")
-        val totalEligibleAccounts: Int,        @SerialName("topCommunityIds")
-        val topCommunityIds: List<Int>    ) {
+        val cardCount: Long,        @SerialName("totalEligibleAccounts")
+        val totalEligibleAccounts: Long,        @SerialName("topCommunityIds")
+        val topCommunityIds: List<Long>    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdIntelDefsSceneGroup"
+            const val TYPE_IDENTIFIER = "blue.catbird.intel.defs#sceneGroup"
         }
     }
 
@@ -41,26 +41,26 @@ object BlueCatbirdIntelDefsDefs {
     @Serializable
     data class BlueCatbirdIntelDefsCommunitySummary(
         @SerialName("communityId")
-        val communityId: Int,        @SerialName("title")
+        val communityId: Long,        @SerialName("title")
         val title: String,        @SerialName("description")
         val description: String,        @SerialName("sceneId")
-        val sceneId: Int,        @SerialName("sceneSlug")
+        val sceneId: Long,        @SerialName("sceneSlug")
         val sceneSlug: String,        @SerialName("sceneTitle")
         val sceneTitle: String,        @SerialName("macroCategory")
         val macroCategory: String,        @SerialName("symbolName")
         val symbolName: String,        @SerialName("eligibleCount")
-        val eligibleCount: Int,        @SerialName("postCoherenceBps")
+        val eligibleCount: Long,        @SerialName("postCoherenceBps")
         val postCoherenceBps: Int,        @SerialName("socialCoherenceBps")
         val socialCoherenceBps: Int,        @SerialName("curatedListTags")
         val curatedListTags: List<String>,        @SerialName("neighborCommunityIds")
-        val neighborCommunityIds: List<Int>,        @SerialName("samplePostUris")
+        val neighborCommunityIds: List<Long>,        @SerialName("samplePostUris")
         val samplePostUris: List<ATProtocolURI>,        @SerialName("sampleAccountDids")
         val sampleAccountDids: List<DID>,        @SerialName("feedGeneratorUris")
         val feedGeneratorUris: List<ATProtocolURI>,        @SerialName("starterPackUris")
         val starterPackUris: List<ATProtocolURI>,/** How many accounts in this community the viewer already follows. Present only when the server personalizes the community for the viewer; those accounts are left out of sampleAccountDids. */        @SerialName("alreadyFollowingCount")
-        val alreadyFollowingCount: Int? = null    ) {
+        val alreadyFollowingCount: Long? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdIntelDefsCommunitySummary"
+            const val TYPE_IDENTIFIER = "blue.catbird.intel.defs#communitySummary"
         }
     }
 
@@ -81,7 +81,7 @@ object BlueCatbirdIntelDefsDefs {
         val samplePostUri: ATProtocolURI? = null,/** How established the account is within the community: a headliner is widely followed, core is a steady regular, rising is a smaller account gaining followers. */        @SerialName("tier")
         val tier: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdIntelDefsCommunityMemberRef"
+            const val TYPE_IDENTIFIER = "blue.catbird.intel.defs#communityMemberRef"
         }
     }
 
@@ -92,10 +92,10 @@ object BlueCatbirdIntelDefsDefs {
     data class BlueCatbirdIntelDefsPostSkeletonItem(
         @SerialName("post")
         val post: ATProtocolURI,        @SerialName("communityId")
-        val communityId: Int,        @SerialName("communityTitle")
+        val communityId: Long,        @SerialName("communityTitle")
         val communityTitle: String,        @SerialName("authorRole")
         val authorRole: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdIntelDefsPostSkeletonItem"
+            const val TYPE_IDENTIFIER = "blue.catbird.intel.defs#postSkeletonItem"
         }
     }

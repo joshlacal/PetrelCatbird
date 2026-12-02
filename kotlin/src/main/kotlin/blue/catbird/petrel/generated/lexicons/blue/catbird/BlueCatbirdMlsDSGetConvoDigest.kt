@@ -29,7 +29,7 @@ object BlueCatbirdMlsDSGetConvoDigestDefs {
         val sequencerTerm: Long,// Current MLS epoch        @SerialName("epoch")
         val epoch: Long,// Highest sequence number        @SerialName("lastSeq")
         val lastSeq: Long,// Total number of events/messages        @SerialName("eventCount")
-        val eventCount: Int,// Hex-encoded SHA-256 digest over all messages        @SerialName("digestSha256")
+        val eventCount: Long,// Hex-encoded SHA-256 digest over all messages        @SerialName("digestSha256")
         val digestSha256: String,// Timestamp when the digest was generated        @SerialName("generatedAt")
         val generatedAt: ATProtocolDate    )
 

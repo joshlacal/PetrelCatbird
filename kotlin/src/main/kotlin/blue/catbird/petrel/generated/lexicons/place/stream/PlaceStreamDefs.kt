@@ -25,7 +25,7 @@ object PlaceStreamDefsDefs {
         val record: AppBskyGraphBlock,        @SerialName("indexedAt")
         val indexedAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamDefsBlockView"
+            const val TYPE_IDENTIFIER = "place.stream.defs#blockView"
         }
     }
 
@@ -34,7 +34,7 @@ object PlaceStreamDefsDefs {
         @SerialName("renditions")
         val renditions: List<PlaceStreamDefsRendition>    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamDefsRenditions"
+            const val TYPE_IDENTIFIER = "place.stream.defs#renditions"
         }
     }
 
@@ -43,6 +43,6 @@ object PlaceStreamDefsDefs {
         @SerialName("name")
         val name: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamDefsRendition"
+            const val TYPE_IDENTIFIER = "place.stream.defs#rendition"
         }
     }

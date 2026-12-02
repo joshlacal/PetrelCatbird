@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.chat.declaration
 
 /// A declaration of a Catbird secure chat account.
-public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.chat.declaration"
 
@@ -39,22 +39,48 @@ public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.allowIncoming = try container.decode(String.self, forKey: .allowIncoming)
-        self.deliveryService = try container.decode(DID.self, forKey: .deliveryService)
-        self.protocolVersion = try container.decode(String.self, forKey: .protocolVersion)
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+        let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict _: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
+        self.allowIncoming = try container.decode(String.self, forKey: "allowIncoming")
+        self.deliveryService = try container.decode(DID.self, forKey: "deliveryService")
+        self.protocolVersion = try container.decode(String.self, forKey: "protocolVersion")
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.allowIncoming, forKey: .allowIncoming)
         try container.encode(self.deliveryService, forKey: .deliveryService)
         try container.encode(self.protocolVersion, forKey: .protocolVersion)
         try container.encode(self.createdAt, forKey: .createdAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -67,36 +93,39 @@ public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.allowIncoming != other.allowIncoming {
-            return false
-        }
-        if self.deliveryService != other.deliveryService {
-            return false
-        }
-        if self.protocolVersion != other.protocolVersion {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.allowIncoming != rhs.allowIncoming {
+            return false
+        }
+        if lhs.deliveryService != rhs.deliveryService {
+            return false
+        }
+        if lhs.protocolVersion != rhs.protocolVersion {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 5)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let allowIncomingValue = try self.allowIncoming.toCBORValue()
-        map = map.adding(key: "allowIncoming", value: allowIncomingValue)
+        map.append(key: "allowIncoming", value: allowIncomingValue)
         let deliveryServiceValue = try self.deliveryService.toCBORValue()
-        map = map.adding(key: "deliveryService", value: deliveryServiceValue)
+        map.append(key: "deliveryService", value: deliveryServiceValue)
         let protocolVersionValue = try self.protocolVersion.toCBORValue()
-        map = map.adding(key: "protocolVersion", value: protocolVersionValue)
+        map.append(key: "protocolVersion", value: protocolVersionValue)
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
     }
 

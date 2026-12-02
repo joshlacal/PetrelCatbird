@@ -19,7 +19,9 @@ object BlueCatbirdLabyrinthDeviceDefs {
     /**
      * A device enrolled in the mailbox (SPEC §4), physical or virtual. Personal mailbox space. rkey = hex(deviceKeyPubkey). Immutable except that revokedAt is set once on revocation.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthDeviceSerializer::class)
     data class BlueCatbirdLabyrinthDevice(
 /** XEdDSA device key (X25519 form). */        @SerialName("deviceKeyPubkey")
         val deviceKeyPubkey: Bytes,/** Hawk encryption public key: X25519(32) || ML-KEM-768 ek(1184) (1,216 bytes, I16). */        @SerialName("epochStorageKeyPubkey")
@@ -33,6 +35,12 @@ object BlueCatbirdLabyrinthDeviceDefs {
         val revocation: BlueCatbirdLabyrinthDefsDeviceRevocation? = null,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.device"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthDeviceSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthDevice>(
+        BlueCatbirdLabyrinthDevice.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthDevice.generatedSerializer(),
+    )

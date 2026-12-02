@@ -19,7 +19,9 @@ object PlaceStreamMultistreamTargetDefs {
     /**
      * An external server for rebroadcasting a Streamplace stream
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamMultistreamTargetSerializer::class)
     data class PlaceStreamMultistreamTarget(
 /** The rtmp:// or rtmps:// url of the target server. */        @SerialName("url")
         val url: URI,/** Whether this target is currently active. */        @SerialName("active")
@@ -27,6 +29,12 @@ object PlaceStreamMultistreamTargetDefs {
         val createdAt: ATProtocolDate,/** A user-friendly name for this target. */        @SerialName("name")
         val name: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.multistream.target"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamMultistreamTargetSerializer : RecordTaggedSerializer<PlaceStreamMultistreamTarget>(
+        PlaceStreamMultistreamTarget.TYPE_IDENTIFIER,
+        PlaceStreamMultistreamTarget.generatedSerializer(),
+    )

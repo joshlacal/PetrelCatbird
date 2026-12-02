@@ -26,6 +26,6 @@ object BlueCatbirdLabyrinthMailboxDefs {
     val spaceDeclaration = SpaceDeclarationDescriptor(
         nsid = "blue.catbird.labyrinth.mailbox", keyType = "literal:self",
         title = "Catbird message backup", titleLang = mapOf(),
-        collections = listOf("blue.catbird.labyrinth.device", "blue.catbird.labyrinth.virtualDevice", "blue.catbird.labyrinth.epoch", "blue.catbird.labyrinth.epochMember", "blue.catbird.labyrinth.otcSession", "blue.catbird.labyrinth.ownerBatch", "blue.catbird.labyrinth.attachmentManifest", "blue.catbird.labyrinth.readState", "blue.catbird.labyrinth.circleOwnerState"),
+        collections = listOf("blue.catbird.labyrinth.device", "blue.catbird.labyrinth.virtualDevice", "blue.catbird.labyrinth.epoch", "blue.catbird.labyrinth.epochMember", "blue.catbird.labyrinth.otcSession", "blue.catbird.labyrinth.ownerBatch", "blue.catbird.labyrinth.attachmentManifest", "blue.catbird.labyrinth.readState", "blue.catbird.labyrinth.circleOwnerState", "blue.catbird.labyrinth.inviteLinkSecret"),
     )
 }

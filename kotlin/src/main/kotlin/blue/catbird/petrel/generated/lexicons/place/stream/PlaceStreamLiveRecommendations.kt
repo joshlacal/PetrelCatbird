@@ -19,12 +19,20 @@ object PlaceStreamLiveRecommendationsDefs {
     /**
      * A list of recommended streamers, in order of preference
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamLiveRecommendationsSerializer::class)
     data class PlaceStreamLiveRecommendations(
 /** Ordered list of recommended streamer DIDs */        @SerialName("streamers")
         val streamers: List<DID>,/** Client-declared timestamp when this list was created. */        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.live.recommendations"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamLiveRecommendationsSerializer : RecordTaggedSerializer<PlaceStreamLiveRecommendations>(
+        PlaceStreamLiveRecommendations.TYPE_IDENTIFIER,
+        PlaceStreamLiveRecommendations.generatedSerializer(),
+    )

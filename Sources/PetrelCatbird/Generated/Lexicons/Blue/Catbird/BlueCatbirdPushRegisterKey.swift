@@ -9,7 +9,7 @@ public struct BlueCatbirdPushRegisterKey {
 
     public static let typeIdentifier = "blue.catbird.push.registerKey"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let deviceId: String
         public let appId: String
@@ -29,14 +29,38 @@ public struct BlueCatbirdPushRegisterKey {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.deviceId = try container.decode(String.self, forKey: .deviceId)
-            self.appId = try container.decode(String.self, forKey: .appId)
-            self.platform = try container.decode(InputPlatform.self, forKey: .platform)
-            self.nativeToken = try container.decode(String.self, forKey: .nativeToken)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.deviceId = try container.decode(String.self, forKey: "deviceId")
+            self.appId = try container.decode(String.self, forKey: "appId")
+            self.platform = try container.decode(InputPlatform.self, forKey: "platform")
+            self.nativeToken = try container.decode(String.self, forKey: "nativeToken")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.deviceId, forKey: .deviceId)
             try container.encode(self.appId, forKey: .appId)
@@ -45,15 +69,15 @@ public struct BlueCatbirdPushRegisterKey {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let deviceIdValue = try self.deviceId.toCBORValue()
-            map = map.adding(key: "deviceId", value: deviceIdValue)
+            map.append(key: "deviceId", value: deviceIdValue)
             let appIdValue = try self.appId.toCBORValue()
-            map = map.adding(key: "appId", value: appIdValue)
+            map.append(key: "appId", value: appIdValue)
             let platformValue = try self.platform.toCBORValue()
-            map = map.adding(key: "platform", value: platformValue)
+            map.append(key: "platform", value: platformValue)
             let nativeTokenValue = try self.nativeToken.toCBORValue()
-            map = map.adding(key: "nativeToken", value: nativeTokenValue)
+            map.append(key: "nativeToken", value: nativeTokenValue)
             return map
         }
 
@@ -65,7 +89,7 @@ public struct BlueCatbirdPushRegisterKey {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let gatewayUrl: URI
         public let appId: String
@@ -82,13 +106,37 @@ public struct BlueCatbirdPushRegisterKey {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.gatewayUrl = try container.decode(URI.self, forKey: .gatewayUrl)
-            self.appId = try container.decode(String.self, forKey: .appId)
-            self.pushKey = try container.decode(String.self, forKey: .pushKey)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.gatewayUrl = try container.decode(URI.self, forKey: "gatewayUrl")
+            self.appId = try container.decode(String.self, forKey: "appId")
+            self.pushKey = try container.decode(String.self, forKey: "pushKey")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.gatewayUrl, forKey: .gatewayUrl)
             try container.encode(self.appId, forKey: .appId)
@@ -96,13 +144,13 @@ public struct BlueCatbirdPushRegisterKey {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let gatewayUrlValue = try self.gatewayUrl.toCBORValue()
-            map = map.adding(key: "gatewayUrl", value: gatewayUrlValue)
+            map.append(key: "gatewayUrl", value: gatewayUrlValue)
             let appIdValue = try self.appId.toCBORValue()
-            map = map.adding(key: "appId", value: appIdValue)
+            map.append(key: "appId", value: appIdValue)
             let pushKeyValue = try self.pushKey.toCBORValue()
-            map = map.adding(key: "pushKey", value: pushKeyValue)
+            map.append(key: "pushKey", value: pushKeyValue)
             return map
         }
 

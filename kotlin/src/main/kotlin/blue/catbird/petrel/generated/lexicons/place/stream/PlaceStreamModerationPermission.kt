@@ -69,7 +69,9 @@ object PlaceStreamModerationPermissionPermissionsSerializer : kotlinx.serializat
     /**
      * Record granting moderation permissions to a user for this streamer's content.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamModerationPermissionSerializer::class)
     data class PlaceStreamModerationPermission(
 /** The DID of the user granted moderator permissions. */        @SerialName("moderator")
         val moderator: DID,/** Array of permissions granted to this moderator. 'ban' covers blocks/bans (with optional expiration), 'hide' covers message gates, 'livestream.manage' allows updating livestream metadata. */        @SerialName("permissions")
@@ -77,6 +79,12 @@ object PlaceStreamModerationPermissionPermissionsSerializer : kotlinx.serializat
         val createdAt: ATProtocolDate,/** Optional expiration time for this delegation. If set, the delegation is invalid after this time. */        @SerialName("expirationTime")
         val expirationTime: ATProtocolDate? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.moderation.permission"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamModerationPermissionSerializer : RecordTaggedSerializer<PlaceStreamModerationPermission>(
+        PlaceStreamModerationPermission.TYPE_IDENTIFIER,
+        PlaceStreamModerationPermission.generatedSerializer(),
+    )

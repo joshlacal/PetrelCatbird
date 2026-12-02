@@ -26,7 +26,7 @@ public struct BlueCatbirdChatGetOwnDevices {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let items: [BlueCatbirdChatDefs.OwnDeviceView]
         public let nextPageCursor: String?
@@ -46,43 +46,65 @@ public struct BlueCatbirdChatGetOwnDevices {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.items = try container.decode([BlueCatbirdChatDefs.OwnDeviceView].self, forKey: .items)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.items = try container.decode([BlueCatbirdChatDefs.OwnDeviceView].self, forKey: "items")
             do {
-                self.nextPageCursor = try container.decodeIfPresent(String.self, forKey: .nextPageCursor, rejectingNull: strict)
+                self.nextPageCursor = try container.decodeIfPresent(String.self, forKey: "nextPageCursor", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'nextPageCursor' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("nextPageCursor", error)
                 self.nextPageCursor = nil
             }
-            self.hasMore = try container.decode(Bool.self, forKey: .hasMore)
-            self.snapshotExpiresAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: .snapshotExpiresAt)
+            self.hasMore = try container.decode(Bool.self, forKey: "hasMore")
+            self.snapshotExpiresAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "snapshotExpiresAt")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.items, forKey: .items)
-            try container.encodeIfPresent(self.nextPageCursor, forKey: .nextPageCursor)
+            if let value = self.nextPageCursor {
+                try container.encode(value, forKey: .nextPageCursor)
+            }
             try container.encode(self.hasMore, forKey: .hasMore)
             try container.encode(self.snapshotExpiresAt, forKey: .snapshotExpiresAt)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let itemsValue = try self.items.toCBORValue()
-            map = map.adding(key: "items", value: itemsValue)
+            map.append(key: "items", value: itemsValue)
             if let value = self.nextPageCursor {
                 let nextPageCursorValue = try value.toCBORValue()
-                map = map.adding(key: "nextPageCursor", value: nextPageCursorValue)
+                map.append(key: "nextPageCursor", value: nextPageCursorValue)
             }
             let hasMoreValue = try self.hasMore.toCBORValue()
-            map = map.adding(key: "hasMore", value: hasMoreValue)
+            map.append(key: "hasMore", value: hasMoreValue)
             let snapshotExpiresAtValue = try self.snapshotExpiresAt.toCBORValue()
-            map = map.adding(key: "snapshotExpiresAt", value: snapshotExpiresAtValue)
+            map.append(key: "snapshotExpiresAt", value: snapshotExpiresAtValue)
             return map
         }
 

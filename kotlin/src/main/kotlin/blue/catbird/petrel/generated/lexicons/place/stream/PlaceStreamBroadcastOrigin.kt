@@ -19,7 +19,9 @@ object PlaceStreamBroadcastOriginDefs {
     /**
      * Record indicating a livestream is published and available for replication at a given address. By convention, the record key is streamer::server
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamBroadcastOriginSerializer::class)
     data class PlaceStreamBroadcastOrigin(
 /** DID of the streamer whose livestream is being published */        @SerialName("streamer")
         val streamer: DID,/** did of the server that's currently rebroadcasting the livestream */        @SerialName("server")
@@ -29,6 +31,12 @@ object PlaceStreamBroadcastOriginDefs {
         val irohTicket: String? = null,/** URL of the websocket endpoint for the livestream */        @SerialName("websocketURL")
         val websocketURL: URI? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.broadcast.origin"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamBroadcastOriginSerializer : RecordTaggedSerializer<PlaceStreamBroadcastOrigin>(
+        PlaceStreamBroadcastOrigin.TYPE_IDENTIFIER,
+        PlaceStreamBroadcastOrigin.generatedSerializer(),
+    )

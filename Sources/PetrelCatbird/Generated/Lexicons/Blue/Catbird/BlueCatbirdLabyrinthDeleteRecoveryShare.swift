@@ -10,7 +10,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
     public static let typeIdentifier = "blue.catbird.labyrinth.deleteRecoveryShare"
 
     /// Private Catbird surface (blue.catbird.labyrinth.*), not an ATProto or community-ratified lexicon. Optional signed record of the service's commitment to delete one share. signature is low-S ES256 r||s, by the service key keyId in the service's DID document, over UTF8('catbird-labyrinth-recovery-share-deleted-v1\0') followed by, for each of did, vdeviceId, fetchVerifier, deletedAt and keyId, its u32 big-endian byte length and its bytes (did, deletedAt and keyId as UTF-8 text; vdeviceId and fetchVerifier as raw bytes). It proves only that this service committed to the deletion.
-    public struct DeletionReceipt: ATProtocolCodable, ATProtocolValue {
+    public struct DeletionReceipt: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.labyrinth.deleteRecoveryShare#deletionReceipt"
 
         public let keyId: String
@@ -32,19 +32,47 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.keyId = try container.decode(String.self, forKey: .keyId)
-            self.signature = try container.decode(Bytes.self, forKey: .signature)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.keyId = try container.decode(String.self, forKey: "keyId")
+            self.signature = try container.decode(Bytes.self, forKey: "signature")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.keyId, forKey: .keyId)
             try container.encode(self.signature, forKey: .signature)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -55,37 +83,41 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.keyId != other.keyId {
-                return false
-            }
-            if self.signature != other.signature {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.keyId != rhs.keyId {
+                return false
+            }
+            if lhs.signature != rhs.signature {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let keyIdValue = try self.keyId.toCBORValue()
-            map = map.adding(key: "keyId", value: keyIdValue)
+            map.append(key: "keyId", value: keyIdValue)
             let signatureValue = try self.signature.toCBORValue()
-            map = map.adding(key: "signature", value: signatureValue)
+            map.append(key: "signature", value: signatureValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "keyId", "signature"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case keyId
             case signature
         }
     }
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Recovery bundle (virtual device) id: the 16-byte vid derived from the recovery code, equal to the bundle's record key in hex.
         public let vdeviceId: Bytes
@@ -97,19 +129,43 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.vdeviceId = try container.decode(Bytes.self, forKey: .vdeviceId)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.vdeviceId = try container.decode(Bytes.self, forKey: "vdeviceId")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.vdeviceId, forKey: .vdeviceId)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let vdeviceIdValue = try self.vdeviceId.toCBORValue()
-            map = map.adding(key: "vdeviceId", value: vdeviceIdValue)
+            map.append(key: "vdeviceId", value: vdeviceIdValue)
             return map
         }
 
@@ -118,7 +174,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Recovery bundle (virtual device) id: the 16-byte vid derived from the recovery code, equal to the bundle's record key in hex.
         public let vdeviceId: Bytes
@@ -136,38 +192,60 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.vdeviceId = try container.decode(Bytes.self, forKey: .vdeviceId)
-            self.deletedAt = try container.decode(ATProtocolDate.self, forKey: .deletedAt)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.vdeviceId = try container.decode(Bytes.self, forKey: "vdeviceId")
+            self.deletedAt = try container.decode(ATProtocolDate.self, forKey: "deletedAt")
             do {
-                self.receipt = try container.decodeIfPresent(DeletionReceipt.self, forKey: .receipt, rejectingNull: strict)
+                self.receipt = try container.decodeIfPresent(DeletionReceipt.self, forKey: "receipt", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'receipt' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("receipt", error)
                 self.receipt = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.vdeviceId, forKey: .vdeviceId)
             try container.encode(self.deletedAt, forKey: .deletedAt)
-            try container.encodeIfPresent(self.receipt, forKey: .receipt)
+            if let value = self.receipt {
+                try container.encode(value, forKey: .receipt)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let vdeviceIdValue = try self.vdeviceId.toCBORValue()
-            map = map.adding(key: "vdeviceId", value: vdeviceIdValue)
+            map.append(key: "vdeviceId", value: vdeviceIdValue)
             let deletedAtValue = try self.deletedAt.toCBORValue()
-            map = map.adding(key: "deletedAt", value: deletedAtValue)
+            map.append(key: "deletedAt", value: deletedAtValue)
             if let value = self.receipt {
                 let receiptValue = try value.toCBORValue()
-                map = map.adding(key: "receipt", value: receiptValue)
+                map.append(key: "receipt", value: receiptValue)
             }
             return map
         }

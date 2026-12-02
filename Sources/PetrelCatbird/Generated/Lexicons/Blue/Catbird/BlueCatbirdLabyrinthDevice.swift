@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.labyrinth.device
 
 /// A device enrolled in the mailbox (SPEC §4), physical or virtual. Personal mailbox space. rkey = hex(deviceKeyPubkey). Immutable except that revokedAt is set once on revocation.
-public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.device"
 
@@ -62,91 +62,106 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: .deviceKeyPubkey)
-        self.epochStorageKeyPubkey = try container.decode(Bytes.self, forKey: .epochStorageKeyPubkey)
-        self.epochStorageKeySig = try container.decode(Bytes.self, forKey: .epochStorageKeySig)
+        self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: "deviceKeyPubkey")
+        self.epochStorageKeyPubkey = try container.decode(Bytes.self, forKey: "epochStorageKeyPubkey")
+        self.epochStorageKeySig = try container.decode(Bytes.self, forKey: "epochStorageKeySig")
         do {
-            self.epochStorageAuthKeyPubkey = try container.decodeIfPresent(Bytes.self, forKey: .epochStorageAuthKeyPubkey, rejectingNull: strict)
+            self.epochStorageAuthKeyPubkey = try container.decodeIfPresent(Bytes.self, forKey: "epochStorageAuthKeyPubkey", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'epochStorageAuthKeyPubkey' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("epochStorageAuthKeyPubkey", error)
             self.epochStorageAuthKeyPubkey = nil
             malformedFields.insert("epochStorageAuthKeyPubkey")
         }
         do {
-            self.epochStorageAuthKeySig = try container.decodeIfPresent(Bytes.self, forKey: .epochStorageAuthKeySig, rejectingNull: strict)
+            self.epochStorageAuthKeySig = try container.decodeIfPresent(Bytes.self, forKey: "epochStorageAuthKeySig", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'epochStorageAuthKeySig' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("epochStorageAuthKeySig", error)
             self.epochStorageAuthKeySig = nil
             malformedFields.insert("epochStorageAuthKeySig")
         }
-        self.virtual = try container.decode(Bool.self, forKey: .virtual)
+        self.virtual = try container.decode(Bool.self, forKey: "virtual")
         do {
-            self.chatBinding = try container.decodeIfPresent(BlueCatbirdLabyrinthDefs.TransportAttestation.self, forKey: .chatBinding, rejectingNull: strict)
+            self.chatBinding = try container.decodeIfPresent(BlueCatbirdLabyrinthDefs.TransportAttestation.self, forKey: "chatBinding", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'chatBinding' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("chatBinding", error)
             self.chatBinding = nil
             malformedFields.insert("chatBinding")
         }
         do {
-            self.revokedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: .revokedAt, rejectingNull: strict)
+            self.revokedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: "revokedAt", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'revokedAt' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("revokedAt", error)
             self.revokedAt = nil
             malformedFields.insert("revokedAt")
         }
         do {
-            self.revocation = try container.decodeIfPresent(BlueCatbirdLabyrinthDefs.DeviceRevocation.self, forKey: .revocation, rejectingNull: strict)
+            self.revocation = try container.decodeIfPresent(BlueCatbirdLabyrinthDefs.DeviceRevocation.self, forKey: "revocation", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'revocation' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("revocation", error)
             self.revocation = nil
             malformedFields.insert("revocation")
         }
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.deviceKeyPubkey, forKey: .deviceKeyPubkey)
         try container.encode(self.epochStorageKeyPubkey, forKey: .epochStorageKeyPubkey)
         try container.encode(self.epochStorageKeySig, forKey: .epochStorageKeySig)
-        try container.encodeIfPresent(self.epochStorageAuthKeyPubkey, forKey: .epochStorageAuthKeyPubkey)
-        try container.encodeIfPresent(self.epochStorageAuthKeySig, forKey: .epochStorageAuthKeySig)
+        if let value = self.epochStorageAuthKeyPubkey {
+            try container.encode(value, forKey: .epochStorageAuthKeyPubkey)
+        }
+        if let value = self.epochStorageAuthKeySig {
+            try container.encode(value, forKey: .epochStorageAuthKeySig)
+        }
         try container.encode(self.virtual, forKey: .virtual)
-        try container.encodeIfPresent(self.chatBinding, forKey: .chatBinding)
-        try container.encodeIfPresent(self.revokedAt, forKey: .revokedAt)
-        try container.encodeIfPresent(self.revocation, forKey: .revocation)
+        if let value = self.chatBinding {
+            try container.encode(value, forKey: .chatBinding)
+        }
+        if let value = self.revokedAt {
+            try container.encode(value, forKey: .revokedAt)
+        }
+        if let value = self.revocation {
+            try container.encode(value, forKey: .revocation)
+        }
         try container.encode(self.createdAt, forKey: .createdAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -185,76 +200,79 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.deviceKeyPubkey != other.deviceKeyPubkey {
-            return false
-        }
-        if self.epochStorageKeyPubkey != other.epochStorageKeyPubkey {
-            return false
-        }
-        if self.epochStorageKeySig != other.epochStorageKeySig {
-            return false
-        }
-        if self.epochStorageAuthKeyPubkey != other.epochStorageAuthKeyPubkey {
-            return false
-        }
-        if self.epochStorageAuthKeySig != other.epochStorageAuthKeySig {
-            return false
-        }
-        if self.virtual != other.virtual {
-            return false
-        }
-        if self.chatBinding != other.chatBinding {
-            return false
-        }
-        if self.revokedAt != other.revokedAt {
-            return false
-        }
-        if self.revocation != other.revocation {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.deviceKeyPubkey != rhs.deviceKeyPubkey {
+            return false
+        }
+        if lhs.epochStorageKeyPubkey != rhs.epochStorageKeyPubkey {
+            return false
+        }
+        if lhs.epochStorageKeySig != rhs.epochStorageKeySig {
+            return false
+        }
+        if lhs.epochStorageAuthKeyPubkey != rhs.epochStorageAuthKeyPubkey {
+            return false
+        }
+        if lhs.epochStorageAuthKeySig != rhs.epochStorageAuthKeySig {
+            return false
+        }
+        if lhs.virtual != rhs.virtual {
+            return false
+        }
+        if lhs.chatBinding != rhs.chatBinding {
+            return false
+        }
+        if lhs.revokedAt != rhs.revokedAt {
+            return false
+        }
+        if lhs.revocation != rhs.revocation {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 11)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let deviceKeyPubkeyValue = try self.deviceKeyPubkey.toCBORValue()
-        map = map.adding(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
+        map.append(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
         let epochStorageKeyPubkeyValue = try self.epochStorageKeyPubkey.toCBORValue()
-        map = map.adding(key: "epochStorageKeyPubkey", value: epochStorageKeyPubkeyValue)
+        map.append(key: "epochStorageKeyPubkey", value: epochStorageKeyPubkeyValue)
         let epochStorageKeySigValue = try self.epochStorageKeySig.toCBORValue()
-        map = map.adding(key: "epochStorageKeySig", value: epochStorageKeySigValue)
+        map.append(key: "epochStorageKeySig", value: epochStorageKeySigValue)
         if let value = self.epochStorageAuthKeyPubkey {
             let epochStorageAuthKeyPubkeyValue = try value.toCBORValue()
-            map = map.adding(key: "epochStorageAuthKeyPubkey", value: epochStorageAuthKeyPubkeyValue)
+            map.append(key: "epochStorageAuthKeyPubkey", value: epochStorageAuthKeyPubkeyValue)
         }
         if let value = self.epochStorageAuthKeySig {
             let epochStorageAuthKeySigValue = try value.toCBORValue()
-            map = map.adding(key: "epochStorageAuthKeySig", value: epochStorageAuthKeySigValue)
+            map.append(key: "epochStorageAuthKeySig", value: epochStorageAuthKeySigValue)
         }
         let virtualValue = try self.virtual.toCBORValue()
-        map = map.adding(key: "virtual", value: virtualValue)
+        map.append(key: "virtual", value: virtualValue)
         if let value = self.chatBinding {
             let chatBindingValue = try value.toCBORValue()
-            map = map.adding(key: "chatBinding", value: chatBindingValue)
+            map.append(key: "chatBinding", value: chatBindingValue)
         }
         if let value = self.revokedAt {
             let revokedAtValue = try value.toCBORValue()
-            map = map.adding(key: "revokedAt", value: revokedAtValue)
+            map.append(key: "revokedAt", value: revokedAtValue)
         }
         if let value = self.revocation {
             let revocationValue = try value.toCBORValue()
-            map = map.adding(key: "revocation", value: revocationValue)
+            map.append(key: "revocation", value: revocationValue)
         }
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 

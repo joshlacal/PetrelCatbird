@@ -35,65 +35,33 @@ object BlueCatbirdChatDefsParticipantChangeSerializer : kotlinx.serialization.KS
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsParticipantChange")
 
-    private val TYPE_AddParticipant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#addParticipant")
-    private val TYPE_RemoveParticipant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#removeParticipant")
-    private val TYPE_ChangeParticipantRole = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#changeParticipantRole")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsParticipantChange) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsParticipantChange.AddParticipant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsParticipantChange can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsParticipantChange.AddParticipant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#addParticipant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsAddParticipant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_AddParticipant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_AddParticipant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsParticipantChange.RemoveParticipant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsParticipantChange.RemoveParticipant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#removeParticipant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRemoveParticipant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RemoveParticipant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RemoveParticipant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsParticipantChange.ChangeParticipantRole -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsParticipantChange.ChangeParticipantRole ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#changeParticipantRole",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsChangeParticipantRole.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ChangeParticipantRole
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ChangeParticipantRole)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsParticipantChange.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsParticipantChange.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsParticipantChange {
@@ -106,15 +74,17 @@ object BlueCatbirdChatDefsParticipantChangeSerializer : kotlinx.serialization.KS
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsParticipantChange.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#addParticipant" -> BlueCatbirdChatDefsParticipantChange.AddParticipant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAddParticipant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAddParticipant.serializer(), payload)
             )
             "blue.catbird.chat.defs#removeParticipant" -> BlueCatbirdChatDefsParticipantChange.RemoveParticipant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRemoveParticipant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRemoveParticipant.serializer(), payload)
             )
             "blue.catbird.chat.defs#changeParticipantRole" -> BlueCatbirdChatDefsParticipantChange.ChangeParticipantRole(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsChangeParticipantRole.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsChangeParticipantRole.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsParticipantChange.Unexpected(element)
         }
@@ -137,50 +107,26 @@ object BlueCatbirdChatDefsLeafChangeSerializer : kotlinx.serialization.KSerializ
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsLeafChange")
 
-    private val TYPE_AddLeafByRecovery = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#addLeafByRecovery")
-    private val TYPE_RemoveLeaf = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#removeLeaf")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsLeafChange) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsLeafChange.AddLeafByRecovery -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsLeafChange can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsLeafChange.AddLeafByRecovery ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#addLeafByRecovery",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsAddLeafByRecovery.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_AddLeafByRecovery
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_AddLeafByRecovery)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeafChange.RemoveLeaf -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsLeafChange.RemoveLeaf ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#removeLeaf",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRemoveLeaf.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RemoveLeaf
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RemoveLeaf)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeafChange.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsLeafChange.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsLeafChange {
@@ -193,12 +139,14 @@ object BlueCatbirdChatDefsLeafChangeSerializer : kotlinx.serialization.KSerializ
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsLeafChange.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#addLeafByRecovery" -> BlueCatbirdChatDefsLeafChange.AddLeafByRecovery(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAddLeafByRecovery.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAddLeafByRecovery.serializer(), payload)
             )
             "blue.catbird.chat.defs#removeLeaf" -> BlueCatbirdChatDefsLeafChange.RemoveLeaf(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRemoveLeaf.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRemoveLeaf.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsLeafChange.Unexpected(element)
         }
@@ -227,80 +175,40 @@ object BlueCatbirdChatDefsApplicationEmbedSerializer : kotlinx.serialization.KSe
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsApplicationEmbed")
 
-    private val TYPE_EncryptedImageEmbedVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#encryptedImageEmbedVariant")
-    private val TYPE_EncryptedAudioEmbedVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#encryptedAudioEmbedVariant")
-    private val TYPE_AtprotoRecordEmbedVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#atprotoRecordEmbedVariant")
-    private val TYPE_ExternalLinkEmbedVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#externalLinkEmbedVariant")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsApplicationEmbed) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsApplicationEmbed.EncryptedImageEmbedVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsApplicationEmbed can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsApplicationEmbed.EncryptedImageEmbedVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#encryptedImageEmbedVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsEncryptedImageEmbedVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_EncryptedImageEmbedVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_EncryptedImageEmbedVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationEmbed.EncryptedAudioEmbedVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsApplicationEmbed.EncryptedAudioEmbedVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#encryptedAudioEmbedVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsEncryptedAudioEmbedVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_EncryptedAudioEmbedVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_EncryptedAudioEmbedVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationEmbed.AtprotoRecordEmbedVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsApplicationEmbed.AtprotoRecordEmbedVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#atprotoRecordEmbedVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsAtprotoRecordEmbedVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_AtprotoRecordEmbedVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_AtprotoRecordEmbedVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationEmbed.ExternalLinkEmbedVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsApplicationEmbed.ExternalLinkEmbedVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#externalLinkEmbedVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsExternalLinkEmbedVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ExternalLinkEmbedVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ExternalLinkEmbedVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationEmbed.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsApplicationEmbed.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsApplicationEmbed {
@@ -313,18 +221,20 @@ object BlueCatbirdChatDefsApplicationEmbedSerializer : kotlinx.serialization.KSe
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsApplicationEmbed.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#encryptedImageEmbedVariant" -> BlueCatbirdChatDefsApplicationEmbed.EncryptedImageEmbedVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsEncryptedImageEmbedVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsEncryptedImageEmbedVariant.serializer(), payload)
             )
             "blue.catbird.chat.defs#encryptedAudioEmbedVariant" -> BlueCatbirdChatDefsApplicationEmbed.EncryptedAudioEmbedVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsEncryptedAudioEmbedVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsEncryptedAudioEmbedVariant.serializer(), payload)
             )
             "blue.catbird.chat.defs#atprotoRecordEmbedVariant" -> BlueCatbirdChatDefsApplicationEmbed.AtprotoRecordEmbedVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAtprotoRecordEmbedVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAtprotoRecordEmbedVariant.serializer(), payload)
             )
             "blue.catbird.chat.defs#externalLinkEmbedVariant" -> BlueCatbirdChatDefsApplicationEmbed.ExternalLinkEmbedVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsExternalLinkEmbedVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsExternalLinkEmbedVariant.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsApplicationEmbed.Unexpected(element)
         }
@@ -356,95 +266,47 @@ object BlueCatbirdChatDefsApplicationFrameBodySerializer : kotlinx.serialization
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsApplicationFrameBody")
 
-    private val TYPE_MessageFrameVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#messageFrameVariant")
-    private val TYPE_ReactionFrameVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#reactionFrameVariant")
-    private val TYPE_EditFrameVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#editFrameVariant")
-    private val TYPE_TombstoneFrameVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#tombstoneFrameVariant")
-    private val TYPE_ReadStateFrameVariant = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#readStateFrameVariant")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsApplicationFrameBody) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsApplicationFrameBody.MessageFrameVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsApplicationFrameBody can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsApplicationFrameBody.MessageFrameVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#messageFrameVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsMessageFrameVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_MessageFrameVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_MessageFrameVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationFrameBody.ReactionFrameVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsApplicationFrameBody.ReactionFrameVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#reactionFrameVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsReactionFrameVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ReactionFrameVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ReactionFrameVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationFrameBody.EditFrameVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsApplicationFrameBody.EditFrameVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#editFrameVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsEditFrameVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_EditFrameVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_EditFrameVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationFrameBody.TombstoneFrameVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsApplicationFrameBody.TombstoneFrameVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#tombstoneFrameVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsTombstoneFrameVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_TombstoneFrameVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_TombstoneFrameVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationFrameBody.ReadStateFrameVariant -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsApplicationFrameBody.ReadStateFrameVariant ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#readStateFrameVariant",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsReadStateFrameVariant.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ReadStateFrameVariant
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ReadStateFrameVariant)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsApplicationFrameBody.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsApplicationFrameBody.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsApplicationFrameBody {
@@ -457,21 +319,23 @@ object BlueCatbirdChatDefsApplicationFrameBodySerializer : kotlinx.serialization
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsApplicationFrameBody.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#messageFrameVariant" -> BlueCatbirdChatDefsApplicationFrameBody.MessageFrameVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsMessageFrameVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsMessageFrameVariant.serializer(), payload)
             )
             "blue.catbird.chat.defs#reactionFrameVariant" -> BlueCatbirdChatDefsApplicationFrameBody.ReactionFrameVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsReactionFrameVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsReactionFrameVariant.serializer(), payload)
             )
             "blue.catbird.chat.defs#editFrameVariant" -> BlueCatbirdChatDefsApplicationFrameBody.EditFrameVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsEditFrameVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsEditFrameVariant.serializer(), payload)
             )
             "blue.catbird.chat.defs#tombstoneFrameVariant" -> BlueCatbirdChatDefsApplicationFrameBody.TombstoneFrameVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsTombstoneFrameVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsTombstoneFrameVariant.serializer(), payload)
             )
             "blue.catbird.chat.defs#readStateFrameVariant" -> BlueCatbirdChatDefsApplicationFrameBody.ReadStateFrameVariant(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsReadStateFrameVariant.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsReadStateFrameVariant.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsApplicationFrameBody.Unexpected(element)
         }
@@ -500,80 +364,40 @@ object BlueCatbirdChatDefsRecoveryWorkViewSerializer : kotlinx.serialization.KSe
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsRecoveryWorkView")
 
-    private val TYPE_RecoveryWorkPendingView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#recoveryWorkPendingView")
-    private val TYPE_RecoveryWorkCompletedByTransitionView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#recoveryWorkCompletedByTransitionView")
-    private val TYPE_RecoveryWorkSupersededByTransitionView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#recoveryWorkSupersededByTransitionView")
-    private val TYPE_RecoveryWorkSupersededByRevocationView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#recoveryWorkSupersededByRevocationView")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsRecoveryWorkView) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkPendingView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsRecoveryWorkView can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkPendingView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryWorkPendingView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkPendingView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RecoveryWorkPendingView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RecoveryWorkPendingView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkCompletedByTransitionView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkCompletedByTransitionView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryWorkCompletedByTransitionView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkCompletedByTransitionView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RecoveryWorkCompletedByTransitionView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RecoveryWorkCompletedByTransitionView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkSupersededByTransitionView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkSupersededByTransitionView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryWorkSupersededByTransitionView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByTransitionView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RecoveryWorkSupersededByTransitionView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RecoveryWorkSupersededByTransitionView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkSupersededByRevocationView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkSupersededByRevocationView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryWorkSupersededByRevocationView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByRevocationView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RecoveryWorkSupersededByRevocationView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RecoveryWorkSupersededByRevocationView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsRecoveryWorkView.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsRecoveryWorkView.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsRecoveryWorkView {
@@ -586,18 +410,20 @@ object BlueCatbirdChatDefsRecoveryWorkViewSerializer : kotlinx.serialization.KSe
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsRecoveryWorkView.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#recoveryWorkPendingView" -> BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkPendingView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkPendingView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkPendingView.serializer(), payload)
             )
             "blue.catbird.chat.defs#recoveryWorkCompletedByTransitionView" -> BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkCompletedByTransitionView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkCompletedByTransitionView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkCompletedByTransitionView.serializer(), payload)
             )
             "blue.catbird.chat.defs#recoveryWorkSupersededByTransitionView" -> BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkSupersededByTransitionView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByTransitionView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByTransitionView.serializer(), payload)
             )
             "blue.catbird.chat.defs#recoveryWorkSupersededByRevocationView" -> BlueCatbirdChatDefsRecoveryWorkView.RecoveryWorkSupersededByRevocationView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByRevocationView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByRevocationView.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsRecoveryWorkView.Unexpected(element)
         }
@@ -629,95 +455,47 @@ object BlueCatbirdChatDefsLeafRecoveryInboxItemSerializer : kotlinx.serializatio
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsLeafRecoveryInboxItem")
 
-    private val TYPE_LeafRecoveryView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leafRecoveryView")
-    private val TYPE_RecoveryWorkPendingView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#recoveryWorkPendingView")
-    private val TYPE_RecoveryWorkCompletedByTransitionView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#recoveryWorkCompletedByTransitionView")
-    private val TYPE_RecoveryWorkSupersededByTransitionView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#recoveryWorkSupersededByTransitionView")
-    private val TYPE_RecoveryWorkSupersededByRevocationView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#recoveryWorkSupersededByRevocationView")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsLeafRecoveryInboxItem) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsLeafRecoveryInboxItem.LeafRecoveryView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsLeafRecoveryInboxItem can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsLeafRecoveryInboxItem.LeafRecoveryView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leafRecoveryView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeafRecoveryView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeafRecoveryView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkPendingView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkPendingView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryWorkPendingView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkPendingView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RecoveryWorkPendingView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RecoveryWorkPendingView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkCompletedByTransitionView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkCompletedByTransitionView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryWorkCompletedByTransitionView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkCompletedByTransitionView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RecoveryWorkCompletedByTransitionView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RecoveryWorkCompletedByTransitionView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkSupersededByTransitionView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkSupersededByTransitionView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryWorkSupersededByTransitionView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByTransitionView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RecoveryWorkSupersededByTransitionView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RecoveryWorkSupersededByTransitionView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkSupersededByRevocationView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkSupersededByRevocationView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryWorkSupersededByRevocationView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByRevocationView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_RecoveryWorkSupersededByRevocationView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_RecoveryWorkSupersededByRevocationView)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeafRecoveryInboxItem.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsLeafRecoveryInboxItem.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsLeafRecoveryInboxItem {
@@ -730,21 +508,23 @@ object BlueCatbirdChatDefsLeafRecoveryInboxItemSerializer : kotlinx.serializatio
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsLeafRecoveryInboxItem.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#leafRecoveryView" -> BlueCatbirdChatDefsLeafRecoveryInboxItem.LeafRecoveryView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryView.serializer(), payload)
             )
             "blue.catbird.chat.defs#recoveryWorkPendingView" -> BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkPendingView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkPendingView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkPendingView.serializer(), payload)
             )
             "blue.catbird.chat.defs#recoveryWorkCompletedByTransitionView" -> BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkCompletedByTransitionView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkCompletedByTransitionView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkCompletedByTransitionView.serializer(), payload)
             )
             "blue.catbird.chat.defs#recoveryWorkSupersededByTransitionView" -> BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkSupersededByTransitionView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByTransitionView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByTransitionView.serializer(), payload)
             )
             "blue.catbird.chat.defs#recoveryWorkSupersededByRevocationView" -> BlueCatbirdChatDefsLeafRecoveryInboxItem.RecoveryWorkSupersededByRevocationView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByRevocationView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryWorkSupersededByRevocationView.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsLeafRecoveryInboxItem.Unexpected(element)
         }
@@ -767,50 +547,26 @@ object BlueCatbirdChatDefsLeaveOperationResultSerializer : kotlinx.serialization
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsLeaveOperationResult")
 
-    private val TYPE_DurableLeaveRequestResult = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#durableLeaveRequestResult")
-    private val TYPE_ZeroLeafLeaveResult = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#zeroLeafLeaveResult")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsLeaveOperationResult) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsLeaveOperationResult.DurableLeaveRequestResult -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsLeaveOperationResult can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsLeaveOperationResult.DurableLeaveRequestResult ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#durableLeaveRequestResult",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDurableLeaveRequestResult.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DurableLeaveRequestResult
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DurableLeaveRequestResult)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeaveOperationResult.ZeroLeafLeaveResult -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsLeaveOperationResult.ZeroLeafLeaveResult ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#zeroLeafLeaveResult",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveResult.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ZeroLeafLeaveResult
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ZeroLeafLeaveResult)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsLeaveOperationResult.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsLeaveOperationResult.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsLeaveOperationResult {
@@ -823,12 +579,14 @@ object BlueCatbirdChatDefsLeaveOperationResultSerializer : kotlinx.serialization
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsLeaveOperationResult.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#durableLeaveRequestResult" -> BlueCatbirdChatDefsLeaveOperationResult.DurableLeaveRequestResult(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDurableLeaveRequestResult.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDurableLeaveRequestResult.serializer(), payload)
             )
             "blue.catbird.chat.defs#zeroLeafLeaveResult" -> BlueCatbirdChatDefsLeaveOperationResult.ZeroLeafLeaveResult(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveResult.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveResult.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsLeaveOperationResult.Unexpected(element)
         }
@@ -851,50 +609,26 @@ object BlueCatbirdChatDefsConversationCreationResultSerializer : kotlinx.seriali
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsConversationCreationResult")
 
-    private val TYPE_ConversationCreatedResult = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#conversationCreatedResult")
-    private val TYPE_ExistingDirectConversationResult = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#existingDirectConversationResult")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsConversationCreationResult) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsConversationCreationResult.ConversationCreatedResult -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsConversationCreationResult can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsConversationCreationResult.ConversationCreatedResult ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#conversationCreatedResult",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCreatedResult.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ConversationCreatedResult
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ConversationCreatedResult)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationCreationResult.ExistingDirectConversationResult -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationCreationResult.ExistingDirectConversationResult ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#existingDirectConversationResult",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsExistingDirectConversationResult.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ExistingDirectConversationResult
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ExistingDirectConversationResult)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationCreationResult.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsConversationCreationResult.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsConversationCreationResult {
@@ -907,12 +641,14 @@ object BlueCatbirdChatDefsConversationCreationResultSerializer : kotlinx.seriali
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsConversationCreationResult.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#conversationCreatedResult" -> BlueCatbirdChatDefsConversationCreationResult.ConversationCreatedResult(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCreatedResult.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCreatedResult.serializer(), payload)
             )
             "blue.catbird.chat.defs#existingDirectConversationResult" -> BlueCatbirdChatDefsConversationCreationResult.ExistingDirectConversationResult(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsExistingDirectConversationResult.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsExistingDirectConversationResult.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsConversationCreationResult.Unexpected(element)
         }
@@ -932,35 +668,19 @@ object BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnionSerializer : kotlinx.se
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion")
 
-    private val TYPE_DeviceEnrollmentBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#deviceEnrollmentBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion.DeviceEnrollmentBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion.DeviceEnrollmentBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#deviceEnrollmentBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceEnrollmentBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DeviceEnrollmentBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DeviceEnrollmentBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion {
@@ -973,9 +693,11 @@ object BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnionSerializer : kotlinx.se
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#deviceEnrollmentBody" -> BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion.DeviceEnrollmentBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceEnrollmentBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceEnrollmentBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion.Unexpected(element)
         }
@@ -995,35 +717,19 @@ object BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnionSerializer : kot
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion")
 
-    private val TYPE_KeyPackageReplenishmentBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#keyPackageReplenishmentBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion.KeyPackageReplenishmentBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion.KeyPackageReplenishmentBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#keyPackageReplenishmentBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsKeyPackageReplenishmentBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_KeyPackageReplenishmentBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_KeyPackageReplenishmentBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion {
@@ -1036,9 +742,11 @@ object BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnionSerializer : kot
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#keyPackageReplenishmentBody" -> BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion.KeyPackageReplenishmentBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsKeyPackageReplenishmentBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsKeyPackageReplenishmentBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion.Unexpected(element)
         }
@@ -1058,35 +766,19 @@ object BlueCatbirdChatDefsSignedDeviceRevocationBodyUnionSerializer : kotlinx.se
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion")
 
-    private val TYPE_DeviceRevocationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#deviceRevocationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion.DeviceRevocationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion.DeviceRevocationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#deviceRevocationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceRevocationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DeviceRevocationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DeviceRevocationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion {
@@ -1099,9 +791,11 @@ object BlueCatbirdChatDefsSignedDeviceRevocationBodyUnionSerializer : kotlinx.se
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#deviceRevocationBody" -> BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion.DeviceRevocationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceRevocationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceRevocationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion.Unexpected(element)
         }
@@ -1121,35 +815,19 @@ object BlueCatbirdChatDefsSignedDeviceApprovalBodyUnionSerializer : kotlinx.seri
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion")
 
-    private val TYPE_DeviceApprovalBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#deviceApprovalBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion.DeviceApprovalBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion.DeviceApprovalBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#deviceApprovalBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceApprovalBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DeviceApprovalBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DeviceApprovalBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion {
@@ -1162,9 +840,11 @@ object BlueCatbirdChatDefsSignedDeviceApprovalBodyUnionSerializer : kotlinx.seri
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#deviceApprovalBody" -> BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion.DeviceApprovalBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceApprovalBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDeviceApprovalBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion.Unexpected(element)
         }
@@ -1184,35 +864,19 @@ object BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnionSerializer : kotli
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion")
 
-    private val TYPE_BlobUploadPreparationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#blobUploadPreparationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion.BlobUploadPreparationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion.BlobUploadPreparationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#blobUploadPreparationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsBlobUploadPreparationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_BlobUploadPreparationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_BlobUploadPreparationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion {
@@ -1225,9 +889,11 @@ object BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnionSerializer : kotli
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#blobUploadPreparationBody" -> BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion.BlobUploadPreparationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsBlobUploadPreparationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsBlobUploadPreparationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion.Unexpected(element)
         }
@@ -1247,35 +913,19 @@ object BlueCatbirdChatDefsSignedBlobDeletionBodyUnionSerializer : kotlinx.serial
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedBlobDeletionBodyUnion")
 
-    private val TYPE_BlobDeletionBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#blobDeletionBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedBlobDeletionBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedBlobDeletionBodyUnion.BlobDeletionBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedBlobDeletionBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedBlobDeletionBodyUnion.BlobDeletionBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#blobDeletionBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsBlobDeletionBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_BlobDeletionBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_BlobDeletionBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedBlobDeletionBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedBlobDeletionBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedBlobDeletionBodyUnion {
@@ -1288,9 +938,11 @@ object BlueCatbirdChatDefsSignedBlobDeletionBodyUnionSerializer : kotlinx.serial
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedBlobDeletionBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#blobDeletionBody" -> BlueCatbirdChatDefsSignedBlobDeletionBodyUnion.BlobDeletionBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsBlobDeletionBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsBlobDeletionBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedBlobDeletionBodyUnion.Unexpected(element)
         }
@@ -1310,35 +962,19 @@ object BlueCatbirdChatDefsSignedCreationBodyUnionSerializer : kotlinx.serializat
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedCreationBodyUnion")
 
-    private val TYPE_CreationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#creationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedCreationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedCreationBodyUnion.CreationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedCreationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedCreationBodyUnion.CreationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#creationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsCreationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_CreationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_CreationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedCreationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedCreationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedCreationBodyUnion {
@@ -1351,9 +987,11 @@ object BlueCatbirdChatDefsSignedCreationBodyUnionSerializer : kotlinx.serializat
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedCreationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#creationBody" -> BlueCatbirdChatDefsSignedCreationBodyUnion.CreationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsCreationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsCreationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedCreationBodyUnion.Unexpected(element)
         }
@@ -1373,35 +1011,19 @@ object BlueCatbirdChatDefsSignedCommitTransitionBodyUnionSerializer : kotlinx.se
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedCommitTransitionBodyUnion")
 
-    private val TYPE_CommitTransitionBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#commitTransitionBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedCommitTransitionBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedCommitTransitionBodyUnion.CommitTransitionBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedCommitTransitionBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedCommitTransitionBodyUnion.CommitTransitionBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#commitTransitionBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsCommitTransitionBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_CommitTransitionBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_CommitTransitionBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedCommitTransitionBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedCommitTransitionBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedCommitTransitionBodyUnion {
@@ -1414,9 +1036,11 @@ object BlueCatbirdChatDefsSignedCommitTransitionBodyUnionSerializer : kotlinx.se
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedCommitTransitionBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#commitTransitionBody" -> BlueCatbirdChatDefsSignedCommitTransitionBodyUnion.CommitTransitionBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsCommitTransitionBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsCommitTransitionBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedCommitTransitionBodyUnion.Unexpected(element)
         }
@@ -1436,35 +1060,19 @@ object BlueCatbirdChatDefsSignedPolicyTransitionBodyUnionSerializer : kotlinx.se
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion")
 
-    private val TYPE_PolicyTransitionBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#policyTransitionBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion.PolicyTransitionBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion.PolicyTransitionBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#policyTransitionBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsPolicyTransitionBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_PolicyTransitionBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_PolicyTransitionBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion {
@@ -1477,9 +1085,11 @@ object BlueCatbirdChatDefsSignedPolicyTransitionBodyUnionSerializer : kotlinx.se
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#policyTransitionBody" -> BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion.PolicyTransitionBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsPolicyTransitionBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsPolicyTransitionBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion.Unexpected(element)
         }
@@ -1499,35 +1109,19 @@ object BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnionSerializer : kotli
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion")
 
-    private val TYPE_ParticipantAcceptanceBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#participantAcceptanceBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion.ParticipantAcceptanceBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion.ParticipantAcceptanceBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#participantAcceptanceBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsParticipantAcceptanceBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ParticipantAcceptanceBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ParticipantAcceptanceBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion {
@@ -1540,9 +1134,11 @@ object BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnionSerializer : kotli
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#participantAcceptanceBody" -> BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion.ParticipantAcceptanceBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsParticipantAcceptanceBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsParticipantAcceptanceBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion.Unexpected(element)
         }
@@ -1562,35 +1158,19 @@ object BlueCatbirdChatDefsSignedApplicationSendBodyUnionSerializer : kotlinx.ser
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedApplicationSendBodyUnion")
 
-    private val TYPE_ApplicationSendBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#applicationSendBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedApplicationSendBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedApplicationSendBodyUnion.ApplicationSendBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedApplicationSendBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedApplicationSendBodyUnion.ApplicationSendBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#applicationSendBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsApplicationSendBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ApplicationSendBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ApplicationSendBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedApplicationSendBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedApplicationSendBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedApplicationSendBodyUnion {
@@ -1603,9 +1183,11 @@ object BlueCatbirdChatDefsSignedApplicationSendBodyUnionSerializer : kotlinx.ser
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedApplicationSendBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#applicationSendBody" -> BlueCatbirdChatDefsSignedApplicationSendBodyUnion.ApplicationSendBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsApplicationSendBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsApplicationSendBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedApplicationSendBodyUnion.Unexpected(element)
         }
@@ -1625,35 +1207,19 @@ object BlueCatbirdChatDefsSignedTypingBodyUnionSerializer : kotlinx.serializatio
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedTypingBodyUnion")
 
-    private val TYPE_TypingBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#typingBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedTypingBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedTypingBodyUnion.TypingBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedTypingBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedTypingBodyUnion.TypingBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#typingBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsTypingBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_TypingBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_TypingBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedTypingBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedTypingBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedTypingBodyUnion {
@@ -1666,9 +1232,11 @@ object BlueCatbirdChatDefsSignedTypingBodyUnionSerializer : kotlinx.serializatio
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedTypingBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#typingBody" -> BlueCatbirdChatDefsSignedTypingBodyUnion.TypingBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsTypingBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsTypingBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedTypingBodyUnion.Unexpected(element)
         }
@@ -1688,35 +1256,19 @@ object BlueCatbirdChatDefsSignedMetadataTransitionBodyUnionSerializer : kotlinx.
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion")
 
-    private val TYPE_MetadataTransitionBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#metadataTransitionBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion.MetadataTransitionBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion.MetadataTransitionBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#metadataTransitionBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsMetadataTransitionBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_MetadataTransitionBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_MetadataTransitionBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion {
@@ -1729,9 +1281,11 @@ object BlueCatbirdChatDefsSignedMetadataTransitionBodyUnionSerializer : kotlinx.
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#metadataTransitionBody" -> BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion.MetadataTransitionBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsMetadataTransitionBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsMetadataTransitionBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion.Unexpected(element)
         }
@@ -1751,35 +1305,19 @@ object BlueCatbirdChatDefsSignedResetRequestBodyUnionSerializer : kotlinx.serial
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedResetRequestBodyUnion")
 
-    private val TYPE_ResetRequestBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#resetRequestBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedResetRequestBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedResetRequestBodyUnion.ResetRequestBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedResetRequestBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedResetRequestBodyUnion.ResetRequestBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#resetRequestBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ResetRequestBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ResetRequestBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedResetRequestBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedResetRequestBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedResetRequestBodyUnion {
@@ -1792,9 +1330,11 @@ object BlueCatbirdChatDefsSignedResetRequestBodyUnionSerializer : kotlinx.serial
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedResetRequestBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#resetRequestBody" -> BlueCatbirdChatDefsSignedResetRequestBodyUnion.ResetRequestBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedResetRequestBodyUnion.Unexpected(element)
         }
@@ -1814,35 +1354,19 @@ object BlueCatbirdChatDefsSignedResetActivationBodyUnionSerializer : kotlinx.ser
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedResetActivationBodyUnion")
 
-    private val TYPE_ResetActivationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#resetActivationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedResetActivationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedResetActivationBodyUnion.ResetActivationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedResetActivationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedResetActivationBodyUnion.ResetActivationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#resetActivationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsResetActivationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ResetActivationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ResetActivationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedResetActivationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedResetActivationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedResetActivationBodyUnion {
@@ -1855,9 +1379,11 @@ object BlueCatbirdChatDefsSignedResetActivationBodyUnionSerializer : kotlinx.ser
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedResetActivationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#resetActivationBody" -> BlueCatbirdChatDefsSignedResetActivationBodyUnion.ResetActivationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetActivationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetActivationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedResetActivationBodyUnion.Unexpected(element)
         }
@@ -1877,35 +1403,19 @@ object BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnionSerializer : kotlinx
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion")
 
-    private val TYPE_LeafRecoveryRequestBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leafRecoveryRequestBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion.LeafRecoveryRequestBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion.LeafRecoveryRequestBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leafRecoveryRequestBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryRequestBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeafRecoveryRequestBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeafRecoveryRequestBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion {
@@ -1918,9 +1428,11 @@ object BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnionSerializer : kotlinx
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#leafRecoveryRequestBody" -> BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion.LeafRecoveryRequestBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryRequestBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryRequestBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion.Unexpected(element)
         }
@@ -1940,35 +1452,19 @@ object BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnionSerializer : ko
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion")
 
-    private val TYPE_LeafRecoveryCancellationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leafRecoveryCancellationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion.LeafRecoveryCancellationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion.LeafRecoveryCancellationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leafRecoveryCancellationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryCancellationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeafRecoveryCancellationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeafRecoveryCancellationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion {
@@ -1981,9 +1477,11 @@ object BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnionSerializer : ko
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#leafRecoveryCancellationBody" -> BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion.LeafRecoveryCancellationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryCancellationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryCancellationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion.Unexpected(element)
         }
@@ -2003,35 +1501,19 @@ object BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnionSerializer : kot
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion")
 
-    private val TYPE_LeafRecoveryFulfillmentBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leafRecoveryFulfillmentBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion.LeafRecoveryFulfillmentBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion.LeafRecoveryFulfillmentBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leafRecoveryFulfillmentBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryFulfillmentBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeafRecoveryFulfillmentBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeafRecoveryFulfillmentBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion {
@@ -2044,9 +1526,11 @@ object BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnionSerializer : kot
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#leafRecoveryFulfillmentBody" -> BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion.LeafRecoveryFulfillmentBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryFulfillmentBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryFulfillmentBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion.Unexpected(element)
         }
@@ -2066,35 +1550,19 @@ object BlueCatbirdChatDefsSignedConversationCloseBodyUnionSerializer : kotlinx.s
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedConversationCloseBodyUnion")
 
-    private val TYPE_ConversationCloseBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#conversationCloseBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedConversationCloseBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedConversationCloseBodyUnion.ConversationCloseBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedConversationCloseBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedConversationCloseBodyUnion.ConversationCloseBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#conversationCloseBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ConversationCloseBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ConversationCloseBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedConversationCloseBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedConversationCloseBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedConversationCloseBodyUnion {
@@ -2107,9 +1575,11 @@ object BlueCatbirdChatDefsSignedConversationCloseBodyUnionSerializer : kotlinx.s
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedConversationCloseBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#conversationCloseBody" -> BlueCatbirdChatDefsSignedConversationCloseBodyUnion.ConversationCloseBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedConversationCloseBodyUnion.Unexpected(element)
         }
@@ -2129,35 +1599,19 @@ object BlueCatbirdChatDefsSignedLeaveRequestBodyUnionSerializer : kotlinx.serial
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedLeaveRequestBodyUnion")
 
-    private val TYPE_LeaveRequestBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leaveRequestBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedLeaveRequestBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedLeaveRequestBodyUnion.LeaveRequestBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedLeaveRequestBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedLeaveRequestBodyUnion.LeaveRequestBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leaveRequestBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeaveRequestBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeaveRequestBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedLeaveRequestBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedLeaveRequestBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedLeaveRequestBodyUnion {
@@ -2170,9 +1624,11 @@ object BlueCatbirdChatDefsSignedLeaveRequestBodyUnionSerializer : kotlinx.serial
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedLeaveRequestBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#leaveRequestBody" -> BlueCatbirdChatDefsSignedLeaveRequestBodyUnion.LeaveRequestBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedLeaveRequestBodyUnion.Unexpected(element)
         }
@@ -2192,35 +1648,19 @@ object BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnionSerializer : kotlinx.seria
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion")
 
-    private val TYPE_ZeroLeafLeaveBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#zeroLeafLeaveBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion.ZeroLeafLeaveBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion.ZeroLeafLeaveBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#zeroLeafLeaveBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ZeroLeafLeaveBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ZeroLeafLeaveBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion {
@@ -2233,9 +1673,11 @@ object BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnionSerializer : kotlinx.seria
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#zeroLeafLeaveBody" -> BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion.ZeroLeafLeaveBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion.Unexpected(element)
         }
@@ -2258,50 +1700,26 @@ object BlueCatbirdChatDefsSignedLeaveOperationSerializer : kotlinx.serialization
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedLeaveOperation")
 
-    private val TYPE_SignedLeaveRequest = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedLeaveRequest")
-    private val TYPE_SignedZeroLeafLeave = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedZeroLeafLeave")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedLeaveOperation) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedLeaveOperation.SignedLeaveRequest -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedLeaveOperation can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedLeaveOperation.SignedLeaveRequest ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedLeaveRequest",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveRequest.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedLeaveRequest
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedLeaveRequest)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedLeaveOperation.SignedZeroLeafLeave -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsSignedLeaveOperation.SignedZeroLeafLeave ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedZeroLeafLeave",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedZeroLeafLeave.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedZeroLeafLeave
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedZeroLeafLeave)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedLeaveOperation.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedLeaveOperation.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedLeaveOperation {
@@ -2314,12 +1732,14 @@ object BlueCatbirdChatDefsSignedLeaveOperationSerializer : kotlinx.serialization
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedLeaveOperation.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#signedLeaveRequest" -> BlueCatbirdChatDefsSignedLeaveOperation.SignedLeaveRequest(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveRequest.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveRequest.serializer(), payload)
             )
             "blue.catbird.chat.defs#signedZeroLeafLeave" -> BlueCatbirdChatDefsSignedLeaveOperation.SignedZeroLeafLeave(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedZeroLeafLeave.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedZeroLeafLeave.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedLeaveOperation.Unexpected(element)
         }
@@ -2339,35 +1759,19 @@ object BlueCatbirdChatDefsSignedLeaveCancellationBodyUnionSerializer : kotlinx.s
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion")
 
-    private val TYPE_LeaveCancellationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leaveCancellationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion.LeaveCancellationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion.LeaveCancellationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leaveCancellationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCancellationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeaveCancellationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeaveCancellationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion {
@@ -2380,9 +1784,11 @@ object BlueCatbirdChatDefsSignedLeaveCancellationBodyUnionSerializer : kotlinx.s
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#leaveCancellationBody" -> BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion.LeaveCancellationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCancellationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCancellationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion.Unexpected(element)
         }
@@ -2402,35 +1808,19 @@ object BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnionSerializer : kotl
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion")
 
-    private val TYPE_LeaveCommitFulfillmentBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leaveCommitFulfillmentBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion.LeaveCommitFulfillmentBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion.LeaveCommitFulfillmentBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leaveCommitFulfillmentBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCommitFulfillmentBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeaveCommitFulfillmentBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeaveCommitFulfillmentBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion {
@@ -2443,9 +1833,11 @@ object BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnionSerializer : kotl
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#leaveCommitFulfillmentBody" -> BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion.LeaveCommitFulfillmentBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCommitFulfillmentBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCommitFulfillmentBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion.Unexpected(element)
         }
@@ -2465,35 +1857,19 @@ object BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnionSerializer : kotl
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion")
 
-    private val TYPE_WelcomeAcknowledgementBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#welcomeAcknowledgementBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion.WelcomeAcknowledgementBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion.WelcomeAcknowledgementBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#welcomeAcknowledgementBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeAcknowledgementBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_WelcomeAcknowledgementBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_WelcomeAcknowledgementBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion {
@@ -2506,9 +1882,11 @@ object BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnionSerializer : kotl
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#welcomeAcknowledgementBody" -> BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion.WelcomeAcknowledgementBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeAcknowledgementBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeAcknowledgementBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion.Unexpected(element)
         }
@@ -2528,35 +1906,19 @@ object BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnionSerializer : kotlinx.se
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion")
 
-    private val TYPE_WelcomeRejectionBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#welcomeRejectionBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion.WelcomeRejectionBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion.WelcomeRejectionBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#welcomeRejectionBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeRejectionBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_WelcomeRejectionBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_WelcomeRejectionBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion {
@@ -2569,9 +1931,11 @@ object BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnionSerializer : kotlinx.se
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#welcomeRejectionBody" -> BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion.WelcomeRejectionBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeRejectionBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeRejectionBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion.Unexpected(element)
         }
@@ -2603,95 +1967,47 @@ object BlueCatbirdChatDefsSignedTransitionSerializer : kotlinx.serialization.KSe
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedTransition")
 
-    private val TYPE_SignedCommitTransition = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedCommitTransition")
-    private val TYPE_SignedPolicyTransition = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedPolicyTransition")
-    private val TYPE_SignedLeafRecoveryFulfillment = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedLeafRecoveryFulfillment")
-    private val TYPE_SignedMetadataTransition = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedMetadataTransition")
-    private val TYPE_SignedLeaveCommitFulfillment = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedLeaveCommitFulfillment")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedTransition) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedTransition.SignedCommitTransition -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedTransition can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedTransition.SignedCommitTransition ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedCommitTransition",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedCommitTransition.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedCommitTransition
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedCommitTransition)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedTransition.SignedPolicyTransition -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsSignedTransition.SignedPolicyTransition ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedPolicyTransition",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedPolicyTransition.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedPolicyTransition
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedPolicyTransition)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedTransition.SignedLeafRecoveryFulfillment -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsSignedTransition.SignedLeafRecoveryFulfillment ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedLeafRecoveryFulfillment",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeafRecoveryFulfillment.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedLeafRecoveryFulfillment
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedLeafRecoveryFulfillment)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedTransition.SignedMetadataTransition -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsSignedTransition.SignedMetadataTransition ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedMetadataTransition",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedMetadataTransition.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedMetadataTransition
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedMetadataTransition)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedTransition.SignedLeaveCommitFulfillment -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsSignedTransition.SignedLeaveCommitFulfillment ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedLeaveCommitFulfillment",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveCommitFulfillment.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedLeaveCommitFulfillment
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedLeaveCommitFulfillment)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedTransition.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedTransition.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedTransition {
@@ -2704,21 +2020,23 @@ object BlueCatbirdChatDefsSignedTransitionSerializer : kotlinx.serialization.KSe
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedTransition.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#signedCommitTransition" -> BlueCatbirdChatDefsSignedTransition.SignedCommitTransition(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedCommitTransition.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedCommitTransition.serializer(), payload)
             )
             "blue.catbird.chat.defs#signedPolicyTransition" -> BlueCatbirdChatDefsSignedTransition.SignedPolicyTransition(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedPolicyTransition.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedPolicyTransition.serializer(), payload)
             )
             "blue.catbird.chat.defs#signedLeafRecoveryFulfillment" -> BlueCatbirdChatDefsSignedTransition.SignedLeafRecoveryFulfillment(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeafRecoveryFulfillment.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeafRecoveryFulfillment.serializer(), payload)
             )
             "blue.catbird.chat.defs#signedMetadataTransition" -> BlueCatbirdChatDefsSignedTransition.SignedMetadataTransition(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedMetadataTransition.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedMetadataTransition.serializer(), payload)
             )
             "blue.catbird.chat.defs#signedLeaveCommitFulfillment" -> BlueCatbirdChatDefsSignedTransition.SignedLeaveCommitFulfillment(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveCommitFulfillment.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveCommitFulfillment.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedTransition.Unexpected(element)
         }
@@ -2744,65 +2062,33 @@ object BlueCatbirdChatDefsConversationInventoryItemSerializer : kotlinx.serializ
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsConversationInventoryItem")
 
-    private val TYPE_ConversationInventoryState = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#conversationInventoryState")
-    private val TYPE_ConversationRemovalTombstone = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#conversationRemovalTombstone")
-    private val TYPE_ConversationCloseTombstone = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#conversationCloseTombstone")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsConversationInventoryItem) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsConversationInventoryItem.ConversationInventoryState -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsConversationInventoryItem can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsConversationInventoryItem.ConversationInventoryState ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#conversationInventoryState",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationInventoryState.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ConversationInventoryState
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ConversationInventoryState)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationInventoryItem.ConversationRemovalTombstone -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationInventoryItem.ConversationRemovalTombstone ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#conversationRemovalTombstone",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationRemovalTombstone.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ConversationRemovalTombstone
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ConversationRemovalTombstone)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationInventoryItem.ConversationCloseTombstone -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationInventoryItem.ConversationCloseTombstone ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#conversationCloseTombstone",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseTombstone.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ConversationCloseTombstone
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ConversationCloseTombstone)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationInventoryItem.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsConversationInventoryItem.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsConversationInventoryItem {
@@ -2815,15 +2101,17 @@ object BlueCatbirdChatDefsConversationInventoryItemSerializer : kotlinx.serializ
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsConversationInventoryItem.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#conversationInventoryState" -> BlueCatbirdChatDefsConversationInventoryItem.ConversationInventoryState(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationInventoryState.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationInventoryState.serializer(), payload)
             )
             "blue.catbird.chat.defs#conversationRemovalTombstone" -> BlueCatbirdChatDefsConversationInventoryItem.ConversationRemovalTombstone(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationRemovalTombstone.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationRemovalTombstone.serializer(), payload)
             )
             "blue.catbird.chat.defs#conversationCloseTombstone" -> BlueCatbirdChatDefsConversationInventoryItem.ConversationCloseTombstone(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseTombstone.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseTombstone.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsConversationInventoryItem.Unexpected(element)
         }
@@ -2884,6 +2172,18 @@ sealed interface BlueCatbirdChatDefsConversationEntry {
     data class AccountDeletedEntry(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsAccountDeletedEntry) : BlueCatbirdChatDefsConversationEntry
 
     @Serializable
+    data class InviteLinkCreatedEntry(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkCreatedEntry) : BlueCatbirdChatDefsConversationEntry
+
+    @Serializable
+    data class InviteLinkRevokedEntry(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRevokedEntry) : BlueCatbirdChatDefsConversationEntry
+
+    @Serializable
+    data class InviteLinkRedemptionEntry(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRedemptionEntry) : BlueCatbirdChatDefsConversationEntry
+
+    @Serializable
+    data class JoinRequestApprovedEntry(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApprovedEntry) : BlueCatbirdChatDefsConversationEntry
+
+    @Serializable
     data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsConversationEntry
 }
 
@@ -2891,275 +2191,159 @@ object BlueCatbirdChatDefsConversationEntrySerializer : kotlinx.serialization.KS
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsConversationEntry")
 
-    private val TYPE_ApplicationEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#applicationEntry")
-    private val TYPE_CommitEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#commitEntry")
-    private val TYPE_PolicyEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#policyEntry")
-    private val TYPE_MetadataEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#metadataEntry")
-    private val TYPE_CreationEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#creationEntry")
-    private val TYPE_ParticipantAcceptanceEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#participantAcceptanceEntry")
-    private val TYPE_ConversationCloseEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#conversationCloseEntry")
-    private val TYPE_ResetRequestEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#resetRequestEntry")
-    private val TYPE_ResetActivationEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#resetActivationEntry")
-    private val TYPE_LeafRecoveryFulfillmentEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leafRecoveryFulfillmentEntry")
-    private val TYPE_LeaveRequestEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leaveRequestEntry")
-    private val TYPE_ZeroLeafLeaveEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#zeroLeafLeaveEntry")
-    private val TYPE_LeaveCancellationEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leaveCancellationEntry")
-    private val TYPE_LeaveCommitFulfillmentEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leaveCommitFulfillmentEntry")
-    private val TYPE_DirectRequestEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestEntry")
-    private val TYPE_DirectRequestAcceptanceEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestAcceptanceEntry")
-    private val TYPE_AccountDeletedEntry = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#accountDeletedEntry")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsConversationEntry) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsConversationEntry.ApplicationEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsConversationEntry can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsConversationEntry.ApplicationEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#applicationEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsApplicationEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ApplicationEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ApplicationEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.CommitEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.CommitEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#commitEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsCommitEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_CommitEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_CommitEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.PolicyEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.PolicyEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#policyEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsPolicyEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_PolicyEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_PolicyEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.MetadataEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.MetadataEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#metadataEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsMetadataEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_MetadataEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_MetadataEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.CreationEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.CreationEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#creationEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsCreationEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_CreationEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_CreationEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.ParticipantAcceptanceEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.ParticipantAcceptanceEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#participantAcceptanceEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsParticipantAcceptanceEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ParticipantAcceptanceEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ParticipantAcceptanceEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.ConversationCloseEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.ConversationCloseEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#conversationCloseEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ConversationCloseEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ConversationCloseEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.ResetRequestEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.ResetRequestEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#resetRequestEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ResetRequestEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ResetRequestEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.ResetActivationEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.ResetActivationEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#resetActivationEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsResetActivationEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ResetActivationEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ResetActivationEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.LeafRecoveryFulfillmentEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.LeafRecoveryFulfillmentEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leafRecoveryFulfillmentEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryFulfillmentEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeafRecoveryFulfillmentEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeafRecoveryFulfillmentEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.LeaveRequestEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.LeaveRequestEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leaveRequestEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeaveRequestEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeaveRequestEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.ZeroLeafLeaveEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.ZeroLeafLeaveEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#zeroLeafLeaveEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ZeroLeafLeaveEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ZeroLeafLeaveEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.LeaveCancellationEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.LeaveCancellationEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leaveCancellationEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCancellationEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeaveCancellationEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeaveCancellationEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.LeaveCommitFulfillmentEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.LeaveCommitFulfillmentEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leaveCommitFulfillmentEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCommitFulfillmentEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeaveCommitFulfillmentEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeaveCommitFulfillmentEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.DirectRequestEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.DirectRequestEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.DirectRequestAcceptanceEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.DirectRequestAcceptanceEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestAcceptanceEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestAcceptanceEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestAcceptanceEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.AccountDeletedEntry -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsConversationEntry.AccountDeletedEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#accountDeletedEntry",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsAccountDeletedEntry.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_AccountDeletedEntry
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_AccountDeletedEntry)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsConversationEntry.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsConversationEntry.InviteLinkCreatedEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#inviteLinkCreatedEntry",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkCreatedEntry.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsConversationEntry.InviteLinkRevokedEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#inviteLinkRevokedEntry",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRevokedEntry.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsConversationEntry.InviteLinkRedemptionEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#inviteLinkRedemptionEntry",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRedemptionEntry.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsConversationEntry.JoinRequestApprovedEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#joinRequestApprovedEntry",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApprovedEntry.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsConversationEntry.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsConversationEntry {
@@ -3172,57 +2356,71 @@ object BlueCatbirdChatDefsConversationEntrySerializer : kotlinx.serialization.KS
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsConversationEntry.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#applicationEntry" -> BlueCatbirdChatDefsConversationEntry.ApplicationEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsApplicationEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsApplicationEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#commitEntry" -> BlueCatbirdChatDefsConversationEntry.CommitEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsCommitEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsCommitEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#policyEntry" -> BlueCatbirdChatDefsConversationEntry.PolicyEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsPolicyEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsPolicyEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#metadataEntry" -> BlueCatbirdChatDefsConversationEntry.MetadataEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsMetadataEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsMetadataEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#creationEntry" -> BlueCatbirdChatDefsConversationEntry.CreationEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsCreationEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsCreationEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#participantAcceptanceEntry" -> BlueCatbirdChatDefsConversationEntry.ParticipantAcceptanceEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsParticipantAcceptanceEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsParticipantAcceptanceEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#conversationCloseEntry" -> BlueCatbirdChatDefsConversationEntry.ConversationCloseEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationCloseEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#resetRequestEntry" -> BlueCatbirdChatDefsConversationEntry.ResetRequestEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#resetActivationEntry" -> BlueCatbirdChatDefsConversationEntry.ResetActivationEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetActivationEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetActivationEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#leafRecoveryFulfillmentEntry" -> BlueCatbirdChatDefsConversationEntry.LeafRecoveryFulfillmentEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryFulfillmentEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryFulfillmentEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#leaveRequestEntry" -> BlueCatbirdChatDefsConversationEntry.LeaveRequestEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#zeroLeafLeaveEntry" -> BlueCatbirdChatDefsConversationEntry.ZeroLeafLeaveEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsZeroLeafLeaveEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#leaveCancellationEntry" -> BlueCatbirdChatDefsConversationEntry.LeaveCancellationEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCancellationEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCancellationEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#leaveCommitFulfillmentEntry" -> BlueCatbirdChatDefsConversationEntry.LeaveCommitFulfillmentEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCommitFulfillmentEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveCommitFulfillmentEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#directRequestEntry" -> BlueCatbirdChatDefsConversationEntry.DirectRequestEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#directRequestAcceptanceEntry" -> BlueCatbirdChatDefsConversationEntry.DirectRequestAcceptanceEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceEntry.serializer(), payload)
             )
             "blue.catbird.chat.defs#accountDeletedEntry" -> BlueCatbirdChatDefsConversationEntry.AccountDeletedEntry(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAccountDeletedEntry.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAccountDeletedEntry.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#inviteLinkCreatedEntry" -> BlueCatbirdChatDefsConversationEntry.InviteLinkCreatedEntry(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkCreatedEntry.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#inviteLinkRevokedEntry" -> BlueCatbirdChatDefsConversationEntry.InviteLinkRevokedEntry(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRevokedEntry.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#inviteLinkRedemptionEntry" -> BlueCatbirdChatDefsConversationEntry.InviteLinkRedemptionEntry(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRedemptionEntry.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#joinRequestApprovedEntry" -> BlueCatbirdChatDefsConversationEntry.JoinRequestApprovedEntry(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApprovedEntry.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsConversationEntry.Unexpected(element)
         }
@@ -3262,6 +2460,9 @@ sealed interface BlueCatbirdChatDefsProtocolEventPayload {
     data class WatermarkEvent(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsWatermarkEvent) : BlueCatbirdChatDefsProtocolEventPayload
 
     @Serializable
+    data class JoinRequestEvent(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestEvent) : BlueCatbirdChatDefsProtocolEventPayload
+
+    @Serializable
     data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsProtocolEventPayload
 }
 
@@ -3269,170 +2470,89 @@ object BlueCatbirdChatDefsProtocolEventPayloadSerializer : kotlinx.serialization
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsProtocolEventPayload")
 
-    private val TYPE_ConversationChangedEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#conversationChangedEvent")
-    private val TYPE_ConversationClosedEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#conversationClosedEvent")
-    private val TYPE_MessageAvailableEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#messageAvailableEvent")
-    private val TYPE_WelcomeAvailableEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#welcomeAvailableEvent")
-    private val TYPE_WelcomeDispositionEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#welcomeDispositionEvent")
-    private val TYPE_ResetRequestedEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#resetRequestedEvent")
-    private val TYPE_LeafRecoveryEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leafRecoveryEvent")
-    private val TYPE_LeaveRequestEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#leaveRequestEvent")
-    private val TYPE_AccessEndedEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#accessEndedEvent")
-    private val TYPE_WatermarkEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#watermarkEvent")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsProtocolEventPayload) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsProtocolEventPayload.ConversationChangedEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsProtocolEventPayload can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsProtocolEventPayload.ConversationChangedEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#conversationChangedEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationChangedEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ConversationChangedEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ConversationChangedEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.ConversationClosedEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.ConversationClosedEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#conversationClosedEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationClosedEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ConversationClosedEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ConversationClosedEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.MessageAvailableEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.MessageAvailableEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#messageAvailableEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsMessageAvailableEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_MessageAvailableEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_MessageAvailableEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.WelcomeAvailableEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.WelcomeAvailableEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#welcomeAvailableEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeAvailableEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_WelcomeAvailableEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_WelcomeAvailableEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.WelcomeDispositionEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.WelcomeDispositionEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#welcomeDispositionEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeDispositionEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_WelcomeDispositionEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_WelcomeDispositionEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.ResetRequestedEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.ResetRequestedEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#resetRequestedEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestedEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ResetRequestedEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ResetRequestedEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.LeafRecoveryEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.LeafRecoveryEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leafRecoveryEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeafRecoveryEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeafRecoveryEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.LeaveRequestEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.LeaveRequestEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#leaveRequestEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LeaveRequestEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LeaveRequestEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.AccessEndedEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.AccessEndedEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#accessEndedEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsAccessEndedEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_AccessEndedEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_AccessEndedEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.WatermarkEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.WatermarkEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#watermarkEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsWatermarkEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_WatermarkEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_WatermarkEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsProtocolEventPayload.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.JoinRequestEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#joinRequestEvent",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestEvent.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsProtocolEventPayload.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsProtocolEventPayload {
@@ -3445,36 +2565,41 @@ object BlueCatbirdChatDefsProtocolEventPayloadSerializer : kotlinx.serialization
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsProtocolEventPayload.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#conversationChangedEvent" -> BlueCatbirdChatDefsProtocolEventPayload.ConversationChangedEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationChangedEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationChangedEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#conversationClosedEvent" -> BlueCatbirdChatDefsProtocolEventPayload.ConversationClosedEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationClosedEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsConversationClosedEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#messageAvailableEvent" -> BlueCatbirdChatDefsProtocolEventPayload.MessageAvailableEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsMessageAvailableEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsMessageAvailableEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#welcomeAvailableEvent" -> BlueCatbirdChatDefsProtocolEventPayload.WelcomeAvailableEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeAvailableEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeAvailableEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#welcomeDispositionEvent" -> BlueCatbirdChatDefsProtocolEventPayload.WelcomeDispositionEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeDispositionEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeDispositionEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#resetRequestedEvent" -> BlueCatbirdChatDefsProtocolEventPayload.ResetRequestedEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestedEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsResetRequestedEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#leafRecoveryEvent" -> BlueCatbirdChatDefsProtocolEventPayload.LeafRecoveryEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeafRecoveryEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#leaveRequestEvent" -> BlueCatbirdChatDefsProtocolEventPayload.LeaveRequestEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLeaveRequestEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#accessEndedEvent" -> BlueCatbirdChatDefsProtocolEventPayload.AccessEndedEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAccessEndedEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsAccessEndedEvent.serializer(), payload)
             )
             "blue.catbird.chat.defs#watermarkEvent" -> BlueCatbirdChatDefsProtocolEventPayload.WatermarkEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWatermarkEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWatermarkEvent.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#joinRequestEvent" -> BlueCatbirdChatDefsProtocolEventPayload.JoinRequestEvent(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestEvent.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsProtocolEventPayload.Unexpected(element)
         }
@@ -3497,50 +2622,35 @@ object BlueCatbirdChatDefsSubscriptionMessageSerializer : kotlinx.serialization.
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSubscriptionMessage")
 
-    private val TYPE_EventEnvelope = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#eventEnvelope")
-    private val TYPE_TypingEvent = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#typingEvent")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSubscriptionMessage) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSubscriptionMessage.EventEnvelope -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSubscriptionMessage can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSubscriptionMessage.EventEnvelope ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#eventEnvelope",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsEventEnvelope.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_EventEnvelope
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_EventEnvelope)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSubscriptionMessage.TypingEvent -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsSubscriptionMessage.TypingEvent ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#typingEvent",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsTypingEvent.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_TypingEvent
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_TypingEvent)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSubscriptionMessage.Unexpected -> value.value
+                )
+            is BlueCatbirdChatDefsSubscriptionMessage.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
             // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
             // subscription codegen) are runtime-only sentinels; JSON round-trip
             // serialises them as an empty object tagged with the variant class
             // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+            is BlueCatbirdChatDefsSubscriptionMessageError, is BlueCatbirdChatDefsSubscriptionMessageUnexpected -> jsonEncoder.encodeJsonElement(
+                kotlinx.serialization.json.buildJsonObject {
+                    put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
+                }
+            )
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSubscriptionMessage {
@@ -3553,12 +2663,14 @@ object BlueCatbirdChatDefsSubscriptionMessageSerializer : kotlinx.serialization.
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSubscriptionMessage.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#eventEnvelope" -> BlueCatbirdChatDefsSubscriptionMessage.EventEnvelope(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsEventEnvelope.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsEventEnvelope.serializer(), payload)
             )
             "blue.catbird.chat.defs#typingEvent" -> BlueCatbirdChatDefsSubscriptionMessage.TypingEvent(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsTypingEvent.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsTypingEvent.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSubscriptionMessage.Unexpected(element)
         }
@@ -3581,50 +2693,26 @@ object BlueCatbirdChatDefsDirectRequestOriginSerializer : kotlinx.serialization.
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsDirectRequestOrigin")
 
-    private val TYPE_FreshDirectOrigin = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#freshDirectOrigin")
-    private val TYPE_LegacyPendingDirectOrigin = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#legacyPendingDirectOrigin")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDirectRequestOrigin) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsDirectRequestOrigin.FreshDirectOrigin -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsDirectRequestOrigin can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsDirectRequestOrigin.FreshDirectOrigin ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#freshDirectOrigin",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsFreshDirectOrigin.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_FreshDirectOrigin
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_FreshDirectOrigin)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestOrigin.LegacyPendingDirectOrigin -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsDirectRequestOrigin.LegacyPendingDirectOrigin ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#legacyPendingDirectOrigin",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsLegacyPendingDirectOrigin.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LegacyPendingDirectOrigin
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LegacyPendingDirectOrigin)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestOrigin.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsDirectRequestOrigin.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDirectRequestOrigin {
@@ -3637,12 +2725,14 @@ object BlueCatbirdChatDefsDirectRequestOriginSerializer : kotlinx.serialization.
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsDirectRequestOrigin.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#freshDirectOrigin" -> BlueCatbirdChatDefsDirectRequestOrigin.FreshDirectOrigin(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsFreshDirectOrigin.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsFreshDirectOrigin.serializer(), payload)
             )
             "blue.catbird.chat.defs#legacyPendingDirectOrigin" -> BlueCatbirdChatDefsDirectRequestOrigin.LegacyPendingDirectOrigin(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLegacyPendingDirectOrigin.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsLegacyPendingDirectOrigin.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsDirectRequestOrigin.Unexpected(element)
         }
@@ -3662,35 +2752,19 @@ object BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnionSerializer : kotlinx.
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion")
 
-    private val TYPE_DirectRequestGrantBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestGrantBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion.DirectRequestGrantBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion.DirectRequestGrantBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestGrantBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestGrantBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestGrantBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestGrantBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion {
@@ -3703,9 +2777,11 @@ object BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnionSerializer : kotlinx.
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestGrantBody" -> BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion.DirectRequestGrantBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestGrantBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestGrantBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion.Unexpected(element)
         }
@@ -3725,35 +2801,19 @@ object BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnionSerializer 
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion")
 
-    private val TYPE_DirectRequestKeysPublicationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestKeysPublicationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion.DirectRequestKeysPublicationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion.DirectRequestKeysPublicationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestKeysPublicationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestKeysPublicationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestKeysPublicationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestKeysPublicationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion {
@@ -3766,9 +2826,11 @@ object BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnionSerializer 
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestKeysPublicationBody" -> BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion.DirectRequestKeysPublicationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestKeysPublicationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestKeysPublicationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion.Unexpected(element)
         }
@@ -3788,35 +2850,19 @@ object BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnionSerializer : ko
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion")
 
-    private val TYPE_DirectRequestPreparationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestPreparationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion.DirectRequestPreparationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion.DirectRequestPreparationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestPreparationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPreparationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestPreparationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestPreparationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion {
@@ -3829,9 +2875,11 @@ object BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnionSerializer : ko
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestPreparationBody" -> BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion.DirectRequestPreparationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPreparationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPreparationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion.Unexpected(element)
         }
@@ -3851,35 +2899,19 @@ object BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnionSerializer : ko
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion")
 
-    private val TYPE_DirectRequestPublicationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestPublicationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion.DirectRequestPublicationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion.DirectRequestPublicationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestPublicationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPublicationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestPublicationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestPublicationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion {
@@ -3892,9 +2924,11 @@ object BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnionSerializer : ko
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestPublicationBody" -> BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion.DirectRequestPublicationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPublicationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPublicationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion.Unexpected(element)
         }
@@ -3914,35 +2948,19 @@ object BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnionSerializer : k
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion")
 
-    private val TYPE_DirectRequestCancellationBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestCancellationBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion.DirectRequestCancellationBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion.DirectRequestCancellationBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestCancellationBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestCancellationBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestCancellationBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestCancellationBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion {
@@ -3955,9 +2973,11 @@ object BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnionSerializer : k
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestCancellationBody" -> BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion.DirectRequestCancellationBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestCancellationBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestCancellationBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion.Unexpected(element)
         }
@@ -3977,35 +2997,19 @@ object BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnionSerializer : kot
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion")
 
-    private val TYPE_DirectRequestAcceptanceBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestAcceptanceBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion.DirectRequestAcceptanceBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion.DirectRequestAcceptanceBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestAcceptanceBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestAcceptanceBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestAcceptanceBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion {
@@ -4018,9 +3022,11 @@ object BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnionSerializer : kot
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestAcceptanceBody" -> BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion.DirectRequestAcceptanceBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion.Unexpected(element)
         }
@@ -4052,95 +3058,47 @@ object BlueCatbirdChatDefsDirectRequestTerminalReceiptSerializer : kotlinx.seria
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsDirectRequestTerminalReceipt")
 
-    private val TYPE_DirectRequestPublishedReceipt = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestPublishedReceipt")
-    private val TYPE_DirectRequestCancelledReceipt = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestCancelledReceipt")
-    private val TYPE_DirectRequestExpiredReceipt = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestExpiredReceipt")
-    private val TYPE_DirectRequestRejectedReceipt = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestRejectedReceipt")
-    private val TYPE_DirectRequestExistingDirectReceipt = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestExistingDirectReceipt")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDirectRequestTerminalReceipt) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestPublishedReceipt -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsDirectRequestTerminalReceipt can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestPublishedReceipt ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestPublishedReceipt",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPublishedReceipt.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestPublishedReceipt
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestPublishedReceipt)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestCancelledReceipt -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestCancelledReceipt ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestCancelledReceipt",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestCancelledReceipt.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestCancelledReceipt
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestCancelledReceipt)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestExpiredReceipt -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestExpiredReceipt ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestExpiredReceipt",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestExpiredReceipt.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestExpiredReceipt
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestExpiredReceipt)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestRejectedReceipt -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestRejectedReceipt ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestRejectedReceipt",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestRejectedReceipt.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestRejectedReceipt
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestRejectedReceipt)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestExistingDirectReceipt -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestExistingDirectReceipt ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestExistingDirectReceipt",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestExistingDirectReceipt.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestExistingDirectReceipt
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestExistingDirectReceipt)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsDirectRequestTerminalReceipt.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDirectRequestTerminalReceipt {
@@ -4153,21 +3111,23 @@ object BlueCatbirdChatDefsDirectRequestTerminalReceiptSerializer : kotlinx.seria
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsDirectRequestTerminalReceipt.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestPublishedReceipt" -> BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestPublishedReceipt(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPublishedReceipt.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPublishedReceipt.serializer(), payload)
             )
             "blue.catbird.chat.defs#directRequestCancelledReceipt" -> BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestCancelledReceipt(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestCancelledReceipt.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestCancelledReceipt.serializer(), payload)
             )
             "blue.catbird.chat.defs#directRequestExpiredReceipt" -> BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestExpiredReceipt(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestExpiredReceipt.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestExpiredReceipt.serializer(), payload)
             )
             "blue.catbird.chat.defs#directRequestRejectedReceipt" -> BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestRejectedReceipt(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestRejectedReceipt.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestRejectedReceipt.serializer(), payload)
             )
             "blue.catbird.chat.defs#directRequestExistingDirectReceipt" -> BlueCatbirdChatDefsDirectRequestTerminalReceipt.DirectRequestExistingDirectReceipt(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestExistingDirectReceipt.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestExistingDirectReceipt.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsDirectRequestTerminalReceipt.Unexpected(element)
         }
@@ -4187,35 +3147,19 @@ object BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnionSerializer : kotlin
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion")
 
-    private val TYPE_DirectRequestReceiptBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestReceiptBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion.DirectRequestReceiptBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion.DirectRequestReceiptBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestReceiptBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestReceiptBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestReceiptBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestReceiptBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion {
@@ -4228,9 +3172,11 @@ object BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnionSerializer : kotlin
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestReceiptBody" -> BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion.DirectRequestReceiptBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestReceiptBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestReceiptBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion.Unexpected(element)
         }
@@ -4256,65 +3202,33 @@ object BlueCatbirdChatDefsDirectRequestOutcomeSerializer : kotlinx.serialization
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsDirectRequestOutcome")
 
-    private val TYPE_DirectRequestUnknownOutcome = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestUnknownOutcome")
-    private val TYPE_DirectRequestPreparedOutcome = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestPreparedOutcome")
-    private val TYPE_SignedDirectRequestReceipt = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedDirectRequestReceipt")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDirectRequestOutcome) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsDirectRequestOutcome.DirectRequestUnknownOutcome -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsDirectRequestOutcome can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsDirectRequestOutcome.DirectRequestUnknownOutcome ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestUnknownOutcome",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestUnknownOutcome.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestUnknownOutcome
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestUnknownOutcome)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestOutcome.DirectRequestPreparedOutcome -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsDirectRequestOutcome.DirectRequestPreparedOutcome ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestPreparedOutcome",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPreparedOutcome.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestPreparedOutcome
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestPreparedOutcome)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestOutcome.SignedDirectRequestReceipt -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatDefsDirectRequestOutcome.SignedDirectRequestReceipt ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedDirectRequestReceipt",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedDirectRequestReceipt.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedDirectRequestReceipt
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedDirectRequestReceipt)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestOutcome.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsDirectRequestOutcome.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDirectRequestOutcome {
@@ -4327,15 +3241,17 @@ object BlueCatbirdChatDefsDirectRequestOutcomeSerializer : kotlinx.serialization
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsDirectRequestOutcome.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestUnknownOutcome" -> BlueCatbirdChatDefsDirectRequestOutcome.DirectRequestUnknownOutcome(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestUnknownOutcome.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestUnknownOutcome.serializer(), payload)
             )
             "blue.catbird.chat.defs#directRequestPreparedOutcome" -> BlueCatbirdChatDefsDirectRequestOutcome.DirectRequestPreparedOutcome(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPreparedOutcome.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestPreparedOutcome.serializer(), payload)
             )
             "blue.catbird.chat.defs#signedDirectRequestReceipt" -> BlueCatbirdChatDefsDirectRequestOutcome.SignedDirectRequestReceipt(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedDirectRequestReceipt.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedDirectRequestReceipt.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsDirectRequestOutcome.Unexpected(element)
         }
@@ -4355,35 +3271,19 @@ object BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnionSerializer : 
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion")
 
-    private val TYPE_SignedDirectRequestReceipt = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#signedDirectRequestReceipt")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion.SignedDirectRequestReceipt -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion.SignedDirectRequestReceipt ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedDirectRequestReceipt",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedDirectRequestReceipt.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_SignedDirectRequestReceipt
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_SignedDirectRequestReceipt)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion {
@@ -4396,9 +3296,11 @@ object BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnionSerializer : 
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#signedDirectRequestReceipt" -> BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion.SignedDirectRequestReceipt(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedDirectRequestReceipt.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedDirectRequestReceipt.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion.Unexpected(element)
         }
@@ -4418,35 +3320,19 @@ object BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnionSer
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion")
 
-    private val TYPE_DirectRequestAcceptanceCommitReceiptBody = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestAcceptanceCommitReceiptBody")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion.DirectRequestAcceptanceCommitReceiptBody -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion.DirectRequestAcceptanceCommitReceiptBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestAcceptanceCommitReceiptBody",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceCommitReceiptBody.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestAcceptanceCommitReceiptBody
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestAcceptanceCommitReceiptBody)
-                }
-                obj
-            }
-            is BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion {
@@ -4459,11 +3345,369 @@ object BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnionSer
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#directRequestAcceptanceCommitReceiptBody" -> BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion.DirectRequestAcceptanceCommitReceiptBody(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceCommitReceiptBody.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestAcceptanceCommitReceiptBody.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion {
+    @Serializable
+    data class InviteLinkCreateBody(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkCreateBody) : BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion
+}
+
+object BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion.InviteLinkCreateBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#inviteLinkCreateBody",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkCreateBody.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#inviteLinkCreateBody" -> BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion.InviteLinkCreateBody(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkCreateBody.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion {
+    @Serializable
+    data class InviteLinkRevokeBody(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRevokeBody) : BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion
+}
+
+object BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion.InviteLinkRevokeBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#inviteLinkRevokeBody",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRevokeBody.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#inviteLinkRevokeBody" -> BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion.InviteLinkRevokeBody(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRevokeBody.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion {
+    @Serializable
+    data class InviteLinkRedemptionBody(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRedemptionBody) : BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion
+}
+
+object BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion.InviteLinkRedemptionBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#inviteLinkRedemptionBody",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRedemptionBody.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#inviteLinkRedemptionBody" -> BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion.InviteLinkRedemptionBody(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsInviteLinkRedemptionBody.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion {
+    @Serializable
+    data class JoinRequestApproveBody(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApproveBody) : BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion
+}
+
+object BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion.JoinRequestApproveBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#joinRequestApproveBody",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApproveBody.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#joinRequestApproveBody" -> BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion.JoinRequestApproveBody(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApproveBody.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion {
+    @Serializable
+    data class JoinRequestRejectBody(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestRejectBody) : BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion
+}
+
+object BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion.JoinRequestRejectBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#joinRequestRejectBody",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestRejectBody.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#joinRequestRejectBody" -> BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion.JoinRequestRejectBody(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestRejectBody.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsSignedJoinRequestResolutionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedJoinRequestResolution {
+    @Serializable
+    data class SignedJoinRequestApprove(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedJoinRequestApprove) : BlueCatbirdChatDefsSignedJoinRequestResolution
+
+    @Serializable
+    data class SignedJoinRequestReject(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedJoinRequestReject) : BlueCatbirdChatDefsSignedJoinRequestResolution
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedJoinRequestResolution
+}
+
+object BlueCatbirdChatDefsSignedJoinRequestResolutionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedJoinRequestResolution> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedJoinRequestResolution")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedJoinRequestResolution) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedJoinRequestResolution can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedJoinRequestResolution.SignedJoinRequestApprove ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedJoinRequestApprove",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedJoinRequestApprove.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedJoinRequestResolution.SignedJoinRequestReject ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedJoinRequestReject",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedJoinRequestReject.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedJoinRequestResolution.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedJoinRequestResolution {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedJoinRequestResolution can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedJoinRequestResolution.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedJoinRequestResolution.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#signedJoinRequestApprove" -> BlueCatbirdChatDefsSignedJoinRequestResolution.SignedJoinRequestApprove(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedJoinRequestApprove.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#signedJoinRequestReject" -> BlueCatbirdChatDefsSignedJoinRequestResolution.SignedJoinRequestReject(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedJoinRequestReject.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedJoinRequestResolution.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion {
+    @Serializable
+    data class JoinRequestWithdrawBody(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestWithdrawBody) : BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion
+}
+
+object BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion.JoinRequestWithdrawBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#joinRequestWithdrawBody",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestWithdrawBody.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#joinRequestWithdrawBody" -> BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion.JoinRequestWithdrawBody(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestWithdrawBody.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion.Unexpected(element)
         }
     }
 }
@@ -5252,6 +4496,7 @@ object BlueCatbirdChatDefsDefsLeaveRequestStatusSerializer : kotlinx.serializati
 sealed class BlueCatbirdChatDefsDefsLeafRecoveryKind(val value: String) {
     object value_add : BlueCatbirdChatDefsDefsLeafRecoveryKind("add")
     object value_replace : BlueCatbirdChatDefsDefsLeafRecoveryKind("replace")
+    object value_joinAdd : BlueCatbirdChatDefsDefsLeafRecoveryKind("joinAdd")
     /** A value this build does not know (a newer peer added it), kept verbatim. */
     class Unknown(value: String) : BlueCatbirdChatDefsDefsLeafRecoveryKind(value)
 
@@ -5264,13 +4509,14 @@ sealed class BlueCatbirdChatDefsDefsLeafRecoveryKind(val value: String) {
     companion object {
         /** The values this build knows, in Lexicon order. */
         val knownValues: List<BlueCatbirdChatDefsDefsLeafRecoveryKind> by lazy {
-            listOf(value_add, value_replace)
+            listOf(value_add, value_replace, value_joinAdd)
         }
 
         /** The value for a wire string; one this build does not know is [Unknown]. */
         fun fromValue(value: String): BlueCatbirdChatDefsDefsLeafRecoveryKind = when (value) {
             "add" -> value_add
             "replace" -> value_replace
+            "joinAdd" -> value_joinAdd
             else -> Unknown(value)
         }
     }
@@ -5992,6 +5238,354 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         BlueCatbirdChatDefsPushRegistrationBodyProvider.fromValue(decoder.decodeString())
 }
 
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsInviteLinkModeSerializer::class)
+sealed class BlueCatbirdChatDefsDefsInviteLinkMode(val value: String) {
+    object value_open : BlueCatbirdChatDefsDefsInviteLinkMode("open")
+    object value_approvalRequired : BlueCatbirdChatDefsDefsInviteLinkMode("approvalRequired")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsInviteLinkMode(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsInviteLinkMode && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsInviteLinkMode> by lazy {
+            listOf(value_open, value_approvalRequired)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsInviteLinkMode = when (value) {
+            "open" -> value_open
+            "approvalRequired" -> value_approvalRequired
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsInviteLinkModeSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsInviteLinkMode> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsInviteLinkMode", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsInviteLinkMode) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsInviteLinkMode =
+        BlueCatbirdChatDefsDefsInviteLinkMode.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsInviteLinkStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsInviteLinkStatus(val value: String) {
+    object value_active : BlueCatbirdChatDefsDefsInviteLinkStatus("active")
+    object value_revoked : BlueCatbirdChatDefsDefsInviteLinkStatus("revoked")
+    object value_expired : BlueCatbirdChatDefsDefsInviteLinkStatus("expired")
+    object value_exhausted : BlueCatbirdChatDefsDefsInviteLinkStatus("exhausted")
+    object value_supersededByReset : BlueCatbirdChatDefsDefsInviteLinkStatus("supersededByReset")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsInviteLinkStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsInviteLinkStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsInviteLinkStatus> by lazy {
+            listOf(value_active, value_revoked, value_expired, value_exhausted, value_supersededByReset)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsInviteLinkStatus = when (value) {
+            "active" -> value_active
+            "revoked" -> value_revoked
+            "expired" -> value_expired
+            "exhausted" -> value_exhausted
+            "supersededByReset" -> value_supersededByReset
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsInviteLinkStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsInviteLinkStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsInviteLinkStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsInviteLinkStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsInviteLinkStatus =
+        BlueCatbirdChatDefsDefsInviteLinkStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsInviteLinkInactiveReasonSerializer::class)
+sealed class BlueCatbirdChatDefsDefsInviteLinkInactiveReason(val value: String) {
+    object value_revoked : BlueCatbirdChatDefsDefsInviteLinkInactiveReason("revoked")
+    object value_expired : BlueCatbirdChatDefsDefsInviteLinkInactiveReason("expired")
+    object value_exhausted : BlueCatbirdChatDefsDefsInviteLinkInactiveReason("exhausted")
+    object value_unavailable : BlueCatbirdChatDefsDefsInviteLinkInactiveReason("unavailable")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsInviteLinkInactiveReason(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsInviteLinkInactiveReason && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsInviteLinkInactiveReason> by lazy {
+            listOf(value_revoked, value_expired, value_exhausted, value_unavailable)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsInviteLinkInactiveReason = when (value) {
+            "revoked" -> value_revoked
+            "expired" -> value_expired
+            "exhausted" -> value_exhausted
+            "unavailable" -> value_unavailable
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsInviteLinkInactiveReasonSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsInviteLinkInactiveReason> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsInviteLinkInactiveReason", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsInviteLinkInactiveReason) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsInviteLinkInactiveReason =
+        BlueCatbirdChatDefsDefsInviteLinkInactiveReason.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsJoinRequestDecisionSerializer::class)
+sealed class BlueCatbirdChatDefsDefsJoinRequestDecision(val value: String) {
+    object value_approve : BlueCatbirdChatDefsDefsJoinRequestDecision("approve")
+    object value_reject : BlueCatbirdChatDefsDefsJoinRequestDecision("reject")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsJoinRequestDecision(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsJoinRequestDecision && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsJoinRequestDecision> by lazy {
+            listOf(value_approve, value_reject)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsJoinRequestDecision = when (value) {
+            "approve" -> value_approve
+            "reject" -> value_reject
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsJoinRequestDecisionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsJoinRequestDecision> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsJoinRequestDecision", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsJoinRequestDecision) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsJoinRequestDecision =
+        BlueCatbirdChatDefsDefsJoinRequestDecision.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsJoinRequestStatusSerializer::class)
+sealed class BlueCatbirdChatDefsDefsJoinRequestStatus(val value: String) {
+    object value_pending : BlueCatbirdChatDefsDefsJoinRequestStatus("pending")
+    object value_approved : BlueCatbirdChatDefsDefsJoinRequestStatus("approved")
+    object value_rejected : BlueCatbirdChatDefsDefsJoinRequestStatus("rejected")
+    object value_withdrawn : BlueCatbirdChatDefsDefsJoinRequestStatus("withdrawn")
+    object value_linkRevoked : BlueCatbirdChatDefsDefsJoinRequestStatus("linkRevoked")
+    object value_expired : BlueCatbirdChatDefsDefsJoinRequestStatus("expired")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsJoinRequestStatus(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsJoinRequestStatus && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsJoinRequestStatus> by lazy {
+            listOf(value_pending, value_approved, value_rejected, value_withdrawn, value_linkRevoked, value_expired)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsJoinRequestStatus = when (value) {
+            "pending" -> value_pending
+            "approved" -> value_approved
+            "rejected" -> value_rejected
+            "withdrawn" -> value_withdrawn
+            "linkRevoked" -> value_linkRevoked
+            "expired" -> value_expired
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsJoinRequestStatusSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsJoinRequestStatus> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsJoinRequestStatus", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsJoinRequestStatus) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsJoinRequestStatus =
+        BlueCatbirdChatDefsDefsJoinRequestStatus.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsJoinRequestEventKindSerializer::class)
+sealed class BlueCatbirdChatDefsDefsJoinRequestEventKind(val value: String) {
+    object value_requested : BlueCatbirdChatDefsDefsJoinRequestEventKind("requested")
+    object value_approved : BlueCatbirdChatDefsDefsJoinRequestEventKind("approved")
+    object value_rejected : BlueCatbirdChatDefsDefsJoinRequestEventKind("rejected")
+    object value_withdrawn : BlueCatbirdChatDefsDefsJoinRequestEventKind("withdrawn")
+    object value_linkRevoked : BlueCatbirdChatDefsDefsJoinRequestEventKind("linkRevoked")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsJoinRequestEventKind(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsJoinRequestEventKind && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsJoinRequestEventKind> by lazy {
+            listOf(value_requested, value_approved, value_rejected, value_withdrawn, value_linkRevoked)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsJoinRequestEventKind = when (value) {
+            "requested" -> value_requested
+            "approved" -> value_approved
+            "rejected" -> value_rejected
+            "withdrawn" -> value_withdrawn
+            "linkRevoked" -> value_linkRevoked
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsJoinRequestEventKindSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsJoinRequestEventKind> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsJoinRequestEventKind", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsJoinRequestEventKind) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsJoinRequestEventKind =
+        BlueCatbirdChatDefsDefsJoinRequestEventKind.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer::class)
+sealed class BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome(val value: String) {
+    object value_joinedAwaitingLeaf : BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome("joinedAwaitingLeaf")
+    object value_joinRequested : BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome("joinRequested")
+    object value_alreadyParticipant : BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome("alreadyParticipant")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome> by lazy {
+            listOf(value_joinedAwaitingLeaf, value_joinRequested, value_alreadyParticipant)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome = when (value) {
+            "joinedAwaitingLeaf" -> value_joinedAwaitingLeaf
+            "joinRequested" -> value_joinRequested
+            "alreadyParticipant" -> value_alreadyParticipant
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome =
+        BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome.fromValue(decoder.decodeString())
+}
+
     /**
      * Exact UTC grammar YYYY-MM-DDTHH:MM:SS.sssZ; offsets, lowercase, leap seconds, and variable fractions are invalid.
      */
@@ -6029,7 +5623,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val confirmationTag: Bytes,        @SerialName("lifecycle")
         val lifecycle: BlueCatbirdChatDefsDefsLifecycle    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationCoordinates"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationCoordinates"
         }
     }
 
@@ -6045,7 +5639,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val confirmationTag: Bytes,        @SerialName("lifecycle")
         val lifecycle: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsApplicationFrameContext"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#applicationFrameContext"
         }
     }
 
@@ -6059,7 +5653,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val groupContextHash: Bytes,        @SerialName("confirmationTag")
         val confirmationTag: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataCryptoContext"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataCryptoContext"
         }
     }
 
@@ -6078,7 +5672,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val confirmationTag: Bytes,        @SerialName("lifecycle")
         val lifecycle: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMlsAadPriorContext"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#mlsAadPriorContext"
         }
     }
 
@@ -6096,7 +5690,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("keyPackageRef")
         val keyPackageRef: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsKeyPackageArtifact"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#keyPackageArtifact"
         }
     }
 
@@ -6111,7 +5705,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val bytes: Bytes,        @SerialName("sha256")
         val sha256: BlueCatbirdChatDefsArtifactHash    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsPublicCommit"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#publicCommit"
         }
     }
 
@@ -6126,7 +5720,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val bytes: Bytes,        @SerialName("sha256")
         val sha256: BlueCatbirdChatDefsArtifactHash    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsGroupInfoArtifact"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#groupInfoArtifact"
         }
     }
 
@@ -6138,7 +5732,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val bytes: Bytes,        @SerialName("sha256")
         val sha256: BlueCatbirdChatDefsArtifactHash    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsPrivateApplicationMessage"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#privateApplicationMessage"
         }
     }
 
@@ -6164,7 +5758,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val typingProfile: String,        @SerialName("directRequestProfile")
         val directRequestProfile: BlueCatbirdChatDefsDirectRequestProfile? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDeviceCapability"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#deviceCapability"
         }
     }
 
@@ -6187,7 +5781,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val lastActiveAt: BlueCatbirdChatDefsCanonicalDatetime? = null,        @SerialName("dormantAt")
         val dormantAt: BlueCatbirdChatDefsCanonicalDatetime? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDeviceView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#deviceView"
         }
     }
 
@@ -6197,7 +5791,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val device: BlueCatbirdChatDefsDeviceView,/** Present only for the authenticated actorDeviceId when its request capability record exists; absent for all peer/other-device items. Counts include only current authorized request-purpose KeyPackages with valid enabled nonrevoked grants and the full indicated lifetime horizon. */        @SerialName("directRequestKeyPool")
         val directRequestKeyPool: BlueCatbirdChatDefsDirectRequestKeyPoolStats? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsOwnDeviceView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#ownDeviceView"
         }
     }
 
@@ -6210,7 +5804,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val capability: BlueCatbirdChatDefsDeviceCapability,        @SerialName("availablePackageCount")
         val availablePackageCount: Int    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAddressableDevice"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#addressableDevice"
         }
     }
 
@@ -6224,7 +5818,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val invitedByDid: BlueCatbirdChatDefsBareDid,        @SerialName("invitedByDeviceId")
         val invitedByDeviceId: BlueCatbirdChatDefsDeviceId    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsInvitationProvenance"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#invitationProvenance"
         }
     }
 
@@ -6239,7 +5833,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val status: BlueCatbirdChatDefsDefsParticipantStatus,        @SerialName("invitationProvenance")
         val invitationProvenance: BlueCatbirdChatDefsInvitationProvenance? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsParticipant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#participant"
         }
     }
 
@@ -6256,7 +5850,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val leafCount: Int,        @SerialName("labyrinthHead")
         val labyrinthHead: BlueCatbirdChatDefsLabyrinthHead? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsParticipantView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#participantView"
         }
     }
 
@@ -6270,7 +5864,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val epochHead: Bytes,        @SerialName("attestationKeyId")
         val attestationKeyId: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLabyrinthHead"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#labyrinthHead"
         }
     }
 
@@ -6285,7 +5879,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val leafOrigin: BlueCatbirdChatDefsDefsLeafOrigin,        @SerialName("joinKeyPackageRef")
         val joinKeyPackageRef: Bytes? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDeviceLeaf"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#deviceLeaf"
         }
     }
 
@@ -6302,7 +5896,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("deviceStatus")
         val deviceStatus: BlueCatbirdChatDefsDefsDeviceStatus    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDeviceLeafView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#deviceLeafView"
         }
     }
 
@@ -6317,7 +5911,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val status: String,        @SerialName("invitationProvenance")
         val invitationProvenance: BlueCatbirdChatDefsInvitationProvenance    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAddParticipant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#addParticipant"
         }
     }
 
@@ -6326,7 +5920,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("userDid")
         val userDid: BlueCatbirdChatDefsBareDid    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsRemoveParticipant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#removeParticipant"
         }
     }
 
@@ -6339,7 +5933,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val userDid: BlueCatbirdChatDefsBareDid,        @SerialName("role")
         val role: BlueCatbirdChatDefsDefsMemberRole    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsChangeParticipantRole"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#changeParticipantRole"
         }
     }
 
@@ -6351,7 +5945,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val recoveryRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("keyPackageRef")
         val keyPackageRef: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAddLeafByRecovery"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#addLeafByRecovery"
         }
     }
 
@@ -6361,7 +5955,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val userDid: BlueCatbirdChatDefsBareDid,        @SerialName("deviceId")
         val deviceId: BlueCatbirdChatDefsDeviceId    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsRemoveLeaf"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#removeLeaf"
         }
     }
 
@@ -6371,7 +5965,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val recoveryRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("keyPackageRef")
         val keyPackageRef: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsRecoveryWelcomeProvenance"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#recoveryWelcomeProvenance"
         }
     }
 
@@ -6385,7 +5979,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val recipientDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("provenance")
         val provenance: BlueCatbirdChatDefsRecoveryWelcomeProvenance    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsWelcomeDelivery"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#welcomeDelivery"
         }
     }
 
@@ -6402,7 +5996,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("deliveries")
         val deliveries: List<BlueCatbirdChatDefsWelcomeDelivery>    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsWelcomeBundle"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#welcomeBundle"
         }
     }
 
@@ -6424,7 +6018,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val provenance: BlueCatbirdChatDefsRecoveryWelcomeProvenance,        @SerialName("expiresAt")
         val expiresAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsWelcomeView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#welcomeView"
         }
     }
 
@@ -6440,7 +6034,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val transitionId: BlueCatbirdChatDefsIdentifierBytes,        @SerialName("prior")
         val prior: BlueCatbirdChatDefsMlsAadPriorContext    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsCommitAad"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#commitAad"
         }
     }
 
@@ -6458,7 +6052,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val archiveCommitment: BlueCatbirdChatDefsArtifactHash? = null,        @SerialName("originalSenderAttestation")
         val originalSenderAttestation: Map<String, JsonElement>? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsApplicationAad"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#applicationAad"
         }
     }
 
@@ -6473,7 +6067,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val welcomeBundle: BlueCatbirdChatDefsWelcomeBundle? = null,        @SerialName("leafRecoveryRequestId")
         val leafRecoveryRequestId: BlueCatbirdChatDefsOperationId? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsTransitionManifest"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#transitionManifest"
         }
     }
 
@@ -6486,7 +6080,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val participants: List<BlueCatbirdChatDefsParticipant>,        @SerialName("actorLeaf")
         val actorLeaf: BlueCatbirdChatDefsDeviceLeaf    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsCreationManifest"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#creationManifest"
         }
     }
 
@@ -6499,7 +6093,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val participants: List<BlueCatbirdChatDefsParticipant>,        @SerialName("actorLeaf")
         val actorLeaf: BlueCatbirdChatDefsDeviceLeaf    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsResetActivationManifest"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetActivationManifest"
         }
     }
 
@@ -6523,7 +6117,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val expiresAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("keyPackage")
         val keyPackage: BlueCatbirdChatDefsKeyPackageArtifact    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeafRecoveryReservation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryReservation"
         }
     }
 
@@ -6535,10 +6129,10 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("blobId")
         val blobId: BlueCatbirdChatDefsOperationId,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("purpose")
+        val ciphertextSize: Int,        @SerialName("purpose")
         val purpose: BlueCatbirdChatDefsDefsBlobPurpose    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsUploadedBlobBinding"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#uploadedBlobBinding"
         }
     }
 
@@ -6550,10 +6144,10 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("blobId")
         val blobId: BlueCatbirdChatDefsOperationId,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("purpose")
+        val ciphertextSize: Int,        @SerialName("purpose")
         val purpose: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsApplicationAttachmentBinding"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#applicationAttachmentBinding"
         }
     }
 
@@ -6565,10 +6159,10 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("blobId")
         val blobId: BlueCatbirdChatDefsOperationId,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("purpose")
+        val ciphertextSize: Int,        @SerialName("purpose")
         val purpose: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataAvatarBinding"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataAvatarBinding"
         }
     }
 
@@ -6578,11 +6172,11 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val blobId: BlueCatbirdChatDefsOperationId,        @SerialName("uploadTicket")
         val uploadTicket: String,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("purpose")
+        val ciphertextSize: Int,        @SerialName("purpose")
         val purpose: BlueCatbirdChatDefsDefsBlobPurpose,        @SerialName("expiresAt")
         val expiresAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsBlobUploadView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#blobUploadView"
         }
     }
 
@@ -6591,11 +6185,11 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("usedBytes")
         val usedBytes: Long,        @SerialName("reservedBytes")
         val reservedBytes: Long,        @SerialName("quotaBytes")
-        val quotaBytes: Long,        @SerialName("blobCount")
+        val quotaBytes: Int,        @SerialName("blobCount")
         val blobCount: Long,        @SerialName("liveUnboundCount")
         val liveUnboundCount: Int    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsBlobUsageView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#blobUsageView"
         }
     }
 
@@ -6611,13 +6205,13 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val deviceName: String,        @SerialName("keyId")
         val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("signaturePublicKey")
         val signaturePublicKey: Bytes,        @SerialName("expectedAuthGeneration")
-        val expectedAuthGeneration: Long,        @SerialName("capability")
+        val expectedAuthGeneration: Int,        @SerialName("capability")
         val capability: BlueCatbirdChatDefsDeviceCapability,        @SerialName("keyPackages")
         val keyPackages: List<BlueCatbirdChatDefsKeyPackageArtifact>,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDeviceEnrollmentBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#deviceEnrollmentBody"
         }
     }
 
@@ -6637,7 +6231,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsKeyPackageReplenishmentBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#keyPackageReplenishmentBody"
         }
     }
 
@@ -6654,7 +6248,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDeviceRevocationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#deviceRevocationBody"
         }
     }
 
@@ -6673,7 +6267,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDeviceApprovalBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#deviceApprovalBody"
         }
     }
 
@@ -6699,7 +6293,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsCreationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#creationBody"
         }
     }
 
@@ -6724,7 +6318,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsCommitTransitionBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#commitTransitionBody"
         }
     }
 
@@ -6746,7 +6340,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsPolicyTransitionBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#policyTransitionBody"
         }
     }
 
@@ -6769,7 +6363,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsParticipantAcceptanceBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#participantAcceptanceBody"
         }
     }
 
@@ -6792,7 +6386,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val blobBindings: List<BlueCatbirdChatDefsApplicationAttachmentBinding>,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsApplicationSendBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#applicationSendBody"
         }
     }
 
@@ -6810,7 +6404,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val targetSeq: Long,        @SerialName("targetMessageId")
         val targetMessageId: BlueCatbirdChatDefsIdentifierBytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMessageTarget"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#messageTarget"
         }
     }
 
@@ -6826,8 +6420,8 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val key: Bytes,        @SerialName("nonce")
         val nonce: Bytes,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("plaintextSize")
-        val plaintextSize: Long,        @SerialName("mimeType")
+        val ciphertextSize: Int,        @SerialName("plaintextSize")
+        val plaintextSize: Int,        @SerialName("mimeType")
         val mimeType: BlueCatbirdChatDefsEncryptedImageEmbedMimeType,        @SerialName("width")
         val width: Int,        @SerialName("height")
         val height: Int,        @SerialName("altText")
@@ -6836,7 +6430,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val setterDid: BlueCatbirdChatDefsBareDid? = null,        @SerialName("spaceBlobCid")
         val spaceBlobCid: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsEncryptedImageEmbed"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#encryptedImageEmbed"
         }
     }
 
@@ -6852,16 +6446,16 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val key: Bytes,        @SerialName("nonce")
         val nonce: Bytes,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("plaintextSize")
-        val plaintextSize: Long,        @SerialName("mimeType")
+        val ciphertextSize: Int,        @SerialName("plaintextSize")
+        val plaintextSize: Int,        @SerialName("mimeType")
         val mimeType: BlueCatbirdChatDefsEncryptedAudioEmbedMimeType,        @SerialName("durationMillis")
-        val durationMillis: Long,        @SerialName("waveform")
+        val durationMillis: Int,        @SerialName("waveform")
         val waveform: Bytes,        @SerialName("transcript")
         val transcript: String? = null,        @SerialName("setterDid")
         val setterDid: BlueCatbirdChatDefsBareDid? = null,        @SerialName("spaceBlobCid")
         val spaceBlobCid: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsEncryptedAudioEmbed"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#encryptedAudioEmbed"
         }
     }
 
@@ -6874,7 +6468,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val uri: ATProtocolURI,        @SerialName("cid")
         val cid: CID    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAtprotoRecordEmbed"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#atprotoRecordEmbed"
         }
     }
 
@@ -6888,7 +6482,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val title: String? = null,        @SerialName("description")
         val description: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsExternalLinkEmbed"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#externalLinkEmbed"
         }
     }
 
@@ -6897,7 +6491,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("encryptedImage")
         val encryptedImage: BlueCatbirdChatDefsEncryptedImageEmbed    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsEncryptedImageEmbedVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#encryptedImageEmbedVariant"
         }
     }
 
@@ -6906,7 +6500,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("encryptedAudio")
         val encryptedAudio: BlueCatbirdChatDefsEncryptedAudioEmbed    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsEncryptedAudioEmbedVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#encryptedAudioEmbedVariant"
         }
     }
 
@@ -6915,7 +6509,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("atprotoRecord")
         val atprotoRecord: BlueCatbirdChatDefsAtprotoRecordEmbed    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAtprotoRecordEmbedVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#atprotoRecordEmbedVariant"
         }
     }
 
@@ -6924,7 +6518,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("externalLink")
         val externalLink: BlueCatbirdChatDefsExternalLinkEmbed    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsExternalLinkEmbedVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#externalLinkEmbedVariant"
         }
     }
 
@@ -6938,7 +6532,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val replyTo: BlueCatbirdChatDefsMessageTarget? = null,        @SerialName("embed")
         val embed: BlueCatbirdChatDefsApplicationEmbed? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMessageFrameBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#messageFrameBody"
         }
     }
 
@@ -6952,7 +6546,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val emoji: String,        @SerialName("operation")
         val operation: BlueCatbirdChatDefsReactionFrameBodyOperation    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsReactionFrameBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#reactionFrameBody"
         }
     }
 
@@ -6965,7 +6559,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val target: BlueCatbirdChatDefsMessageTarget,        @SerialName("replacementText")
         val replacementText: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsEditFrameBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#editFrameBody"
         }
     }
 
@@ -6977,7 +6571,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("target")
         val target: BlueCatbirdChatDefsMessageTarget    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsTombstoneFrameBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#tombstoneFrameBody"
         }
     }
 
@@ -6990,7 +6584,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val throughSeq: Long,        @SerialName("throughMessageId")
         val throughMessageId: BlueCatbirdChatDefsIdentifierBytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsReadStateFrameBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#readStateFrameBody"
         }
     }
 
@@ -6999,7 +6593,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("message")
         val message: BlueCatbirdChatDefsMessageFrameBody    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMessageFrameVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#messageFrameVariant"
         }
     }
 
@@ -7008,7 +6602,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("reaction")
         val reaction: BlueCatbirdChatDefsReactionFrameBody    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsReactionFrameVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#reactionFrameVariant"
         }
     }
 
@@ -7017,7 +6611,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("edit")
         val edit: BlueCatbirdChatDefsEditFrameBody    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsEditFrameVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#editFrameVariant"
         }
     }
 
@@ -7026,7 +6620,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("tombstone")
         val tombstone: BlueCatbirdChatDefsTombstoneFrameBody    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsTombstoneFrameVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#tombstoneFrameVariant"
         }
     }
 
@@ -7035,7 +6629,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("readState")
         val readState: BlueCatbirdChatDefsReadStateFrameBody    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsReadStateFrameVariant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#readStateFrameVariant"
         }
     }
 
@@ -7051,7 +6645,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val context: BlueCatbirdChatDefsApplicationFrameContext,        @SerialName("body")
         val body: BlueCatbirdChatDefsApplicationFrameBody    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsApplicationFrame"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#applicationFrame"
         }
     }
 
@@ -7068,9 +6662,9 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val blobId: BlueCatbirdChatDefsIdentifierBytes,        @SerialName("purpose")
         val purpose: String,        @SerialName("mediaType")
         val mediaType: String,        @SerialName("plaintextSize")
-        val plaintextSize: Long    ) {
+        val plaintextSize: Int    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsBlobAad"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#blobAad"
         }
     }
 
@@ -7086,8 +6680,8 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val key: Bytes,        @SerialName("nonce")
         val nonce: Bytes,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("plaintextSize")
-        val plaintextSize: Long,        @SerialName("mimeType")
+        val ciphertextSize: Int,        @SerialName("plaintextSize")
+        val plaintextSize: Int,        @SerialName("mimeType")
         val mimeType: BlueCatbirdChatDefsMetadataAvatarEmbedMimeType,        @SerialName("width")
         val width: Int,        @SerialName("height")
         val height: Int,        @SerialName("altText")
@@ -7098,7 +6692,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val setterDid: BlueCatbirdChatDefsBareDid? = null,        @SerialName("spaceBlobCid")
         val spaceBlobCid: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataAvatarEmbed"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataAvatarEmbed"
         }
     }
 
@@ -7115,9 +6709,9 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val blobId: BlueCatbirdChatDefsIdentifierBytes,        @SerialName("purpose")
         val purpose: String,        @SerialName("mediaType")
         val mediaType: String,        @SerialName("plaintextSize")
-        val plaintextSize: Long    ) {
+        val plaintextSize: Int    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataAvatarBlobAad"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataAvatarBlobAad"
         }
     }
 
@@ -7135,7 +6729,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val groupContextHash: BlueCatbirdChatDefsArtifactHash,        @SerialName("metadataVersion")
         val metadataVersion: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataExporterContext"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataExporterContext"
         }
     }
 
@@ -7144,10 +6738,10 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("blobId")
         val blobId: BlueCatbirdChatDefsIdentifierBytes,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("purpose")
+        val ciphertextSize: Int,        @SerialName("purpose")
         val purpose: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataAadAvatarBinding"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataAadAvatarBinding"
         }
     }
 
@@ -7162,10 +6756,10 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val coordinate: BlueCatbirdChatDefsMetadataCryptoContext,        @SerialName("metadataVersion")
         val metadataVersion: Long,        @SerialName("originTransitionId")
         val originTransitionId: BlueCatbirdChatDefsIdentifierBytes,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("avatarBinding")
+        val ciphertextSize: Int,        @SerialName("avatarBinding")
         val avatarBinding: BlueCatbirdChatDefsMetadataAadAvatarBinding? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataAad"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataAad"
         }
     }
 
@@ -7185,7 +6779,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val roleAtOrigin: String,        @SerialName("deviceStatusAtOrigin")
         val deviceStatusAtOrigin: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataAuthorProof"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataAuthorProof"
         }
     }
 
@@ -7203,7 +6797,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val description: String? = null,        @SerialName("avatar")
         val avatar: BlueCatbirdChatDefsMetadataAvatarEmbed? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataContentProjection"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataContentProjection"
         }
     }
 
@@ -7216,7 +6810,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val content: BlueCatbirdChatDefsMetadataContentProjection,        @SerialName("contentSignature")
         val contentSignature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataPlaintext"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataPlaintext"
         }
     }
 
@@ -7232,11 +6826,11 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val nonce: Bytes,        @SerialName("ciphertext")
         val ciphertext: Bytes,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("avatarBinding")
+        val ciphertextSize: Int,        @SerialName("avatarBinding")
         val avatarBinding: BlueCatbirdChatDefsMetadataAvatarBinding? = null,        @SerialName("authorProof")
         val authorProof: BlueCatbirdChatDefsMetadataAuthorProof    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataSnapshot"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataSnapshot"
         }
     }
 
@@ -7258,7 +6852,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataTransitionBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataTransitionBody"
         }
     }
 
@@ -7278,7 +6872,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val isTyping: Boolean,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsTypingBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#typingBody"
         }
     }
 
@@ -7295,7 +6889,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val isTyping: Boolean,        @SerialName("expiresAt")
         val expiresAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsTypingEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#typingEvent"
         }
     }
 
@@ -7311,14 +6905,14 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val authGeneration: Long,        @SerialName("prior")
         val prior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("ciphertextSha256")
         val ciphertextSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,        @SerialName("mediaType")
+        val ciphertextSize: Int,        @SerialName("mediaType")
         val mediaType: String,        @SerialName("plaintextSize")
-        val plaintextSize: Long,        @SerialName("purpose")
+        val plaintextSize: Int,        @SerialName("purpose")
         val purpose: BlueCatbirdChatDefsDefsBlobPurpose,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsBlobUploadPreparationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#blobUploadPreparationBody"
         }
     }
 
@@ -7334,7 +6928,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsBlobDeletionBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#blobDeletionBody"
         }
     }
 
@@ -7352,7 +6946,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsResetRequestBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetRequestBody"
         }
     }
 
@@ -7379,7 +6973,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsResetActivationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetActivationBody"
         }
     }
 
@@ -7396,7 +6990,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val requestedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("expiresAt")
         val expiresAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsResetRequestView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetRequestView"
         }
     }
 
@@ -7417,7 +7011,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeafRecoveryRequestBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryRequestBody"
         }
     }
 
@@ -7433,7 +7027,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeafRecoveryCancellationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryCancellationBody"
         }
     }
 
@@ -7459,7 +7053,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeafRecoveryFulfillmentBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryFulfillmentBody"
         }
     }
 
@@ -7475,10 +7069,13 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val reservation: BlueCatbirdChatDefsLeafRecoveryReservation,        @SerialName("status")
         val status: BlueCatbirdChatDefsDefsLeafRecoveryStatus,        @SerialName("requestedAt")
         val requestedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("expiresAt")
-        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime,/** The requester device's exact signed requestLeafRecovery, present exactly when that request created this recovery. An acceptance-created recovery carries none; its participantAcceptanceEntry carries the signed acceptance. A fulfiller verifies it under the PDS-authorized key of exactly requesterDid#requesterDeviceId and binds every view and reservation field to it before any Commit. */        @SerialName("signedRequest")
-        val signedRequest: BlueCatbirdChatDefsSignedLeafRecoveryRequest? = null    ) {
+        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime,/** The requester device's exact signed requestLeafRecovery, present exactly when that request created this recovery. An acceptance-created recovery carries none (its participantAcceptanceEntry carries the signed acceptance); a joinAdd recovery carries none (its inviteLinkRedemptionEntry or joinRequestApprovedEntry carries the signed redemption). A fulfiller verifies it under the PDS-authorized key of exactly requesterDid#requesterDeviceId and binds every view and reservation field to it before any Commit. */        @SerialName("signedRequest")
+        val signedRequest: BlueCatbirdChatDefsSignedLeafRecoveryRequest? = null,/** Present iff recoveryKind is joinAdd. Equals boundCoordinate.generation and scopes this recovery to (conversationId, generation) so sibling stateVersion and epoch increments within the same generation do not supersede it. */        @SerialName("boundGeneration")
+        val boundGeneration: Long? = null,/** Present iff recoveryKind is joinAdd. Identifies the active invite link whose redemption or approval authorized this recovery. */        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId? = null,/** Present iff this joinAdd recovery was promoted from an approvalRequired join request via resolveJoinRequest(approve). */        @SerialName("joinRequestId")
+        val joinRequestId: BlueCatbirdChatDefsOperationId? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeafRecoveryView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryView"
         }
     }
 
@@ -7498,7 +7095,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val status: String,        @SerialName("createdAt")
         val createdAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsRecoveryWorkPendingView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#recoveryWorkPendingView"
         }
     }
 
@@ -7520,7 +7117,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val terminalTransitionId: BlueCatbirdChatDefsOperationId,        @SerialName("terminalAt")
         val terminalAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsRecoveryWorkCompletedByTransitionView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#recoveryWorkCompletedByTransitionView"
         }
     }
 
@@ -7542,7 +7139,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val terminalTransitionId: BlueCatbirdChatDefsOperationId,        @SerialName("terminalAt")
         val terminalAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsRecoveryWorkSupersededByTransitionView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#recoveryWorkSupersededByTransitionView"
         }
     }
 
@@ -7564,7 +7161,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val terminalRevocationId: BlueCatbirdChatDefsOperationId,        @SerialName("terminalAt")
         val terminalAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsRecoveryWorkSupersededByRevocationView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#recoveryWorkSupersededByRevocationView"
         }
     }
 
@@ -7586,7 +7183,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationCloseBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationCloseBody"
         }
     }
 
@@ -7606,7 +7203,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeaveRequestBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveRequestBody"
         }
     }
 
@@ -7627,7 +7224,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsZeroLeafLeaveBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#zeroLeafLeaveBody"
         }
     }
 
@@ -7647,7 +7244,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeaveCancellationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveCancellationBody"
         }
     }
 
@@ -7673,7 +7270,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeaveCommitFulfillmentBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveCommitFulfillmentBody"
         }
     }
 
@@ -7689,7 +7286,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val requestedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("expiresAt")
         val expiresAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeaveRequestView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveRequestView"
         }
     }
 
@@ -7699,7 +7296,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val leaveRequest: BlueCatbirdChatDefsLeaveRequestView,        @SerialName("entry")
         val entry: BlueCatbirdChatDefsLeaveRequestEntry    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDurableLeaveRequestResult"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#durableLeaveRequestResult"
         }
     }
 
@@ -7709,7 +7306,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val coordinates: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("entry")
         val entry: BlueCatbirdChatDefsZeroLeafLeaveEntry    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsZeroLeafLeaveResult"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#zeroLeafLeaveResult"
         }
     }
 
@@ -7719,7 +7316,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val coordinates: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("entry")
         val entry: BlueCatbirdChatDefsCreationEntry    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationCreatedResult"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationCreatedResult"
         }
     }
 
@@ -7733,7 +7330,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("coordinates")
         val coordinates: BlueCatbirdChatDefsConversationCoordinates    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsExistingDirectConversationResult"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#existingDirectConversationResult"
         }
     }
 
@@ -7751,7 +7348,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsWelcomeAcknowledgementBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#welcomeAcknowledgementBody"
         }
     }
 
@@ -7770,7 +7367,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsWelcomeRejectionBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#welcomeRejectionBody"
         }
     }
 
@@ -7780,7 +7377,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDeviceEnrollmentBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDeviceEnrollment"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDeviceEnrollment"
         }
     }
 
@@ -7790,7 +7387,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedKeyPackageReplenishmentBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedKeyPackageReplenishment"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedKeyPackageReplenishment"
         }
     }
 
@@ -7800,7 +7397,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDeviceRevocationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDeviceRevocation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDeviceRevocation"
         }
     }
 
@@ -7810,7 +7407,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDeviceApprovalBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDeviceApproval"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDeviceApproval"
         }
     }
 
@@ -7820,7 +7417,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedBlobUploadPreparationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedBlobUploadPreparation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedBlobUploadPreparation"
         }
     }
 
@@ -7830,7 +7427,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedBlobDeletionBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedBlobDeletion"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedBlobDeletion"
         }
     }
 
@@ -7840,7 +7437,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedCreationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedCreation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedCreation"
         }
     }
 
@@ -7850,7 +7447,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedCommitTransitionBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedCommitTransition"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedCommitTransition"
         }
     }
 
@@ -7860,7 +7457,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedPolicyTransitionBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedPolicyTransition"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedPolicyTransition"
         }
     }
 
@@ -7870,7 +7467,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedParticipantAcceptanceBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedParticipantAcceptance"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedParticipantAcceptance"
         }
     }
 
@@ -7880,7 +7477,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedApplicationSendBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedApplicationSend"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedApplicationSend"
         }
     }
 
@@ -7899,7 +7496,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsPiggybackedEntryAck"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#piggybackedEntryAck"
         }
     }
 
@@ -7909,7 +7506,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedTypingBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedTyping"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedTyping"
         }
     }
 
@@ -7919,7 +7516,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedMetadataTransitionBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedMetadataTransition"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedMetadataTransition"
         }
     }
 
@@ -7929,7 +7526,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedResetRequestBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedResetRequest"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedResetRequest"
         }
     }
 
@@ -7939,7 +7536,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedResetActivationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedResetActivation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedResetActivation"
         }
     }
 
@@ -7949,7 +7546,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedLeafRecoveryRequestBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedLeafRecoveryRequest"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedLeafRecoveryRequest"
         }
     }
 
@@ -7959,7 +7556,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedLeafRecoveryCancellationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedLeafRecoveryCancellation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedLeafRecoveryCancellation"
         }
     }
 
@@ -7969,7 +7566,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedLeafRecoveryFulfillmentBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedLeafRecoveryFulfillment"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedLeafRecoveryFulfillment"
         }
     }
 
@@ -7979,7 +7576,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedConversationCloseBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedConversationClose"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedConversationClose"
         }
     }
 
@@ -7989,7 +7586,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedLeaveRequestBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedLeaveRequest"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedLeaveRequest"
         }
     }
 
@@ -7999,7 +7596,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedZeroLeafLeaveBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedZeroLeafLeave"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedZeroLeafLeave"
         }
     }
 
@@ -8009,7 +7606,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedLeaveCancellationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedLeaveCancellation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedLeaveCancellation"
         }
     }
 
@@ -8019,7 +7616,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedLeaveCommitFulfillmentBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedLeaveCommitFulfillment"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedLeaveCommitFulfillment"
         }
     }
 
@@ -8029,7 +7626,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedWelcomeAcknowledgementBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedWelcomeAcknowledgement"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedWelcomeAcknowledgement"
         }
     }
 
@@ -8039,7 +7636,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedWelcomeRejectionBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedWelcomeRejection"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedWelcomeRejection"
         }
     }
 
@@ -8060,7 +7657,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerTerm: Long? = null,        @SerialName("directRequest")
         val directRequest: BlueCatbirdChatDefsDirectRequestState? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationState"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationState"
         }
     }
 
@@ -8070,7 +7667,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val state: BlueCatbirdChatDefsConversationState,        @SerialName("directRequest")
         val directRequest: BlueCatbirdChatDefsDirectRequestState? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationInventoryState"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationInventoryState"
         }
     }
 
@@ -8087,7 +7684,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val pendingLeafRecoveryRequests: List<BlueCatbirdChatDefsLeafRecoveryView>? = null,        @SerialName("deletionsCursor")
         val deletionsCursor: Long? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationStateSnapshot"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationStateSnapshot"
         }
     }
 
@@ -8104,7 +7701,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val terminalSeq: Long,        @SerialName("removedAt")
         val removedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationRemovalTombstone"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationRemovalTombstone"
         }
     }
 
@@ -8122,7 +7719,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val terminalSeq: Long,        @SerialName("closedAt")
         val closedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationCloseTombstone"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationCloseTombstone"
         }
     }
 
@@ -8132,7 +7729,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val tombstone: BlueCatbirdChatDefsConversationCloseTombstone,        @SerialName("entry")
         val entry: BlueCatbirdChatDefsConversationCloseEntry    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationCloseResult"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationCloseResult"
         }
     }
 
@@ -8156,7 +7753,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val kid: String,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSequencerReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#sequencerReceipt"
         }
     }
 
@@ -8174,7 +7771,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsApplicationEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#applicationEntry"
         }
     }
 
@@ -8188,7 +7785,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsCommitEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#commitEntry"
         }
     }
 
@@ -8202,7 +7799,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsPolicyEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#policyEntry"
         }
     }
 
@@ -8216,7 +7813,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMetadataEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataEntry"
         }
     }
 
@@ -8230,7 +7827,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsCreationEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#creationEntry"
         }
     }
 
@@ -8248,7 +7845,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsParticipantAcceptanceEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#participantAcceptanceEntry"
         }
     }
 
@@ -8263,7 +7860,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationCloseEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationCloseEntry"
         }
     }
 
@@ -8277,7 +7874,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsResetRequestEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetRequestEntry"
         }
     }
 
@@ -8291,7 +7888,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsResetActivationEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetActivationEntry"
         }
     }
 
@@ -8305,7 +7902,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeafRecoveryFulfillmentEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryFulfillmentEntry"
         }
     }
 
@@ -8319,7 +7916,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeaveRequestEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveRequestEntry"
         }
     }
 
@@ -8333,7 +7930,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsZeroLeafLeaveEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#zeroLeafLeaveEntry"
         }
     }
 
@@ -8347,7 +7944,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeaveCancellationEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveCancellationEntry"
         }
     }
 
@@ -8361,7 +7958,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeaveCommitFulfillmentEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveCommitFulfillmentEntry"
         }
     }
 
@@ -8375,7 +7972,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val keyId: String,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAccountDeletionAuthority"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#accountDeletionAuthority"
         }
     }
 
@@ -8397,7 +7994,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val keyProof: Bytes? = null,/** Optional, and valid only with actorWrite. Private Catbird surface (blue.catbird.*). CARv1 inclusion proof under deletedDid's #atproto key for the create-only record blue.catbird.chat.deviceRevocation/{actorDeviceId}. Both the actor and target must equal the actorDeviceId in the signed deletion request. The device signature must verify and reason must equal 'deleteAccountData:' followed by the lowercase hexadecimal operationId. The record's createdAt may equal or precede actorWrite.signedAt. A retry of the same operation can refresh the request signature while preserving its original repository record. A later createdAt or a different operationId invalidates the proof. */        @SerialName("revocationProof")
         val revocationProof: Bytes? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAccountDeletedEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#accountDeletedEntry"
         }
     }
 
@@ -8411,7 +8008,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val signature: Bytes,/** Optional for historical decoding; required for client enforcement. Exact signed deleteAccountData HTTP request body bytes, copied before account data is removed. The reader verifies SHA-256 against writeBody.payloadSha256 and requires the parsed JSON object to have no members. */        @SerialName("payloadBytes")
         val payloadBytes: Bytes? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAccountDeletionActorWrite"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#accountDeletionActorWrite"
         }
     }
 
@@ -8420,7 +8017,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("conversationId")
         val conversationId: BlueCatbirdChatDefsOperationId    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationChangedEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationChangedEvent"
         }
     }
 
@@ -8431,7 +8028,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val conversationKind: BlueCatbirdChatDefsDefsConversationKind,        @SerialName("terminalSeq")
         val terminalSeq: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsConversationClosedEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationClosedEvent"
         }
     }
 
@@ -8443,7 +8040,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val entry: BlueCatbirdChatDefsApplicationEntry? = null,        @SerialName("sequencerReceipt")
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsMessageAvailableEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#messageAvailableEvent"
         }
     }
 
@@ -8453,7 +8050,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val welcomeId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
         val conversationId: BlueCatbirdChatDefsOperationId    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsWelcomeAvailableEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#welcomeAvailableEvent"
         }
     }
 
@@ -8463,7 +8060,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val welcomeId: BlueCatbirdChatDefsOperationId,        @SerialName("status")
         val status: BlueCatbirdChatDefsDefsWelcomeStatus    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsWelcomeDispositionEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#welcomeDispositionEvent"
         }
     }
 
@@ -8473,7 +8070,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val resetRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
         val conversationId: BlueCatbirdChatDefsOperationId    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsResetRequestedEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetRequestedEvent"
         }
     }
 
@@ -8484,7 +8081,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("status")
         val status: BlueCatbirdChatDefsDefsLeafRecoveryStatus    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeafRecoveryEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryEvent"
         }
     }
 
@@ -8495,7 +8092,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("status")
         val status: BlueCatbirdChatDefsDefsLeaveRequestStatus    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLeaveRequestEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveRequestEvent"
         }
     }
 
@@ -8511,7 +8108,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val deviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("terminalSeq")
         val terminalSeq: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsAccessEndedEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#accessEndedEvent"
         }
     }
 
@@ -8520,7 +8117,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("issuedAt")
         val issuedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsWatermarkEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#watermarkEvent"
         }
     }
 
@@ -8532,7 +8129,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val payload: BlueCatbirdChatDefsProtocolEventPayload,        @SerialName("createdAt")
         val createdAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsEventEnvelope"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#eventEnvelope"
         }
     }
 
@@ -8541,7 +8138,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
     @Serializable
     class BlueCatbirdChatDefsFreshDirectOrigin {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsFreshDirectOrigin"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#freshDirectOrigin"
         }
     }
 
@@ -8551,7 +8148,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val exactPrior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("originalInvitationProvenance")
         val originalInvitationProvenance: BlueCatbirdChatDefsInvitationProvenance    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsLegacyPendingDirectOrigin"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#legacyPendingDirectOrigin"
         }
     }
 
@@ -8565,7 +8162,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val invitedByDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("recipientDid")
         val recipientDid: BlueCatbirdChatDefsBareDid    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsGroupInvitationReference"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#groupInvitationReference"
         }
     }
 
@@ -8588,7 +8185,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestGrantBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestGrantBody"
         }
     }
 
@@ -8598,7 +8195,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDirectRequestGrantBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDirectRequestGrant"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDirectRequestGrant"
         }
     }
 
@@ -8608,7 +8205,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val keyPackage: BlueCatbirdChatDefsKeyPackageArtifact,        @SerialName("grant")
         val grant: BlueCatbirdChatDefsSignedDirectRequestGrant    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestKey"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestKey"
         }
     }
 
@@ -8627,7 +8224,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestKeysPublicationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestKeysPublicationBody"
         }
     }
 
@@ -8637,7 +8234,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDirectRequestKeysPublicationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDirectRequestKeysPublication"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDirectRequestKeysPublication"
         }
     }
 
@@ -8659,7 +8256,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestPreparationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestPreparationBody"
         }
     }
 
@@ -8669,7 +8266,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDirectRequestPreparationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDirectRequestPreparation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDirectRequestPreparation"
         }
     }
 
@@ -8683,7 +8280,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val keyPackage: BlueCatbirdChatDefsKeyPackageArtifact,        @SerialName("grant")
         val grant: BlueCatbirdChatDefsSignedDirectRequestGrant    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestSelectedDevice"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestSelectedDevice"
         }
     }
 
@@ -8695,7 +8292,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
         val authGeneration: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestCreator"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestCreator"
         }
     }
 
@@ -8723,7 +8320,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val authorityDid: BlueCatbirdChatDefsBareDid,        @SerialName("receiptKeyId")
         val receiptKeyId: BlueCatbirdChatDefsDirectRequestReceiptKeyId    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestPreparationView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestPreparationView"
         }
     }
 
@@ -8741,7 +8338,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val recipientDid: BlueCatbirdChatDefsBareDid,        @SerialName("preparationDigest")
         val preparationDigest: BlueCatbirdChatDefsArtifactHash    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestContext"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestContext"
         }
     }
 
@@ -8751,7 +8348,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val protocolVersion: String,        @SerialName("contextHash")
         val contextHash: BlueCatbirdChatDefsArtifactHash    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestCommitAad"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestCommitAad"
         }
     }
 
@@ -8764,7 +8361,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val messageId: BlueCatbirdChatDefsOperationId,/** I13 archive commitment bound to the encrypted initial application frame; the blinding frame nonce remains encrypted. */        @SerialName("archiveCommitment")
         val archiveCommitment: BlueCatbirdChatDefsArtifactHash    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestApplicationAad"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestApplicationAad"
         }
     }
 
@@ -8777,7 +8374,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val text: String,        @SerialName("invitation")
         val invitation: BlueCatbirdChatDefsGroupInvitationReference? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestIntroduction"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestIntroduction"
         }
     }
 
@@ -8792,7 +8389,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val keyPackageRef: BlueCatbirdChatDefsArtifactHash,/** Request-specific whole-second timestamp rendered with canonical .000Z. Nonzero fractional seconds are rejected as InvalidBootstrap; they are never truncated. */        @SerialName("importUntil")
         val importUntil: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestWelcomeProvenance"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestWelcomeProvenance"
         }
     }
 
@@ -8803,7 +8400,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val recipientDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("provenance")
         val provenance: BlueCatbirdChatDefsDirectRequestWelcomeProvenance    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestWelcomeDelivery"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestWelcomeDelivery"
         }
     }
 
@@ -8817,7 +8414,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("deliveries")
         val deliveries: List<BlueCatbirdChatDefsDirectRequestWelcomeDelivery>    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestWelcomeBundle"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestWelcomeBundle"
         }
     }
 
@@ -8834,7 +8431,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val metadataSnapshot: BlueCatbirdChatDefsMetadataSnapshot,        @SerialName("initialCiphertext")
         val initialCiphertext: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestBootstrapArtifacts"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestBootstrapArtifacts"
         }
     }
 
@@ -8864,7 +8461,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val archiveCommitment: BlueCatbirdChatDefsArtifactHash,        @SerialName("originalSenderAttestation")
         val originalSenderAttestation: Map<String, JsonElement>    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestPublicationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestPublicationBody"
         }
     }
 
@@ -8874,7 +8471,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDirectRequestPublicationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDirectRequestPublication"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDirectRequestPublication"
         }
     }
 
@@ -8893,7 +8490,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val recipientDid: BlueCatbirdChatDefsBareDid,        @SerialName("preparationRequestDigest")
         val preparationRequestDigest: BlueCatbirdChatDefsArtifactHash    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestCancellationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestCancellationBody"
         }
     }
 
@@ -8903,7 +8500,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDirectRequestCancellationBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDirectRequestCancellation"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDirectRequestCancellation"
         }
     }
 
@@ -8924,7 +8521,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestAcceptanceBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestAcceptanceBody"
         }
     }
 
@@ -8934,7 +8531,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDirectRequestAcceptanceBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDirectRequestAcceptance"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDirectRequestAcceptance"
         }
     }
 
@@ -8943,7 +8540,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("requestId")
         val requestId: BlueCatbirdChatDefsOperationId    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestUnknownOutcome"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestUnknownOutcome"
         }
     }
 
@@ -8952,7 +8549,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         @SerialName("preparation")
         val preparation: BlueCatbirdChatDefsDirectRequestPreparationView    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestPreparedOutcome"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestPreparedOutcome"
         }
     }
 
@@ -8973,7 +8570,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val requestKind: String,        @SerialName("sequencerReceipt")
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestPublishedReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestPublishedReceipt"
         }
     }
 
@@ -8990,7 +8587,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val authGeneration: Long,        @SerialName("requestKind")
         val requestKind: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestCancelledReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestCancelledReceipt"
         }
     }
 
@@ -9007,7 +8604,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val authGeneration: Long,        @SerialName("requestKind")
         val requestKind: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestExpiredReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestExpiredReceipt"
         }
     }
 
@@ -9025,7 +8622,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val authGeneration: Long,        @SerialName("requestKind")
         val requestKind: BlueCatbirdChatDefsDirectRequestRejectedReceiptRequestKind    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestRejectedReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestRejectedReceipt"
         }
     }
 
@@ -9044,7 +8641,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val authGeneration: Long,        @SerialName("requestKind")
         val requestKind: BlueCatbirdChatDefsDirectRequestExistingDirectReceiptRequestKind    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestExistingDirectReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestExistingDirectReceipt"
         }
     }
 
@@ -9057,7 +8654,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val keyId: BlueCatbirdChatDefsDirectRequestReceiptKeyId,        @SerialName("receipt")
         val receipt: BlueCatbirdChatDefsDirectRequestTerminalReceipt    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestReceiptBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestReceiptBody"
         }
     }
 
@@ -9067,7 +8664,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDirectRequestReceiptBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDirectRequestReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDirectRequestReceipt"
         }
     }
 
@@ -9081,7 +8678,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val includedDeviceIds: List<BlueCatbirdChatDefsDeviceId>,        @SerialName("unavailableDeviceIds")
         val unavailableDeviceIds: List<BlueCatbirdChatDefsDeviceId>    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestCoverage"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestCoverage"
         }
     }
 
@@ -9098,7 +8695,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val preparationDigest: BlueCatbirdChatDefsArtifactHash,        @SerialName("acceptanceProof")
         val acceptanceProof: BlueCatbirdChatDefsDirectRequestAcceptanceProof? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestState"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestState"
         }
     }
 
@@ -9114,7 +8711,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt,/** Authoritative signed published outcome, including its mandatory I13 proof, available before recipient Welcome import. */        @SerialName("publicationReceipt")
         val publicationReceipt: BlueCatbirdChatDefsDirectRequestEntryPublicationReceiptUnion    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestEntry"
         }
     }
 
@@ -9128,7 +8725,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestAcceptanceEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestAcceptanceEntry"
         }
     }
 
@@ -9146,7 +8743,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val recipientDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("provenance")
         val provenance: BlueCatbirdChatDefsDirectRequestWelcomeProvenance    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestWelcomeView"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestWelcomeView"
         }
     }
 
@@ -9156,7 +8753,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val supportedProtocolVersions: List<BlueCatbirdChatDefsDefsProtocolVersion>,        @SerialName("scopeDigest")
         val scopeDigest: BlueCatbirdChatDefsArtifactHash    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestInventoryScope"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestInventoryScope"
         }
     }
 
@@ -9182,7 +8779,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val authorityDid: BlueCatbirdChatDefsBareDid,        @SerialName("receiptKeyId")
         val receiptKeyId: BlueCatbirdChatDefsDirectRequestReceiptKeyId    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestPreparationSnapshot"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestPreparationSnapshot"
         }
     }
 
@@ -9205,7 +8802,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val next: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("recordedAt")
         val recordedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestAcceptanceCommitReceiptBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestAcceptanceCommitReceiptBody"
         }
     }
 
@@ -9215,7 +8812,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceiptBodyUnion,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedDirectRequestAcceptanceCommitReceipt"
         }
     }
 
@@ -9225,7 +8822,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val entry: BlueCatbirdChatDefsDirectRequestAcceptanceEntry,        @SerialName("receipt")
         val receipt: BlueCatbirdChatDefsSignedDirectRequestAcceptanceCommitReceipt    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestAcceptanceProof"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestAcceptanceProof"
         }
     }
 
@@ -9242,7 +8839,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val asOf: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("usableUntil")
         val usableUntil: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsDirectRequestKeyPoolStats"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#directRequestKeyPoolStats"
         }
     }
 
@@ -9267,7 +8864,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val enabled: Boolean,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsPushRegistrationBody"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#pushRegistrationBody"
         }
     }
 
@@ -9277,7 +8874,7 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsPushRegistrationBody,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsSignedPushRegistration"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedPushRegistration"
         }
     }
 
@@ -9290,6 +8887,378 @@ object BlueCatbirdChatDefsPushRegistrationBodyProviderSerializer : kotlinx.seria
         val body: BlueCatbirdChatDefsPushRegistrationBody,        @SerialName("bindingDigest")
         val bindingDigest: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatDefsPushRegistrationBinding"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#pushRegistrationBinding"
+        }
+    }
+
+    /**
+     * Group-only active-admin invite link creation. Commits pk_inv, policy, and previewSha256/previewNonce onto the signed control log without storing raw encryptedPreview in the immutable control log (I14/O7). next equals prior except stateVersion = prior.stateVersion + 1. Maximum 10 active links per group; replaceInviteLinkId atomically revokes and purges the replaced link.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsInviteLinkCreateBody(
+        @SerialName("signatureDomain")
+        val signatureDomain: String,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("transitionId")
+        val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
+        val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("prior")
+        val prior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("next")
+        val next: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId,/** Raw 32-byte Ed25519 public key pk_inv derived from the client-only 32-byte inviteSecret via HKDF-SHA256 with empty salt and info CATBIRD-CHAT-INVITE-LINK-SIGNING-KEY-V1. */        @SerialName("invitePublicKey")
+        val invitePublicKey: Bytes,/** 43-character base64url-without-padding SHA-256 thumbprint of raw 32-byte invitePublicKey. */        @SerialName("inviteKeyId")
+        val inviteKeyId: BlueCatbirdChatDefsKeyId,        @SerialName("mode")
+        val mode: BlueCatbirdChatDefsDefsInviteLinkMode,/** Optional allowlist of canonical bare DIDs permitted to redeem this link. Must be strictly increasing by exact UTF-8 bytes and duplicate-free. */        @SerialName("allowedDids")
+        val allowedDids: List<BlueCatbirdChatDefsBareDid>? = null,        @SerialName("maxUses")
+        val maxUses: Int? = null,        @SerialName("expiresAt")
+        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime? = null,/** Optional existing active inviteLinkId in this conversation to revoke and purge atomically within the same stateVersion + 1 transition. */        @SerialName("replaceInviteLinkId")
+        val replaceInviteLinkId: BlueCatbirdChatDefsOperationId? = null,/** Raw 32-byte SHA-256 digest of sibling encryptedPreview bytes (ciphertext + 16-byte AES-256-GCM tag, excluding previewNonce). */        @SerialName("previewSha256")
+        val previewSha256: BlueCatbirdChatDefsArtifactHash,/** Fresh 12-byte CSPRNG AES-256-GCM nonce for sibling encryptedPreview. */        @SerialName("previewNonce")
+        val previewNonce: Bytes,        @SerialName("idempotencyKey")
+        val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#inviteLinkCreateBody"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSignedInviteLinkCreate(
+        @SerialName("body")
+        val body: BlueCatbirdChatDefsSignedInviteLinkCreateBodyUnion,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedInviteLinkCreate"
+        }
+    }
+
+    /**
+     * Group-only active-admin invite link revocation. Marks the link revoked, atomically purges encryptedPreview and previewNonce (I14/O7), cancels pending approvalRequired requests on that link as linkRevoked, releases their reserved KeyPackages, and emits joinRequestEvent(linkRevoked). next equals prior except stateVersion = prior.stateVersion + 1.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsInviteLinkRevokeBody(
+        @SerialName("signatureDomain")
+        val signatureDomain: String,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("transitionId")
+        val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
+        val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("prior")
+        val prior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("next")
+        val next: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("idempotencyKey")
+        val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#inviteLinkRevokeBody"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSignedInviteLinkRevoke(
+        @SerialName("body")
+        val body: BlueCatbirdChatDefsSignedInviteLinkRevokeBodyUnion,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedInviteLinkRevoke"
+        }
+    }
+
+    /**
+     * Redeemer device-signed invite-link redemption carrying sk_inv proof-of-possession. Deliberately omits prior and next coordinates so simultaneous open-link redemptions serialize cleanly under the sequencer lock without StaleCoordinates races, and approvalRequired knocks stay strictly off-coordinate until an active admin approves.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsInviteLinkRedemptionBody(
+        @SerialName("signatureDomain")
+        val signatureDomain: String,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("sequencerDid")
+        val sequencerDid: BlueCatbirdChatDefsBareDid,        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("transitionId")
+        val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
+        val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("recoveryRequestId")
+        val recoveryRequestId: BlueCatbirdChatDefsOperationId,/** RFC 9420 MakeKeyPackageRef over the inner TLS KeyPackage bound to this redemption. */        @SerialName("keyPackageRef")
+        val keyPackageRef: Bytes,/** Ed25519 signature under sk_inv over UTF8(CATBIRD-CHAT-INVITE-LINK-PROOF\0) || canonical-DAG-CBOR({actorDeviceId:bytes16, actorDid:text, conversationId:bytes16, inviteLinkId:bytes16, keyPackageRef:bytes32, recoveryRequestId:bytes16, sequencerDid:text, transitionId:bytes16}). */        @SerialName("linkProofSignature")
+        val linkProofSignature: Bytes,        @SerialName("idempotencyKey")
+        val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#inviteLinkRedemptionBody"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSignedInviteLinkRedemption(
+        @SerialName("body")
+        val body: BlueCatbirdChatDefsSignedInviteLinkRedemptionBodyUnion,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedInviteLinkRedemption"
+        }
+    }
+
+    /**
+     * Active-admin approval of an off-coordinate approvalRequired join request. Commits #joinRequestApprovedEntry at stateVersion = prior.stateVersion + 1, binding joinRequestDigest (the canonical requestDigest of the requester's signedInviteLinkRedemption).
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsJoinRequestApproveBody(
+        @SerialName("signatureDomain")
+        val signatureDomain: String,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("joinRequestId")
+        val joinRequestId: BlueCatbirdChatDefsOperationId,/** Raw 32-byte canonical requestDigest of the requester's verified CATBIRD-CHAT-INVITE-LINK-REDEEM\0 signing transcript. */        @SerialName("joinRequestDigest")
+        val joinRequestDigest: BlueCatbirdChatDefsArtifactHash,        @SerialName("decision")
+        val decision: String,        @SerialName("transitionId")
+        val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
+        val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("prior")
+        val prior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("next")
+        val next: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("idempotencyKey")
+        val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#joinRequestApproveBody"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSignedJoinRequestApprove(
+        @SerialName("body")
+        val body: BlueCatbirdChatDefsSignedJoinRequestApproveBodyUnion,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedJoinRequestApprove"
+        }
+    }
+
+    /**
+     * Active-admin rejection of a pending approvalRequired join request. Deliberately omits prior and next coordinates: rejections stay off-coordinate, do not increment stateVersion, release the reserved KeyPackage, and emit joinRequestEvent(rejected).
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsJoinRequestRejectBody(
+        @SerialName("signatureDomain")
+        val signatureDomain: String,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("joinRequestId")
+        val joinRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("decision")
+        val decision: String,        @SerialName("transitionId")
+        val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
+        val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("idempotencyKey")
+        val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#joinRequestRejectBody"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSignedJoinRequestReject(
+        @SerialName("body")
+        val body: BlueCatbirdChatDefsSignedJoinRequestRejectBodyUnion,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedJoinRequestReject"
+        }
+    }
+
+    /**
+     * Requester or active sibling device withdrawal of a pending approvalRequired join request. Always submitted to the caller's home DS (D1) and relayed S2S if cross-home. Stays off-coordinate (zero stateVersion increment), releases the reserved KeyPackage, and emits joinRequestEvent(withdrawn).
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsJoinRequestWithdrawBody(
+        @SerialName("signatureDomain")
+        val signatureDomain: String,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("sequencerDid")
+        val sequencerDid: BlueCatbirdChatDefsBareDid,        @SerialName("joinRequestId")
+        val joinRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("transitionId")
+        val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
+        val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("idempotencyKey")
+        val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#joinRequestWithdrawBody"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSignedJoinRequestWithdraw(
+        @SerialName("body")
+        val body: BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnion,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedJoinRequestWithdraw"
+        }
+    }
+
+    /**
+     * Control-log entry recording active-admin creation of an invite link (and optional atomic replacement of replaceInviteLinkId). serverFields is {}; sequencerReceipt.archiveCommitment is requestDigest.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsInviteLinkCreatedEntry(
+        @SerialName("entryId")
+        val entryId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("seq")
+        val seq: Long,        @SerialName("signedRequest")
+        val signedRequest: BlueCatbirdChatDefsSignedInviteLinkCreate,        @SerialName("sequencerReceipt")
+        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt,        @SerialName("receivedAt")
+        val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#inviteLinkCreatedEntry"
+        }
+    }
+
+    /**
+     * Control-log entry recording active-admin revocation of an invite link. serverFields is {}; sequencerReceipt.archiveCommitment is requestDigest.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsInviteLinkRevokedEntry(
+        @SerialName("entryId")
+        val entryId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("seq")
+        val seq: Long,        @SerialName("signedRequest")
+        val signedRequest: BlueCatbirdChatDefsSignedInviteLinkRevoke,        @SerialName("sequencerReceipt")
+        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt,        @SerialName("receivedAt")
+        val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#inviteLinkRevokedEntry"
+        }
+    }
+
+    /**
+     * Control-log entry recording an open-mode invite-link redemption (or existing pending invitee self-admission via any active link). Advances stateVersion by 1 without changing MLS epoch and opens a generation-scoped joinAdd leafRecoveryView. serverFields in the control-entry fingerprint is {next, recovery}. sequencerReceipt.archiveCommitment is SHA256(UTF8(CATBIRD-CHAT-INVITE-REDEEM-COMMITMENT\0) || requestDigest || canonical-DAG-CBOR(next)), binding server-sequenced next coordinates under the frozen I13 receipt schema.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsInviteLinkRedemptionEntry(
+        @SerialName("entryId")
+        val entryId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("seq")
+        val seq: Long,        @SerialName("signedRequest")
+        val signedRequest: BlueCatbirdChatDefsSignedInviteLinkRedemption,        @SerialName("next")
+        val next: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("recovery")
+        val recovery: BlueCatbirdChatDefsLeafRecoveryView,        @SerialName("sequencerReceipt")
+        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt,        @SerialName("receivedAt")
+        val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#inviteLinkRedemptionEntry"
+        }
+    }
+
+    /**
+     * Control-log entry recording active-admin approval of an approvalRequired join request. serverFields in the control-entry fingerprint is {recovery} when recovery is present or {} when absent. sequencerReceipt.archiveCommitment is requestDigest (which commits joinRequestDigest inside signedRequest.body).
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsJoinRequestApprovedEntry(
+        @SerialName("entryId")
+        val entryId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("seq")
+        val seq: Long,        @SerialName("signedRequest")
+        val signedRequest: BlueCatbirdChatDefsSignedJoinRequestApprove,/** The requester's exact verified signedInviteLinkRedemption whose canonical CATBIRD-CHAT-INVITE-LINK-REDEEM\0 requestDigest MUST equal signedRequest.body.joinRequestDigest. */        @SerialName("redemptionRequest")
+        val redemptionRequest: BlueCatbirdChatDefsSignedInviteLinkRedemption,/** Present iff the requester's pre-signed KeyPackage remained unexpired and their device remained active at approval time; omitted otherwise (requester enters active zero-leaf and opens requestLeafRecovery on next sync). */        @SerialName("recovery")
+        val recovery: BlueCatbirdChatDefsLeafRecoveryView? = null,        @SerialName("sequencerReceipt")
+        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt,        @SerialName("receivedAt")
+        val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#joinRequestApprovedEntry"
+        }
+    }
+
+    /**
+     * Active-admin view of a group invite link. Never contains inviteSecret or plaintext metadata.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsInviteLinkView(
+        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("generation")
+        val generation: Long,        @SerialName("createdSeq")
+        val createdSeq: Long,        @SerialName("createdByDid")
+        val createdByDid: BlueCatbirdChatDefsBareDid,        @SerialName("createdByDeviceId")
+        val createdByDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("invitePublicKey")
+        val invitePublicKey: Bytes,        @SerialName("inviteKeyId")
+        val inviteKeyId: BlueCatbirdChatDefsKeyId,        @SerialName("mode")
+        val mode: BlueCatbirdChatDefsDefsInviteLinkMode,        @SerialName("allowedDids")
+        val allowedDids: List<BlueCatbirdChatDefsBareDid>? = null,        @SerialName("maxUses")
+        val maxUses: Int? = null,        @SerialName("useCount")
+        val useCount: Long,        @SerialName("expiresAt")
+        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime? = null,        @SerialName("status")
+        val status: BlueCatbirdChatDefsDefsInviteLinkStatus,        @SerialName("previewSha256")
+        val previewSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("createdAt")
+        val createdAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("revokedAt")
+        val revokedAt: BlueCatbirdChatDefsCanonicalDatetime? = null,        @SerialName("revokedByDid")
+        val revokedByDid: BlueCatbirdChatDefsBareDid? = null,        @SerialName("revokedSeq")
+        val revokedSeq: Long? = null,        @SerialName("replacedByInviteLinkId")
+        val replacedByInviteLinkId: BlueCatbirdChatDefsOperationId? = null    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#inviteLinkView"
+        }
+    }
+
+    /**
+     * Off-coordinate approvalRequired join request view carrying the requester's verified signedInviteLinkRedemption so active admins can independently verify device and pk_inv signatures before approving.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsJoinRequestView(
+        @SerialName("joinRequestId")
+        val joinRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("requesterDid")
+        val requesterDid: BlueCatbirdChatDefsBareDid,        @SerialName("requesterDeviceId")
+        val requesterDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("recoveryRequestId")
+        val recoveryRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("keyPackageRef")
+        val keyPackageRef: Bytes,/** Raw 32-byte canonical requestDigest of signedRedemption, committed as joinRequestDigest when approving. */        @SerialName("redemptionDigest")
+        val redemptionDigest: BlueCatbirdChatDefsArtifactHash,        @SerialName("signedRedemption")
+        val signedRedemption: BlueCatbirdChatDefsSignedInviteLinkRedemption,        @SerialName("status")
+        val status: BlueCatbirdChatDefsDefsJoinRequestStatus,        @SerialName("requestedAt")
+        val requestedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("expiresAt")
+        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("resolvedAt")
+        val resolvedAt: BlueCatbirdChatDefsCanonicalDatetime? = null,        @SerialName("resolvedByDid")
+        val resolvedByDid: BlueCatbirdChatDefsBareDid? = null    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#joinRequestView"
+        }
+    }
+
+    /**
+     * Requester's home-DS view of their own approvalRequired join request, enabling cross-device withdrawal, web reload continuity, and pending-request badges without altering getConversations inventory budgets.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsOwnJoinRequestView(
+        @SerialName("joinRequestId")
+        val joinRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("sequencerDid")
+        val sequencerDid: BlueCatbirdChatDefsBareDid,        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("status")
+        val status: BlueCatbirdChatDefsDefsJoinRequestStatus,        @SerialName("requestedAt")
+        val requestedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("resolvedAt")
+        val resolvedAt: BlueCatbirdChatDefsCanonicalDatetime? = null    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#ownJoinRequestView"
+        }
+    }
+
+    /**
+     * Durable event delivered to active admins (on requested/withdrawn) and to all active devices of requesterDid (on approved/rejected/linkRevoked), keeping approvalRequired knocks strictly off the conversation coordinate chain.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsJoinRequestEvent(
+        @SerialName("kind")
+        val kind: BlueCatbirdChatDefsDefsJoinRequestEventKind,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("sequencerDid")
+        val sequencerDid: BlueCatbirdChatDefsBareDid,        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("joinRequestId")
+        val joinRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("requesterDid")
+        val requesterDid: BlueCatbirdChatDefsBareDid    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#joinRequestEvent"
         }
     }

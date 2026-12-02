@@ -53,155 +53,75 @@ object PlaceStreamLivestreamStreamplaceAnythingLivestreamUnionSerializer : kotli
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion")
 
-    private val TYPE_LivestreamView = kotlinx.serialization.json.JsonPrimitive("place.stream.livestream#livestreamView")
-    private val TYPE_ViewerCount = kotlinx.serialization.json.JsonPrimitive("place.stream.livestream#viewerCount")
-    private val TYPE_TeleportArrival = kotlinx.serialization.json.JsonPrimitive("place.stream.livestream#teleportArrival")
-    private val TYPE_TeleportCanceled = kotlinx.serialization.json.JsonPrimitive("place.stream.livestream#teleportCanceled")
-    private val TYPE_BlockView = kotlinx.serialization.json.JsonPrimitive("place.stream.defs#blockView")
-    private val TYPE_Renditions = kotlinx.serialization.json.JsonPrimitive("place.stream.defs#renditions")
-    private val TYPE_Rendition = kotlinx.serialization.json.JsonPrimitive("place.stream.defs#rendition")
-    private val TYPE_MessageView = kotlinx.serialization.json.JsonPrimitive("place.stream.chat.defs#messageView")
-    private val TYPE_PinnedRecordView = kotlinx.serialization.json.JsonPrimitive("place.stream.chat.defs#pinnedRecordView")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.LivestreamView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion can only be serialized to JSON")
+        when (value) {
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.LivestreamView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.livestream#livestreamView",
                     blue.catbird.petrel.generated.PlaceStreamLivestreamLivestreamView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LivestreamView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LivestreamView)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.ViewerCount -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.ViewerCount ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.livestream#viewerCount",
                     blue.catbird.petrel.generated.PlaceStreamLivestreamViewerCount.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_ViewerCount
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_ViewerCount)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.TeleportArrival -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.TeleportArrival ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.livestream#teleportArrival",
                     blue.catbird.petrel.generated.PlaceStreamLivestreamTeleportArrival.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_TeleportArrival
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_TeleportArrival)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.TeleportCanceled -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.TeleportCanceled ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.livestream#teleportCanceled",
                     blue.catbird.petrel.generated.PlaceStreamLivestreamTeleportCanceled.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_TeleportCanceled
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_TeleportCanceled)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.BlockView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.BlockView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.defs#blockView",
                     blue.catbird.petrel.generated.PlaceStreamDefsBlockView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_BlockView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_BlockView)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Renditions -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Renditions ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.defs#renditions",
                     blue.catbird.petrel.generated.PlaceStreamDefsRenditions.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_Renditions
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_Renditions)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Rendition -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Rendition ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.defs#rendition",
                     blue.catbird.petrel.generated.PlaceStreamDefsRendition.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_Rendition
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_Rendition)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.MessageView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.MessageView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.chat.defs#messageView",
                     blue.catbird.petrel.generated.PlaceStreamChatDefsMessageView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_MessageView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_MessageView)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.PinnedRecordView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.PinnedRecordView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.chat.defs#pinnedRecordView",
                     blue.catbird.petrel.generated.PlaceStreamChatDefsPinnedRecordView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_PinnedRecordView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_PinnedRecordView)
-                }
-                obj
-            }
-            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion {
@@ -214,33 +134,35 @@ object PlaceStreamLivestreamStreamplaceAnythingLivestreamUnionSerializer : kotli
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "place.stream.livestream#livestreamView" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.LivestreamView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLivestreamLivestreamView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLivestreamLivestreamView.serializer(), payload)
             )
             "place.stream.livestream#viewerCount" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.ViewerCount(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLivestreamViewerCount.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLivestreamViewerCount.serializer(), payload)
             )
             "place.stream.livestream#teleportArrival" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.TeleportArrival(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLivestreamTeleportArrival.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLivestreamTeleportArrival.serializer(), payload)
             )
             "place.stream.livestream#teleportCanceled" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.TeleportCanceled(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLivestreamTeleportCanceled.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLivestreamTeleportCanceled.serializer(), payload)
             )
             "place.stream.defs#blockView" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.BlockView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamDefsBlockView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamDefsBlockView.serializer(), payload)
             )
             "place.stream.defs#renditions" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Renditions(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamDefsRenditions.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamDefsRenditions.serializer(), payload)
             )
             "place.stream.defs#rendition" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Rendition(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamDefsRendition.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamDefsRendition.serializer(), payload)
             )
             "place.stream.chat.defs#messageView" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.MessageView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamChatDefsMessageView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamChatDefsMessageView.serializer(), payload)
             )
             "place.stream.chat.defs#pinnedRecordView" -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.PinnedRecordView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamChatDefsPinnedRecordView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamChatDefsPinnedRecordView.serializer(), payload)
             )
             else -> PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion.Unexpected(element)
         }
@@ -300,7 +222,7 @@ object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serializa
 /** Whether this livestream should trigger a push notification to followers. */        @SerialName("pushNotification")
         val pushNotification: Boolean? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamLivestreamNotificationSettings"
+            const val TYPE_IDENTIFIER = "place.stream.livestream#notificationSettings"
         }
     }
 
@@ -314,16 +236,16 @@ object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serializa
         val indexedAt: ATProtocolDate,/** The number of viewers watching this livestream. Use when you can't reasonably use #viewerCount directly. */        @SerialName("viewerCount")
         val viewerCount: PlaceStreamLivestreamViewerCount? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamLivestreamLivestreamView"
+            const val TYPE_IDENTIFIER = "place.stream.livestream#livestreamView"
         }
     }
 
     @Serializable
     data class PlaceStreamLivestreamViewerCount(
         @SerialName("count")
-        val count: Int    ) {
+        val count: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamLivestreamViewerCount"
+            const val TYPE_IDENTIFIER = "place.stream.livestream#viewerCount"
         }
     }
 
@@ -333,10 +255,10 @@ object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serializa
         val teleportUri: ATProtocolURI,/** The streamer who is teleporting their viewers here */        @SerialName("source")
         val source: AppBskyActorDefsProfileViewBasic,/** The chat profile of the source streamer */        @SerialName("chatProfile")
         val chatProfile: PlaceStreamChatProfile? = null,/** How many viewers are arriving from this teleport */        @SerialName("viewerCount")
-        val viewerCount: Int,/** When this teleport started */        @SerialName("startsAt")
+        val viewerCount: Long,/** When this teleport started */        @SerialName("startsAt")
         val startsAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamLivestreamTeleportArrival"
+            const val TYPE_IDENTIFIER = "place.stream.livestream#teleportArrival"
         }
     }
 
@@ -346,7 +268,7 @@ object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serializa
         val teleportUri: ATProtocolURI,/** Why this teleport was canceled */        @SerialName("reason")
         val reason: PlaceStreamLivestreamTeleportCanceledReason    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamLivestreamTeleportCanceled"
+            const val TYPE_IDENTIFIER = "place.stream.livestream#teleportCanceled"
         }
     }
 
@@ -355,14 +277,16 @@ object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serializa
         @SerialName("livestream")
         val livestream: PlaceStreamLivestreamStreamplaceAnythingLivestreamUnion    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamLivestreamStreamplaceAnything"
+            const val TYPE_IDENTIFIER = "place.stream.livestream#streamplaceAnything"
         }
     }
 
     /**
      * Record announcing a livestream is happening
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamLivestreamSerializer::class)
     data class PlaceStreamLivestream(
 /** The title of the livestream, as it will be announced to followers. */        @SerialName("title")
         val title: String,/** The URL where this stream can be found. This is primarily a hint for other Streamplace nodes to locate and replicate the stream. */        @SerialName("url")
@@ -370,13 +294,19 @@ object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serializa
         val createdAt: ATProtocolDate,/** Client-declared timestamp when this livestream was last seen by the Streamplace station. */        @SerialName("lastSeenAt")
         val lastSeenAt: ATProtocolDate? = null,/** Client-declared timestamp when this livestream ended. Ended livestreams are not supposed to start up again. */        @SerialName("endedAt")
         val endedAt: ATProtocolDate? = null,/** Time in seconds after which this livestream should be automatically ended if idle. Zero means no timeout. */        @SerialName("idleTimeoutSeconds")
-        val idleTimeoutSeconds: Int? = null,/** The post that announced this livestream. */        @SerialName("post")
+        val idleTimeoutSeconds: Long? = null,/** The post that announced this livestream. */        @SerialName("post")
         val post: ComAtprotoRepoStrongRef? = null,/** The source of the livestream, if available, in a User Agent format: `<product> / <product-version> <comment>` e.g. Streamplace/0.7.5 iOS */        @SerialName("agent")
         val agent: String? = null,/** The primary URL where this livestream can be viewed, if available. */        @SerialName("canonicalUrl")
         val canonicalUrl: URI? = null,        @SerialName("thumb")
         val thumb: Blob? = null,        @SerialName("notificationSettings")
         val notificationSettings: PlaceStreamLivestreamNotificationSettings? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.livestream"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamLivestreamSerializer : RecordTaggedSerializer<PlaceStreamLivestream>(
+        PlaceStreamLivestream.TYPE_IDENTIFIER,
+        PlaceStreamLivestream.generatedSerializer(),
+    )

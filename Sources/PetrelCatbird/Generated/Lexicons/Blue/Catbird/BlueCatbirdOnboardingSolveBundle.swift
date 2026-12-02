@@ -9,7 +9,7 @@ public struct BlueCatbirdOnboardingSolveBundle {
 
     public static let typeIdentifier = "blue.catbird.onboarding.solveBundle"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let selections: [BlueCatbirdOnboardingDefs.CommunitySelection]
         public let swipes: [BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer]?
@@ -41,55 +41,90 @@ public struct BlueCatbirdOnboardingSolveBundle {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.selections = try container.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self, forKey: .selections)
-            self.swipes = try container.decodeIfPresent([BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer].self, forKey: .swipes, rejectingNull: strict)
-            self.controls = try container.decodeIfPresent(BlueCatbirdOnboardingDefs.BundleControls.self, forKey: .controls, rejectingNull: strict)
-            self.targetSize = try container.decodeIfPresent(Int.self, forKey: .targetSize, rejectingNull: strict)
-            self.pinnedDids = try container.decodeIfPresent([DID].self, forKey: .pinnedDids, rejectingNull: strict)
-            self.excludedDids = try container.decodeIfPresent([DID].self, forKey: .excludedDids, rejectingNull: strict)
-            self.seedFollowDids = try container.decodeIfPresent([DID].self, forKey: .seedFollowDids, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.selections = try container.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self, forKey: "selections")
+            self.swipes = try container.decodeIfPresent([BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer].self, forKey: "swipes", rejectingNull: strict)
+            self.controls = try container.decodeIfPresent(BlueCatbirdOnboardingDefs.BundleControls.self, forKey: "controls", rejectingNull: strict)
+            self.targetSize = try container.decodeIfPresent(Int.self, forKey: "targetSize", rejectingNull: strict)
+            self.pinnedDids = try container.decodeIfPresent([DID].self, forKey: "pinnedDids", rejectingNull: strict)
+            self.excludedDids = try container.decodeIfPresent([DID].self, forKey: "excludedDids", rejectingNull: strict)
+            self.seedFollowDids = try container.decodeIfPresent([DID].self, forKey: "seedFollowDids", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.selections, forKey: .selections)
-            try container.encodeIfPresent(self.swipes, forKey: .swipes)
-            try container.encodeIfPresent(self.controls, forKey: .controls)
-            try container.encodeIfPresent(self.targetSize, forKey: .targetSize)
-            try container.encodeIfPresent(self.pinnedDids, forKey: .pinnedDids)
-            try container.encodeIfPresent(self.excludedDids, forKey: .excludedDids)
-            try container.encodeIfPresent(self.seedFollowDids, forKey: .seedFollowDids)
+            if let value = self.swipes {
+                try container.encode(value, forKey: .swipes)
+            }
+            if let value = self.controls {
+                try container.encode(value, forKey: .controls)
+            }
+            if let value = self.targetSize {
+                try container.encode(value, forKey: .targetSize)
+            }
+            if let value = self.pinnedDids {
+                try container.encode(value, forKey: .pinnedDids)
+            }
+            if let value = self.excludedDids {
+                try container.encode(value, forKey: .excludedDids)
+            }
+            if let value = self.seedFollowDids {
+                try container.encode(value, forKey: .seedFollowDids)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 7)
             let selectionsValue = try self.selections.toCBORValue()
-            map = map.adding(key: "selections", value: selectionsValue)
+            map.append(key: "selections", value: selectionsValue)
             if let value = self.swipes {
                 let swipesValue = try value.toCBORValue()
-                map = map.adding(key: "swipes", value: swipesValue)
+                map.append(key: "swipes", value: swipesValue)
             }
             if let value = self.controls {
                 let controlsValue = try value.toCBORValue()
-                map = map.adding(key: "controls", value: controlsValue)
+                map.append(key: "controls", value: controlsValue)
             }
             if let value = self.targetSize {
                 let targetSizeValue = try value.toCBORValue()
-                map = map.adding(key: "targetSize", value: targetSizeValue)
+                map.append(key: "targetSize", value: targetSizeValue)
             }
             if let value = self.pinnedDids {
                 let pinnedDidsValue = try value.toCBORValue()
-                map = map.adding(key: "pinnedDids", value: pinnedDidsValue)
+                map.append(key: "pinnedDids", value: pinnedDidsValue)
             }
             if let value = self.excludedDids {
                 let excludedDidsValue = try value.toCBORValue()
-                map = map.adding(key: "excludedDids", value: excludedDidsValue)
+                map.append(key: "excludedDids", value: excludedDidsValue)
             }
             if let value = self.seedFollowDids {
                 let seedFollowDidsValue = try value.toCBORValue()
-                map = map.adding(key: "seedFollowDids", value: seedFollowDidsValue)
+                map.append(key: "seedFollowDids", value: seedFollowDidsValue)
             }
             return map
         }
@@ -105,7 +140,7 @@ public struct BlueCatbirdOnboardingSolveBundle {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let sessionId: String
         public let catalogVersion: String
@@ -145,39 +180,56 @@ public struct BlueCatbirdOnboardingSolveBundle {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.sessionId = try container.decode(String.self, forKey: .sessionId)
-            self.catalogVersion = try container.decode(String.self, forKey: .catalogVersion)
-            self.solveMs = try container.decode(Int.self, forKey: .solveMs)
-            self.summary = try container.decode(BlueCatbirdOnboardingDefs.BundleSummary.self, forKey: .summary)
-            self.follows = try container.decode([BlueCatbirdOnboardingDefs.RecommendedFollow].self, forKey: .follows)
-            self.feeds = try container.decode([BlueCatbirdOnboardingDefs.RecommendedFeed].self, forKey: .feeds)
-            self.starterPacks = try container.decode([BlueCatbirdOnboardingDefs.RecommendedStarterPack].self, forKey: .starterPacks)
-            self.harmoniousNeighbors = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: .harmoniousNeighbors)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.sessionId = try container.decode(String.self, forKey: "sessionId")
+            self.catalogVersion = try container.decode(String.self, forKey: "catalogVersion")
+            self.solveMs = try container.decode(Int.self, forKey: "solveMs")
+            self.summary = try container.decode(BlueCatbirdOnboardingDefs.BundleSummary.self, forKey: "summary")
+            self.follows = try container.decode([BlueCatbirdOnboardingDefs.RecommendedFollow].self, forKey: "follows")
+            self.feeds = try container.decode([BlueCatbirdOnboardingDefs.RecommendedFeed].self, forKey: "feeds")
+            self.starterPacks = try container.decode([BlueCatbirdOnboardingDefs.RecommendedStarterPack].self, forKey: "starterPacks")
+            self.harmoniousNeighbors = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: "harmoniousNeighbors")
             do {
-                self.bench = try container.decodeIfPresent([BlueCatbirdOnboardingDefs.RecommendedFollow].self, forKey: .bench, rejectingNull: strict)
+                self.bench = try container.decodeIfPresent([BlueCatbirdOnboardingDefs.RecommendedFollow].self, forKey: "bench", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'bench' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("bench", error)
                 self.bench = nil
             }
             do {
-                self.alreadyFollowingInScenes = try container.decodeIfPresent(Int.self, forKey: .alreadyFollowingInScenes, rejectingNull: strict)
+                self.alreadyFollowingInScenes = try container.decodeIfPresent(Int.self, forKey: "alreadyFollowingInScenes", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'alreadyFollowingInScenes' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("alreadyFollowingInScenes", error)
                 self.alreadyFollowingInScenes = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.sessionId, forKey: .sessionId)
             try container.encode(self.catalogVersion, forKey: .catalogVersion)
@@ -187,35 +239,39 @@ public struct BlueCatbirdOnboardingSolveBundle {
             try container.encode(self.feeds, forKey: .feeds)
             try container.encode(self.starterPacks, forKey: .starterPacks)
             try container.encode(self.harmoniousNeighbors, forKey: .harmoniousNeighbors)
-            try container.encodeIfPresent(self.bench, forKey: .bench)
-            try container.encodeIfPresent(self.alreadyFollowingInScenes, forKey: .alreadyFollowingInScenes)
+            if let value = self.bench {
+                try container.encode(value, forKey: .bench)
+            }
+            if let value = self.alreadyFollowingInScenes {
+                try container.encode(value, forKey: .alreadyFollowingInScenes)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 10)
             let sessionIdValue = try self.sessionId.toCBORValue()
-            map = map.adding(key: "sessionId", value: sessionIdValue)
+            map.append(key: "sessionId", value: sessionIdValue)
             let catalogVersionValue = try self.catalogVersion.toCBORValue()
-            map = map.adding(key: "catalogVersion", value: catalogVersionValue)
+            map.append(key: "catalogVersion", value: catalogVersionValue)
             let solveMsValue = try self.solveMs.toCBORValue()
-            map = map.adding(key: "solveMs", value: solveMsValue)
+            map.append(key: "solveMs", value: solveMsValue)
             let summaryValue = try self.summary.toCBORValue()
-            map = map.adding(key: "summary", value: summaryValue)
+            map.append(key: "summary", value: summaryValue)
             let followsValue = try self.follows.toCBORValue()
-            map = map.adding(key: "follows", value: followsValue)
+            map.append(key: "follows", value: followsValue)
             let feedsValue = try self.feeds.toCBORValue()
-            map = map.adding(key: "feeds", value: feedsValue)
+            map.append(key: "feeds", value: feedsValue)
             let starterPacksValue = try self.starterPacks.toCBORValue()
-            map = map.adding(key: "starterPacks", value: starterPacksValue)
+            map.append(key: "starterPacks", value: starterPacksValue)
             let harmoniousNeighborsValue = try self.harmoniousNeighbors.toCBORValue()
-            map = map.adding(key: "harmoniousNeighbors", value: harmoniousNeighborsValue)
+            map.append(key: "harmoniousNeighbors", value: harmoniousNeighborsValue)
             if let value = self.bench {
                 let benchValue = try value.toCBORValue()
-                map = map.adding(key: "bench", value: benchValue)
+                map.append(key: "bench", value: benchValue)
             }
             if let value = self.alreadyFollowingInScenes {
                 let alreadyFollowingInScenesValue = try value.toCBORValue()
-                map = map.adding(key: "alreadyFollowingInScenes", value: alreadyFollowingInScenesValue)
+                map.append(key: "alreadyFollowingInScenes", value: alreadyFollowingInScenesValue)
             }
             return map
         }

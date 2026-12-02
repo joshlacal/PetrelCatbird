@@ -28,6 +28,8 @@ sealed class BlueCatbirdPushDeliverWakePayloadWakeKind(val value: String) {
     object value_controlTransition : BlueCatbirdPushDeliverWakePayloadWakeKind("controlTransition")
     object value_directRequest : BlueCatbirdPushDeliverWakePayloadWakeKind("directRequest")
     object value_welcome : BlueCatbirdPushDeliverWakePayloadWakeKind("welcome")
+    object value_group_u5f_join_u5f_fulfillment_u5f_needed : BlueCatbirdPushDeliverWakePayloadWakeKind("group_join_fulfillment_needed")
+    object value_group_u5f_join_u5f_request_u5f_pending : BlueCatbirdPushDeliverWakePayloadWakeKind("group_join_request_pending")
     /** A value this build does not know (a newer peer added it), kept verbatim. */
     class Unknown(value: String) : BlueCatbirdPushDeliverWakePayloadWakeKind(value)
 
@@ -40,7 +42,7 @@ sealed class BlueCatbirdPushDeliverWakePayloadWakeKind(val value: String) {
     companion object {
         /** The values this build knows, in Lexicon order. */
         val knownValues: List<BlueCatbirdPushDeliverWakePayloadWakeKind> by lazy {
-            listOf(value_applicationMessage, value_controlTransition, value_directRequest, value_welcome)
+            listOf(value_applicationMessage, value_controlTransition, value_directRequest, value_welcome, value_group_u5f_join_u5f_fulfillment_u5f_needed, value_group_u5f_join_u5f_request_u5f_pending)
         }
 
         /** The value for a wire string; one this build does not know is [Unknown]. */
@@ -49,6 +51,8 @@ sealed class BlueCatbirdPushDeliverWakePayloadWakeKind(val value: String) {
             "controlTransition" -> value_controlTransition
             "directRequest" -> value_directRequest
             "welcome" -> value_welcome
+            "group_join_fulfillment_needed" -> value_group_u5f_join_u5f_fulfillment_u5f_needed
+            "group_join_request_pending" -> value_group_u5f_join_u5f_request_u5f_pending
             else -> Unknown(value)
         }
     }
@@ -76,7 +80,7 @@ object BlueCatbirdPushDeliverWakePayloadWakeKindSerializer : kotlinx.serializati
         val epoch: Long,/** Optional inline MLS PrivateMessage ciphertext when <= 2,200 bytes (I12); omitted for larger frames so NSE fetches via getEntries. */        @SerialName("ciphertext")
         val ciphertext: Bytes? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdPushDeliverWakePayload"
+            const val TYPE_IDENTIFIER = "blue.catbird.push.deliver#wakePayload"
         }
     }
 

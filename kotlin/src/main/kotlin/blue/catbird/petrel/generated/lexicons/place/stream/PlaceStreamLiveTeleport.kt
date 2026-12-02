@@ -19,13 +19,21 @@ object PlaceStreamLiveTeleportDefs {
     /**
      * Record defining a 'teleport', that is active during a certain time.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamLiveTeleportSerializer::class)
     data class PlaceStreamLiveTeleport(
 /** The DID of the streamer to teleport to. */        @SerialName("streamer")
         val streamer: DID,/** The time the teleport becomes active. */        @SerialName("startsAt")
         val startsAt: ATProtocolDate,/** The time limit in seconds for the teleport. If not set, the teleport is permanent. Must be at least 60 seconds, and no more than 32,400 seconds (9 hours). */        @SerialName("durationSeconds")
         val durationSeconds: Int? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.live.teleport"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamLiveTeleportSerializer : RecordTaggedSerializer<PlaceStreamLiveTeleport>(
+        PlaceStreamLiveTeleport.TYPE_IDENTIFIER,
+        PlaceStreamLiveTeleport.generatedSerializer(),
+    )

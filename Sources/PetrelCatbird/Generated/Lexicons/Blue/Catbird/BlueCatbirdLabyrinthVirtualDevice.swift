@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.labyrinth.virtualDevice
 
 /// A recovery bundle (SPEC §6.2). rkey = hex(vdeviceId). Every encrypted* field is AEAD-sealed under vdeviceDecryptionKey with the paper's AAD strings. Immutable except lastUsedAt (server-stamped); deletable by the owner (remove a recovery method, [CB-39]).
-public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.virtualDevice"
 
@@ -82,72 +82,79 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.formatVersion = try container.decode(Int.self, forKey: .formatVersion)
-        self.vdeviceId = try container.decode(Bytes.self, forKey: .vdeviceId)
-        self.encryptedDeviceKeyPriv = try container.decode(Bytes.self, forKey: .encryptedDeviceKeyPriv)
-        self.encryptedEpochStorageKeyPriv = try container.decode(Bytes.self, forKey: .encryptedEpochStorageKeyPriv)
-        self.encryptedEpochRootKey = try container.decode(Bytes.self, forKey: .encryptedEpochRootKey)
-        self.encryptedEpochNumber = try container.decode(Bytes.self, forKey: .encryptedEpochNumber)
-        self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: .deviceKeyPubkey)
-        self.epochStorageKeyPubkey = try container.decode(Bytes.self, forKey: .epochStorageKeyPubkey)
-        self.epochStorageKeySig = try container.decode(Bytes.self, forKey: .epochStorageKeySig)
-        self.mechanism = try container.decode(String.self, forKey: .mechanism)
+        self.formatVersion = try container.decode(Int.self, forKey: "formatVersion")
+        self.vdeviceId = try container.decode(Bytes.self, forKey: "vdeviceId")
+        self.encryptedDeviceKeyPriv = try container.decode(Bytes.self, forKey: "encryptedDeviceKeyPriv")
+        self.encryptedEpochStorageKeyPriv = try container.decode(Bytes.self, forKey: "encryptedEpochStorageKeyPriv")
+        self.encryptedEpochRootKey = try container.decode(Bytes.self, forKey: "encryptedEpochRootKey")
+        self.encryptedEpochNumber = try container.decode(Bytes.self, forKey: "encryptedEpochNumber")
+        self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: "deviceKeyPubkey")
+        self.epochStorageKeyPubkey = try container.decode(Bytes.self, forKey: "epochStorageKeyPubkey")
+        self.epochStorageKeySig = try container.decode(Bytes.self, forKey: "epochStorageKeySig")
+        self.mechanism = try container.decode(String.self, forKey: "mechanism")
         do {
-            self.passkeyWrappedCode = try container.decodeIfPresent(Bytes.self, forKey: .passkeyWrappedCode, rejectingNull: strict)
+            self.passkeyWrappedCode = try container.decodeIfPresent(Bytes.self, forKey: "passkeyWrappedCode", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'passkeyWrappedCode' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("passkeyWrappedCode", error)
             self.passkeyWrappedCode = nil
             malformedFields.insert("passkeyWrappedCode")
         }
         do {
-            self.passkeyCredentialId = try container.decodeIfPresent(Bytes.self, forKey: .passkeyCredentialId, rejectingNull: strict)
+            self.passkeyCredentialId = try container.decodeIfPresent(Bytes.self, forKey: "passkeyCredentialId", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'passkeyCredentialId' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("passkeyCredentialId", error)
             self.passkeyCredentialId = nil
             malformedFields.insert("passkeyCredentialId")
         }
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
         do {
-            self.metadataSig = try container.decodeIfPresent(Bytes.self, forKey: .metadataSig, rejectingNull: strict)
+            self.metadataSig = try container.decodeIfPresent(Bytes.self, forKey: "metadataSig", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'metadataSig' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("metadataSig", error)
             self.metadataSig = nil
             malformedFields.insert("metadataSig")
         }
         do {
-            self.lastUsedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: .lastUsedAt, rejectingNull: strict)
+            self.lastUsedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: "lastUsedAt", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'lastUsedAt' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("lastUsedAt", error)
             self.lastUsedAt = nil
             malformedFields.insert("lastUsedAt")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.formatVersion, forKey: .formatVersion)
@@ -160,12 +167,22 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
         try container.encode(self.epochStorageKeyPubkey, forKey: .epochStorageKeyPubkey)
         try container.encode(self.epochStorageKeySig, forKey: .epochStorageKeySig)
         try container.encode(self.mechanism, forKey: .mechanism)
-        try container.encodeIfPresent(self.passkeyWrappedCode, forKey: .passkeyWrappedCode)
-        try container.encodeIfPresent(self.passkeyCredentialId, forKey: .passkeyCredentialId)
+        if let value = self.passkeyWrappedCode {
+            try container.encode(value, forKey: .passkeyWrappedCode)
+        }
+        if let value = self.passkeyCredentialId {
+            try container.encode(value, forKey: .passkeyCredentialId)
+        }
         try container.encode(self.createdAt, forKey: .createdAt)
-        try container.encodeIfPresent(self.metadataSig, forKey: .metadataSig)
-        try container.encodeIfPresent(self.lastUsedAt, forKey: .lastUsedAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.metadataSig {
+            try container.encode(value, forKey: .metadataSig)
+        }
+        if let value = self.lastUsedAt {
+            try container.encode(value, forKey: .lastUsedAt)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -205,98 +222,101 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.formatVersion != other.formatVersion {
-            return false
-        }
-        if self.vdeviceId != other.vdeviceId {
-            return false
-        }
-        if self.encryptedDeviceKeyPriv != other.encryptedDeviceKeyPriv {
-            return false
-        }
-        if self.encryptedEpochStorageKeyPriv != other.encryptedEpochStorageKeyPriv {
-            return false
-        }
-        if self.encryptedEpochRootKey != other.encryptedEpochRootKey {
-            return false
-        }
-        if self.encryptedEpochNumber != other.encryptedEpochNumber {
-            return false
-        }
-        if self.deviceKeyPubkey != other.deviceKeyPubkey {
-            return false
-        }
-        if self.epochStorageKeyPubkey != other.epochStorageKeyPubkey {
-            return false
-        }
-        if self.epochStorageKeySig != other.epochStorageKeySig {
-            return false
-        }
-        if self.mechanism != other.mechanism {
-            return false
-        }
-        if self.passkeyWrappedCode != other.passkeyWrappedCode {
-            return false
-        }
-        if self.passkeyCredentialId != other.passkeyCredentialId {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        if self.metadataSig != other.metadataSig {
-            return false
-        }
-        if self.lastUsedAt != other.lastUsedAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.formatVersion != rhs.formatVersion {
+            return false
+        }
+        if lhs.vdeviceId != rhs.vdeviceId {
+            return false
+        }
+        if lhs.encryptedDeviceKeyPriv != rhs.encryptedDeviceKeyPriv {
+            return false
+        }
+        if lhs.encryptedEpochStorageKeyPriv != rhs.encryptedEpochStorageKeyPriv {
+            return false
+        }
+        if lhs.encryptedEpochRootKey != rhs.encryptedEpochRootKey {
+            return false
+        }
+        if lhs.encryptedEpochNumber != rhs.encryptedEpochNumber {
+            return false
+        }
+        if lhs.deviceKeyPubkey != rhs.deviceKeyPubkey {
+            return false
+        }
+        if lhs.epochStorageKeyPubkey != rhs.epochStorageKeyPubkey {
+            return false
+        }
+        if lhs.epochStorageKeySig != rhs.epochStorageKeySig {
+            return false
+        }
+        if lhs.mechanism != rhs.mechanism {
+            return false
+        }
+        if lhs.passkeyWrappedCode != rhs.passkeyWrappedCode {
+            return false
+        }
+        if lhs.passkeyCredentialId != rhs.passkeyCredentialId {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        if lhs.metadataSig != rhs.metadataSig {
+            return false
+        }
+        if lhs.lastUsedAt != rhs.lastUsedAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 16)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let formatVersionValue = try self.formatVersion.toCBORValue()
-        map = map.adding(key: "formatVersion", value: formatVersionValue)
+        map.append(key: "formatVersion", value: formatVersionValue)
         let vdeviceIdValue = try self.vdeviceId.toCBORValue()
-        map = map.adding(key: "vdeviceId", value: vdeviceIdValue)
+        map.append(key: "vdeviceId", value: vdeviceIdValue)
         let encryptedDeviceKeyPrivValue = try self.encryptedDeviceKeyPriv.toCBORValue()
-        map = map.adding(key: "encryptedDeviceKeyPriv", value: encryptedDeviceKeyPrivValue)
+        map.append(key: "encryptedDeviceKeyPriv", value: encryptedDeviceKeyPrivValue)
         let encryptedEpochStorageKeyPrivValue = try self.encryptedEpochStorageKeyPriv.toCBORValue()
-        map = map.adding(key: "encryptedEpochStorageKeyPriv", value: encryptedEpochStorageKeyPrivValue)
+        map.append(key: "encryptedEpochStorageKeyPriv", value: encryptedEpochStorageKeyPrivValue)
         let encryptedEpochRootKeyValue = try self.encryptedEpochRootKey.toCBORValue()
-        map = map.adding(key: "encryptedEpochRootKey", value: encryptedEpochRootKeyValue)
+        map.append(key: "encryptedEpochRootKey", value: encryptedEpochRootKeyValue)
         let encryptedEpochNumberValue = try self.encryptedEpochNumber.toCBORValue()
-        map = map.adding(key: "encryptedEpochNumber", value: encryptedEpochNumberValue)
+        map.append(key: "encryptedEpochNumber", value: encryptedEpochNumberValue)
         let deviceKeyPubkeyValue = try self.deviceKeyPubkey.toCBORValue()
-        map = map.adding(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
+        map.append(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
         let epochStorageKeyPubkeyValue = try self.epochStorageKeyPubkey.toCBORValue()
-        map = map.adding(key: "epochStorageKeyPubkey", value: epochStorageKeyPubkeyValue)
+        map.append(key: "epochStorageKeyPubkey", value: epochStorageKeyPubkeyValue)
         let epochStorageKeySigValue = try self.epochStorageKeySig.toCBORValue()
-        map = map.adding(key: "epochStorageKeySig", value: epochStorageKeySigValue)
+        map.append(key: "epochStorageKeySig", value: epochStorageKeySigValue)
         let mechanismValue = try self.mechanism.toCBORValue()
-        map = map.adding(key: "mechanism", value: mechanismValue)
+        map.append(key: "mechanism", value: mechanismValue)
         if let value = self.passkeyWrappedCode {
             let passkeyWrappedCodeValue = try value.toCBORValue()
-            map = map.adding(key: "passkeyWrappedCode", value: passkeyWrappedCodeValue)
+            map.append(key: "passkeyWrappedCode", value: passkeyWrappedCodeValue)
         }
         if let value = self.passkeyCredentialId {
             let passkeyCredentialIdValue = try value.toCBORValue()
-            map = map.adding(key: "passkeyCredentialId", value: passkeyCredentialIdValue)
+            map.append(key: "passkeyCredentialId", value: passkeyCredentialIdValue)
         }
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
         if let value = self.metadataSig {
             let metadataSigValue = try value.toCBORValue()
-            map = map.adding(key: "metadataSig", value: metadataSigValue)
+            map.append(key: "metadataSig", value: metadataSigValue)
         }
         if let value = self.lastUsedAt {
             let lastUsedAtValue = try value.toCBORValue()
-            map = map.adding(key: "lastUsedAt", value: lastUsedAtValue)
+            map.append(key: "lastUsedAt", value: lastUsedAtValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }

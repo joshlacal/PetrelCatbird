@@ -26,7 +26,7 @@ public struct BlueCatbirdChatGetConversationState {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let state: BlueCatbirdChatDefs.ConversationState
         public let pendingResetRequests: [BlueCatbirdChatDefs.ResetRequestView]
@@ -37,6 +37,8 @@ public struct BlueCatbirdChatGetConversationState {
         public let pendingLeafRecoveryRequests: [BlueCatbirdChatDefs.LeafRecoveryView]?
         /// Present only if more account deletions remain. Equal to the sequence of the last entry in accountDeletions. Pass this value as deletionsAfter to fetch the next page.
         public let deletionsCursor: Int?
+        /// Number of currently pending approvalRequired join requests for this group. Present for active admins of group conversations; omitted for non-admins, direct conversations, and older servers.
+        public let pendingJoinRequestCount: Int?
 
         public init(
             state: BlueCatbirdChatDefs.ConversationState,
@@ -44,7 +46,8 @@ public struct BlueCatbirdChatGetConversationState {
             pendingLeaveRequests: [BlueCatbirdChatDefs.LeaveRequestView],
             accountDeletions: [BlueCatbirdChatDefs.AccountDeletedEntry],
             pendingLeafRecoveryRequests: [BlueCatbirdChatDefs.LeafRecoveryView]? = nil,
-            deletionsCursor: Int? = nil
+            deletionsCursor: Int? = nil,
+            pendingJoinRequestCount: Int? = nil
         ) {
             self.state = state
             self.pendingResetRequests = pendingResetRequests
@@ -52,64 +55,100 @@ public struct BlueCatbirdChatGetConversationState {
             self.accountDeletions = accountDeletions
             self.pendingLeafRecoveryRequests = pendingLeafRecoveryRequests
             self.deletionsCursor = deletionsCursor
+            self.pendingJoinRequestCount = pendingJoinRequestCount
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.state = try container.decode(BlueCatbirdChatDefs.ConversationState.self, forKey: .state)
-            self.pendingResetRequests = try container.decode([BlueCatbirdChatDefs.ResetRequestView].self, forKey: .pendingResetRequests)
-            self.pendingLeaveRequests = try container.decode([BlueCatbirdChatDefs.LeaveRequestView].self, forKey: .pendingLeaveRequests)
-            self.accountDeletions = try container.decode([BlueCatbirdChatDefs.AccountDeletedEntry].self, forKey: .accountDeletions)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.state = try container.decode(BlueCatbirdChatDefs.ConversationState.self, forKey: "state")
+            self.pendingResetRequests = try container.decode([BlueCatbirdChatDefs.ResetRequestView].self, forKey: "pendingResetRequests")
+            self.pendingLeaveRequests = try container.decode([BlueCatbirdChatDefs.LeaveRequestView].self, forKey: "pendingLeaveRequests")
+            self.accountDeletions = try container.decode([BlueCatbirdChatDefs.AccountDeletedEntry].self, forKey: "accountDeletions")
             do {
-                self.pendingLeafRecoveryRequests = try container.decodeIfPresent([BlueCatbirdChatDefs.LeafRecoveryView].self, forKey: .pendingLeafRecoveryRequests, rejectingNull: strict)
+                self.pendingLeafRecoveryRequests = try container.decodeIfPresent([BlueCatbirdChatDefs.LeafRecoveryView].self, forKey: "pendingLeafRecoveryRequests", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'pendingLeafRecoveryRequests' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("pendingLeafRecoveryRequests", error)
                 self.pendingLeafRecoveryRequests = nil
             }
             do {
-                self.deletionsCursor = try container.decodeIfPresent(Int.self, forKey: .deletionsCursor, rejectingNull: strict)
+                self.deletionsCursor = try container.decodeIfPresent(Int.self, forKey: "deletionsCursor", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'deletionsCursor' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("deletionsCursor", error)
                 self.deletionsCursor = nil
+            }
+            do {
+                self.pendingJoinRequestCount = try container.decodeIfPresent(Int.self, forKey: "pendingJoinRequestCount", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("pendingJoinRequestCount", error)
+                self.pendingJoinRequestCount = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.state, forKey: .state)
             try container.encode(self.pendingResetRequests, forKey: .pendingResetRequests)
             try container.encode(self.pendingLeaveRequests, forKey: .pendingLeaveRequests)
             try container.encode(self.accountDeletions, forKey: .accountDeletions)
-            try container.encodeIfPresent(self.pendingLeafRecoveryRequests, forKey: .pendingLeafRecoveryRequests)
-            try container.encodeIfPresent(self.deletionsCursor, forKey: .deletionsCursor)
+            if let value = self.pendingLeafRecoveryRequests {
+                try container.encode(value, forKey: .pendingLeafRecoveryRequests)
+            }
+            if let value = self.deletionsCursor {
+                try container.encode(value, forKey: .deletionsCursor)
+            }
+            if let value = self.pendingJoinRequestCount {
+                try container.encode(value, forKey: .pendingJoinRequestCount)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 7)
             let stateValue = try self.state.toCBORValue()
-            map = map.adding(key: "state", value: stateValue)
+            map.append(key: "state", value: stateValue)
             let pendingResetRequestsValue = try self.pendingResetRequests.toCBORValue()
-            map = map.adding(key: "pendingResetRequests", value: pendingResetRequestsValue)
+            map.append(key: "pendingResetRequests", value: pendingResetRequestsValue)
             let pendingLeaveRequestsValue = try self.pendingLeaveRequests.toCBORValue()
-            map = map.adding(key: "pendingLeaveRequests", value: pendingLeaveRequestsValue)
+            map.append(key: "pendingLeaveRequests", value: pendingLeaveRequestsValue)
             let accountDeletionsValue = try self.accountDeletions.toCBORValue()
-            map = map.adding(key: "accountDeletions", value: accountDeletionsValue)
+            map.append(key: "accountDeletions", value: accountDeletionsValue)
             if let value = self.pendingLeafRecoveryRequests {
                 let pendingLeafRecoveryRequestsValue = try value.toCBORValue()
-                map = map.adding(key: "pendingLeafRecoveryRequests", value: pendingLeafRecoveryRequestsValue)
+                map.append(key: "pendingLeafRecoveryRequests", value: pendingLeafRecoveryRequestsValue)
             }
             if let value = self.deletionsCursor {
                 let deletionsCursorValue = try value.toCBORValue()
-                map = map.adding(key: "deletionsCursor", value: deletionsCursorValue)
+                map.append(key: "deletionsCursor", value: deletionsCursorValue)
+            }
+            if let value = self.pendingJoinRequestCount {
+                let pendingJoinRequestCountValue = try value.toCBORValue()
+                map.append(key: "pendingJoinRequestCount", value: pendingJoinRequestCountValue)
             }
             return map
         }
@@ -121,6 +160,7 @@ public struct BlueCatbirdChatGetConversationState {
             case accountDeletions
             case pendingLeafRecoveryRequests
             case deletionsCursor
+            case pendingJoinRequestCount
         }
     }
 

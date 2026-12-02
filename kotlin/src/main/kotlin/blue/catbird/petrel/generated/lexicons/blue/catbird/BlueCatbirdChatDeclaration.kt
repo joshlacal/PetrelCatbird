@@ -19,7 +19,9 @@ object BlueCatbirdChatDeclarationDefs {
     /**
      * A declaration of a Catbird secure chat account.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdChatDeclarationSerializer::class)
     data class BlueCatbirdChatDeclaration(
 /** Incoming message consent policy: 'all', 'following', or 'none'. */        @SerialName("allowIncoming")
         val allowIncoming: String,/** DID of the delivery service that serves this actor (e.g. did:web:chat.catbird.blue). */        @SerialName("deliveryService")
@@ -27,6 +29,12 @@ object BlueCatbirdChatDeclarationDefs {
         val protocolVersion: String,/** Timestamp when this declaration record was created. */        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.declaration"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdChatDeclarationSerializer : RecordTaggedSerializer<BlueCatbirdChatDeclaration>(
+        BlueCatbirdChatDeclaration.TYPE_IDENTIFIER,
+        BlueCatbirdChatDeclaration.generatedSerializer(),
+    )

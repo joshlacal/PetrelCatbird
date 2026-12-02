@@ -19,13 +19,21 @@ object PlaceStreamKeyDefs {
     /**
      * Record linking an atproto identity with a stream signing key
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamKeySerializer::class)
     data class PlaceStreamKey(
 /** The did:key signing key for the stream. */        @SerialName("signingKey")
         val signingKey: String,/** Client-declared timestamp when this key was created. */        @SerialName("createdAt")
         val createdAt: ATProtocolDate,/** The name of the client that created this key. */        @SerialName("createdBy")
         val createdBy: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.key"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamKeySerializer : RecordTaggedSerializer<PlaceStreamKey>(
+        PlaceStreamKey.TYPE_IDENTIFIER,
+        PlaceStreamKey.generatedSerializer(),
+    )

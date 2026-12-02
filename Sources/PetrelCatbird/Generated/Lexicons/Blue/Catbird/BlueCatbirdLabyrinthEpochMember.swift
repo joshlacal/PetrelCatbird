@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.labyrinth.epochMember
 
 /// Membership of one device in one epoch (SPEC §5.4-5.5). rkey = '<12-digit epoch>-<hex deviceKeyPubkey>'. Separate from the epoch record so adding a device never rewrites shared state. Immutable.
-public struct BlueCatbirdLabyrinthEpochMember: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdLabyrinthEpochMember: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.epochMember"
 
@@ -42,37 +42,60 @@ public struct BlueCatbirdLabyrinthEpochMember: ATProtocolCodable, ATProtocolValu
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.epochNumber = try container.decode(Int.self, forKey: .epochNumber)
-        self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: .deviceKeyPubkey)
-        self.deviceMac = try container.decode(Bytes.self, forKey: .deviceMac)
+        self.epochNumber = try container.decode(Int.self, forKey: "epochNumber")
+        self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: "deviceKeyPubkey")
+        self.deviceMac = try container.decode(Bytes.self, forKey: "deviceMac")
         do {
-            self.encryptedEntropy = try container.decodeIfPresent(Bytes.self, forKey: .encryptedEntropy, rejectingNull: strict)
+            self.encryptedEntropy = try container.decodeIfPresent(Bytes.self, forKey: "encryptedEntropy", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'encryptedEntropy' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryptedEntropy", error)
             self.encryptedEntropy = nil
             malformedFields.insert("encryptedEntropy")
         }
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.epochNumber, forKey: .epochNumber)
         try container.encode(self.deviceKeyPubkey, forKey: .deviceKeyPubkey)
         try container.encode(self.deviceMac, forKey: .deviceMac)
-        try container.encodeIfPresent(self.encryptedEntropy, forKey: .encryptedEntropy)
+        if let value = self.encryptedEntropy {
+            try container.encode(value, forKey: .encryptedEntropy)
+        }
         try container.encode(self.createdAt, forKey: .createdAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -90,43 +113,46 @@ public struct BlueCatbirdLabyrinthEpochMember: ATProtocolCodable, ATProtocolValu
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.epochNumber != other.epochNumber {
-            return false
-        }
-        if self.deviceKeyPubkey != other.deviceKeyPubkey {
-            return false
-        }
-        if self.deviceMac != other.deviceMac {
-            return false
-        }
-        if self.encryptedEntropy != other.encryptedEntropy {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.epochNumber != rhs.epochNumber {
+            return false
+        }
+        if lhs.deviceKeyPubkey != rhs.deviceKeyPubkey {
+            return false
+        }
+        if lhs.deviceMac != rhs.deviceMac {
+            return false
+        }
+        if lhs.encryptedEntropy != rhs.encryptedEntropy {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 6)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let epochNumberValue = try self.epochNumber.toCBORValue()
-        map = map.adding(key: "epochNumber", value: epochNumberValue)
+        map.append(key: "epochNumber", value: epochNumberValue)
         let deviceKeyPubkeyValue = try self.deviceKeyPubkey.toCBORValue()
-        map = map.adding(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
+        map.append(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
         let deviceMacValue = try self.deviceMac.toCBORValue()
-        map = map.adding(key: "deviceMac", value: deviceMacValue)
+        map.append(key: "deviceMac", value: deviceMacValue)
         if let value = self.encryptedEntropy {
             let encryptedEntropyValue = try value.toCBORValue()
-            map = map.adding(key: "encryptedEntropy", value: encryptedEntropyValue)
+            map.append(key: "encryptedEntropy", value: encryptedEntropyValue)
         }
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 

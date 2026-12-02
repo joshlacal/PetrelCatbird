@@ -23,7 +23,7 @@ object BlueCatbirdLabyrinthListOwnerBatchesDefs {
         val record: JsonElement,        @SerialName("order")
         val order: BlueCatbirdLabyrinthDefsServerOrder    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthListOwnerBatchesOwnerBatchView"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.listOwnerBatches#ownerBatchView"
         }
     }
 

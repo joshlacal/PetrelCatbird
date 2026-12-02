@@ -9,7 +9,7 @@ public struct PlaceStreamBadgeDefs {
     public static let typeIdentifier = "place.stream.badge.defs"
 
     /// View of a badge record, with fields resolved for display. If the DID in issuer is not the current streamplace node, the signature field shall be required.
-    public struct BadgeView: ATProtocolCodable, ATProtocolValue {
+    public struct BadgeView: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.badge.defs#badgeView"
 
         public let badgeType: String
@@ -40,36 +40,61 @@ public struct PlaceStreamBadgeDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.badgeType = try container.decode(String.self, forKey: .badgeType)
-            self.issuer = try container.decode(DID.self, forKey: .issuer)
-            self.recipient = try container.decode(DID.self, forKey: .recipient)
+            self.badgeType = try container.decode(String.self, forKey: "badgeType")
+            self.issuer = try container.decode(DID.self, forKey: "issuer")
+            self.recipient = try container.decode(DID.self, forKey: "recipient")
             do {
-                self.signature = try container.decodeIfPresent(String.self, forKey: .signature, rejectingNull: strict)
+                self.signature = try container.decodeIfPresent(String.self, forKey: "signature", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'signature' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("signature", error)
                 self.signature = nil
                 malformedFields.insert("signature")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.badgeType, forKey: .badgeType)
             try container.encode(self.issuer, forKey: .issuer)
             try container.encode(self.recipient, forKey: .recipient)
-            try container.encodeIfPresent(self.signature, forKey: .signature)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.signature {
+                try container.encode(value, forKey: .signature)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -86,36 +111,39 @@ public struct PlaceStreamBadgeDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.badgeType != other.badgeType {
-                return false
-            }
-            if self.issuer != other.issuer {
-                return false
-            }
-            if self.recipient != other.recipient {
-                return false
-            }
-            if self.signature != other.signature {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.badgeType != rhs.badgeType {
+                return false
+            }
+            if lhs.issuer != rhs.issuer {
+                return false
+            }
+            if lhs.recipient != rhs.recipient {
+                return false
+            }
+            if lhs.signature != rhs.signature {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let badgeTypeValue = try self.badgeType.toCBORValue()
-            map = map.adding(key: "badgeType", value: badgeTypeValue)
+            map.append(key: "badgeType", value: badgeTypeValue)
             let issuerValue = try self.issuer.toCBORValue()
-            map = map.adding(key: "issuer", value: issuerValue)
+            map.append(key: "issuer", value: issuerValue)
             let recipientValue = try self.recipient.toCBORValue()
-            map = map.adding(key: "recipient", value: recipientValue)
+            map.append(key: "recipient", value: recipientValue)
             if let value = self.signature {
                 let signatureValue = try value.toCBORValue()
-                map = map.adding(key: "signature", value: signatureValue)
+                map.append(key: "signature", value: signatureValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -135,6 +163,7 @@ public struct PlaceStreamBadgeDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case badgeType
             case issuer
             case recipient

@@ -19,15 +19,23 @@ object BlueCatbirdLabyrinthAttachmentManifestDefs {
     /**
      * Ciphertext-only attachment manifest written into a conversation Space or personal mailbox Space BEFORE sending an MLS message referencing the blob (Gate 5). Committing this record with a standard ATProto blob ref promotes the uploaded encrypted blob from .staged to .space on the writer's PDS so com.atproto.sync.getBlob returns 404 while Space credential holders can read com.atproto.space.getBlob.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthAttachmentManifestSerializer::class)
     data class BlueCatbirdLabyrinthAttachmentManifest(
 /** Opaque AES-256-GCM encrypted attachment blob reference. */        @SerialName("blob")
         val blob: Blob,/** Raw SHA-256 digest of the encrypted blob bytes. */        @SerialName("sha256")
         val sha256: Bytes,/** Exact byte length of the encrypted blob. */        @SerialName("ciphertextSize")
-        val ciphertextSize: Long,/** Optional non-sensitive category hint (default application/octet-stream). */        @SerialName("mimeTypeHint")
+        val ciphertextSize: Int,/** Optional non-sensitive category hint (default application/octet-stream). */        @SerialName("mimeTypeHint")
         val mimeTypeHint: String? = null,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.attachmentManifest"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthAttachmentManifestSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthAttachmentManifest>(
+        BlueCatbirdLabyrinthAttachmentManifest.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthAttachmentManifest.generatedSerializer(),
+    )

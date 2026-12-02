@@ -23,8 +23,8 @@ object PlaceStreamBrandingUpdateBlobDefs {
         val broadcaster: DID? = null,// Base64-encoded blob data        @SerialName("data")
         val `data`: String,// MIME type of the blob (e.g., image/png, text/plain)        @SerialName("mimeType")
         val mimeType: String,// Image width in pixels (optional, for images only)        @SerialName("width")
-        val width: Int? = null,// Image height in pixels (optional, for images only)        @SerialName("height")
-        val height: Int? = null    )
+        val width: Long? = null,// Image height in pixels (optional, for images only)        @SerialName("height")
+        val height: Long? = null    )
 
     @Serializable
     data class PlaceStreamBrandingUpdateBlobOutput(

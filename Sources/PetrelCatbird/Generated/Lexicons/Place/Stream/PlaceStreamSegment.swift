@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.segment
 
 /// Media file representing a segment of a livestream
-public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.segment"
 
@@ -61,115 +61,126 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.id = try container.decode(String.self, forKey: .id)
-        self.signingKey = try container.decode(String.self, forKey: .signingKey)
-        self.startTime = try container.decode(ATProtocolDate.self, forKey: .startTime)
+        self.id = try container.decode(String.self, forKey: "id")
+        self.signingKey = try container.decode(String.self, forKey: "signingKey")
+        self.startTime = try container.decode(ATProtocolDate.self, forKey: "startTime")
         do {
-            self.duration = try container.decodeIfPresent(Int.self, forKey: .duration, rejectingNull: strict)
+            self.duration = try container.decodeIfPresent(Int.self, forKey: "duration", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'duration' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("duration", error)
             self.duration = nil
             malformedFields.insert("duration")
         }
-        self.creator = try container.decode(DID.self, forKey: .creator)
+        self.creator = try container.decode(DID.self, forKey: "creator")
         do {
-            self.video = try container.decodeIfPresent([Video].self, forKey: .video, rejectingNull: strict)
+            self.video = try container.decodeIfPresent([Video].self, forKey: "video", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'video' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("video", error)
             self.video = nil
             malformedFields.insert("video")
         }
         do {
-            self.audio = try container.decodeIfPresent([Audio].self, forKey: .audio, rejectingNull: strict)
+            self.audio = try container.decodeIfPresent([Audio].self, forKey: "audio", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'audio' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("audio", error)
             self.audio = nil
             malformedFields.insert("audio")
         }
         do {
-            self.size = try container.decodeIfPresent(Int.self, forKey: .size, rejectingNull: strict)
+            self.size = try container.decodeIfPresent(Int.self, forKey: "size", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'size' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("size", error)
             self.size = nil
             malformedFields.insert("size")
         }
         do {
-            self.contentWarnings = try container.decodeIfPresent(PlaceStreamMetadataContentWarnings.self, forKey: .contentWarnings, rejectingNull: strict)
+            self.contentWarnings = try container.decodeIfPresent(PlaceStreamMetadataContentWarnings.self, forKey: "contentWarnings", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'contentWarnings' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("contentWarnings", error)
             self.contentWarnings = nil
             malformedFields.insert("contentWarnings")
         }
         do {
-            self.contentRights = try container.decodeIfPresent(PlaceStreamMetadataContentRights.self, forKey: .contentRights, rejectingNull: strict)
+            self.contentRights = try container.decodeIfPresent(PlaceStreamMetadataContentRights.self, forKey: "contentRights", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'contentRights' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("contentRights", error)
             self.contentRights = nil
             malformedFields.insert("contentRights")
         }
         do {
-            self.distributionPolicy = try container.decodeIfPresent(PlaceStreamMetadataDistributionPolicy.self, forKey: .distributionPolicy, rejectingNull: strict)
+            self.distributionPolicy = try container.decodeIfPresent(PlaceStreamMetadataDistributionPolicy.self, forKey: "distributionPolicy", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'distributionPolicy' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("distributionPolicy", error)
             self.distributionPolicy = nil
             malformedFields.insert("distributionPolicy")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.id, forKey: .id)
         try container.encode(self.signingKey, forKey: .signingKey)
         try container.encode(self.startTime, forKey: .startTime)
-        try container.encodeIfPresent(self.duration, forKey: .duration)
+        if let value = self.duration {
+            try container.encode(value, forKey: .duration)
+        }
         try container.encode(self.creator, forKey: .creator)
-        try container.encodeIfPresent(self.video, forKey: .video)
-        try container.encodeIfPresent(self.audio, forKey: .audio)
-        try container.encodeIfPresent(self.size, forKey: .size)
-        try container.encodeIfPresent(self.contentWarnings, forKey: .contentWarnings)
-        try container.encodeIfPresent(self.contentRights, forKey: .contentRights)
-        try container.encodeIfPresent(self.distributionPolicy, forKey: .distributionPolicy)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.video {
+            try container.encode(value, forKey: .video)
+        }
+        if let value = self.audio {
+            try container.encode(value, forKey: .audio)
+        }
+        if let value = self.size {
+            try container.encode(value, forKey: .size)
+        }
+        if let value = self.contentWarnings {
+            try container.encode(value, forKey: .contentWarnings)
+        }
+        if let value = self.contentRights {
+            try container.encode(value, forKey: .contentRights)
+        }
+        if let value = self.distributionPolicy {
+            try container.encode(value, forKey: .distributionPolicy)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -217,84 +228,87 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.id != other.id {
-            return false
-        }
-        if self.signingKey != other.signingKey {
-            return false
-        }
-        if self.startTime != other.startTime {
-            return false
-        }
-        if self.duration != other.duration {
-            return false
-        }
-        if self.creator != other.creator {
-            return false
-        }
-        if self.video != other.video {
-            return false
-        }
-        if self.audio != other.audio {
-            return false
-        }
-        if self.size != other.size {
-            return false
-        }
-        if self.contentWarnings != other.contentWarnings {
-            return false
-        }
-        if self.contentRights != other.contentRights {
-            return false
-        }
-        if self.distributionPolicy != other.distributionPolicy {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.id != rhs.id {
+            return false
+        }
+        if lhs.signingKey != rhs.signingKey {
+            return false
+        }
+        if lhs.startTime != rhs.startTime {
+            return false
+        }
+        if lhs.duration != rhs.duration {
+            return false
+        }
+        if lhs.creator != rhs.creator {
+            return false
+        }
+        if lhs.video != rhs.video {
+            return false
+        }
+        if lhs.audio != rhs.audio {
+            return false
+        }
+        if lhs.size != rhs.size {
+            return false
+        }
+        if lhs.contentWarnings != rhs.contentWarnings {
+            return false
+        }
+        if lhs.contentRights != rhs.contentRights {
+            return false
+        }
+        if lhs.distributionPolicy != rhs.distributionPolicy {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 12)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let idValue = try self.id.toCBORValue()
-        map = map.adding(key: "id", value: idValue)
+        map.append(key: "id", value: idValue)
         let signingKeyValue = try self.signingKey.toCBORValue()
-        map = map.adding(key: "signingKey", value: signingKeyValue)
+        map.append(key: "signingKey", value: signingKeyValue)
         let startTimeValue = try self.startTime.toCBORValue()
-        map = map.adding(key: "startTime", value: startTimeValue)
+        map.append(key: "startTime", value: startTimeValue)
         if let value = self.duration {
             let durationValue = try value.toCBORValue()
-            map = map.adding(key: "duration", value: durationValue)
+            map.append(key: "duration", value: durationValue)
         }
         let creatorValue = try self.creator.toCBORValue()
-        map = map.adding(key: "creator", value: creatorValue)
+        map.append(key: "creator", value: creatorValue)
         if let value = self.video {
             let videoValue = try value.toCBORValue()
-            map = map.adding(key: "video", value: videoValue)
+            map.append(key: "video", value: videoValue)
         }
         if let value = self.audio {
             let audioValue = try value.toCBORValue()
-            map = map.adding(key: "audio", value: audioValue)
+            map.append(key: "audio", value: audioValue)
         }
         if let value = self.size {
             let sizeValue = try value.toCBORValue()
-            map = map.adding(key: "size", value: sizeValue)
+            map.append(key: "size", value: sizeValue)
         }
         if let value = self.contentWarnings {
             let contentWarningsValue = try value.toCBORValue()
-            map = map.adding(key: "contentWarnings", value: contentWarningsValue)
+            map.append(key: "contentWarnings", value: contentWarningsValue)
         }
         if let value = self.contentRights {
             let contentRightsValue = try value.toCBORValue()
-            map = map.adding(key: "contentRights", value: contentRightsValue)
+            map.append(key: "contentRights", value: contentRightsValue)
         }
         if let value = self.distributionPolicy {
             let distributionPolicyValue = try value.toCBORValue()
-            map = map.adding(key: "distributionPolicy", value: distributionPolicyValue)
+            map.append(key: "distributionPolicy", value: distributionPolicyValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
@@ -336,7 +350,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         case distributionPolicy
     }
 
-    public struct Audio: ATProtocolCodable, ATProtocolValue {
+    public struct Audio: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.segment#audio"
 
         public let codec: AudioCodec
@@ -361,21 +375,49 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.codec = try container.decode(AudioCodec.self, forKey: .codec)
-            self.rate = try container.decode(Int.self, forKey: .rate)
-            self.channels = try container.decode(Int.self, forKey: .channels)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.codec = try container.decode(AudioCodec.self, forKey: "codec")
+            self.rate = try container.decode(Int.self, forKey: "rate")
+            self.channels = try container.decode(Int.self, forKey: "channels")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.codec, forKey: .codec)
             try container.encode(self.rate, forKey: .rate)
             try container.encode(self.channels, forKey: .channels)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -387,42 +429,46 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.codec != other.codec {
-                return false
-            }
-            if self.rate != other.rate {
-                return false
-            }
-            if self.channels != other.channels {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.codec != rhs.codec {
+                return false
+            }
+            if lhs.rate != rhs.rate {
+                return false
+            }
+            if lhs.channels != rhs.channels {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let codecValue = try self.codec.toCBORValue()
-            map = map.adding(key: "codec", value: codecValue)
+            map.append(key: "codec", value: codecValue)
             let rateValue = try self.rate.toCBORValue()
-            map = map.adding(key: "rate", value: rateValue)
+            map.append(key: "rate", value: rateValue)
             let channelsValue = try self.channels.toCBORValue()
-            map = map.adding(key: "channels", value: channelsValue)
+            map.append(key: "channels", value: channelsValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "codec", "rate", "channels"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case codec
             case rate
             case channels
         }
     }
-    public struct Video: ATProtocolCodable, ATProtocolValue {
+    public struct Video: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.segment#video"
 
         public let codec: VideoCodec
@@ -453,49 +499,72 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.codec = try container.decode(VideoCodec.self, forKey: .codec)
-            self.width = try container.decode(Int.self, forKey: .width)
-            self.height = try container.decode(Int.self, forKey: .height)
+            self.codec = try container.decode(VideoCodec.self, forKey: "codec")
+            self.width = try container.decode(Int.self, forKey: "width")
+            self.height = try container.decode(Int.self, forKey: "height")
             do {
-                self.framerate = try container.decodeIfPresent(Framerate.self, forKey: .framerate, rejectingNull: strict)
+                self.framerate = try container.decodeIfPresent(Framerate.self, forKey: "framerate", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'framerate' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("framerate", error)
                 self.framerate = nil
                 malformedFields.insert("framerate")
             }
             do {
-                self.bframes = try container.decodeIfPresent(Bool.self, forKey: .bframes, rejectingNull: strict)
+                self.bframes = try container.decodeIfPresent(Bool.self, forKey: "bframes", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'bframes' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("bframes", error)
                 self.bframes = nil
                 malformedFields.insert("bframes")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.codec, forKey: .codec)
             try container.encode(self.width, forKey: .width)
             try container.encode(self.height, forKey: .height)
-            try container.encodeIfPresent(self.framerate, forKey: .framerate)
-            try container.encodeIfPresent(self.bframes, forKey: .bframes)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.framerate {
+                try container.encode(value, forKey: .framerate)
+            }
+            if let value = self.bframes {
+                try container.encode(value, forKey: .bframes)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -517,43 +586,46 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.codec != other.codec {
-                return false
-            }
-            if self.width != other.width {
-                return false
-            }
-            if self.height != other.height {
-                return false
-            }
-            if self.framerate != other.framerate {
-                return false
-            }
-            if self.bframes != other.bframes {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.codec != rhs.codec {
+                return false
+            }
+            if lhs.width != rhs.width {
+                return false
+            }
+            if lhs.height != rhs.height {
+                return false
+            }
+            if lhs.framerate != rhs.framerate {
+                return false
+            }
+            if lhs.bframes != rhs.bframes {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 5)
             let codecValue = try self.codec.toCBORValue()
-            map = map.adding(key: "codec", value: codecValue)
+            map.append(key: "codec", value: codecValue)
             let widthValue = try self.width.toCBORValue()
-            map = map.adding(key: "width", value: widthValue)
+            map.append(key: "width", value: widthValue)
             let heightValue = try self.height.toCBORValue()
-            map = map.adding(key: "height", value: heightValue)
+            map.append(key: "height", value: heightValue)
             if let value = self.framerate {
                 let framerateValue = try value.toCBORValue()
-                map = map.adding(key: "framerate", value: framerateValue)
+                map.append(key: "framerate", value: framerateValue)
             }
             if let value = self.bframes {
                 let bframesValue = try value.toCBORValue()
-                map = map.adding(key: "bframes", value: bframesValue)
+                map.append(key: "bframes", value: bframesValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -574,6 +646,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case codec
             case width
             case height
@@ -581,7 +654,7 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
             case bframes
         }
     }
-    public struct Framerate: ATProtocolCodable, ATProtocolValue {
+    public struct Framerate: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.segment#framerate"
 
         public let num: Int
@@ -603,19 +676,47 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.num = try container.decode(Int.self, forKey: .num)
-            self.den = try container.decode(Int.self, forKey: .den)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.num = try container.decode(Int.self, forKey: "num")
+            self.den = try container.decode(Int.self, forKey: "den")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.num, forKey: .num)
             try container.encode(self.den, forKey: .den)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -626,36 +727,40 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.num != other.num {
-                return false
-            }
-            if self.den != other.den {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.num != rhs.num {
+                return false
+            }
+            if lhs.den != rhs.den {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let numValue = try self.num.toCBORValue()
-            map = map.adding(key: "num", value: numValue)
+            map.append(key: "num", value: numValue)
             let denValue = try self.den.toCBORValue()
-            map = map.adding(key: "den", value: denValue)
+            map.append(key: "den", value: denValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "num", "den"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case num
             case den
         }
     }
-    public struct SegmentView: ATProtocolCodable, ATProtocolValue {
+    public struct SegmentView: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.segment#segmentView"
 
         public let cid: CIDString
@@ -677,19 +782,47 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.cid = try container.decode(CIDString.self, forKey: .cid)
-            self.record = try container.decode(ATProtocolValueContainer.self, forKey: .record)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.cid = try container.decode(CIDString.self, forKey: "cid")
+            self.record = try container.decode(ATProtocolValueContainer.self, forKey: "record")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.cid, forKey: .cid)
             try container.encode(self.record, forKey: .record)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -700,31 +833,35 @@ public struct PlaceStreamSegment: ATProtocolCodable, ATProtocolValue {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.cid != other.cid {
-                return false
-            }
-            if self.record != other.record {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.cid != rhs.cid {
+                return false
+            }
+            if lhs.record != rhs.record {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             let recordValue = try self.record.toCBORValue()
-            map = map.adding(key: "record", value: recordValue)
+            map.append(key: "record", value: recordValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "cid", "record"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case cid
             case record
         }

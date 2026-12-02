@@ -21,5 +21,6 @@ impl Mailbox {
         "blue.catbird.labyrinth.attachmentManifest",
         "blue.catbird.labyrinth.readState",
         "blue.catbird.labyrinth.circleOwnerState",
+        "blue.catbird.labyrinth.inviteLinkSecret",
     ];
 }

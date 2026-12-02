@@ -111,10 +111,12 @@ struct Wave1ConvergenceContractTests {
                 let collections = try #require(main["collections"] as? [String])
                 #expect(collections.contains("blue.catbird.labyrinth.readState"))
                 #expect(collections.contains("blue.catbird.labyrinth.circleOwnerState"))
+                #expect(collections.contains("blue.catbird.labyrinth.inviteLinkSecret"))
             }
         }
         #expect(BlueCatbirdLabyrinthMailbox.spaceDeclaration.collections.contains("blue.catbird.labyrinth.readState"))
         #expect(BlueCatbirdLabyrinthMailbox.spaceDeclaration.collections.contains("blue.catbird.labyrinth.circleOwnerState"))
+        #expect(BlueCatbirdLabyrinthMailbox.spaceDeclaration.collections.contains("blue.catbird.labyrinth.inviteLinkSecret"))
     }
 
     @Test func authFullMatchesLiveChatCorpusAndCreateOnlyRepoPermissions() throws {
@@ -130,7 +132,8 @@ struct Wave1ConvergenceContractTests {
 
         let rpcPerm = try #require(permissions.first(where: { $0["resource"] as? String == "rpc" }))
         let lxms = try #require(rpcPerm["lxm"] as? [String])
-        #expect(lxms.count == 36)
+        #expect(lxms.count == 44)
+        #expect(!lxms.contains("blue.catbird.chat.getInviteLinkPreview"))
 
         let retired = [
             "blue.catbird.chat.deleteBlob",
@@ -146,9 +149,17 @@ struct Wave1ConvergenceContractTests {
         for requiredLive in [
             "blue.catbird.chat.acknowledgeEntries",
             "blue.catbird.chat.approveDevice",
+            "blue.catbird.chat.createInviteLink",
+            "blue.catbird.chat.listInviteLinks",
+            "blue.catbird.chat.listJoinRequests",
+            "blue.catbird.chat.listOwnJoinRequests",
+            "blue.catbird.chat.redeemInviteLink",
             "blue.catbird.chat.registerPushGateway",
             "blue.catbird.chat.relaySpaceCredential",
             "blue.catbird.chat.relaySpaceRead",
+            "blue.catbird.chat.resolveJoinRequest",
+            "blue.catbird.chat.revokeInviteLink",
+            "blue.catbird.chat.withdrawJoinRequest",
         ] {
             #expect(lxms.contains(requiredLive))
         }

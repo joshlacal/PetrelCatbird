@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.live.viewerCount
 
 /// Current viewer count for a livestream on a particular server. Record keys are streamer_did::server_did by convention.
-public struct PlaceStreamLiveViewerCount: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamLiveViewerCount: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.live.viewerCount"
 
@@ -39,35 +39,58 @@ public struct PlaceStreamLiveViewerCount: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.streamer = try container.decode(DID.self, forKey: .streamer)
-        self.server = try container.decode(DID.self, forKey: .server)
-        self.count = try container.decode(Int.self, forKey: .count)
+        self.streamer = try container.decode(DID.self, forKey: "streamer")
+        self.server = try container.decode(DID.self, forKey: "server")
+        self.count = try container.decode(Int.self, forKey: "count")
         do {
-            self.updatedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: .updatedAt, rejectingNull: strict)
+            self.updatedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: "updatedAt", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'updatedAt' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("updatedAt", error)
             self.updatedAt = nil
             malformedFields.insert("updatedAt")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.streamer, forKey: .streamer)
         try container.encode(self.server, forKey: .server)
         try container.encode(self.count, forKey: .count)
-        try container.encodeIfPresent(self.updatedAt, forKey: .updatedAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.updatedAt {
+            try container.encode(value, forKey: .updatedAt)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -84,37 +107,40 @@ public struct PlaceStreamLiveViewerCount: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.streamer != other.streamer {
-            return false
-        }
-        if self.server != other.server {
-            return false
-        }
-        if self.count != other.count {
-            return false
-        }
-        if self.updatedAt != other.updatedAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.streamer != rhs.streamer {
+            return false
+        }
+        if lhs.server != rhs.server {
+            return false
+        }
+        if lhs.count != rhs.count {
+            return false
+        }
+        if lhs.updatedAt != rhs.updatedAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 5)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let streamerValue = try self.streamer.toCBORValue()
-        map = map.adding(key: "streamer", value: streamerValue)
+        map.append(key: "streamer", value: streamerValue)
         let serverValue = try self.server.toCBORValue()
-        map = map.adding(key: "server", value: serverValue)
+        map.append(key: "server", value: serverValue)
         let countValue = try self.count.toCBORValue()
-        map = map.adding(key: "count", value: countValue)
+        map.append(key: "count", value: countValue)
         if let value = self.updatedAt {
             let updatedAtValue = try value.toCBORValue()
-            map = map.adding(key: "updatedAt", value: updatedAtValue)
+            map.append(key: "updatedAt", value: updatedAtValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }

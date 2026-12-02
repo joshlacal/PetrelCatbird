@@ -26,7 +26,7 @@ object BlueCatbirdLabyrinthRedactMessageDefs {
     @Serializable
     data class BlueCatbirdLabyrinthRedactMessageOutput(
 // How many stored items this call redacted.        @SerialName("redacted")
-        val redacted: Int    )
+        val redacted: Long    )
 
 sealed class BlueCatbirdLabyrinthRedactMessageError(val name: String, val description: String?) {
         object InvalidRedaction: BlueCatbirdLabyrinthRedactMessageError("InvalidRedaction", null)

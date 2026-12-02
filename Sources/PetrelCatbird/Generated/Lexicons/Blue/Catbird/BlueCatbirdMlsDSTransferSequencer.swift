@@ -9,7 +9,7 @@ public struct BlueCatbirdMlsDSTransferSequencer {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.transferSequencer"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Conversation ID
         public let convoId: String
@@ -29,30 +29,55 @@ public struct BlueCatbirdMlsDSTransferSequencer {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.convoId = try container.decode(String.self, forKey: .convoId)
-            self.currentEpoch = try container.decodeIfPresent(Int.self, forKey: .currentEpoch, rejectingNull: strict)
-            self.newSequencerTerm = try container.decode(Int.self, forKey: .newSequencerTerm)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.convoId = try container.decode(String.self, forKey: "convoId")
+            self.currentEpoch = try container.decodeIfPresent(Int.self, forKey: "currentEpoch", rejectingNull: strict)
+            self.newSequencerTerm = try container.decode(Int.self, forKey: "newSequencerTerm")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.convoId, forKey: .convoId)
-            try container.encodeIfPresent(self.currentEpoch, forKey: .currentEpoch)
+            if let value = self.currentEpoch {
+                try container.encode(value, forKey: .currentEpoch)
+            }
             try container.encode(self.newSequencerTerm, forKey: .newSequencerTerm)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let convoIdValue = try self.convoId.toCBORValue()
-            map = map.adding(key: "convoId", value: convoIdValue)
+            map.append(key: "convoId", value: convoIdValue)
             if let value = self.currentEpoch {
                 let currentEpochValue = try value.toCBORValue()
-                map = map.adding(key: "currentEpoch", value: currentEpochValue)
+                map.append(key: "currentEpoch", value: currentEpochValue)
             }
             let newSequencerTermValue = try self.newSequencerTerm.toCBORValue()
-            map = map.adding(key: "newSequencerTerm", value: newSequencerTermValue)
+            map.append(key: "newSequencerTerm", value: newSequencerTermValue)
             return map
         }
 
@@ -63,7 +88,7 @@ public struct BlueCatbirdMlsDSTransferSequencer {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Whether the transfer was accepted
         public let accepted: Bool
@@ -79,23 +104,47 @@ public struct BlueCatbirdMlsDSTransferSequencer {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.accepted = try container.decode(Bool.self, forKey: .accepted)
-            self.newSequencerTerm = try container.decode(Int.self, forKey: .newSequencerTerm)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.accepted = try container.decode(Bool.self, forKey: "accepted")
+            self.newSequencerTerm = try container.decode(Int.self, forKey: "newSequencerTerm")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.accepted, forKey: .accepted)
             try container.encode(self.newSequencerTerm, forKey: .newSequencerTerm)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let acceptedValue = try self.accepted.toCBORValue()
-            map = map.adding(key: "accepted", value: acceptedValue)
+            map.append(key: "accepted", value: acceptedValue)
             let newSequencerTermValue = try self.newSequencerTerm.toCBORValue()
-            map = map.adding(key: "newSequencerTerm", value: newSequencerTermValue)
+            map.append(key: "newSequencerTerm", value: newSequencerTermValue)
             return map
         }
 

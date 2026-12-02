@@ -24,7 +24,7 @@ object BlueCatbirdLabyrinthGetMemberDevicesDefs {
         val joinedSeq: Long,/** Seq of the commit that removed it. */        @SerialName("removedSeq")
         val removedSeq: Long? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthGetMemberDevicesMemberDevice"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.getMemberDevices#memberDevice"
         }
     }
 

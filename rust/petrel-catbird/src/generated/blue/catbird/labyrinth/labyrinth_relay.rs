@@ -57,9 +57,57 @@ impl petrel_core::ToValue for Input {
         writer.optional("readSignature", &self.read_signature)?;
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let len = 2usize + usize::from(self.actor_device_id.is_some()) + usize::from(self.query.is_some()) + usize::from(self.payload.is_some()) + usize::from(self.write_body.is_some()) + usize::from(self.write_signature.is_some()) + usize::from(self.read_header.is_some()) + usize::from(self.read_signature.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 3 + usize::from(self.actor_device_id.is_some()) + usize::from(self.query.is_some()) + usize::from(self.payload.is_some()) + usize::from(self.write_body.is_some()) + usize::from(self.write_signature.is_some()) + usize::from(self.read_header.is_some()) + usize::from(self.read_signature.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl Input {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_optional(map, "actorDeviceId", &self.actor_device_id)?;
+        petrel_core::serde_bridge::ser_field(map, "actorDid", &self.actor_did)?;
+        petrel_core::serde_bridge::ser_field(map, "op", &self.op)?;
+        petrel_core::serde_bridge::ser_optional(map, "payload", &self.payload)?;
+        petrel_core::serde_bridge::ser_optional(map, "query", &self.query)?;
+        petrel_core::serde_bridge::ser_optional(map, "readHeader", &self.read_header)?;
+        petrel_core::serde_bridge::ser_optional(map, "readSignature", &self.read_signature)?;
+        petrel_core::serde_bridge::ser_optional(map, "writeBody", &self.write_body)?;
+        petrel_core::serde_bridge::ser_optional(map, "writeSignature", &self.write_signature)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {

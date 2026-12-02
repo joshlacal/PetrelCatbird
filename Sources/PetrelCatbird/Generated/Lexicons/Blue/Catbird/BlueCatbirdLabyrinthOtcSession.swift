@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.labyrinth.otcSession
 
 /// Ephemeral 6-digit one-time-code pairing session in the personal mailbox Space, hardened against harvest-now-decrypt-later quantum attacks via hybrid CPace + ephemeral ML-KEM-768 encapsulation (I16). Consumed and deleted atomically inside the Gate 3 space.applyWrites epoch-rotation batch.
-public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.otcSession"
 
@@ -57,67 +57,86 @@ public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.sessionId = try container.decode(String.self, forKey: .sessionId)
-        self.initiatorDeviceKeyPubkey = try container.decode(Bytes.self, forKey: .initiatorDeviceKeyPubkey)
-        self.ya = try container.decode(Bytes.self, forKey: .ya)
-        self.ekOtc = try container.decode(Bytes.self, forKey: .ekOtc)
+        self.sessionId = try container.decode(String.self, forKey: "sessionId")
+        self.initiatorDeviceKeyPubkey = try container.decode(Bytes.self, forKey: "initiatorDeviceKeyPubkey")
+        self.ya = try container.decode(Bytes.self, forKey: "ya")
+        self.ekOtc = try container.decode(Bytes.self, forKey: "ekOtc")
         do {
-            self.yb = try container.decodeIfPresent(Bytes.self, forKey: .yb, rejectingNull: strict)
+            self.yb = try container.decodeIfPresent(Bytes.self, forKey: "yb", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'yb' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("yb", error)
             self.yb = nil
             malformedFields.insert("yb")
         }
         do {
-            self.kemCt = try container.decodeIfPresent(Bytes.self, forKey: .kemCt, rejectingNull: strict)
+            self.kemCt = try container.decodeIfPresent(Bytes.self, forKey: "kemCt", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'kemCt' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("kemCt", error)
             self.kemCt = nil
             malformedFields.insert("kemCt")
         }
         do {
-            self.sealedPayload = try container.decodeIfPresent(Bytes.self, forKey: .sealedPayload, rejectingNull: strict)
+            self.sealedPayload = try container.decodeIfPresent(Bytes.self, forKey: "sealedPayload", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'sealedPayload' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("sealedPayload", error)
             self.sealedPayload = nil
             malformedFields.insert("sealedPayload")
         }
-        self.expiresAt = try container.decode(ATProtocolDate.self, forKey: .expiresAt)
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.expiresAt = try container.decode(ATProtocolDate.self, forKey: "expiresAt")
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.sessionId, forKey: .sessionId)
         try container.encode(self.initiatorDeviceKeyPubkey, forKey: .initiatorDeviceKeyPubkey)
         try container.encode(self.ya, forKey: .ya)
         try container.encode(self.ekOtc, forKey: .ekOtc)
-        try container.encodeIfPresent(self.yb, forKey: .yb)
-        try container.encodeIfPresent(self.kemCt, forKey: .kemCt)
-        try container.encodeIfPresent(self.sealedPayload, forKey: .sealedPayload)
+        if let value = self.yb {
+            try container.encode(value, forKey: .yb)
+        }
+        if let value = self.kemCt {
+            try container.encode(value, forKey: .kemCt)
+        }
+        if let value = self.sealedPayload {
+            try container.encode(value, forKey: .sealedPayload)
+        }
         try container.encode(self.expiresAt, forKey: .expiresAt)
         try container.encode(self.createdAt, forKey: .createdAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -147,67 +166,70 @@ public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.sessionId != other.sessionId {
-            return false
-        }
-        if self.initiatorDeviceKeyPubkey != other.initiatorDeviceKeyPubkey {
-            return false
-        }
-        if self.ya != other.ya {
-            return false
-        }
-        if self.ekOtc != other.ekOtc {
-            return false
-        }
-        if self.yb != other.yb {
-            return false
-        }
-        if self.kemCt != other.kemCt {
-            return false
-        }
-        if self.sealedPayload != other.sealedPayload {
-            return false
-        }
-        if self.expiresAt != other.expiresAt {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.sessionId != rhs.sessionId {
+            return false
+        }
+        if lhs.initiatorDeviceKeyPubkey != rhs.initiatorDeviceKeyPubkey {
+            return false
+        }
+        if lhs.ya != rhs.ya {
+            return false
+        }
+        if lhs.ekOtc != rhs.ekOtc {
+            return false
+        }
+        if lhs.yb != rhs.yb {
+            return false
+        }
+        if lhs.kemCt != rhs.kemCt {
+            return false
+        }
+        if lhs.sealedPayload != rhs.sealedPayload {
+            return false
+        }
+        if lhs.expiresAt != rhs.expiresAt {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 10)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let sessionIdValue = try self.sessionId.toCBORValue()
-        map = map.adding(key: "sessionId", value: sessionIdValue)
+        map.append(key: "sessionId", value: sessionIdValue)
         let initiatorDeviceKeyPubkeyValue = try self.initiatorDeviceKeyPubkey.toCBORValue()
-        map = map.adding(key: "initiatorDeviceKeyPubkey", value: initiatorDeviceKeyPubkeyValue)
+        map.append(key: "initiatorDeviceKeyPubkey", value: initiatorDeviceKeyPubkeyValue)
         let yaValue = try self.ya.toCBORValue()
-        map = map.adding(key: "ya", value: yaValue)
+        map.append(key: "ya", value: yaValue)
         let ekOtcValue = try self.ekOtc.toCBORValue()
-        map = map.adding(key: "ekOtc", value: ekOtcValue)
+        map.append(key: "ekOtc", value: ekOtcValue)
         if let value = self.yb {
             let ybValue = try value.toCBORValue()
-            map = map.adding(key: "yb", value: ybValue)
+            map.append(key: "yb", value: ybValue)
         }
         if let value = self.kemCt {
             let kemCtValue = try value.toCBORValue()
-            map = map.adding(key: "kemCt", value: kemCtValue)
+            map.append(key: "kemCt", value: kemCtValue)
         }
         if let value = self.sealedPayload {
             let sealedPayloadValue = try value.toCBORValue()
-            map = map.adding(key: "sealedPayload", value: sealedPayloadValue)
+            map.append(key: "sealedPayload", value: sealedPayloadValue)
         }
         let expiresAtValue = try self.expiresAt.toCBORValue()
-        map = map.adding(key: "expiresAt", value: expiresAtValue)
+        map.append(key: "expiresAt", value: expiresAtValue)
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 

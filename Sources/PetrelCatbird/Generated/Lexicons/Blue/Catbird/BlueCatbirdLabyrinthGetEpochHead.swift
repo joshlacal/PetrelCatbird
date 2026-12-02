@@ -23,7 +23,7 @@ public struct BlueCatbirdLabyrinthGetEpochHead {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let epoch: BlueCatbirdLabyrinthDefs.EpochPublic
         /// [Gate 6] Contiguous verified hash-chained EpochPublic headers from floorSeq..=epoch.epochNumber proving directory consistency.
@@ -46,54 +46,75 @@ public struct BlueCatbirdLabyrinthGetEpochHead {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.epoch = try container.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self, forKey: .epoch)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.epoch = try container.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self, forKey: "epoch")
             do {
-                self.chain = try container.decodeIfPresent([BlueCatbirdLabyrinthDefs.EpochPublic].self, forKey: .chain, rejectingNull: strict)
+                self.chain = try container.decodeIfPresent([BlueCatbirdLabyrinthDefs.EpochPublic].self, forKey: "chain", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'chain' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("chain", error)
                 self.chain = nil
             }
             do {
-                self.floorSeq = try container.decodeIfPresent(Int.self, forKey: .floorSeq, rejectingNull: strict)
+                self.floorSeq = try container.decodeIfPresent(Int.self, forKey: "floorSeq", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'floorSeq' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("floorSeq", error)
                 self.floorSeq = nil
             }
-            self.receivedAt = try container.decode(ATProtocolDate.self, forKey: .receivedAt)
+            self.receivedAt = try container.decode(ATProtocolDate.self, forKey: "receivedAt")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.epoch, forKey: .epoch)
-            try container.encodeIfPresent(self.chain, forKey: .chain)
-            try container.encodeIfPresent(self.floorSeq, forKey: .floorSeq)
+            if let value = self.chain {
+                try container.encode(value, forKey: .chain)
+            }
+            if let value = self.floorSeq {
+                try container.encode(value, forKey: .floorSeq)
+            }
             try container.encode(self.receivedAt, forKey: .receivedAt)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let epochValue = try self.epoch.toCBORValue()
-            map = map.adding(key: "epoch", value: epochValue)
+            map.append(key: "epoch", value: epochValue)
             if let value = self.chain {
                 let chainValue = try value.toCBORValue()
-                map = map.adding(key: "chain", value: chainValue)
+                map.append(key: "chain", value: chainValue)
             }
             if let value = self.floorSeq {
                 let floorSeqValue = try value.toCBORValue()
-                map = map.adding(key: "floorSeq", value: floorSeqValue)
+                map.append(key: "floorSeq", value: floorSeqValue)
             }
             let receivedAtValue = try self.receivedAt.toCBORValue()
-            map = map.adding(key: "receivedAt", value: receivedAtValue)
+            map.append(key: "receivedAt", value: receivedAtValue)
             return map
         }
 

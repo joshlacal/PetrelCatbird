@@ -22,7 +22,7 @@ object PlaceStreamLiveSearchActorsTypeaheadDefs {
         val did: DID,/** The actor's handle */        @SerialName("handle")
         val handle: Handle    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamLiveSearchActorsTypeaheadActor"
+            const val TYPE_IDENTIFIER = "place.stream.live.searchActorsTypeahead#actor"
         }
     }
 

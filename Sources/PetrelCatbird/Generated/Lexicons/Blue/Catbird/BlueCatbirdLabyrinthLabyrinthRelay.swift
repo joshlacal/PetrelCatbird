@@ -9,7 +9,7 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.labyrinthRelay"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// The relayed operation. messageLive (query threadId, messageId, author) answers {live, redacted}: whether author's sender item for the message is stored unredacted and readable by the actor, and whether any of them was redacted; it gates attachment access and is authorized by the device's signed getAttachmentBlob read. purgeAuthor redacts every item the actor authored in conversations the receiver sequences, received before the signed write body's signedAt + 5 minutes; it is the remote part of deleteAccountData, delivered from the home DS's durable outbox, and the receiver accepts that signed body for 30 days under a key of the device that was current at signedAt. invalidateMessages (sequencer to member home DS, DS-originated, no actorDeviceId; payload {threadId, messageIds}) announces that actorDid's messages were redacted so the receiver drops references to that author's attachments and refuses new ones; the receiver requires the requesting DS to be the conversation's sequencer. listThreads carries no threadId: the receiver lists only conversations it sequences in which the requesting DS is the actor's home DS.
         public let op: String
@@ -52,65 +52,102 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.op = try container.decode(String.self, forKey: .op)
-            self.actorDid = try container.decode(DID.self, forKey: .actorDid)
-            self.actorDeviceId = try container.decodeIfPresent(String.self, forKey: .actorDeviceId, rejectingNull: strict)
-            self.query = try container.decodeIfPresent(String.self, forKey: .query, rejectingNull: strict)
-            self.payload = try container.decodeIfPresent(Bytes.self, forKey: .payload, rejectingNull: strict)
-            self.writeBody = try container.decodeIfPresent(String.self, forKey: .writeBody, rejectingNull: strict)
-            self.writeSignature = try container.decodeIfPresent(String.self, forKey: .writeSignature, rejectingNull: strict)
-            self.readHeader = try container.decodeIfPresent(String.self, forKey: .readHeader, rejectingNull: strict)
-            self.readSignature = try container.decodeIfPresent(String.self, forKey: .readSignature, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.op = try container.decode(String.self, forKey: "op")
+            self.actorDid = try container.decode(DID.self, forKey: "actorDid")
+            self.actorDeviceId = try container.decodeIfPresent(String.self, forKey: "actorDeviceId", rejectingNull: strict)
+            self.query = try container.decodeIfPresent(String.self, forKey: "query", rejectingNull: strict)
+            self.payload = try container.decodeIfPresent(Bytes.self, forKey: "payload", rejectingNull: strict)
+            self.writeBody = try container.decodeIfPresent(String.self, forKey: "writeBody", rejectingNull: strict)
+            self.writeSignature = try container.decodeIfPresent(String.self, forKey: "writeSignature", rejectingNull: strict)
+            self.readHeader = try container.decodeIfPresent(String.self, forKey: "readHeader", rejectingNull: strict)
+            self.readSignature = try container.decodeIfPresent(String.self, forKey: "readSignature", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.op, forKey: .op)
             try container.encode(self.actorDid, forKey: .actorDid)
-            try container.encodeIfPresent(self.actorDeviceId, forKey: .actorDeviceId)
-            try container.encodeIfPresent(self.query, forKey: .query)
-            try container.encodeIfPresent(self.payload, forKey: .payload)
-            try container.encodeIfPresent(self.writeBody, forKey: .writeBody)
-            try container.encodeIfPresent(self.writeSignature, forKey: .writeSignature)
-            try container.encodeIfPresent(self.readHeader, forKey: .readHeader)
-            try container.encodeIfPresent(self.readSignature, forKey: .readSignature)
+            if let value = self.actorDeviceId {
+                try container.encode(value, forKey: .actorDeviceId)
+            }
+            if let value = self.query {
+                try container.encode(value, forKey: .query)
+            }
+            if let value = self.payload {
+                try container.encode(value, forKey: .payload)
+            }
+            if let value = self.writeBody {
+                try container.encode(value, forKey: .writeBody)
+            }
+            if let value = self.writeSignature {
+                try container.encode(value, forKey: .writeSignature)
+            }
+            if let value = self.readHeader {
+                try container.encode(value, forKey: .readHeader)
+            }
+            if let value = self.readSignature {
+                try container.encode(value, forKey: .readSignature)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 9)
             let opValue = try self.op.toCBORValue()
-            map = map.adding(key: "op", value: opValue)
+            map.append(key: "op", value: opValue)
             let actorDidValue = try self.actorDid.toCBORValue()
-            map = map.adding(key: "actorDid", value: actorDidValue)
+            map.append(key: "actorDid", value: actorDidValue)
             if let value = self.actorDeviceId {
                 let actorDeviceIdValue = try value.toCBORValue()
-                map = map.adding(key: "actorDeviceId", value: actorDeviceIdValue)
+                map.append(key: "actorDeviceId", value: actorDeviceIdValue)
             }
             if let value = self.query {
                 let queryValue = try value.toCBORValue()
-                map = map.adding(key: "query", value: queryValue)
+                map.append(key: "query", value: queryValue)
             }
             if let value = self.payload {
                 let payloadValue = try value.toCBORValue()
-                map = map.adding(key: "payload", value: payloadValue)
+                map.append(key: "payload", value: payloadValue)
             }
             if let value = self.writeBody {
                 let writeBodyValue = try value.toCBORValue()
-                map = map.adding(key: "writeBody", value: writeBodyValue)
+                map.append(key: "writeBody", value: writeBodyValue)
             }
             if let value = self.writeSignature {
                 let writeSignatureValue = try value.toCBORValue()
-                map = map.adding(key: "writeSignature", value: writeSignatureValue)
+                map.append(key: "writeSignature", value: writeSignatureValue)
             }
             if let value = self.readHeader {
                 let readHeaderValue = try value.toCBORValue()
-                map = map.adding(key: "readHeader", value: readHeaderValue)
+                map.append(key: "readHeader", value: readHeaderValue)
             }
             if let value = self.readSignature {
                 let readSignatureValue = try value.toCBORValue()
-                map = map.adding(key: "readSignature", value: readSignatureValue)
+                map.append(key: "readSignature", value: readSignatureValue)
             }
             return map
         }
@@ -128,18 +165,47 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public init(
         ) {
         }
 
         public init(from decoder: Decoder) throws {
-            _ = try decoder.container(keyedBy: CodingKeys.self)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer _: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
         }
 
         public func encode(to encoder: Encoder) throws {
-            _ = encoder.container(keyedBy: CodingKeys.self)
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
+            if let typeTag {
+                var tagContainer = encoder.container(keyedBy: LexiconCodingKey.self)
+                try tagContainer.encode(typeTag, forKey: "$type")
+            } else {
+                _ = encoder.container(keyedBy: CodingKeys.self)
+            }
         }
 
         public func toCBORValue() throws -> Any {

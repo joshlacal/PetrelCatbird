@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.metadata.configuration
 
 /// Default metadata record for livestream including content warnings, rights, and distribution policy
-public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.metadata.configuration"
 
@@ -32,55 +32,74 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
         do {
-            self.contentWarnings = try container.decodeIfPresent(PlaceStreamMetadataContentWarnings.self, forKey: .contentWarnings, rejectingNull: strict)
+            self.contentWarnings = try container.decodeIfPresent(PlaceStreamMetadataContentWarnings.self, forKey: "contentWarnings", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'contentWarnings' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("contentWarnings", error)
             self.contentWarnings = nil
             malformedFields.insert("contentWarnings")
         }
         do {
-            self.contentRights = try container.decodeIfPresent(PlaceStreamMetadataContentRights.self, forKey: .contentRights, rejectingNull: strict)
+            self.contentRights = try container.decodeIfPresent(PlaceStreamMetadataContentRights.self, forKey: "contentRights", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'contentRights' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("contentRights", error)
             self.contentRights = nil
             malformedFields.insert("contentRights")
         }
         do {
-            self.distributionPolicy = try container.decodeIfPresent(PlaceStreamMetadataDistributionPolicy.self, forKey: .distributionPolicy, rejectingNull: strict)
+            self.distributionPolicy = try container.decodeIfPresent(PlaceStreamMetadataDistributionPolicy.self, forKey: "distributionPolicy", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'distributionPolicy' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("distributionPolicy", error)
             self.distributionPolicy = nil
             malformedFields.insert("distributionPolicy")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
-        try container.encodeIfPresent(self.contentWarnings, forKey: .contentWarnings)
-        try container.encodeIfPresent(self.contentRights, forKey: .contentRights)
-        try container.encodeIfPresent(self.distributionPolicy, forKey: .distributionPolicy)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.contentWarnings {
+            try container.encode(value, forKey: .contentWarnings)
+        }
+        if let value = self.contentRights {
+            try container.encode(value, forKey: .contentRights)
+        }
+        if let value = self.distributionPolicy {
+            try container.encode(value, forKey: .distributionPolicy)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -104,36 +123,39 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.contentWarnings != other.contentWarnings {
-            return false
-        }
-        if self.contentRights != other.contentRights {
-            return false
-        }
-        if self.distributionPolicy != other.distributionPolicy {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.contentWarnings != rhs.contentWarnings {
+            return false
+        }
+        if lhs.contentRights != rhs.contentRights {
+            return false
+        }
+        if lhs.distributionPolicy != rhs.distributionPolicy {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 4)
+        map.append(key: "$type", value: Self.typeIdentifier)
         if let value = self.contentWarnings {
             let contentWarningsValue = try value.toCBORValue()
-            map = map.adding(key: "contentWarnings", value: contentWarningsValue)
+            map.append(key: "contentWarnings", value: contentWarningsValue)
         }
         if let value = self.contentRights {
             let contentRightsValue = try value.toCBORValue()
-            map = map.adding(key: "contentRights", value: contentRightsValue)
+            map.append(key: "contentRights", value: contentRightsValue)
         }
         if let value = self.distributionPolicy {
             let distributionPolicyValue = try value.toCBORValue()
-            map = map.adding(key: "distributionPolicy", value: distributionPolicyValue)
+            map.append(key: "distributionPolicy", value: distributionPolicyValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }

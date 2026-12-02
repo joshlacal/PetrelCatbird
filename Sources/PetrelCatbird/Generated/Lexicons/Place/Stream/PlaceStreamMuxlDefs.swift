@@ -9,7 +9,7 @@ public struct PlaceStreamMuxlDefs {
     public static let typeIdentifier = "place.stream.muxl.defs"
 
     /// A track within a multiplexed stream
-    public struct Track: ATProtocolCodable, ATProtocolValue {
+    public struct Track: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.muxl.defs#track"
 
         /// Track identifier
@@ -49,73 +49,92 @@ public struct PlaceStreamMuxlDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.id = try container.decode(Int.self, forKey: .id)
-            self.codec = try container.decode(String.self, forKey: .codec)
+            self.id = try container.decode(Int.self, forKey: "id")
+            self.codec = try container.decode(String.self, forKey: "codec")
             do {
-                self.width = try container.decodeIfPresent(Int.self, forKey: .width, rejectingNull: strict)
+                self.width = try container.decodeIfPresent(Int.self, forKey: "width", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'width' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("width", error)
                 self.width = nil
                 malformedFields.insert("width")
             }
             do {
-                self.height = try container.decodeIfPresent(Int.self, forKey: .height, rejectingNull: strict)
+                self.height = try container.decodeIfPresent(Int.self, forKey: "height", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'height' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("height", error)
                 self.height = nil
                 malformedFields.insert("height")
             }
             do {
-                self.rate = try container.decodeIfPresent(Int.self, forKey: .rate, rejectingNull: strict)
+                self.rate = try container.decodeIfPresent(Int.self, forKey: "rate", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'rate' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("rate", error)
                 self.rate = nil
                 malformedFields.insert("rate")
             }
             do {
-                self.channels = try container.decodeIfPresent(Int.self, forKey: .channels, rejectingNull: strict)
+                self.channels = try container.decodeIfPresent(Int.self, forKey: "channels", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'channels' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("channels", error)
                 self.channels = nil
                 malformedFields.insert("channels")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.id, forKey: .id)
             try container.encode(self.codec, forKey: .codec)
-            try container.encodeIfPresent(self.width, forKey: .width)
-            try container.encodeIfPresent(self.height, forKey: .height)
-            try container.encodeIfPresent(self.rate, forKey: .rate)
-            try container.encodeIfPresent(self.channels, forKey: .channels)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.width {
+                try container.encode(value, forKey: .width)
+            }
+            if let value = self.height {
+                try container.encode(value, forKey: .height)
+            }
+            if let value = self.rate {
+                try container.encode(value, forKey: .rate)
+            }
+            if let value = self.channels {
+                try container.encode(value, forKey: .channels)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -146,52 +165,55 @@ public struct PlaceStreamMuxlDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.id != other.id {
-                return false
-            }
-            if self.codec != other.codec {
-                return false
-            }
-            if self.width != other.width {
-                return false
-            }
-            if self.height != other.height {
-                return false
-            }
-            if self.rate != other.rate {
-                return false
-            }
-            if self.channels != other.channels {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.id != rhs.id {
+                return false
+            }
+            if lhs.codec != rhs.codec {
+                return false
+            }
+            if lhs.width != rhs.width {
+                return false
+            }
+            if lhs.height != rhs.height {
+                return false
+            }
+            if lhs.rate != rhs.rate {
+                return false
+            }
+            if lhs.channels != rhs.channels {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 6)
             let idValue = try self.id.toCBORValue()
-            map = map.adding(key: "id", value: idValue)
+            map.append(key: "id", value: idValue)
             let codecValue = try self.codec.toCBORValue()
-            map = map.adding(key: "codec", value: codecValue)
+            map.append(key: "codec", value: codecValue)
             if let value = self.width {
                 let widthValue = try value.toCBORValue()
-                map = map.adding(key: "width", value: widthValue)
+                map.append(key: "width", value: widthValue)
             }
             if let value = self.height {
                 let heightValue = try value.toCBORValue()
-                map = map.adding(key: "height", value: heightValue)
+                map.append(key: "height", value: heightValue)
             }
             if let value = self.rate {
                 let rateValue = try value.toCBORValue()
-                map = map.adding(key: "rate", value: rateValue)
+                map.append(key: "rate", value: rateValue)
             }
             if let value = self.channels {
                 let channelsValue = try value.toCBORValue()
-                map = map.adding(key: "channels", value: channelsValue)
+                map.append(key: "channels", value: channelsValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -213,6 +235,7 @@ public struct PlaceStreamMuxlDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case id
             case codec
             case width

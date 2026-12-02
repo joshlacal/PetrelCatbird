@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.metadata.contentRights
 
 /// Content rights and attribution information.
-public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.metadata.contentRights"
 
@@ -42,26 +42,63 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
-        self.creator = try container.decodeIfPresent(String.self, forKey: .creator, rejectingNull: strict)
-        self.copyrightNotice = try container.decodeIfPresent(String.self, forKey: .copyrightNotice, rejectingNull: strict)
-        self.copyrightYear = try container.decodeIfPresent(Int.self, forKey: .copyrightYear, rejectingNull: strict)
-        self.license = try container.decodeIfPresent(String.self, forKey: .license, rejectingNull: strict)
-        self.creditLine = try container.decodeIfPresent(String.self, forKey: .creditLine, rejectingNull: strict)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-        wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag: Bool
+    ) throws {
+        self.creator = try container.decodeIfPresent(String.self, forKey: "creator", rejectingNull: strict)
+        self.copyrightNotice = try container.decodeIfPresent(String.self, forKey: "copyrightNotice", rejectingNull: strict)
+        self.copyrightYear = try container.decodeIfPresent(Int.self, forKey: "copyrightYear", rejectingNull: strict)
+        self.license = try container.decodeIfPresent(String.self, forKey: "license", rejectingNull: strict)
+        self.creditLine = try container.decodeIfPresent(String.self, forKey: "creditLine", rejectingNull: strict)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encodeIfPresent(self.creator, forKey: .creator)
-        try container.encodeIfPresent(self.copyrightNotice, forKey: .copyrightNotice)
-        try container.encodeIfPresent(self.copyrightYear, forKey: .copyrightYear)
-        try container.encodeIfPresent(self.license, forKey: .license)
-        try container.encodeIfPresent(self.creditLine, forKey: .creditLine)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-        try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+        if let value = self.creator {
+            try container.encode(value, forKey: .creator)
+        }
+        if let value = self.copyrightNotice {
+            try container.encode(value, forKey: .copyrightNotice)
+        }
+        if let value = self.copyrightYear {
+            try container.encode(value, forKey: .copyrightYear)
+        }
+        if let value = self.license {
+            try container.encode(value, forKey: .license)
+        }
+        if let value = self.creditLine {
+            try container.encode(value, forKey: .creditLine)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        }
+        if let tag = typeTag ?? wireTypeTag {
+            try container.encode(tag, forKey: .typeIdentifier)
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -95,49 +132,52 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.creator != other.creator {
-            return false
-        }
-        if self.copyrightNotice != other.copyrightNotice {
-            return false
-        }
-        if self.copyrightYear != other.copyrightYear {
-            return false
-        }
-        if self.license != other.license {
-            return false
-        }
-        if self.creditLine != other.creditLine {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.creator != rhs.creator {
+            return false
+        }
+        if lhs.copyrightNotice != rhs.copyrightNotice {
+            return false
+        }
+        if lhs.copyrightYear != rhs.copyrightYear {
+            return false
+        }
+        if lhs.license != rhs.license {
+            return false
+        }
+        if lhs.creditLine != rhs.creditLine {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
+        var map = OrderedCBORMap(minimumCapacity: 5)
         if let value = self.creator {
             let creatorValue = try value.toCBORValue()
-            map = map.adding(key: "creator", value: creatorValue)
+            map.append(key: "creator", value: creatorValue)
         }
         if let value = self.copyrightNotice {
             let copyrightNoticeValue = try value.toCBORValue()
-            map = map.adding(key: "copyrightNotice", value: copyrightNoticeValue)
+            map.append(key: "copyrightNotice", value: copyrightNoticeValue)
         }
         if let value = self.copyrightYear {
             let copyrightYearValue = try value.toCBORValue()
-            map = map.adding(key: "copyrightYear", value: copyrightYearValue)
+            map.append(key: "copyrightYear", value: copyrightYearValue)
         }
         if let value = self.license {
             let licenseValue = try value.toCBORValue()
-            map = map.adding(key: "license", value: licenseValue)
+            map.append(key: "license", value: licenseValue)
         }
         if let value = self.creditLine {
             let creditLineValue = try value.toCBORValue()
-            map = map.adding(key: "creditLine", value: creditLineValue)
+            map.append(key: "creditLine", value: creditLineValue)
+        }
+        if extraFields.isEmpty, wireTypeTag == nil {
+            return map
         }
         return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
     }
@@ -145,6 +185,7 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "creator", "copyrightNotice", "copyrightYear", "license", "creditLine"]
 
     private enum CodingKeys: String, CodingKey {
+        case typeIdentifier = "$type"
         case creator
         case copyrightNotice
         case copyrightYear

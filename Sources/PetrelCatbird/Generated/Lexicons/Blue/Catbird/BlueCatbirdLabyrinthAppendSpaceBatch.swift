@@ -9,7 +9,7 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.appendSpaceBatch"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let record: BlueCatbirdLabyrinthBatch
         /// Immutable UUID identifying this conversation storage lifecycle. A recreated Space requires a new generation.
@@ -34,15 +34,39 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.record = try container.decode(BlueCatbirdLabyrinthBatch.self, forKey: .record)
-            self.generation = try container.decode(String.self, forKey: .generation)
-            self.space = try container.decode(SpaceRef.self, forKey: .space)
-            self.rkey = try container.decode(RecordKey.self, forKey: .rkey)
-            self.cid = try container.decode(CIDString.self, forKey: .cid)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.record = try container.decode(BlueCatbirdLabyrinthBatch.self, forKey: "record")
+            self.generation = try container.decode(String.self, forKey: "generation")
+            self.space = try container.decode(SpaceRef.self, forKey: "space")
+            self.rkey = try container.decode(RecordKey.self, forKey: "rkey")
+            self.cid = try container.decode(CIDString.self, forKey: "cid")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.record, forKey: .record)
             try container.encode(self.generation, forKey: .generation)
@@ -52,17 +76,17 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 5)
             let recordValue = try self.record.toCBORValue()
-            map = map.adding(key: "record", value: recordValue)
+            map.append(key: "record", value: recordValue)
             let generationValue = try self.generation.toCBORValue()
-            map = map.adding(key: "generation", value: generationValue)
+            map.append(key: "generation", value: generationValue)
             let spaceValue = try self.space.toCBORValue()
-            map = map.adding(key: "space", value: spaceValue)
+            map.append(key: "space", value: spaceValue)
             let rkeyValue = try self.rkey.toCBORValue()
-            map = map.adding(key: "rkey", value: rkeyValue)
+            map.append(key: "rkey", value: rkeyValue)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             return map
         }
 
@@ -75,7 +99,7 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Immutable source Space record key; deterministic keys may use a 64-character digest.
         public let rkey: RecordKey
@@ -90,23 +114,47 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.rkey = try container.decode(RecordKey.self, forKey: .rkey)
-            self.order = try container.decode(BlueCatbirdLabyrinthDefs.ServerOrder.self, forKey: .order)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.rkey = try container.decode(RecordKey.self, forKey: "rkey")
+            self.order = try container.decode(BlueCatbirdLabyrinthDefs.ServerOrder.self, forKey: "order")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.rkey, forKey: .rkey)
             try container.encode(self.order, forKey: .order)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let rkeyValue = try self.rkey.toCBORValue()
-            map = map.adding(key: "rkey", value: rkeyValue)
+            map.append(key: "rkey", value: rkeyValue)
             let orderValue = try self.order.toCBORValue()
-            map = map.adding(key: "order", value: orderValue)
+            map.append(key: "order", value: orderValue)
             return map
         }
 

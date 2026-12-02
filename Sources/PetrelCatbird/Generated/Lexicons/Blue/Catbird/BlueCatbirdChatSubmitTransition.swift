@@ -9,7 +9,7 @@ public struct BlueCatbirdChatSubmitTransition {
 
     public static let typeIdentifier = "blue.catbird.chat.submitTransition"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let signedRequest: BlueCatbirdChatDefs.SignedTransition
 
@@ -20,19 +20,43 @@ public struct BlueCatbirdChatSubmitTransition {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.signedRequest = try container.decode(BlueCatbirdChatDefs.SignedTransition.self, forKey: .signedRequest)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.signedRequest = try container.decode(BlueCatbirdChatDefs.SignedTransition.self, forKey: "signedRequest")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.signedRequest, forKey: .signedRequest)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let signedRequestValue = try self.signedRequest.toCBORValue()
-            map = map.adding(key: "signedRequest", value: signedRequestValue)
+            map.append(key: "signedRequest", value: signedRequestValue)
             return map
         }
 
@@ -41,7 +65,7 @@ public struct BlueCatbirdChatSubmitTransition {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let coordinates: BlueCatbirdChatDefs.ConversationCoordinates
         public let entry: BlueCatbirdChatDefs.ConversationEntry
@@ -58,13 +82,37 @@ public struct BlueCatbirdChatSubmitTransition {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.coordinates = try container.decode(BlueCatbirdChatDefs.ConversationCoordinates.self, forKey: .coordinates)
-            self.entry = try container.decode(BlueCatbirdChatDefs.ConversationEntry.self, forKey: .entry)
-            self.welcomes = try container.decode([BlueCatbirdChatDefs.WelcomeView].self, forKey: .welcomes)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.coordinates = try container.decode(BlueCatbirdChatDefs.ConversationCoordinates.self, forKey: "coordinates")
+            self.entry = try container.decode(BlueCatbirdChatDefs.ConversationEntry.self, forKey: "entry")
+            self.welcomes = try container.decode([BlueCatbirdChatDefs.WelcomeView].self, forKey: "welcomes")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.coordinates, forKey: .coordinates)
             try container.encode(self.entry, forKey: .entry)
@@ -72,13 +120,13 @@ public struct BlueCatbirdChatSubmitTransition {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let coordinatesValue = try self.coordinates.toCBORValue()
-            map = map.adding(key: "coordinates", value: coordinatesValue)
+            map.append(key: "coordinates", value: coordinatesValue)
             let entryValue = try self.entry.toCBORValue()
-            map = map.adding(key: "entry", value: entryValue)
+            map.append(key: "entry", value: entryValue)
             let welcomesValue = try self.welcomes.toCBORValue()
-            map = map.adding(key: "welcomes", value: welcomesValue)
+            map.append(key: "welcomes", value: welcomesValue)
             return map
         }
 

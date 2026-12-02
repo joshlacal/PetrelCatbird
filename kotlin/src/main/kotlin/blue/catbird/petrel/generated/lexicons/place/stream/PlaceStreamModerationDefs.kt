@@ -24,6 +24,6 @@ object PlaceStreamModerationDefsDefs {
         val author: AppBskyActorDefsProfileViewBasic,/** The permission record itself */        @SerialName("record")
         val record: JsonElement    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamModerationDefsPermissionView"
+            const val TYPE_IDENTIFIER = "place.stream.moderation.defs#permissionView"
         }
     }

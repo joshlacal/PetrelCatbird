@@ -9,7 +9,7 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
 
     public static let typeIdentifier = "blue.catbird.chat.getSubscriptionTicket"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Canonical lowercase hyphenated RFC 4122-variant UUIDv4 device ID; strict runtime validation rejects every other spelling, version, or variant.
         public let actorDeviceId: String
@@ -30,33 +30,58 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.actorDeviceId = try container.decode(String.self, forKey: .actorDeviceId)
-            self.inventorySessionId = try container.decode(String.self, forKey: .inventorySessionId)
-            self.eventCursor = try container.decode(String.self, forKey: .eventCursor)
-            self.supportedProtocolVersions = try container.decodeIfPresent([InputSupportedProtocolVersions].self, forKey: .supportedProtocolVersions, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.actorDeviceId = try container.decode(String.self, forKey: "actorDeviceId")
+            self.inventorySessionId = try container.decode(String.self, forKey: "inventorySessionId")
+            self.eventCursor = try container.decode(String.self, forKey: "eventCursor")
+            self.supportedProtocolVersions = try container.decodeIfPresent([InputSupportedProtocolVersions].self, forKey: "supportedProtocolVersions", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.actorDeviceId, forKey: .actorDeviceId)
             try container.encode(self.inventorySessionId, forKey: .inventorySessionId)
             try container.encode(self.eventCursor, forKey: .eventCursor)
-            try container.encodeIfPresent(self.supportedProtocolVersions, forKey: .supportedProtocolVersions)
+            if let value = self.supportedProtocolVersions {
+                try container.encode(value, forKey: .supportedProtocolVersions)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let actorDeviceIdValue = try self.actorDeviceId.toCBORValue()
-            map = map.adding(key: "actorDeviceId", value: actorDeviceIdValue)
+            map.append(key: "actorDeviceId", value: actorDeviceIdValue)
             let inventorySessionIdValue = try self.inventorySessionId.toCBORValue()
-            map = map.adding(key: "inventorySessionId", value: inventorySessionIdValue)
+            map.append(key: "inventorySessionId", value: inventorySessionIdValue)
             let eventCursorValue = try self.eventCursor.toCBORValue()
-            map = map.adding(key: "eventCursor", value: eventCursorValue)
+            map.append(key: "eventCursor", value: eventCursorValue)
             if let value = self.supportedProtocolVersions {
                 let supportedProtocolVersionsValue = try value.toCBORValue()
-                map = map.adding(key: "supportedProtocolVersions", value: supportedProtocolVersionsValue)
+                map.append(key: "supportedProtocolVersions", value: supportedProtocolVersionsValue)
             }
             return map
         }
@@ -69,7 +94,7 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let ticket: String
         public let endpoint: URI
@@ -89,42 +114,64 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.ticket = try container.decode(String.self, forKey: .ticket)
-            self.endpoint = try container.decode(URI.self, forKey: .endpoint)
-            self.expiresAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: .expiresAt)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.ticket = try container.decode(String.self, forKey: "ticket")
+            self.endpoint = try container.decode(URI.self, forKey: "endpoint")
+            self.expiresAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "expiresAt")
             do {
-                self.inventoryScope = try container.decodeIfPresent(BlueCatbirdChatDefs.DirectRequestInventoryScope.self, forKey: .inventoryScope, rejectingNull: strict)
+                self.inventoryScope = try container.decodeIfPresent(BlueCatbirdChatDefs.DirectRequestInventoryScope.self, forKey: "inventoryScope", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'inventoryScope' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("inventoryScope", error)
                 self.inventoryScope = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.ticket, forKey: .ticket)
             try container.encode(self.endpoint, forKey: .endpoint)
             try container.encode(self.expiresAt, forKey: .expiresAt)
-            try container.encodeIfPresent(self.inventoryScope, forKey: .inventoryScope)
+            if let value = self.inventoryScope {
+                try container.encode(value, forKey: .inventoryScope)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let ticketValue = try self.ticket.toCBORValue()
-            map = map.adding(key: "ticket", value: ticketValue)
+            map.append(key: "ticket", value: ticketValue)
             let endpointValue = try self.endpoint.toCBORValue()
-            map = map.adding(key: "endpoint", value: endpointValue)
+            map.append(key: "endpoint", value: endpointValue)
             let expiresAtValue = try self.expiresAt.toCBORValue()
-            map = map.adding(key: "expiresAt", value: expiresAtValue)
+            map.append(key: "expiresAt", value: expiresAtValue)
             if let value = self.inventoryScope {
                 let inventoryScopeValue = try value.toCBORValue()
-                map = map.adding(key: "inventoryScope", value: inventoryScopeValue)
+                map.append(key: "inventoryScope", value: inventoryScopeValue)
             }
             return map
         }

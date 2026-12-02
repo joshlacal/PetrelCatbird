@@ -27,6 +27,6 @@ object PlaceStreamBadgeDefsDefs {
         val recipient: DID,/** TODO: Cryptographic signature of the badge (of a place.stream.key). */        @SerialName("signature")
         val signature: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamBadgeDefsBadgeView"
+            const val TYPE_IDENTIFIER = "place.stream.badge.defs#badgeView"
         }
     }

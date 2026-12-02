@@ -9,7 +9,7 @@ public struct PlaceStreamLiveGetRecommendations {
 
     public static let typeIdentifier = "place.stream.live.getRecommendations"
 
-    public struct LivestreamRecommendation: ATProtocolCodable, ATProtocolValue {
+    public struct LivestreamRecommendation: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.live.getRecommendations#livestreamRecommendation"
 
         /// The DID of the recommended streamer
@@ -33,19 +33,47 @@ public struct PlaceStreamLiveGetRecommendations {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.did = try container.decode(DID.self, forKey: .did)
-            self.source = try container.decode(LivestreamRecommendationSource.self, forKey: .source)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.did = try container.decode(DID.self, forKey: "did")
+            self.source = try container.decode(LivestreamRecommendationSource.self, forKey: "source")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.did, forKey: .did)
             try container.encode(self.source, forKey: .source)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -56,31 +84,35 @@ public struct PlaceStreamLiveGetRecommendations {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.did != other.did {
-                return false
-            }
-            if self.source != other.source {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.did != rhs.did {
+                return false
+            }
+            if lhs.source != rhs.source {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let didValue = try self.did.toCBORValue()
-            map = map.adding(key: "did", value: didValue)
+            map.append(key: "did", value: didValue)
             let sourceValue = try self.source.toCBORValue()
-            map = map.adding(key: "source", value: sourceValue)
+            map.append(key: "source", value: sourceValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "did", "source"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case did
             case source
         }
@@ -96,7 +128,7 @@ public struct PlaceStreamLiveGetRecommendations {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Ordered list of recommendations
         public let recommendations: [OutputRecommendationsUnion]
@@ -112,34 +144,56 @@ public struct PlaceStreamLiveGetRecommendations {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.recommendations = try container.decode([OutputRecommendationsUnion].self, forKey: .recommendations)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.recommendations = try container.decode([OutputRecommendationsUnion].self, forKey: "recommendations")
             do {
-                self.userDID = try container.decodeIfPresent(DID.self, forKey: .userDID, rejectingNull: strict)
+                self.userDID = try container.decodeIfPresent(DID.self, forKey: "userDID", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'userDID' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("userDID", error)
                 self.userDID = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.recommendations, forKey: .recommendations)
-            try container.encodeIfPresent(self.userDID, forKey: .userDID)
+            if let value = self.userDID {
+                try container.encode(value, forKey: .userDID)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let recommendationsValue = try self.recommendations.toCBORValue()
-            map = map.adding(key: "recommendations", value: recommendationsValue)
+            map.append(key: "recommendations", value: recommendationsValue)
             if let value = self.userDID {
                 let userDIDValue = try value.toCBORValue()
-                map = map.adding(key: "userDID", value: userDIDValue)
+                map.append(key: "userDID", value: userDIDValue)
             }
             return map
         }
@@ -160,12 +214,12 @@ public struct PlaceStreamLiveGetRecommendations {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            let typeValue = try container.decode(String.self, forKey: .type)
+            let container = try decoder.container(keyedBy: LexiconCodingKey.self)
+            let typeValue = try container.decode(String.self, forKey: "$type")
 
             switch typeValue {
             case "place.stream.live.getRecommendations#livestreamRecommendation":
-                let value = try PlaceStreamLiveGetRecommendations.LivestreamRecommendation(from: ATProtoUnionMemberDecoder(decoder))
+                let value = try _LexiconUnionCoding.decodeMember(PlaceStreamLiveGetRecommendations.LivestreamRecommendation.self, from: container, decoder: decoder)
                 self = .placeStreamLiveGetRecommendationsLivestreamRecommendation(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -174,12 +228,9 @@ public struct PlaceStreamLiveGetRecommendations {
         }
 
         public func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-
             switch self {
             case .placeStreamLiveGetRecommendationsLivestreamRecommendation(let value):
-                try value.encode(to: encoder)
-                try container.encode("place.stream.live.getRecommendations#livestreamRecommendation", forKey: .type)
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "place.stream.live.getRecommendations#livestreamRecommendation", to: encoder)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }
@@ -196,17 +247,13 @@ public struct PlaceStreamLiveGetRecommendations {
             }
         }
 
-        private enum CodingKeys: String, CodingKey {
-            case type = "$type"
-        }
-
         public static func == (lhs: OutputRecommendationsUnion, rhs: OutputRecommendationsUnion) -> Bool {
             switch (lhs, rhs) {
             case (.placeStreamLiveGetRecommendationsLivestreamRecommendation(let lhsValue),
                   .placeStreamLiveGetRecommendationsLivestreamRecommendation(let rhsValue)):
                 return lhsValue == rhsValue
             case (.unexpected(let lhsValue), .unexpected(let rhsValue)):
-                return lhsValue.isEqual(to: rhsValue)
+                return lhsValue == rhsValue
             default:
                 return false
             }
@@ -217,29 +264,15 @@ public struct PlaceStreamLiveGetRecommendations {
             return self == other
         }
 
-        // DAGCBOR encoding with field ordering
+        // DAG-CBOR encoding with field ordering: `$type` first, then the variant's
+        // own entries in order (see OrderedCBORMap.unionVariant).
         public func toCBORValue() throws -> Any {
-            // Create an ordered map to maintain field order
-            var map = OrderedCBORMap()
-
             switch self {
             case .placeStreamLiveGetRecommendationsLivestreamRecommendation(let value):
-                map = map.adding(key: "$type", value: "place.stream.live.getRecommendations#livestreamRecommendation")
-
-                let valueDict = try value.toCBORValue()
-
-                // If the value is already an OrderedCBORMap, merge its entries
-                if let orderedMap = valueDict as? OrderedCBORMap {
-                    for (key, value) in orderedMap.entries where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                } else if let dict = valueDict as? [String: Any] {
-                    // Otherwise add each key-value pair from the dictionary
-                    for (key, value) in dict where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                }
-                return map
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "place.stream.live.getRecommendations#livestreamRecommendation",
+                    payload: value.toCBORValue()
+                )
             case .unexpected(let container):
                 return try container.toCBORValue()
             }

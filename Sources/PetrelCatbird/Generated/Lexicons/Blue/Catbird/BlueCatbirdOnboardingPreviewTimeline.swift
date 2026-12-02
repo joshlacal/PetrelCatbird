@@ -9,7 +9,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
 
     public static let typeIdentifier = "blue.catbird.onboarding.previewTimeline"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let selections: [BlueCatbirdOnboardingDefs.CommunitySelection]
         public let swipes: [BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer]?
@@ -29,37 +29,66 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.selections = try container.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self, forKey: .selections)
-            self.swipes = try container.decodeIfPresent([BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer].self, forKey: .swipes, rejectingNull: strict)
-            self.controls = try container.decodeIfPresent(BlueCatbirdOnboardingDefs.BundleControls.self, forKey: .controls, rejectingNull: strict)
-            self.limit = try container.decodeIfPresent(Int.self, forKey: .limit, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.selections = try container.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self, forKey: "selections")
+            self.swipes = try container.decodeIfPresent([BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer].self, forKey: "swipes", rejectingNull: strict)
+            self.controls = try container.decodeIfPresent(BlueCatbirdOnboardingDefs.BundleControls.self, forKey: "controls", rejectingNull: strict)
+            self.limit = try container.decodeIfPresent(Int.self, forKey: "limit", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.selections, forKey: .selections)
-            try container.encodeIfPresent(self.swipes, forKey: .swipes)
-            try container.encodeIfPresent(self.controls, forKey: .controls)
-            try container.encodeIfPresent(self.limit, forKey: .limit)
+            if let value = self.swipes {
+                try container.encode(value, forKey: .swipes)
+            }
+            if let value = self.controls {
+                try container.encode(value, forKey: .controls)
+            }
+            if let value = self.limit {
+                try container.encode(value, forKey: .limit)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let selectionsValue = try self.selections.toCBORValue()
-            map = map.adding(key: "selections", value: selectionsValue)
+            map.append(key: "selections", value: selectionsValue)
             if let value = self.swipes {
                 let swipesValue = try value.toCBORValue()
-                map = map.adding(key: "swipes", value: swipesValue)
+                map.append(key: "swipes", value: swipesValue)
             }
             if let value = self.controls {
                 let controlsValue = try value.toCBORValue()
-                map = map.adding(key: "controls", value: controlsValue)
+                map.append(key: "controls", value: controlsValue)
             }
             if let value = self.limit {
                 let limitValue = try value.toCBORValue()
-                map = map.adding(key: "limit", value: limitValue)
+                map.append(key: "limit", value: limitValue)
             }
             return map
         }
@@ -72,7 +101,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let catalogVersion: String
         public let items: [BlueCatbirdIntelDefs.PostSkeletonItem]
@@ -89,13 +118,37 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.catalogVersion = try container.decode(String.self, forKey: .catalogVersion)
-            self.items = try container.decode([BlueCatbirdIntelDefs.PostSkeletonItem].self, forKey: .items)
-            self.estimatedDailyPosts = try container.decode(Int.self, forKey: .estimatedDailyPosts)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.catalogVersion = try container.decode(String.self, forKey: "catalogVersion")
+            self.items = try container.decode([BlueCatbirdIntelDefs.PostSkeletonItem].self, forKey: "items")
+            self.estimatedDailyPosts = try container.decode(Int.self, forKey: "estimatedDailyPosts")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.catalogVersion, forKey: .catalogVersion)
             try container.encode(self.items, forKey: .items)
@@ -103,13 +156,13 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let catalogVersionValue = try self.catalogVersion.toCBORValue()
-            map = map.adding(key: "catalogVersion", value: catalogVersionValue)
+            map.append(key: "catalogVersion", value: catalogVersionValue)
             let itemsValue = try self.items.toCBORValue()
-            map = map.adding(key: "items", value: itemsValue)
+            map.append(key: "items", value: itemsValue)
             let estimatedDailyPostsValue = try self.estimatedDailyPosts.toCBORValue()
-            map = map.adding(key: "estimatedDailyPosts", value: estimatedDailyPostsValue)
+            map.append(key: "estimatedDailyPosts", value: estimatedDailyPostsValue)
             return map
         }
 

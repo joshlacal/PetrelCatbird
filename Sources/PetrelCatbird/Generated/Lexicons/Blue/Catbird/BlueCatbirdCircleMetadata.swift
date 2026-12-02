@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.circle.metadata
 
 /// Circle metadata, authored by the Space authority into its own permissioned repo. The only Catbird-specific record type in a Circle; posts and likes are unmodified Bluesky records.
-public struct BlueCatbirdCircleMetadata: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdCircleMetadata: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.circle.metadata"
 
@@ -49,74 +49,91 @@ public struct BlueCatbirdCircleMetadata: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.circleId = try container.decode(TID.self, forKey: .circleId)
-        self.name = try container.decode(String.self, forKey: .name)
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
+        self.circleId = try container.decode(TID.self, forKey: "circleId")
+        self.name = try container.decode(String.self, forKey: "name")
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
         do {
-            self.migratedFrom = try container.decodeIfPresent(SpaceRef.self, forKey: .migratedFrom, rejectingNull: strict)
+            self.migratedFrom = try container.decodeIfPresent(SpaceRef.self, forKey: "migratedFrom", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'migratedFrom' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("migratedFrom", error)
             self.migratedFrom = nil
             malformedFields.insert("migratedFrom")
         }
         do {
-            self.migratedTo = try container.decodeIfPresent(SpaceRef.self, forKey: .migratedTo, rejectingNull: strict)
+            self.migratedTo = try container.decodeIfPresent(SpaceRef.self, forKey: "migratedTo", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'migratedTo' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("migratedTo", error)
             self.migratedTo = nil
             malformedFields.insert("migratedTo")
         }
         do {
-            self.historyForNewMembers = try container.decodeIfPresent(Bool.self, forKey: .historyForNewMembers, rejectingNull: strict)
+            self.historyForNewMembers = try container.decodeIfPresent(Bool.self, forKey: "historyForNewMembers", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'historyForNewMembers' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("historyForNewMembers", error)
             self.historyForNewMembers = nil
             malformedFields.insert("historyForNewMembers")
         }
         do {
-            self.encryption = try container.decodeIfPresent(Encryption.self, forKey: .encryption, rejectingNull: strict)
+            self.encryption = try container.decodeIfPresent(Encryption.self, forKey: "encryption", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'encryption' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryption", error)
             self.encryption = nil
             malformedFields.insert("encryption")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.circleId, forKey: .circleId)
         try container.encode(self.name, forKey: .name)
         try container.encode(self.createdAt, forKey: .createdAt)
-        try container.encodeIfPresent(self.migratedFrom, forKey: .migratedFrom)
-        try container.encodeIfPresent(self.migratedTo, forKey: .migratedTo)
-        try container.encodeIfPresent(self.historyForNewMembers, forKey: .historyForNewMembers)
-        try container.encodeIfPresent(self.encryption, forKey: .encryption)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.migratedFrom {
+            try container.encode(value, forKey: .migratedFrom)
+        }
+        if let value = self.migratedTo {
+            try container.encode(value, forKey: .migratedTo)
+        }
+        if let value = self.historyForNewMembers {
+            try container.encode(value, forKey: .historyForNewMembers)
+        }
+        if let value = self.encryption {
+            try container.encode(value, forKey: .encryption)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -148,58 +165,61 @@ public struct BlueCatbirdCircleMetadata: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.circleId != other.circleId {
-            return false
-        }
-        if self.name != other.name {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        if self.migratedFrom != other.migratedFrom {
-            return false
-        }
-        if self.migratedTo != other.migratedTo {
-            return false
-        }
-        if self.historyForNewMembers != other.historyForNewMembers {
-            return false
-        }
-        if self.encryption != other.encryption {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.circleId != rhs.circleId {
+            return false
+        }
+        if lhs.name != rhs.name {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        if lhs.migratedFrom != rhs.migratedFrom {
+            return false
+        }
+        if lhs.migratedTo != rhs.migratedTo {
+            return false
+        }
+        if lhs.historyForNewMembers != rhs.historyForNewMembers {
+            return false
+        }
+        if lhs.encryption != rhs.encryption {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 8)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let circleIdValue = try self.circleId.toCBORValue()
-        map = map.adding(key: "circleId", value: circleIdValue)
+        map.append(key: "circleId", value: circleIdValue)
         let nameValue = try self.name.toCBORValue()
-        map = map.adding(key: "name", value: nameValue)
+        map.append(key: "name", value: nameValue)
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
         if let value = self.migratedFrom {
             let migratedFromValue = try value.toCBORValue()
-            map = map.adding(key: "migratedFrom", value: migratedFromValue)
+            map.append(key: "migratedFrom", value: migratedFromValue)
         }
         if let value = self.migratedTo {
             let migratedToValue = try value.toCBORValue()
-            map = map.adding(key: "migratedTo", value: migratedToValue)
+            map.append(key: "migratedTo", value: migratedToValue)
         }
         if let value = self.historyForNewMembers {
             let historyForNewMembersValue = try value.toCBORValue()
-            map = map.adding(key: "historyForNewMembers", value: historyForNewMembersValue)
+            map.append(key: "historyForNewMembers", value: historyForNewMembersValue)
         }
         if let value = self.encryption {
             let encryptionValue = try value.toCBORValue()
-            map = map.adding(key: "encryption", value: encryptionValue)
+            map.append(key: "encryption", value: encryptionValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
@@ -233,7 +253,7 @@ public struct BlueCatbirdCircleMetadata: ATProtocolCodable, ATProtocolValue {
         case encryption
     }
 
-    public struct Encryption: ATProtocolCodable, ATProtocolValue {
+    public struct Encryption: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.circle.metadata#encryption"
 
         /// Encryption scheme identifier.
@@ -253,17 +273,45 @@ public struct BlueCatbirdCircleMetadata: ATProtocolCodable, ATProtocolValue {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.scheme = try container.decode(EncryptionScheme.self, forKey: .scheme)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.scheme = try container.decode(EncryptionScheme.self, forKey: "scheme")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.scheme, forKey: .scheme)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -273,26 +321,30 @@ public struct BlueCatbirdCircleMetadata: ATProtocolCodable, ATProtocolValue {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.scheme != other.scheme {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.scheme != rhs.scheme {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let schemeValue = try self.scheme.toCBORValue()
-            map = map.adding(key: "scheme", value: schemeValue)
+            map.append(key: "scheme", value: schemeValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "scheme"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case scheme
         }
     }

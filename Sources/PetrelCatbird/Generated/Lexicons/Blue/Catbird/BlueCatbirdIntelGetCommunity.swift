@@ -20,7 +20,7 @@ public struct BlueCatbirdIntelGetCommunity {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let catalogVersion: String
         public let community: BlueCatbirdIntelDefs.CommunitySummary
@@ -51,65 +51,86 @@ public struct BlueCatbirdIntelGetCommunity {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.catalogVersion = try container.decode(String.self, forKey: .catalogVersion)
-            self.community = try container.decode(BlueCatbirdIntelDefs.CommunitySummary.self, forKey: .community)
-            self.members = try container.decode([BlueCatbirdIntelDefs.CommunityMemberRef].self, forKey: .members)
-            self.samplePosts = try container.decode([BlueCatbirdIntelDefs.PostSkeletonItem].self, forKey: .samplePosts)
-            self.neighborCommunities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: .neighborCommunities)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.catalogVersion = try container.decode(String.self, forKey: "catalogVersion")
+            self.community = try container.decode(BlueCatbirdIntelDefs.CommunitySummary.self, forKey: "community")
+            self.members = try container.decode([BlueCatbirdIntelDefs.CommunityMemberRef].self, forKey: "members")
+            self.samplePosts = try container.decode([BlueCatbirdIntelDefs.PostSkeletonItem].self, forKey: "samplePosts")
+            self.neighborCommunities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: "neighborCommunities")
             do {
-                self.defaultLineupCount = try container.decodeIfPresent(Int.self, forKey: .defaultLineupCount, rejectingNull: strict)
+                self.defaultLineupCount = try container.decodeIfPresent(Int.self, forKey: "defaultLineupCount", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'defaultLineupCount' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("defaultLineupCount", error)
                 self.defaultLineupCount = nil
             }
             do {
-                self.boostedLineupCount = try container.decodeIfPresent(Int.self, forKey: .boostedLineupCount, rejectingNull: strict)
+                self.boostedLineupCount = try container.decodeIfPresent(Int.self, forKey: "boostedLineupCount", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'boostedLineupCount' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("boostedLineupCount", error)
                 self.boostedLineupCount = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.catalogVersion, forKey: .catalogVersion)
             try container.encode(self.community, forKey: .community)
             try container.encode(self.members, forKey: .members)
             try container.encode(self.samplePosts, forKey: .samplePosts)
             try container.encode(self.neighborCommunities, forKey: .neighborCommunities)
-            try container.encodeIfPresent(self.defaultLineupCount, forKey: .defaultLineupCount)
-            try container.encodeIfPresent(self.boostedLineupCount, forKey: .boostedLineupCount)
+            if let value = self.defaultLineupCount {
+                try container.encode(value, forKey: .defaultLineupCount)
+            }
+            if let value = self.boostedLineupCount {
+                try container.encode(value, forKey: .boostedLineupCount)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 7)
             let catalogVersionValue = try self.catalogVersion.toCBORValue()
-            map = map.adding(key: "catalogVersion", value: catalogVersionValue)
+            map.append(key: "catalogVersion", value: catalogVersionValue)
             let communityValue = try self.community.toCBORValue()
-            map = map.adding(key: "community", value: communityValue)
+            map.append(key: "community", value: communityValue)
             let membersValue = try self.members.toCBORValue()
-            map = map.adding(key: "members", value: membersValue)
+            map.append(key: "members", value: membersValue)
             let samplePostsValue = try self.samplePosts.toCBORValue()
-            map = map.adding(key: "samplePosts", value: samplePostsValue)
+            map.append(key: "samplePosts", value: samplePostsValue)
             let neighborCommunitiesValue = try self.neighborCommunities.toCBORValue()
-            map = map.adding(key: "neighborCommunities", value: neighborCommunitiesValue)
+            map.append(key: "neighborCommunities", value: neighborCommunitiesValue)
             if let value = self.defaultLineupCount {
                 let defaultLineupCountValue = try value.toCBORValue()
-                map = map.adding(key: "defaultLineupCount", value: defaultLineupCountValue)
+                map.append(key: "defaultLineupCount", value: defaultLineupCountValue)
             }
             if let value = self.boostedLineupCount {
                 let boostedLineupCountValue = try value.toCBORValue()
-                map = map.adding(key: "boostedLineupCount", value: boostedLineupCountValue)
+                map.append(key: "boostedLineupCount", value: boostedLineupCountValue)
             }
             return map
         }

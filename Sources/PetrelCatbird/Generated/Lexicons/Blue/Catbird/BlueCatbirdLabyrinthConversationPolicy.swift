@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.labyrinth.conversationPolicy
 
 /// Space policy governing a conversation Space hosted by the sequencing mls-ds authority. Active MLS conversation participants receive short-lived read credentials; active, left, and removed writers appear in listRepos until they delete their Space records.
-public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.conversationPolicy"
 
@@ -38,24 +38,53 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
-        self.conversationId = try container.decode(String.self, forKey: .conversationId)
-        self.generation = try container.decode(Int.self, forKey: .generation)
-        self.sequencerDid = try container.decode(DID.self, forKey: .sequencerDid)
-        self.publishPolicy = try container.decodeIfPresent(Bool.self, forKey: .publishPolicy, rejectingNull: strict)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-        wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag: Bool
+    ) throws {
+        self.conversationId = try container.decode(String.self, forKey: "conversationId")
+        self.generation = try container.decode(Int.self, forKey: "generation")
+        self.sequencerDid = try container.decode(DID.self, forKey: "sequencerDid")
+        self.publishPolicy = try container.decodeIfPresent(Bool.self, forKey: "publishPolicy", rejectingNull: strict)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(self.conversationId, forKey: .conversationId)
         try container.encode(self.generation, forKey: .generation)
         try container.encode(self.sequencerDid, forKey: .sequencerDid)
-        try container.encodeIfPresent(self.publishPolicy, forKey: .publishPolicy)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-        try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+        if let value = self.publishPolicy {
+            try container.encode(value, forKey: .publishPolicy)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        }
+        if let tag = typeTag ?? wireTypeTag {
+            try container.encode(tag, forKey: .typeIdentifier)
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -72,36 +101,39 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.conversationId != other.conversationId {
-            return false
-        }
-        if self.generation != other.generation {
-            return false
-        }
-        if self.sequencerDid != other.sequencerDid {
-            return false
-        }
-        if self.publishPolicy != other.publishPolicy {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.conversationId != rhs.conversationId {
+            return false
+        }
+        if lhs.generation != rhs.generation {
+            return false
+        }
+        if lhs.sequencerDid != rhs.sequencerDid {
+            return false
+        }
+        if lhs.publishPolicy != rhs.publishPolicy {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
+        var map = OrderedCBORMap(minimumCapacity: 4)
         let conversationIdValue = try self.conversationId.toCBORValue()
-        map = map.adding(key: "conversationId", value: conversationIdValue)
+        map.append(key: "conversationId", value: conversationIdValue)
         let generationValue = try self.generation.toCBORValue()
-        map = map.adding(key: "generation", value: generationValue)
+        map.append(key: "generation", value: generationValue)
         let sequencerDidValue = try self.sequencerDid.toCBORValue()
-        map = map.adding(key: "sequencerDid", value: sequencerDidValue)
+        map.append(key: "sequencerDid", value: sequencerDidValue)
         if let value = self.publishPolicy {
             let publishPolicyValue = try value.toCBORValue()
-            map = map.adding(key: "publishPolicy", value: publishPolicyValue)
+            map.append(key: "publishPolicy", value: publishPolicyValue)
+        }
+        if extraFields.isEmpty, wireTypeTag == nil {
+            return map
         }
         return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
     }
@@ -109,6 +141,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "conversationId", "generation", "sequencerDid", "publishPolicy"]
 
     private enum CodingKeys: String, CodingKey {
+        case typeIdentifier = "$type"
         case conversationId
         case generation
         case sequencerDid

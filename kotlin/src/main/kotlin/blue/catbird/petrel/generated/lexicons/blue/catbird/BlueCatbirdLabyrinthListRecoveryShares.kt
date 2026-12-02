@@ -29,7 +29,7 @@ object BlueCatbirdLabyrinthListRecoverySharesDefs {
         val lastFetchedAt: ATProtocolDate? = null,/** Successful share reads other than the creator's first verify read within ten minutes of put; later purpose-verify reads are counted as fetches. */        @SerialName("fetchCount")
         val fetchCount: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthListRecoverySharesShareView"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.listRecoveryShares#shareView"
         }
     }
 

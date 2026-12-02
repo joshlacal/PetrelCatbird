@@ -25,7 +25,7 @@ object BlueCatbirdLabyrinthDeleteRecoveryShareDefs {
         val keyId: String,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDeleteRecoveryShareDeletionReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.deleteRecoveryShare#deletionReceipt"
         }
     }
 

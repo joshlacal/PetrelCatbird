@@ -21,7 +21,7 @@ object BlueCatbirdLabyrinthListOwnerThreadsDefs {
 /** Thread id. */        @SerialName("threadId")
         val threadId: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthListOwnerThreadsThreadView"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.listOwnerThreads#threadView"
         }
     }
 

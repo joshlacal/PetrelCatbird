@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.chat.pinnedRecord
 
 /// Record pinning a chat message for prominent display.
-public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.chat.pinnedRecord"
 
@@ -39,46 +39,67 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.pinnedMessage = try container.decode(ATProtocolURI.self, forKey: .pinnedMessage)
+        self.pinnedMessage = try container.decode(ATProtocolURI.self, forKey: "pinnedMessage")
         do {
-            self.pinnedBy = try container.decodeIfPresent(DID.self, forKey: .pinnedBy, rejectingNull: strict)
+            self.pinnedBy = try container.decodeIfPresent(DID.self, forKey: "pinnedBy", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'pinnedBy' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("pinnedBy", error)
             self.pinnedBy = nil
             malformedFields.insert("pinnedBy")
         }
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
         do {
-            self.expiresAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: .expiresAt, rejectingNull: strict)
+            self.expiresAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: "expiresAt", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'expiresAt' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("expiresAt", error)
             self.expiresAt = nil
             malformedFields.insert("expiresAt")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.pinnedMessage, forKey: .pinnedMessage)
-        try container.encodeIfPresent(self.pinnedBy, forKey: .pinnedBy)
+        if let value = self.pinnedBy {
+            try container.encode(value, forKey: .pinnedBy)
+        }
         try container.encode(self.createdAt, forKey: .createdAt)
-        try container.encodeIfPresent(self.expiresAt, forKey: .expiresAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.expiresAt {
+            try container.encode(value, forKey: .expiresAt)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -99,39 +120,42 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.pinnedMessage != other.pinnedMessage {
-            return false
-        }
-        if self.pinnedBy != other.pinnedBy {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        if self.expiresAt != other.expiresAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.pinnedMessage != rhs.pinnedMessage {
+            return false
+        }
+        if lhs.pinnedBy != rhs.pinnedBy {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        if lhs.expiresAt != rhs.expiresAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 5)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let pinnedMessageValue = try self.pinnedMessage.toCBORValue()
-        map = map.adding(key: "pinnedMessage", value: pinnedMessageValue)
+        map.append(key: "pinnedMessage", value: pinnedMessageValue)
         if let value = self.pinnedBy {
             let pinnedByValue = try value.toCBORValue()
-            map = map.adding(key: "pinnedBy", value: pinnedByValue)
+            map.append(key: "pinnedBy", value: pinnedByValue)
         }
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
         if let value = self.expiresAt {
             let expiresAtValue = try value.toCBORValue()
-            map = map.adding(key: "expiresAt", value: expiresAtValue)
+            map.append(key: "expiresAt", value: expiresAtValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }

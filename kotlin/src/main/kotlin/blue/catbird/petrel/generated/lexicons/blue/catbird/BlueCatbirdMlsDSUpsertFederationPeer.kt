@@ -21,7 +21,7 @@ object BlueCatbirdMlsDSUpsertFederationPeerDefs {
 // DID of the peer delivery service        @SerialName("dsDid")
         val dsDid: String,// Peer status to set (trusted, blocked, probation)        @SerialName("status")
         val status: String,// Per-peer rate limit override        @SerialName("maxRequestsPerMinute")
-        val maxRequestsPerMinute: Int? = null,// Admin note        @SerialName("note")
+        val maxRequestsPerMinute: Long? = null,// Admin note        @SerialName("note")
         val note: String? = null    )
 
     @Serializable

@@ -32,50 +32,26 @@ object BlueCatbirdLabyrinthMekSenderUnionSerializer : kotlinx.serialization.KSer
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdLabyrinthMekSenderUnion")
 
-    private val TYPE_LabyrinthSender = kotlinx.serialization.json.JsonPrimitive("blue.catbird.labyrinth.mek#labyrinthSender")
-    private val TYPE_TransportSender = kotlinx.serialization.json.JsonPrimitive("blue.catbird.labyrinth.mek#transportSender")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdLabyrinthMekSenderUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdLabyrinthMekSenderUnion.LabyrinthSender -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdLabyrinthMekSenderUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdLabyrinthMekSenderUnion.LabyrinthSender ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.labyrinth.mek#labyrinthSender",
                     blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LabyrinthSender
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LabyrinthSender)
-                }
-                obj
-            }
-            is BlueCatbirdLabyrinthMekSenderUnion.TransportSender -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdLabyrinthMekSenderUnion.TransportSender ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.labyrinth.mek#transportSender",
                     blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekTransportSender.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_TransportSender
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_TransportSender)
-                }
-                obj
-            }
-            is BlueCatbirdLabyrinthMekSenderUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdLabyrinthMekSenderUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdLabyrinthMekSenderUnion {
@@ -88,12 +64,14 @@ object BlueCatbirdLabyrinthMekSenderUnionSerializer : kotlinx.serialization.KSer
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdLabyrinthMekSenderUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.labyrinth.mek#labyrinthSender" -> BlueCatbirdLabyrinthMekSenderUnion.LabyrinthSender(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender.serializer(), payload)
             )
             "blue.catbird.labyrinth.mek#transportSender" -> BlueCatbirdLabyrinthMekSenderUnion.TransportSender(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekTransportSender.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekTransportSender.serializer(), payload)
             )
             else -> BlueCatbirdLabyrinthMekSenderUnion.Unexpected(element)
         }
@@ -110,7 +88,7 @@ object BlueCatbirdLabyrinthMekSenderUnionSerializer : kotlinx.serialization.KSer
         val senderEpochHead: Bytes,/** The sender's epoch public data (head = senderEpochHead), so readers can authenticate MEKs from epochs the sender has since rotated past. */        @SerialName("senderEpoch")
         val senderEpoch: BlueCatbirdLabyrinthDefsEpochPublic    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthMekLabyrinthSender"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek#labyrinthSender"
         }
     }
 
@@ -124,14 +102,16 @@ object BlueCatbirdLabyrinthMekSenderUnionSerializer : kotlinx.serialization.KSer
         val ephemeralAuthPubkey: Bytes,/** Ed25519 over 'minos.structured_signature.mek_distribution.ephemeral_auth:k=<hex>;mek_id=<hex>'. */        @SerialName("sig")
         val sig: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthMekTransportSender"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek#transportSender"
         }
     }
 
     /**
      * A Message Encryption Key distribution (SPEC §7.3), written by the sender into its own repo inside the conversation space ([CB-15], [CB-21]). rkey = hex(mekId). One record carries the MEK for every roster member.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthMekSerializer::class)
     data class BlueCatbirdLabyrinthMek(
 /** Conversation id. */        @SerialName("threadId")
         val threadId: String,/** kdf(mek, MINOS_SALT, 'minos.kdf.mek.mek_id:recipient_roster_hash=' || hex(rosterHash), 12). */        @SerialName("mekId")
@@ -141,6 +121,12 @@ object BlueCatbirdLabyrinthMekSenderUnionSerializer : kotlinx.serialization.KSer
         val recipients: List<BlueCatbirdLabyrinthDefsMekRecipient>,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthMekSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthMek>(
+        BlueCatbirdLabyrinthMek.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthMek.generatedSerializer(),
+    )

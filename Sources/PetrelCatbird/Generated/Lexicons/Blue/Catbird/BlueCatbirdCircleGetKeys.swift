@@ -9,7 +9,7 @@ public struct BlueCatbirdCircleGetKeys {
 
     public static let typeIdentifier = "blue.catbird.circle.getKeys"
 
-    public struct KeyEntry: ATProtocolCodable, ATProtocolValue {
+    public struct KeyEntry: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.circle.getKeys#keyEntry"
 
         public let uri: ATProtocolURI
@@ -37,23 +37,51 @@ public struct BlueCatbirdCircleGetKeys {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.uri = try container.decode(ATProtocolURI.self, forKey: .uri)
-            self.cid = try container.decode(CIDString.self, forKey: .cid)
-            self.keyVersion = try container.decode(Int.self, forKey: .keyVersion)
-            self.record = try container.decode(BlueCatbirdCircleKey.self, forKey: .record)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
+            self.cid = try container.decode(CIDString.self, forKey: "cid")
+            self.keyVersion = try container.decode(Int.self, forKey: "keyVersion")
+            self.record = try container.decode(BlueCatbirdCircleKey.self, forKey: "record")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.cid, forKey: .cid)
             try container.encode(self.keyVersion, forKey: .keyVersion)
             try container.encode(self.record, forKey: .record)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -66,41 +94,45 @@ public struct BlueCatbirdCircleGetKeys {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.uri != other.uri {
-                return false
-            }
-            if self.cid != other.cid {
-                return false
-            }
-            if self.keyVersion != other.keyVersion {
-                return false
-            }
-            if self.record != other.record {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.uri != rhs.uri {
+                return false
+            }
+            if lhs.cid != rhs.cid {
+                return false
+            }
+            if lhs.keyVersion != rhs.keyVersion {
+                return false
+            }
+            if lhs.record != rhs.record {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             let keyVersionValue = try self.keyVersion.toCBORValue()
-            map = map.adding(key: "keyVersion", value: keyVersionValue)
+            map.append(key: "keyVersion", value: keyVersionValue)
             let recordValue = try self.record.toCBORValue()
-            map = map.adding(key: "record", value: recordValue)
+            map.append(key: "record", value: recordValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "cid", "keyVersion", "record"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case uri
             case cid
             case keyVersion
@@ -124,7 +156,7 @@ public struct BlueCatbirdCircleGetKeys {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let keys: [KeyEntry]
         public let latestKeyVersion: Int
@@ -142,38 +174,60 @@ public struct BlueCatbirdCircleGetKeys {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.keys = try container.decode([KeyEntry].self, forKey: .keys)
-            self.latestKeyVersion = try container.decode(Int.self, forKey: .latestKeyVersion)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.keys = try container.decode([KeyEntry].self, forKey: "keys")
+            self.latestKeyVersion = try container.decode(Int.self, forKey: "latestKeyVersion")
             do {
-                self.skipped = try container.decodeIfPresent(Int.self, forKey: .skipped, rejectingNull: strict)
+                self.skipped = try container.decodeIfPresent(Int.self, forKey: "skipped", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'skipped' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("skipped", error)
                 self.skipped = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.keys, forKey: .keys)
             try container.encode(self.latestKeyVersion, forKey: .latestKeyVersion)
-            try container.encodeIfPresent(self.skipped, forKey: .skipped)
+            if let value = self.skipped {
+                try container.encode(value, forKey: .skipped)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let keysValue = try self.keys.toCBORValue()
-            map = map.adding(key: "keys", value: keysValue)
+            map.append(key: "keys", value: keysValue)
             let latestKeyVersionValue = try self.latestKeyVersion.toCBORValue()
-            map = map.adding(key: "latestKeyVersion", value: latestKeyVersionValue)
+            map.append(key: "latestKeyVersion", value: latestKeyVersionValue)
             if let value = self.skipped {
                 let skippedValue = try value.toCBORValue()
-                map = map.adding(key: "skipped", value: skippedValue)
+                map.append(key: "skipped", value: skippedValue)
             }
             return map
         }

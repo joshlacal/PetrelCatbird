@@ -23,7 +23,7 @@ public struct BlueCatbirdMlsDSFetchKeyPackage {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// MLS key package
         public let keyPackage: Bytes
@@ -39,23 +39,47 @@ public struct BlueCatbirdMlsDSFetchKeyPackage {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.keyPackage = try container.decode(Bytes.self, forKey: .keyPackage)
-            self.keyPackageHash = try container.decode(String.self, forKey: .keyPackageHash)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.keyPackage = try container.decode(Bytes.self, forKey: "keyPackage")
+            self.keyPackageHash = try container.decode(String.self, forKey: "keyPackageHash")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.keyPackage, forKey: .keyPackage)
             try container.encode(self.keyPackageHash, forKey: .keyPackageHash)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let keyPackageValue = try self.keyPackage.toCBORValue()
-            map = map.adding(key: "keyPackage", value: keyPackageValue)
+            map.append(key: "keyPackage", value: keyPackageValue)
             let keyPackageHashValue = try self.keyPackageHash.toCBORValue()
-            map = map.adding(key: "keyPackageHash", value: keyPackageHashValue)
+            map.append(key: "keyPackageHash", value: keyPackageHashValue)
             return map
         }
 

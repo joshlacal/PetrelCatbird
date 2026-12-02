@@ -9,7 +9,7 @@ public struct BlueCatbirdChatSendMessage {
 
     public static let typeIdentifier = "blue.catbird.chat.sendMessage"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let signedRequest: BlueCatbirdChatDefs.SignedApplicationSend
         public let acknowledge: BlueCatbirdChatDefs.PiggybackedEntryAck?
@@ -23,25 +23,50 @@ public struct BlueCatbirdChatSendMessage {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.signedRequest = try container.decode(BlueCatbirdChatDefs.SignedApplicationSend.self, forKey: .signedRequest)
-            self.acknowledge = try container.decodeIfPresent(BlueCatbirdChatDefs.PiggybackedEntryAck.self, forKey: .acknowledge, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.signedRequest = try container.decode(BlueCatbirdChatDefs.SignedApplicationSend.self, forKey: "signedRequest")
+            self.acknowledge = try container.decodeIfPresent(BlueCatbirdChatDefs.PiggybackedEntryAck.self, forKey: "acknowledge", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.signedRequest, forKey: .signedRequest)
-            try container.encodeIfPresent(self.acknowledge, forKey: .acknowledge)
+            if let value = self.acknowledge {
+                try container.encode(value, forKey: .acknowledge)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let signedRequestValue = try self.signedRequest.toCBORValue()
-            map = map.adding(key: "signedRequest", value: signedRequestValue)
+            map.append(key: "signedRequest", value: signedRequestValue)
             if let value = self.acknowledge {
                 let acknowledgeValue = try value.toCBORValue()
-                map = map.adding(key: "acknowledge", value: acknowledgeValue)
+                map.append(key: "acknowledge", value: acknowledgeValue)
             }
             return map
         }
@@ -52,7 +77,7 @@ public struct BlueCatbirdChatSendMessage {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let entry: BlueCatbirdChatDefs.ApplicationEntry
         public let sequencerReceipt: BlueCatbirdChatDefs.SequencerReceipt?
@@ -72,64 +97,84 @@ public struct BlueCatbirdChatSendMessage {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.entry = try container.decode(BlueCatbirdChatDefs.ApplicationEntry.self, forKey: .entry)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.entry = try container.decode(BlueCatbirdChatDefs.ApplicationEntry.self, forKey: "entry")
             do {
-                self.sequencerReceipt = try container.decodeIfPresent(BlueCatbirdChatDefs.SequencerReceipt.self, forKey: .sequencerReceipt, rejectingNull: strict)
+                self.sequencerReceipt = try container.decodeIfPresent(BlueCatbirdChatDefs.SequencerReceipt.self, forKey: "sequencerReceipt", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'sequencerReceipt' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("sequencerReceipt", error)
                 self.sequencerReceipt = nil
             }
             do {
-                self.acknowledgedSeq = try container.decodeIfPresent(Int.self, forKey: .acknowledgedSeq, rejectingNull: strict)
+                self.acknowledgedSeq = try container.decodeIfPresent(Int.self, forKey: "acknowledgedSeq", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'acknowledgedSeq' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("acknowledgedSeq", error)
                 self.acknowledgedSeq = nil
             }
             do {
-                self.prunedCount = try container.decodeIfPresent(Int.self, forKey: .prunedCount, rejectingNull: strict)
+                self.prunedCount = try container.decodeIfPresent(Int.self, forKey: "prunedCount", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'prunedCount' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("prunedCount", error)
                 self.prunedCount = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.entry, forKey: .entry)
-            try container.encodeIfPresent(self.sequencerReceipt, forKey: .sequencerReceipt)
-            try container.encodeIfPresent(self.acknowledgedSeq, forKey: .acknowledgedSeq)
-            try container.encodeIfPresent(self.prunedCount, forKey: .prunedCount)
+            if let value = self.sequencerReceipt {
+                try container.encode(value, forKey: .sequencerReceipt)
+            }
+            if let value = self.acknowledgedSeq {
+                try container.encode(value, forKey: .acknowledgedSeq)
+            }
+            if let value = self.prunedCount {
+                try container.encode(value, forKey: .prunedCount)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let entryValue = try self.entry.toCBORValue()
-            map = map.adding(key: "entry", value: entryValue)
+            map.append(key: "entry", value: entryValue)
             if let value = self.sequencerReceipt {
                 let sequencerReceiptValue = try value.toCBORValue()
-                map = map.adding(key: "sequencerReceipt", value: sequencerReceiptValue)
+                map.append(key: "sequencerReceipt", value: sequencerReceiptValue)
             }
             if let value = self.acknowledgedSeq {
                 let acknowledgedSeqValue = try value.toCBORValue()
-                map = map.adding(key: "acknowledgedSeq", value: acknowledgedSeqValue)
+                map.append(key: "acknowledgedSeq", value: acknowledgedSeqValue)
             }
             if let value = self.prunedCount {
                 let prunedCountValue = try value.toCBORValue()
-                map = map.adding(key: "prunedCount", value: prunedCountValue)
+                map.append(key: "prunedCount", value: prunedCountValue)
             }
             return map
         }

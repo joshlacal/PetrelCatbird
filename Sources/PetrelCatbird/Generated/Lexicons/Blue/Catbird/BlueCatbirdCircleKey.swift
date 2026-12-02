@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.circle.key
 
 /// A wrapped Circle content key, authored by a member into their own permissioned repo. Each record carries one key version sealed to every current recipient.
-public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.circle.key"
 
@@ -46,17 +46,41 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.circleId = try container.decode(TID.self, forKey: .circleId)
-        self.keyVersion = try container.decode(Int.self, forKey: .keyVersion)
-        self.sender = try container.decode(BlueCatbirdCircleKeySenderUnion.self, forKey: .sender)
-        self.recipients = try container.decode([Bytes].self, forKey: .recipients)
-        self.reason = try container.decode(String.self, forKey: .reason)
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+        let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict _: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
+        self.circleId = try container.decode(TID.self, forKey: "circleId")
+        self.keyVersion = try container.decode(Int.self, forKey: "keyVersion")
+        self.sender = try container.decode(BlueCatbirdCircleKeySenderUnion.self, forKey: "sender")
+        self.recipients = try container.decode([Bytes].self, forKey: "recipients")
+        self.reason = try container.decode(String.self, forKey: "reason")
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.circleId, forKey: .circleId)
@@ -65,7 +89,9 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
         try container.encode(self.recipients, forKey: .recipients)
         try container.encode(self.reason, forKey: .reason)
         try container.encode(self.createdAt, forKey: .createdAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -80,46 +106,49 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.circleId != other.circleId {
-            return false
-        }
-        if self.keyVersion != other.keyVersion {
-            return false
-        }
-        if self.sender != other.sender {
-            return false
-        }
-        if self.recipients != other.recipients {
-            return false
-        }
-        if self.reason != other.reason {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.circleId != rhs.circleId {
+            return false
+        }
+        if lhs.keyVersion != rhs.keyVersion {
+            return false
+        }
+        if lhs.sender != rhs.sender {
+            return false
+        }
+        if lhs.recipients != rhs.recipients {
+            return false
+        }
+        if lhs.reason != rhs.reason {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 7)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let circleIdValue = try self.circleId.toCBORValue()
-        map = map.adding(key: "circleId", value: circleIdValue)
+        map.append(key: "circleId", value: circleIdValue)
         let keyVersionValue = try self.keyVersion.toCBORValue()
-        map = map.adding(key: "keyVersion", value: keyVersionValue)
+        map.append(key: "keyVersion", value: keyVersionValue)
         let senderValue = try self.sender.toCBORValue()
-        map = map.adding(key: "sender", value: senderValue)
+        map.append(key: "sender", value: senderValue)
         let recipientsValue = try self.recipients.toCBORValue()
-        map = map.adding(key: "recipients", value: recipientsValue)
+        map.append(key: "recipients", value: recipientsValue)
         let reasonValue = try self.reason.toCBORValue()
-        map = map.adding(key: "reason", value: reasonValue)
+        map.append(key: "reason", value: reasonValue)
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
     }
 
@@ -142,16 +171,16 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            let typeValue = try container.decode(String.self, forKey: .type)
+            let container = try decoder.container(keyedBy: LexiconCodingKey.self)
+            let typeValue = try container.decode(String.self, forKey: "$type")
 
             switch typeValue {
             case "blue.catbird.labyrinth.mek#labyrinthSender":
-                let value = try BlueCatbirdLabyrinthMek.LabyrinthSender(from: ATProtoUnionMemberDecoder(decoder))
+                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdLabyrinthMek.LabyrinthSender.self, from: container, decoder: decoder)
                 self = .blueCatbirdLabyrinthMekLabyrinthSender(value)
             default:
                 throw DecodingError.dataCorruptedError(
-                    forKey: .type,
+                    forKey: "$type",
                     in: container,
                     debugDescription: "'\(typeValue)' is not a member of this closed union"
                 )
@@ -159,12 +188,9 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
         }
 
         public func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-
             switch self {
             case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
-                try value.encode(to: encoder)
-                try container.encode("blue.catbird.labyrinth.mek#labyrinthSender", forKey: .type)
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.labyrinth.mek#labyrinthSender", to: encoder)
             }
         }
 
@@ -174,10 +200,6 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
                 hasher.combine("blue.catbird.labyrinth.mek#labyrinthSender")
                 hasher.combine(value)
             }
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case type = "$type"
         }
 
         public static func == (lhs: BlueCatbirdCircleKeySenderUnion, rhs: BlueCatbirdCircleKeySenderUnion) -> Bool {
@@ -193,29 +215,15 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue {
             return self == other
         }
 
-        // DAGCBOR encoding with field ordering
+        // DAG-CBOR encoding with field ordering: `$type` first, then the variant's
+        // own entries in order (see OrderedCBORMap.unionVariant).
         public func toCBORValue() throws -> Any {
-            // Create an ordered map to maintain field order
-            var map = OrderedCBORMap()
-
             switch self {
             case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
-                map = map.adding(key: "$type", value: "blue.catbird.labyrinth.mek#labyrinthSender")
-
-                let valueDict = try value.toCBORValue()
-
-                // If the value is already an OrderedCBORMap, merge its entries
-                if let orderedMap = valueDict as? OrderedCBORMap {
-                    for (key, value) in orderedMap.entries where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                } else if let dict = valueDict as? [String: Any] {
-                    // Otherwise add each key-value pair from the dictionary
-                    for (key, value) in dict where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                }
-                return map
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "blue.catbird.labyrinth.mek#labyrinthSender",
+                    payload: value.toCBORValue()
+                )
             }
         }
     }

@@ -9,7 +9,7 @@ public struct BlueCatbirdMlsDSSubmitCommit {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.submitCommit"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let header: BlueCatbirdMlsDSDefs.EnvelopeHeaderV1
         /// Exact JSON bytes of the signed commit transition request
@@ -24,23 +24,47 @@ public struct BlueCatbirdMlsDSSubmitCommit {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.header = try container.decode(BlueCatbirdMlsDSDefs.EnvelopeHeaderV1.self, forKey: .header)
-            self.signedRequestBytes = try container.decode(Bytes.self, forKey: .signedRequestBytes)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.header = try container.decode(BlueCatbirdMlsDSDefs.EnvelopeHeaderV1.self, forKey: "header")
+            self.signedRequestBytes = try container.decode(Bytes.self, forKey: "signedRequestBytes")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.header, forKey: .header)
             try container.encode(self.signedRequestBytes, forKey: .signedRequestBytes)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let headerValue = try self.header.toCBORValue()
-            map = map.adding(key: "header", value: headerValue)
+            map.append(key: "header", value: headerValue)
             let signedRequestBytesValue = try self.signedRequestBytes.toCBORValue()
-            map = map.adding(key: "signedRequestBytes", value: signedRequestBytesValue)
+            map.append(key: "signedRequestBytes", value: signedRequestBytesValue)
             return map
         }
 
@@ -50,7 +74,7 @@ public struct BlueCatbirdMlsDSSubmitCommit {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let coordinates: BlueCatbirdChatDefs.ConversationCoordinates
         public let commitEntry: BlueCatbirdChatDefs.CommitEntry
@@ -70,14 +94,38 @@ public struct BlueCatbirdMlsDSSubmitCommit {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.coordinates = try container.decode(BlueCatbirdChatDefs.ConversationCoordinates.self, forKey: .coordinates)
-            self.commitEntry = try container.decode(BlueCatbirdChatDefs.CommitEntry.self, forKey: .commitEntry)
-            self.welcomes = try container.decode([BlueCatbirdChatDefs.WelcomeView].self, forKey: .welcomes)
-            self.receipt = try container.decode(BlueCatbirdMlsDSDefs.FederationReceiptV1.self, forKey: .receipt)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.coordinates = try container.decode(BlueCatbirdChatDefs.ConversationCoordinates.self, forKey: "coordinates")
+            self.commitEntry = try container.decode(BlueCatbirdChatDefs.CommitEntry.self, forKey: "commitEntry")
+            self.welcomes = try container.decode([BlueCatbirdChatDefs.WelcomeView].self, forKey: "welcomes")
+            self.receipt = try container.decode(BlueCatbirdMlsDSDefs.FederationReceiptV1.self, forKey: "receipt")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.coordinates, forKey: .coordinates)
             try container.encode(self.commitEntry, forKey: .commitEntry)
@@ -86,15 +134,15 @@ public struct BlueCatbirdMlsDSSubmitCommit {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let coordinatesValue = try self.coordinates.toCBORValue()
-            map = map.adding(key: "coordinates", value: coordinatesValue)
+            map.append(key: "coordinates", value: coordinatesValue)
             let commitEntryValue = try self.commitEntry.toCBORValue()
-            map = map.adding(key: "commitEntry", value: commitEntryValue)
+            map.append(key: "commitEntry", value: commitEntryValue)
             let welcomesValue = try self.welcomes.toCBORValue()
-            map = map.adding(key: "welcomes", value: welcomesValue)
+            map.append(key: "welcomes", value: welcomesValue)
             let receiptValue = try self.receipt.toCBORValue()
-            map = map.adding(key: "receipt", value: receiptValue)
+            map.append(key: "receipt", value: receiptValue)
             return map
         }
 

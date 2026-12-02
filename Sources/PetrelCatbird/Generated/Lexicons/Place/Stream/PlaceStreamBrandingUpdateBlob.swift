@@ -9,7 +9,7 @@ public struct PlaceStreamBrandingUpdateBlob {
 
     public static let typeIdentifier = "place.stream.branding.updateBlob"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Branding asset key (mainLogo, favicon, siteTitle, etc.)
         public let key: String
@@ -41,45 +41,74 @@ public struct PlaceStreamBrandingUpdateBlob {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.key = try container.decode(String.self, forKey: .key)
-            self.broadcaster = try container.decodeIfPresent(DID.self, forKey: .broadcaster, rejectingNull: strict)
-            self.data = try container.decode(String.self, forKey: .data)
-            self.mimeType = try container.decode(String.self, forKey: .mimeType)
-            self.width = try container.decodeIfPresent(Int.self, forKey: .width, rejectingNull: strict)
-            self.height = try container.decodeIfPresent(Int.self, forKey: .height, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.key = try container.decode(String.self, forKey: "key")
+            self.broadcaster = try container.decodeIfPresent(DID.self, forKey: "broadcaster", rejectingNull: strict)
+            self.data = try container.decode(String.self, forKey: "data")
+            self.mimeType = try container.decode(String.self, forKey: "mimeType")
+            self.width = try container.decodeIfPresent(Int.self, forKey: "width", rejectingNull: strict)
+            self.height = try container.decodeIfPresent(Int.self, forKey: "height", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.key, forKey: .key)
-            try container.encodeIfPresent(self.broadcaster, forKey: .broadcaster)
+            if let value = self.broadcaster {
+                try container.encode(value, forKey: .broadcaster)
+            }
             try container.encode(self.data, forKey: .data)
             try container.encode(self.mimeType, forKey: .mimeType)
-            try container.encodeIfPresent(self.width, forKey: .width)
-            try container.encodeIfPresent(self.height, forKey: .height)
+            if let value = self.width {
+                try container.encode(value, forKey: .width)
+            }
+            if let value = self.height {
+                try container.encode(value, forKey: .height)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 6)
             let keyValue = try self.key.toCBORValue()
-            map = map.adding(key: "key", value: keyValue)
+            map.append(key: "key", value: keyValue)
             if let value = self.broadcaster {
                 let broadcasterValue = try value.toCBORValue()
-                map = map.adding(key: "broadcaster", value: broadcasterValue)
+                map.append(key: "broadcaster", value: broadcasterValue)
             }
             let dataValue = try self.data.toCBORValue()
-            map = map.adding(key: "data", value: dataValue)
+            map.append(key: "data", value: dataValue)
             let mimeTypeValue = try self.mimeType.toCBORValue()
-            map = map.adding(key: "mimeType", value: mimeTypeValue)
+            map.append(key: "mimeType", value: mimeTypeValue)
             if let value = self.width {
                 let widthValue = try value.toCBORValue()
-                map = map.adding(key: "width", value: widthValue)
+                map.append(key: "width", value: widthValue)
             }
             if let value = self.height {
                 let heightValue = try value.toCBORValue()
-                map = map.adding(key: "height", value: heightValue)
+                map.append(key: "height", value: heightValue)
             }
             return map
         }
@@ -94,7 +123,7 @@ public struct PlaceStreamBrandingUpdateBlob {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let success: Bool
 
@@ -105,19 +134,43 @@ public struct PlaceStreamBrandingUpdateBlob {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.success = try container.decode(Bool.self, forKey: .success)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.success = try container.decode(Bool.self, forKey: "success")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.success, forKey: .success)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let successValue = try self.success.toCBORValue()
-            map = map.adding(key: "success", value: successValue)
+            map.append(key: "success", value: successValue)
             return map
         }
 

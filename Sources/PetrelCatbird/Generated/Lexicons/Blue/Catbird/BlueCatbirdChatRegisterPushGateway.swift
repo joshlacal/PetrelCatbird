@@ -9,7 +9,7 @@ public struct BlueCatbirdChatRegisterPushGateway {
 
     public static let typeIdentifier = "blue.catbird.chat.registerPushGateway"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let deviceId: BlueCatbirdChatDefs.DeviceId
         public let keyId: BlueCatbirdChatDefs.KeyId
@@ -46,20 +46,43 @@ public struct BlueCatbirdChatRegisterPushGateway {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.deviceId = try container.decode(BlueCatbirdChatDefs.DeviceId.self, forKey: .deviceId)
-            self.keyId = try container.decode(BlueCatbirdChatDefs.KeyId.self, forKey: .keyId)
-            self.authGeneration = try container.decode(Int.self, forKey: .authGeneration)
-            self.gatewayUrl = try container.decode(URI.self, forKey: .gatewayUrl)
-            self.appId = try container.decode(String.self, forKey: .appId)
-            self.pushKey = try container.decode(String.self, forKey: .pushKey)
-            self.enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled, rejectingNull: strict)
-            self.signedAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: .signedAt)
-            self.signature = try container.decode(Bytes.self, forKey: .signature)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.deviceId = try container.decode(BlueCatbirdChatDefs.DeviceId.self, forKey: "deviceId")
+            self.keyId = try container.decode(BlueCatbirdChatDefs.KeyId.self, forKey: "keyId")
+            self.authGeneration = try container.decode(Int.self, forKey: "authGeneration")
+            self.gatewayUrl = try container.decode(URI.self, forKey: "gatewayUrl")
+            self.appId = try container.decode(String.self, forKey: "appId")
+            self.pushKey = try container.decode(String.self, forKey: "pushKey")
+            self.enabled = try container.decodeIfPresent(Bool.self, forKey: "enabled", rejectingNull: strict)
+            self.signedAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "signedAt")
+            self.signature = try container.decode(Bytes.self, forKey: "signature")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.deviceId, forKey: .deviceId)
             try container.encode(self.keyId, forKey: .keyId)
@@ -67,33 +90,35 @@ public struct BlueCatbirdChatRegisterPushGateway {
             try container.encode(self.gatewayUrl, forKey: .gatewayUrl)
             try container.encode(self.appId, forKey: .appId)
             try container.encode(self.pushKey, forKey: .pushKey)
-            try container.encodeIfPresent(self.enabled, forKey: .enabled)
+            if let value = self.enabled {
+                try container.encode(value, forKey: .enabled)
+            }
             try container.encode(self.signedAt, forKey: .signedAt)
             try container.encode(self.signature, forKey: .signature)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 9)
             let deviceIdValue = try self.deviceId.toCBORValue()
-            map = map.adding(key: "deviceId", value: deviceIdValue)
+            map.append(key: "deviceId", value: deviceIdValue)
             let keyIdValue = try self.keyId.toCBORValue()
-            map = map.adding(key: "keyId", value: keyIdValue)
+            map.append(key: "keyId", value: keyIdValue)
             let authGenerationValue = try self.authGeneration.toCBORValue()
-            map = map.adding(key: "authGeneration", value: authGenerationValue)
+            map.append(key: "authGeneration", value: authGenerationValue)
             let gatewayUrlValue = try self.gatewayUrl.toCBORValue()
-            map = map.adding(key: "gatewayUrl", value: gatewayUrlValue)
+            map.append(key: "gatewayUrl", value: gatewayUrlValue)
             let appIdValue = try self.appId.toCBORValue()
-            map = map.adding(key: "appId", value: appIdValue)
+            map.append(key: "appId", value: appIdValue)
             let pushKeyValue = try self.pushKey.toCBORValue()
-            map = map.adding(key: "pushKey", value: pushKeyValue)
+            map.append(key: "pushKey", value: pushKeyValue)
             if let value = self.enabled {
                 let enabledValue = try value.toCBORValue()
-                map = map.adding(key: "enabled", value: enabledValue)
+                map.append(key: "enabled", value: enabledValue)
             }
             let signedAtValue = try self.signedAt.toCBORValue()
-            map = map.adding(key: "signedAt", value: signedAtValue)
+            map.append(key: "signedAt", value: signedAtValue)
             let signatureValue = try self.signature.toCBORValue()
-            map = map.adding(key: "signature", value: signatureValue)
+            map.append(key: "signature", value: signatureValue)
             return map
         }
 
@@ -110,7 +135,7 @@ public struct BlueCatbirdChatRegisterPushGateway {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let registeredAt: BlueCatbirdChatDefs.CanonicalDatetime
 
@@ -121,19 +146,43 @@ public struct BlueCatbirdChatRegisterPushGateway {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.registeredAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: .registeredAt)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.registeredAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "registeredAt")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.registeredAt, forKey: .registeredAt)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let registeredAtValue = try self.registeredAt.toCBORValue()
-            map = map.adding(key: "registeredAt", value: registeredAtValue)
+            map.append(key: "registeredAt", value: registeredAtValue)
             return map
         }
 

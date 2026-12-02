@@ -9,7 +9,7 @@ public struct BlueCatbirdPushDeliver {
 
     public static let typeIdentifier = "blue.catbird.push.deliver"
 
-    public struct WakePayload: ATProtocolCodable, ATProtocolValue {
+    public struct WakePayload: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.push.deliver#wakePayload"
 
         public let wakeKind: WakePayloadWakeKind
@@ -44,40 +44,65 @@ public struct BlueCatbirdPushDeliver {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.wakeKind = try container.decode(WakePayloadWakeKind.self, forKey: .wakeKind)
-            self.conversationId = try container.decode(String.self, forKey: .conversationId)
-            self.generation = try container.decode(Int.self, forKey: .generation)
-            self.seq = try container.decode(Int.self, forKey: .seq)
-            self.epoch = try container.decode(Int.self, forKey: .epoch)
+            self.wakeKind = try container.decode(WakePayloadWakeKind.self, forKey: "wakeKind")
+            self.conversationId = try container.decode(String.self, forKey: "conversationId")
+            self.generation = try container.decode(Int.self, forKey: "generation")
+            self.seq = try container.decode(Int.self, forKey: "seq")
+            self.epoch = try container.decode(Int.self, forKey: "epoch")
             do {
-                self.ciphertext = try container.decodeIfPresent(Bytes.self, forKey: .ciphertext, rejectingNull: strict)
+                self.ciphertext = try container.decodeIfPresent(Bytes.self, forKey: "ciphertext", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'ciphertext' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("ciphertext", error)
                 self.ciphertext = nil
                 malformedFields.insert("ciphertext")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.wakeKind, forKey: .wakeKind)
             try container.encode(self.conversationId, forKey: .conversationId)
             try container.encode(self.generation, forKey: .generation)
             try container.encode(self.seq, forKey: .seq)
             try container.encode(self.epoch, forKey: .epoch)
-            try container.encodeIfPresent(self.ciphertext, forKey: .ciphertext)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.ciphertext {
+                try container.encode(value, forKey: .ciphertext)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -96,46 +121,49 @@ public struct BlueCatbirdPushDeliver {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.wakeKind != other.wakeKind {
-                return false
-            }
-            if self.conversationId != other.conversationId {
-                return false
-            }
-            if self.generation != other.generation {
-                return false
-            }
-            if self.seq != other.seq {
-                return false
-            }
-            if self.epoch != other.epoch {
-                return false
-            }
-            if self.ciphertext != other.ciphertext {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.wakeKind != rhs.wakeKind {
+                return false
+            }
+            if lhs.conversationId != rhs.conversationId {
+                return false
+            }
+            if lhs.generation != rhs.generation {
+                return false
+            }
+            if lhs.seq != rhs.seq {
+                return false
+            }
+            if lhs.epoch != rhs.epoch {
+                return false
+            }
+            if lhs.ciphertext != rhs.ciphertext {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 6)
             let wakeKindValue = try self.wakeKind.toCBORValue()
-            map = map.adding(key: "wakeKind", value: wakeKindValue)
+            map.append(key: "wakeKind", value: wakeKindValue)
             let conversationIdValue = try self.conversationId.toCBORValue()
-            map = map.adding(key: "conversationId", value: conversationIdValue)
+            map.append(key: "conversationId", value: conversationIdValue)
             let generationValue = try self.generation.toCBORValue()
-            map = map.adding(key: "generation", value: generationValue)
+            map.append(key: "generation", value: generationValue)
             let seqValue = try self.seq.toCBORValue()
-            map = map.adding(key: "seq", value: seqValue)
+            map.append(key: "seq", value: seqValue)
             let epochValue = try self.epoch.toCBORValue()
-            map = map.adding(key: "epoch", value: epochValue)
+            map.append(key: "epoch", value: epochValue)
             if let value = self.ciphertext {
                 let ciphertextValue = try value.toCBORValue()
-                map = map.adding(key: "ciphertext", value: ciphertextValue)
+                map.append(key: "ciphertext", value: ciphertextValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -157,6 +185,7 @@ public struct BlueCatbirdPushDeliver {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case wakeKind
             case conversationId
             case generation
@@ -166,7 +195,7 @@ public struct BlueCatbirdPushDeliver {
         }
     }
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let pushKey: String
         public let appId: String
@@ -183,13 +212,37 @@ public struct BlueCatbirdPushDeliver {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.pushKey = try container.decode(String.self, forKey: .pushKey)
-            self.appId = try container.decode(String.self, forKey: .appId)
-            self.payload = try container.decode(WakePayload.self, forKey: .payload)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.pushKey = try container.decode(String.self, forKey: "pushKey")
+            self.appId = try container.decode(String.self, forKey: "appId")
+            self.payload = try container.decode(WakePayload.self, forKey: "payload")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.pushKey, forKey: .pushKey)
             try container.encode(self.appId, forKey: .appId)
@@ -197,13 +250,13 @@ public struct BlueCatbirdPushDeliver {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let pushKeyValue = try self.pushKey.toCBORValue()
-            map = map.adding(key: "pushKey", value: pushKeyValue)
+            map.append(key: "pushKey", value: pushKeyValue)
             let appIdValue = try self.appId.toCBORValue()
-            map = map.adding(key: "appId", value: appIdValue)
+            map.append(key: "appId", value: appIdValue)
             let payloadValue = try self.payload.toCBORValue()
-            map = map.adding(key: "payload", value: payloadValue)
+            map.append(key: "payload", value: payloadValue)
             return map
         }
 
@@ -214,7 +267,7 @@ public struct BlueCatbirdPushDeliver {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let accepted: Bool
 
@@ -225,19 +278,43 @@ public struct BlueCatbirdPushDeliver {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.accepted = try container.decode(Bool.self, forKey: .accepted)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.accepted = try container.decode(Bool.self, forKey: "accepted")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.accepted, forKey: .accepted)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let acceptedValue = try self.accepted.toCBORValue()
-            map = map.adding(key: "accepted", value: acceptedValue)
+            map.append(key: "accepted", value: acceptedValue)
             return map
         }
 
@@ -268,6 +345,8 @@ public struct BlueCatbirdPushDeliver {
         case value_controlTransition
         case value_directRequest
         case value_welcome
+        case value_group_u5f_join_u5f_fulfillment_u5f_needed
+        case value_group_u5f_join_u5f_request_u5f_pending
         /// A value this build does not know (a newer peer added it), kept verbatim.
         case unknown(String)
 
@@ -283,6 +362,8 @@ public struct BlueCatbirdPushDeliver {
             case .value_controlTransition: return "controlTransition"
             case .value_directRequest: return "directRequest"
             case .value_welcome: return "welcome"
+            case .value_group_u5f_join_u5f_fulfillment_u5f_needed: return "group_join_fulfillment_needed"
+            case .value_group_u5f_join_u5f_request_u5f_pending: return "group_join_request_pending"
             case let .unknown(value): return value
             }
         }
@@ -293,6 +374,8 @@ public struct BlueCatbirdPushDeliver {
             case "controlTransition": return .value_controlTransition
             case "directRequest": return .value_directRequest
             case "welcome": return .value_welcome
+            case "group_join_fulfillment_needed": return .value_group_u5f_join_u5f_fulfillment_u5f_needed
+            case "group_join_request_pending": return .value_group_u5f_join_u5f_request_u5f_pending
             default: return .unknown(value)
             }
         }
