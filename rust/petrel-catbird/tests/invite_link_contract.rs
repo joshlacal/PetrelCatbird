@@ -32,10 +32,8 @@ fn invite_link_enums_and_push_wakes_round_trip_strictly() {
         WakePayloadWakeKind::GroupJoinFulfillmentNeeded
     );
     assert_eq!(
-        WakePayloadWakeKind::from_value_strict(Value::String(
-            "group_join_request_pending".into()
-        ))
-        .unwrap(),
+        WakePayloadWakeKind::from_value_strict(Value::String("group_join_request_pending".into()))
+            .unwrap(),
         WakePayloadWakeKind::GroupJoinRequestPending
     );
 }
