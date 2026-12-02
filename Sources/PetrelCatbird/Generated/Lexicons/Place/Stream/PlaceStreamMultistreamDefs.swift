@@ -8,7 +8,7 @@ public struct PlaceStreamMultistreamDefs {
 
     public static let typeIdentifier = "place.stream.multistream.defs"
 
-    public struct TargetView: ATProtocolCodable, ATProtocolValue {
+    public struct TargetView: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.multistream.defs#targetView"
 
         public let uri: ATProtocolURI
@@ -36,36 +36,61 @@ public struct PlaceStreamMultistreamDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.uri = try container.decode(ATProtocolURI.self, forKey: .uri)
-            self.cid = try container.decode(CIDString.self, forKey: .cid)
-            self.record = try container.decode(ATProtocolValueContainer.self, forKey: .record)
+            self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
+            self.cid = try container.decode(CIDString.self, forKey: "cid")
+            self.record = try container.decode(ATProtocolValueContainer.self, forKey: "record")
             do {
-                self.latestEvent = try container.decodeIfPresent(PlaceStreamMultistreamDefs.Event.self, forKey: .latestEvent, rejectingNull: strict)
+                self.latestEvent = try container.decodeIfPresent(PlaceStreamMultistreamDefs.Event.self, forKey: "latestEvent", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'latestEvent' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("latestEvent", error)
                 self.latestEvent = nil
                 malformedFields.insert("latestEvent")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.cid, forKey: .cid)
             try container.encode(self.record, forKey: .record)
-            try container.encodeIfPresent(self.latestEvent, forKey: .latestEvent)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.latestEvent {
+                try container.encode(value, forKey: .latestEvent)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -82,36 +107,39 @@ public struct PlaceStreamMultistreamDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.uri != other.uri {
-                return false
-            }
-            if self.cid != other.cid {
-                return false
-            }
-            if self.record != other.record {
-                return false
-            }
-            if self.latestEvent != other.latestEvent {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.uri != rhs.uri {
+                return false
+            }
+            if lhs.cid != rhs.cid {
+                return false
+            }
+            if lhs.record != rhs.record {
+                return false
+            }
+            if lhs.latestEvent != rhs.latestEvent {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             let recordValue = try self.record.toCBORValue()
-            map = map.adding(key: "record", value: recordValue)
+            map.append(key: "record", value: recordValue)
             if let value = self.latestEvent {
                 let latestEventValue = try value.toCBORValue()
-                map = map.adding(key: "latestEvent", value: latestEventValue)
+                map.append(key: "latestEvent", value: latestEventValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -131,13 +159,14 @@ public struct PlaceStreamMultistreamDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case uri
             case cid
             case record
             case latestEvent
         }
     }
-    public struct Event: ATProtocolCodable, ATProtocolValue {
+    public struct Event: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.multistream.defs#event"
 
         public let message: String
@@ -162,21 +191,49 @@ public struct PlaceStreamMultistreamDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.message = try container.decode(String.self, forKey: .message)
-            self.status = try container.decode(EventStatus.self, forKey: .status)
-            self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.message = try container.decode(String.self, forKey: "message")
+            self.status = try container.decode(EventStatus.self, forKey: "status")
+            self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.message, forKey: .message)
             try container.encode(self.status, forKey: .status)
             try container.encode(self.createdAt, forKey: .createdAt)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -188,36 +245,40 @@ public struct PlaceStreamMultistreamDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.message != other.message {
-                return false
-            }
-            if self.status != other.status {
-                return false
-            }
-            if self.createdAt != other.createdAt {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.message != rhs.message {
+                return false
+            }
+            if lhs.status != rhs.status {
+                return false
+            }
+            if lhs.createdAt != rhs.createdAt {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let messageValue = try self.message.toCBORValue()
-            map = map.adding(key: "message", value: messageValue)
+            map.append(key: "message", value: messageValue)
             let statusValue = try self.status.toCBORValue()
-            map = map.adding(key: "status", value: statusValue)
+            map.append(key: "status", value: statusValue)
             let createdAtValue = try self.createdAt.toCBORValue()
-            map = map.adding(key: "createdAt", value: createdAtValue)
+            map.append(key: "createdAt", value: createdAtValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "message", "status", "createdAt"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case message
             case status
             case createdAt

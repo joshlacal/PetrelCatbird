@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.live.recommendations
 
 /// A list of recommended streamers, in order of preference
-public struct PlaceStreamLiveRecommendations: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamLiveRecommendations: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.live.recommendations"
 
@@ -31,18 +31,44 @@ public struct PlaceStreamLiveRecommendations: ATProtocolCodable, ATProtocolValue
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.streamers = try container.decode([DID].self, forKey: .streamers)
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
+        let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict _: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
+        self.streamers = try container.decode([DID].self, forKey: "streamers")
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.streamers, forKey: .streamers)
         try container.encode(self.createdAt, forKey: .createdAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -53,26 +79,29 @@ public struct PlaceStreamLiveRecommendations: ATProtocolCodable, ATProtocolValue
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.streamers != other.streamers {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.streamers != rhs.streamers {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 3)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let streamersValue = try self.streamers.toCBORValue()
-        map = map.adding(key: "streamers", value: streamersValue)
+        map.append(key: "streamers", value: streamersValue)
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
     }
 

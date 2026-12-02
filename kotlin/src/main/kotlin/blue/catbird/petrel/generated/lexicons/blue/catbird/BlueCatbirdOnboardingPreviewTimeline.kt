@@ -29,7 +29,7 @@ object BlueCatbirdOnboardingPreviewTimelineDefs {
         @SerialName("catalogVersion")
         val catalogVersion: String,        @SerialName("items")
         val items: List<BlueCatbirdIntelDefsPostSkeletonItem>,        @SerialName("estimatedDailyPosts")
-        val estimatedDailyPosts: Int    )
+        val estimatedDailyPosts: Long    )
 
 sealed class BlueCatbirdOnboardingPreviewTimelineError(val name: String, val description: String?) {
         object AuthRequired: BlueCatbirdOnboardingPreviewTimelineError("AuthRequired", null)

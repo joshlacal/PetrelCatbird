@@ -108,10 +108,10 @@ object PlaceStreamSegmentVideoCodecSerializer : kotlinx.serialization.KSerialize
     data class PlaceStreamSegmentAudio(
         @SerialName("codec")
         val codec: PlaceStreamSegmentAudioCodec,        @SerialName("rate")
-        val rate: Int,        @SerialName("channels")
-        val channels: Int    ) {
+        val rate: Long,        @SerialName("channels")
+        val channels: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamSegmentAudio"
+            const val TYPE_IDENTIFIER = "place.stream.segment#audio"
         }
     }
 
@@ -119,22 +119,22 @@ object PlaceStreamSegmentVideoCodecSerializer : kotlinx.serialization.KSerialize
     data class PlaceStreamSegmentVideo(
         @SerialName("codec")
         val codec: PlaceStreamSegmentVideoCodec,        @SerialName("width")
-        val width: Int,        @SerialName("height")
-        val height: Int,        @SerialName("framerate")
+        val width: Long,        @SerialName("height")
+        val height: Long,        @SerialName("framerate")
         val framerate: PlaceStreamSegmentFramerate? = null,        @SerialName("bframes")
         val bframes: Boolean? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamSegmentVideo"
+            const val TYPE_IDENTIFIER = "place.stream.segment#video"
         }
     }
 
     @Serializable
     data class PlaceStreamSegmentFramerate(
         @SerialName("num")
-        val num: Int,        @SerialName("den")
-        val den: Int    ) {
+        val num: Long,        @SerialName("den")
+        val den: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamSegmentFramerate"
+            const val TYPE_IDENTIFIER = "place.stream.segment#framerate"
         }
     }
 
@@ -144,20 +144,22 @@ object PlaceStreamSegmentVideoCodecSerializer : kotlinx.serialization.KSerialize
         val cid: CID,        @SerialName("record")
         val record: JsonElement    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamSegmentSegmentView"
+            const val TYPE_IDENTIFIER = "place.stream.segment#segmentView"
         }
     }
 
     /**
      * Media file representing a segment of a livestream
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamSegmentSerializer::class)
     data class PlaceStreamSegment(
 /** Unique identifier for the segment */        @SerialName("id")
         val id: String,/** The DID of the signing key used for this segment */        @SerialName("signingKey")
         val signingKey: String,/** When this segment started */        @SerialName("startTime")
         val startTime: ATProtocolDate,/** The duration of the segment in nanoseconds */        @SerialName("duration")
-        val duration: Int? = null,        @SerialName("creator")
+        val duration: Long? = null,        @SerialName("creator")
         val creator: DID,        @SerialName("video")
         val video: List<PlaceStreamSegmentVideo>? = null,        @SerialName("audio")
         val audio: List<PlaceStreamSegmentAudio>? = null,/** The size of the segment in bytes */        @SerialName("size")
@@ -166,6 +168,12 @@ object PlaceStreamSegmentVideoCodecSerializer : kotlinx.serialization.KSerialize
         val contentRights: PlaceStreamMetadataContentRights? = null,        @SerialName("distributionPolicy")
         val distributionPolicy: PlaceStreamMetadataDistributionPolicy? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.segment"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamSegmentSerializer : RecordTaggedSerializer<PlaceStreamSegment>(
+        PlaceStreamSegment.TYPE_IDENTIFIER,
+        PlaceStreamSegment.generatedSerializer(),
+    )

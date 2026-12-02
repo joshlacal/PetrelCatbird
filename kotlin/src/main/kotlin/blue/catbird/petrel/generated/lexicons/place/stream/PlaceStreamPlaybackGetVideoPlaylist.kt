@@ -20,7 +20,7 @@ object PlaceStreamPlaybackGetVideoPlaylistDefs {
     data class PlaceStreamPlaybackGetVideoPlaylistParameters(
 // The AT URI of the video record        @SerialName("uri")
         val uri: ATProtocolURI,// Track number to retrieve        @SerialName("track")
-        val track: Int? = null    )
+        val track: Long? = null    )
 
     @Serializable
     data class PlaceStreamPlaybackGetVideoPlaylistOutput(

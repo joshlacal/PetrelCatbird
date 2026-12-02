@@ -46,9 +46,55 @@ impl petrel_core::ToValue for Input {
         writer.optional("seedFollowDids", &self.seed_follow_dids)?;
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let len = 1usize + usize::from(self.swipes.is_some()) + usize::from(self.controls.is_some()) + usize::from(self.target_size.is_some()) + usize::from(self.pinned_dids.is_some()) + usize::from(self.excluded_dids.is_some()) + usize::from(self.seed_follow_dids.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 2 + usize::from(self.swipes.is_some()) + usize::from(self.controls.is_some()) + usize::from(self.target_size.is_some()) + usize::from(self.pinned_dids.is_some()) + usize::from(self.excluded_dids.is_some()) + usize::from(self.seed_follow_dids.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl Input {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_optional(map, "controls", &self.controls)?;
+        petrel_core::serde_bridge::ser_optional(map, "excludedDids", &self.excluded_dids)?;
+        petrel_core::serde_bridge::ser_optional(map, "pinnedDids", &self.pinned_dids)?;
+        petrel_core::serde_bridge::ser_optional(map, "seedFollowDids", &self.seed_follow_dids)?;
+        petrel_core::serde_bridge::ser_field(map, "selections", &self.selections)?;
+        petrel_core::serde_bridge::ser_optional(map, "swipes", &self.swipes)?;
+        petrel_core::serde_bridge::ser_optional(map, "targetSize", &self.target_size)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -149,9 +195,58 @@ impl petrel_core::ToValue for Output {
         writer.optional("alreadyFollowingInScenes", &self.already_following_in_scenes)?;
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        let len = 8usize + usize::from(self.bench.is_some()) + usize::from(self.already_following_in_scenes.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 9 + usize::from(self.bench.is_some()) + usize::from(self.already_following_in_scenes.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
 }
 
 impl Output {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_optional(map, "alreadyFollowingInScenes", &self.already_following_in_scenes)?;
+        petrel_core::serde_bridge::ser_optional(map, "bench", &self.bench)?;
+        petrel_core::serde_bridge::ser_field(map, "catalogVersion", &self.catalog_version)?;
+        petrel_core::serde_bridge::ser_field(map, "feeds", &self.feeds)?;
+        petrel_core::serde_bridge::ser_field(map, "follows", &self.follows)?;
+        petrel_core::serde_bridge::ser_field(map, "harmoniousNeighbors", &self.harmonious_neighbors)?;
+        petrel_core::serde_bridge::ser_field(map, "sessionId", &self.session_id)?;
+        petrel_core::serde_bridge::ser_field(map, "solveMs", &self.solve_ms)?;
+        petrel_core::serde_bridge::ser_field(map, "starterPacks", &self.starter_packs)?;
+        petrel_core::serde_bridge::ser_field(map, "summary", &self.summary)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -170,13 +265,176 @@ impl Output {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for Output {
+    const HAS_EXTRA: bool = false;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        let mut f_6 = None;
+        let mut f_7 = None;
+        let mut f_8 = None;
+        let mut f_9 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, None)?,
+                "sessionId" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "sessionId", &mut state)?;
+                }
+                "catalogVersion" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "catalogVersion", &mut state)?;
+                }
+                "solveMs" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "solveMs", &mut state)?;
+                }
+                "summary" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "summary", &mut state)?;
+                }
+                "follows" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "follows", &mut state)?;
+                }
+                "feeds" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "feeds", &mut state)?;
+                }
+                "starterPacks" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_required_field(&mut access, "starterPacks", &mut state)?;
+                }
+                "harmoniousNeighbors" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_required_field(&mut access, "harmoniousNeighbors", &mut state)?;
+                }
+                "bench" => {
+                    if (seen_mask & (1_u64 << 8)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 8;
+                    f_8 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "bench", 8, &mut state)?;
+                }
+                "alreadyFollowingInScenes" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "alreadyFollowingInScenes", 9, &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 255_u64) != 255_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(&["sessionId", "catalogVersion", "solveMs", "summary", "follows", "feeds", "starterPacks", "harmoniousNeighbors", "bench", "alreadyFollowingInScenes"]);
+            petrel_core::serde_bridge::recover_field(&mut map, "sessionId", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "catalogVersion", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "solveMs", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "summary", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "follows", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "feeds", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "starterPacks", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "harmoniousNeighbors", f_7.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "bench", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "alreadyFollowingInScenes", f_9.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            session_id: f_0.ok_or_else(|| serde::de::Error::missing_field("sessionId"))?,
+            catalog_version: f_1.ok_or_else(|| serde::de::Error::missing_field("catalogVersion"))?,
+            solve_ms: f_2.ok_or_else(|| serde::de::Error::missing_field("solveMs"))?,
+            summary: f_3.ok_or_else(|| serde::de::Error::missing_field("summary"))?,
+            follows: f_4.ok_or_else(|| serde::de::Error::missing_field("follows"))?,
+            feeds: f_5.ok_or_else(|| serde::de::Error::missing_field("feeds"))?,
+            starter_packs: f_6.ok_or_else(|| serde::de::Error::missing_field("starterPacks"))?,
+            harmonious_neighbors: f_7.ok_or_else(|| serde::de::Error::missing_field("harmoniousNeighbors"))?,
+            bench: f_8,
+            already_following_in_scenes: f_9,
+        }))
+    }
+}
+
 impl petrel_core::FromValue for Output {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 

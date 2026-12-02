@@ -35,7 +35,7 @@ public struct BlueCatbirdChatGetEntries {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let entries: [BlueCatbirdChatDefs.ConversationEntry]
         public let nextAfterSeq: Int
@@ -55,42 +55,64 @@ public struct BlueCatbirdChatGetEntries {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.entries = try container.decode([BlueCatbirdChatDefs.ConversationEntry].self, forKey: .entries)
-            self.nextAfterSeq = try container.decode(Int.self, forKey: .nextAfterSeq)
-            self.hasMore = try container.decode(Bool.self, forKey: .hasMore)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.entries = try container.decode([BlueCatbirdChatDefs.ConversationEntry].self, forKey: "entries")
+            self.nextAfterSeq = try container.decode(Int.self, forKey: "nextAfterSeq")
+            self.hasMore = try container.decode(Bool.self, forKey: "hasMore")
             do {
-                self.conversationState = try container.decodeIfPresent(BlueCatbirdChatDefs.ConversationStateSnapshot.self, forKey: .conversationState, rejectingNull: strict)
+                self.conversationState = try container.decodeIfPresent(BlueCatbirdChatDefs.ConversationStateSnapshot.self, forKey: "conversationState", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'conversationState' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("conversationState", error)
                 self.conversationState = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.entries, forKey: .entries)
             try container.encode(self.nextAfterSeq, forKey: .nextAfterSeq)
             try container.encode(self.hasMore, forKey: .hasMore)
-            try container.encodeIfPresent(self.conversationState, forKey: .conversationState)
+            if let value = self.conversationState {
+                try container.encode(value, forKey: .conversationState)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let entriesValue = try self.entries.toCBORValue()
-            map = map.adding(key: "entries", value: entriesValue)
+            map.append(key: "entries", value: entriesValue)
             let nextAfterSeqValue = try self.nextAfterSeq.toCBORValue()
-            map = map.adding(key: "nextAfterSeq", value: nextAfterSeqValue)
+            map.append(key: "nextAfterSeq", value: nextAfterSeqValue)
             let hasMoreValue = try self.hasMore.toCBORValue()
-            map = map.adding(key: "hasMore", value: hasMoreValue)
+            map.append(key: "hasMore", value: hasMoreValue)
             if let value = self.conversationState {
                 let conversationStateValue = try value.toCBORValue()
-                map = map.adding(key: "conversationState", value: conversationStateValue)
+                map.append(key: "conversationState", value: conversationStateValue)
             }
             return map
         }

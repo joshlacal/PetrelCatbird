@@ -20,7 +20,7 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Conversation ID
         public let convoId: String
@@ -60,18 +60,42 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.convoId = try container.decode(String.self, forKey: .convoId)
-            self.sequencerDsDid = try container.decode(String.self, forKey: .sequencerDsDid)
-            self.sequencerTerm = try container.decode(Int.self, forKey: .sequencerTerm)
-            self.epoch = try container.decode(Int.self, forKey: .epoch)
-            self.lastSeq = try container.decode(Int.self, forKey: .lastSeq)
-            self.eventCount = try container.decode(Int.self, forKey: .eventCount)
-            self.digestSha256 = try container.decode(String.self, forKey: .digestSha256)
-            self.generatedAt = try container.decode(ATProtocolDate.self, forKey: .generatedAt)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.convoId = try container.decode(String.self, forKey: "convoId")
+            self.sequencerDsDid = try container.decode(String.self, forKey: "sequencerDsDid")
+            self.sequencerTerm = try container.decode(Int.self, forKey: "sequencerTerm")
+            self.epoch = try container.decode(Int.self, forKey: "epoch")
+            self.lastSeq = try container.decode(Int.self, forKey: "lastSeq")
+            self.eventCount = try container.decode(Int.self, forKey: "eventCount")
+            self.digestSha256 = try container.decode(String.self, forKey: "digestSha256")
+            self.generatedAt = try container.decode(ATProtocolDate.self, forKey: "generatedAt")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.convoId, forKey: .convoId)
             try container.encode(self.sequencerDsDid, forKey: .sequencerDsDid)
@@ -84,23 +108,23 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 8)
             let convoIdValue = try self.convoId.toCBORValue()
-            map = map.adding(key: "convoId", value: convoIdValue)
+            map.append(key: "convoId", value: convoIdValue)
             let sequencerDsDidValue = try self.sequencerDsDid.toCBORValue()
-            map = map.adding(key: "sequencerDsDid", value: sequencerDsDidValue)
+            map.append(key: "sequencerDsDid", value: sequencerDsDidValue)
             let sequencerTermValue = try self.sequencerTerm.toCBORValue()
-            map = map.adding(key: "sequencerTerm", value: sequencerTermValue)
+            map.append(key: "sequencerTerm", value: sequencerTermValue)
             let epochValue = try self.epoch.toCBORValue()
-            map = map.adding(key: "epoch", value: epochValue)
+            map.append(key: "epoch", value: epochValue)
             let lastSeqValue = try self.lastSeq.toCBORValue()
-            map = map.adding(key: "lastSeq", value: lastSeqValue)
+            map.append(key: "lastSeq", value: lastSeqValue)
             let eventCountValue = try self.eventCount.toCBORValue()
-            map = map.adding(key: "eventCount", value: eventCountValue)
+            map.append(key: "eventCount", value: eventCountValue)
             let digestSha256Value = try self.digestSha256.toCBORValue()
-            map = map.adding(key: "digestSha256", value: digestSha256Value)
+            map.append(key: "digestSha256", value: digestSha256Value)
             let generatedAtValue = try self.generatedAt.toCBORValue()
-            map = map.adding(key: "generatedAt", value: generatedAtValue)
+            map.append(key: "generatedAt", value: generatedAtValue)
             return map
         }
 

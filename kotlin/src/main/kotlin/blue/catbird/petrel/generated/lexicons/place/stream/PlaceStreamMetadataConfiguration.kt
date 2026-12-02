@@ -19,13 +19,21 @@ object PlaceStreamMetadataConfigurationDefs {
     /**
      * Default metadata record for livestream including content warnings, rights, and distribution policy
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamMetadataConfigurationSerializer::class)
     data class PlaceStreamMetadataConfiguration(
         @SerialName("contentWarnings")
         val contentWarnings: PlaceStreamMetadataContentWarnings? = null,        @SerialName("contentRights")
         val contentRights: PlaceStreamMetadataContentRights? = null,        @SerialName("distributionPolicy")
         val distributionPolicy: PlaceStreamMetadataDistributionPolicy? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.metadata.configuration"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamMetadataConfigurationSerializer : RecordTaggedSerializer<PlaceStreamMetadataConfiguration>(
+        PlaceStreamMetadataConfiguration.TYPE_IDENTIFIER,
+        PlaceStreamMetadataConfiguration.generatedSerializer(),
+    )

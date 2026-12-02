@@ -21,6 +21,6 @@ data class PlaceStreamMetadataContentRights(
 // Name of the creator of the work.    @SerialName("creator")
     val creator: String? = null,// Copyright notice for the work.    @SerialName("copyrightNotice")
     val copyrightNotice: String? = null,// Year of creation or publication.    @SerialName("copyrightYear")
-    val copyrightYear: Int? = null,// License URL or identifier.    @SerialName("license")
+    val copyrightYear: Long? = null,// License URL or identifier.    @SerialName("license")
     val license: String? = null,// Credit line for the work.    @SerialName("creditLine")
     val creditLine: String? = null)

@@ -29,35 +29,19 @@ object BlueCatbirdCircleKeySenderUnionSerializer : kotlinx.serialization.KSerial
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdCircleKeySenderUnion")
 
-    private val TYPE_LabyrinthSender = kotlinx.serialization.json.JsonPrimitive("blue.catbird.labyrinth.mek#labyrinthSender")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdCircleKeySenderUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdCircleKeySenderUnion.LabyrinthSender -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdCircleKeySenderUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdCircleKeySenderUnion.LabyrinthSender ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.labyrinth.mek#labyrinthSender",
                     blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LabyrinthSender
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LabyrinthSender)
-                }
-                obj
-            }
-            is BlueCatbirdCircleKeySenderUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdCircleKeySenderUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdCircleKeySenderUnion {
@@ -70,9 +54,11 @@ object BlueCatbirdCircleKeySenderUnionSerializer : kotlinx.serialization.KSerial
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdCircleKeySenderUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.labyrinth.mek#labyrinthSender" -> BlueCatbirdCircleKeySenderUnion.LabyrinthSender(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender.serializer(), payload)
             )
             else -> BlueCatbirdCircleKeySenderUnion.Unexpected(element)
         }
@@ -82,16 +68,24 @@ object BlueCatbirdCircleKeySenderUnionSerializer : kotlinx.serialization.KSerial
     /**
      * A wrapped Circle content key, authored by a member into their own permissioned repo. Each record carries one key version sealed to every current recipient.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdCircleKeySerializer::class)
     data class BlueCatbirdCircleKey(
 /** Stable Circle identity this key belongs to. */        @SerialName("circleId")
         val circleId: String,/** Monotonic content-key version within the Circle. Posts name the version they were encrypted under. */        @SerialName("keyVersion")
-        val keyVersion: Int,/** The enrolled sender that sealed this key, authenticated by its mailbox auth key. */        @SerialName("sender")
+        val keyVersion: Long,/** The enrolled sender that sealed this key, authenticated by its mailbox auth key. */        @SerialName("sender")
         val sender: BlueCatbirdCircleKeySenderUnion,/** One sealed copy of the content key per recipient, sender included. At most 512 so the record stays under the 1 MB write cap. */        @SerialName("recipients")
         val recipients: List<JsonElement>,/** Why this key version was minted. */        @SerialName("reason")
         val reason: String,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.key"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdCircleKeySerializer : RecordTaggedSerializer<BlueCatbirdCircleKey>(
+        BlueCatbirdCircleKey.TYPE_IDENTIFIER,
+        BlueCatbirdCircleKey.generatedSerializer(),
+    )

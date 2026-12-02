@@ -9,7 +9,7 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
 
     public static let typeIdentifier = "blue.catbird.onboarding.getCalibrationSwipes"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let selections: [BlueCatbirdOnboardingDefs.CommunitySelection]
         public let seedFollowDids: [DID]?
@@ -26,31 +26,58 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.selections = try container.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self, forKey: .selections)
-            self.seedFollowDids = try container.decodeIfPresent([DID].self, forKey: .seedFollowDids, rejectingNull: strict)
-            self.maxSwipes = try container.decodeIfPresent(Int.self, forKey: .maxSwipes, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.selections = try container.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self, forKey: "selections")
+            self.seedFollowDids = try container.decodeIfPresent([DID].self, forKey: "seedFollowDids", rejectingNull: strict)
+            self.maxSwipes = try container.decodeIfPresent(Int.self, forKey: "maxSwipes", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.selections, forKey: .selections)
-            try container.encodeIfPresent(self.seedFollowDids, forKey: .seedFollowDids)
-            try container.encodeIfPresent(self.maxSwipes, forKey: .maxSwipes)
+            if let value = self.seedFollowDids {
+                try container.encode(value, forKey: .seedFollowDids)
+            }
+            if let value = self.maxSwipes {
+                try container.encode(value, forKey: .maxSwipes)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let selectionsValue = try self.selections.toCBORValue()
-            map = map.adding(key: "selections", value: selectionsValue)
+            map.append(key: "selections", value: selectionsValue)
             if let value = self.seedFollowDids {
                 let seedFollowDidsValue = try value.toCBORValue()
-                map = map.adding(key: "seedFollowDids", value: seedFollowDidsValue)
+                map.append(key: "seedFollowDids", value: seedFollowDidsValue)
             }
             if let value = self.maxSwipes {
                 let maxSwipesValue = try value.toCBORValue()
-                map = map.adding(key: "maxSwipes", value: maxSwipesValue)
+                map.append(key: "maxSwipes", value: maxSwipesValue)
             }
             return map
         }
@@ -62,7 +89,7 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let catalogVersion: String
         public let swipes: [BlueCatbirdOnboardingDefs.CalibrationSwipeCard]
@@ -76,23 +103,47 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.catalogVersion = try container.decode(String.self, forKey: .catalogVersion)
-            self.swipes = try container.decode([BlueCatbirdOnboardingDefs.CalibrationSwipeCard].self, forKey: .swipes)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.catalogVersion = try container.decode(String.self, forKey: "catalogVersion")
+            self.swipes = try container.decode([BlueCatbirdOnboardingDefs.CalibrationSwipeCard].self, forKey: "swipes")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.catalogVersion, forKey: .catalogVersion)
             try container.encode(self.swipes, forKey: .swipes)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let catalogVersionValue = try self.catalogVersion.toCBORValue()
-            map = map.adding(key: "catalogVersion", value: catalogVersionValue)
+            map.append(key: "catalogVersion", value: catalogVersionValue)
             let swipesValue = try self.swipes.toCBORValue()
-            map = map.adding(key: "swipes", value: swipesValue)
+            map.append(key: "swipes", value: swipesValue)
             return map
         }
 

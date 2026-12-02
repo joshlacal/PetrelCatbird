@@ -28,7 +28,7 @@ object BlueCatbirdLabyrinthListRecoveryShareEventsDefs {
         val actorDeviceId: String? = null,        @SerialName("at")
         val at: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthListRecoveryShareEventsEvent"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.listRecoveryShareEvents#event"
         }
     }
 

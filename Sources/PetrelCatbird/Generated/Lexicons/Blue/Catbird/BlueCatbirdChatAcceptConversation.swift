@@ -9,7 +9,7 @@ public struct BlueCatbirdChatAcceptConversation {
 
     public static let typeIdentifier = "blue.catbird.chat.acceptConversation"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let signedRequest: BlueCatbirdChatDefs.SignedParticipantAcceptance?
         public let directRequest: BlueCatbirdChatDefs.SignedDirectRequestAcceptance?
@@ -23,27 +23,54 @@ public struct BlueCatbirdChatAcceptConversation {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.signedRequest = try container.decodeIfPresent(BlueCatbirdChatDefs.SignedParticipantAcceptance.self, forKey: .signedRequest, rejectingNull: strict)
-            self.directRequest = try container.decodeIfPresent(BlueCatbirdChatDefs.SignedDirectRequestAcceptance.self, forKey: .directRequest, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.signedRequest = try container.decodeIfPresent(BlueCatbirdChatDefs.SignedParticipantAcceptance.self, forKey: "signedRequest", rejectingNull: strict)
+            self.directRequest = try container.decodeIfPresent(BlueCatbirdChatDefs.SignedDirectRequestAcceptance.self, forKey: "directRequest", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encodeIfPresent(self.signedRequest, forKey: .signedRequest)
-            try container.encodeIfPresent(self.directRequest, forKey: .directRequest)
+            if let value = self.signedRequest {
+                try container.encode(value, forKey: .signedRequest)
+            }
+            if let value = self.directRequest {
+                try container.encode(value, forKey: .directRequest)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             if let value = self.signedRequest {
                 let signedRequestValue = try value.toCBORValue()
-                map = map.adding(key: "signedRequest", value: signedRequestValue)
+                map.append(key: "signedRequest", value: signedRequestValue)
             }
             if let value = self.directRequest {
                 let directRequestValue = try value.toCBORValue()
-                map = map.adding(key: "directRequest", value: directRequestValue)
+                map.append(key: "directRequest", value: directRequestValue)
             }
             return map
         }
@@ -54,7 +81,7 @@ public struct BlueCatbirdChatAcceptConversation {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let coordinates: BlueCatbirdChatDefs.ConversationCoordinates
         public let entry: BlueCatbirdChatDefs.ParticipantAcceptanceEntry?
@@ -74,64 +101,84 @@ public struct BlueCatbirdChatAcceptConversation {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.coordinates = try container.decode(BlueCatbirdChatDefs.ConversationCoordinates.self, forKey: .coordinates)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.coordinates = try container.decode(BlueCatbirdChatDefs.ConversationCoordinates.self, forKey: "coordinates")
             do {
-                self.entry = try container.decodeIfPresent(BlueCatbirdChatDefs.ParticipantAcceptanceEntry.self, forKey: .entry, rejectingNull: strict)
+                self.entry = try container.decodeIfPresent(BlueCatbirdChatDefs.ParticipantAcceptanceEntry.self, forKey: "entry", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'entry' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("entry", error)
                 self.entry = nil
             }
             do {
-                self.recovery = try container.decodeIfPresent(BlueCatbirdChatDefs.LeafRecoveryView.self, forKey: .recovery, rejectingNull: strict)
+                self.recovery = try container.decodeIfPresent(BlueCatbirdChatDefs.LeafRecoveryView.self, forKey: "recovery", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'recovery' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("recovery", error)
                 self.recovery = nil
             }
             do {
-                self.acceptanceProof = try container.decodeIfPresent(BlueCatbirdChatDefs.DirectRequestAcceptanceProof.self, forKey: .acceptanceProof, rejectingNull: strict)
+                self.acceptanceProof = try container.decodeIfPresent(BlueCatbirdChatDefs.DirectRequestAcceptanceProof.self, forKey: "acceptanceProof", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'acceptanceProof' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("acceptanceProof", error)
                 self.acceptanceProof = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.coordinates, forKey: .coordinates)
-            try container.encodeIfPresent(self.entry, forKey: .entry)
-            try container.encodeIfPresent(self.recovery, forKey: .recovery)
-            try container.encodeIfPresent(self.acceptanceProof, forKey: .acceptanceProof)
+            if let value = self.entry {
+                try container.encode(value, forKey: .entry)
+            }
+            if let value = self.recovery {
+                try container.encode(value, forKey: .recovery)
+            }
+            if let value = self.acceptanceProof {
+                try container.encode(value, forKey: .acceptanceProof)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let coordinatesValue = try self.coordinates.toCBORValue()
-            map = map.adding(key: "coordinates", value: coordinatesValue)
+            map.append(key: "coordinates", value: coordinatesValue)
             if let value = self.entry {
                 let entryValue = try value.toCBORValue()
-                map = map.adding(key: "entry", value: entryValue)
+                map.append(key: "entry", value: entryValue)
             }
             if let value = self.recovery {
                 let recoveryValue = try value.toCBORValue()
-                map = map.adding(key: "recovery", value: recoveryValue)
+                map.append(key: "recovery", value: recoveryValue)
             }
             if let value = self.acceptanceProof {
                 let acceptanceProofValue = try value.toCBORValue()
-                map = map.adding(key: "acceptanceProof", value: acceptanceProofValue)
+                map.append(key: "acceptanceProof", value: acceptanceProofValue)
             }
             return map
         }

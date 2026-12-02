@@ -19,11 +19,19 @@ object PlaceStreamChatGateDefs {
     /**
      * Record defining a single gated chat message.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamChatGateSerializer::class)
     data class PlaceStreamChatGate(
 /** URI of the hidden chat message. */        @SerialName("hiddenMessage")
         val hiddenMessage: ATProtocolURI    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.chat.gate"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamChatGateSerializer : RecordTaggedSerializer<PlaceStreamChatGate>(
+        PlaceStreamChatGate.TYPE_IDENTIFIER,
+        PlaceStreamChatGate.generatedSerializer(),
+    )

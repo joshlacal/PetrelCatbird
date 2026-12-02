@@ -151,9 +151,71 @@ impl petrel_core::ToValue for VirtualDevice {
         writer.extra(self.extra_data.as_ref());
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 12usize + usize::from(self.passkey_wrapped_code.is_some()) + usize::from(self.passkey_credential_id.is_some()) + usize::from(self.metadata_sig.is_some()) + usize::from(self.last_used_at.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some("blue.catbird.labyrinth.virtualDevice"))?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        if type_id != "blue.catbird.labyrinth.virtualDevice" {
+            return Err(serde::ser::Error::custom(format!(
+                "union member carries a different $type from `{type_id}`"
+            )));
+        }
+        self.serialize_value(serializer)
+    }
 }
 
 impl VirtualDevice {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "createdAt", &self.created_at)?;
+        petrel_core::serde_bridge::ser_field(map, "deviceKeyPubkey", &self.device_key_pubkey)?;
+        petrel_core::serde_bridge::ser_field(map, "encryptedDeviceKeyPriv", &self.encrypted_device_key_priv)?;
+        petrel_core::serde_bridge::ser_field(map, "encryptedEpochNumber", &self.encrypted_epoch_number)?;
+        petrel_core::serde_bridge::ser_field(map, "encryptedEpochRootKey", &self.encrypted_epoch_root_key)?;
+        petrel_core::serde_bridge::ser_field(map, "encryptedEpochStorageKeyPriv", &self.encrypted_epoch_storage_key_priv)?;
+        petrel_core::serde_bridge::ser_field(map, "epochStorageKeyPubkey", &self.epoch_storage_key_pubkey)?;
+        petrel_core::serde_bridge::ser_field(map, "epochStorageKeySig", &self.epoch_storage_key_sig)?;
+        petrel_core::serde_bridge::ser_field(map, "formatVersion", &self.format_version)?;
+        petrel_core::serde_bridge::ser_optional(map, "lastUsedAt", &self.last_used_at)?;
+        petrel_core::serde_bridge::ser_field(map, "mechanism", &self.mechanism)?;
+        petrel_core::serde_bridge::ser_optional(map, "metadataSig", &self.metadata_sig)?;
+        petrel_core::serde_bridge::ser_optional(map, "passkeyCredentialId", &self.passkey_credential_id)?;
+        petrel_core::serde_bridge::ser_optional(map, "passkeyWrappedCode", &self.passkey_wrapped_code)?;
+        petrel_core::serde_bridge::ser_field(map, "vdeviceId", &self.vdevice_id)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -178,13 +240,227 @@ impl VirtualDevice {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for VirtualDevice {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        let mut f_6 = None;
+        let mut f_7 = None;
+        let mut f_8 = None;
+        let mut f_9 = None;
+        let mut f_10 = None;
+        let mut f_11 = None;
+        let mut f_12 = None;
+        let mut f_13 = None;
+        let mut f_14 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, None)?,
+                "formatVersion" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "formatVersion", &mut state)?;
+                }
+                "vdeviceId" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "vdeviceId", &mut state)?;
+                }
+                "encryptedDeviceKeyPriv" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "encryptedDeviceKeyPriv", &mut state)?;
+                }
+                "encryptedEpochStorageKeyPriv" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "encryptedEpochStorageKeyPriv", &mut state)?;
+                }
+                "encryptedEpochRootKey" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "encryptedEpochRootKey", &mut state)?;
+                }
+                "encryptedEpochNumber" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "encryptedEpochNumber", &mut state)?;
+                }
+                "deviceKeyPubkey" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_required_field(&mut access, "deviceKeyPubkey", &mut state)?;
+                }
+                "epochStorageKeyPubkey" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_required_field(&mut access, "epochStorageKeyPubkey", &mut state)?;
+                }
+                "epochStorageKeySig" => {
+                    if (seen_mask & (1_u64 << 8)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 8;
+                    f_8 = petrel_core::serde_bridge::de_required_field(&mut access, "epochStorageKeySig", &mut state)?;
+                }
+                "mechanism" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_required_field(&mut access, "mechanism", &mut state)?;
+                }
+                "passkeyWrappedCode" => {
+                    if (seen_mask & (1_u64 << 10)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 10;
+                    f_10 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "passkeyWrappedCode", 10, &mut state)?;
+                }
+                "passkeyCredentialId" => {
+                    if (seen_mask & (1_u64 << 11)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 11;
+                    f_11 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "passkeyCredentialId", 11, &mut state)?;
+                }
+                "createdAt" => {
+                    if (seen_mask & (1_u64 << 12)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 12;
+                    f_12 = petrel_core::serde_bridge::de_required_field(&mut access, "createdAt", &mut state)?;
+                }
+                "metadataSig" => {
+                    if (seen_mask & (1_u64 << 13)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 13;
+                    f_13 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "metadataSig", 13, &mut state)?;
+                }
+                "lastUsedAt" => {
+                    if (seen_mask & (1_u64 << 14)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 14;
+                    f_14 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "lastUsedAt", 14, &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 5119_u64) != 5119_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "formatVersion", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "vdeviceId", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "encryptedDeviceKeyPriv", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "encryptedEpochStorageKeyPriv", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "encryptedEpochRootKey", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "encryptedEpochNumber", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "deviceKeyPubkey", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "epochStorageKeyPubkey", f_7.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "epochStorageKeySig", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "mechanism", f_9.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "passkeyWrappedCode", f_10.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "passkeyCredentialId", f_11.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "createdAt", f_12.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "metadataSig", f_13.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "lastUsedAt", f_14.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            format_version: f_0.ok_or_else(|| serde::de::Error::missing_field("formatVersion"))?,
+            vdevice_id: f_1.ok_or_else(|| serde::de::Error::missing_field("vdeviceId"))?,
+            encrypted_device_key_priv: f_2.ok_or_else(|| serde::de::Error::missing_field("encryptedDeviceKeyPriv"))?,
+            encrypted_epoch_storage_key_priv: f_3.ok_or_else(|| serde::de::Error::missing_field("encryptedEpochStorageKeyPriv"))?,
+            encrypted_epoch_root_key: f_4.ok_or_else(|| serde::de::Error::missing_field("encryptedEpochRootKey"))?,
+            encrypted_epoch_number: f_5.ok_or_else(|| serde::de::Error::missing_field("encryptedEpochNumber"))?,
+            device_key_pubkey: f_6.ok_or_else(|| serde::de::Error::missing_field("deviceKeyPubkey"))?,
+            epoch_storage_key_pubkey: f_7.ok_or_else(|| serde::de::Error::missing_field("epochStorageKeyPubkey"))?,
+            epoch_storage_key_sig: f_8.ok_or_else(|| serde::de::Error::missing_field("epochStorageKeySig"))?,
+            mechanism: f_9.ok_or_else(|| serde::de::Error::missing_field("mechanism"))?,
+            passkey_wrapped_code: f_10,
+            passkey_credential_id: f_11,
+            created_at: f_12.ok_or_else(|| serde::de::Error::missing_field("createdAt"))?,
+            metadata_sig: f_13,
+            last_used_at: f_14,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for VirtualDevice {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 

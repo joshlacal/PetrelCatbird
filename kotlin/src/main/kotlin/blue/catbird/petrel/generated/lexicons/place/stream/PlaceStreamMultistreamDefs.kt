@@ -74,7 +74,7 @@ object PlaceStreamMultistreamDefsEventStatusSerializer : kotlinx.serialization.K
         val record: JsonElement,        @SerialName("latestEvent")
         val latestEvent: PlaceStreamMultistreamDefsEvent? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamMultistreamDefsTargetView"
+            const val TYPE_IDENTIFIER = "place.stream.multistream.defs#targetView"
         }
     }
 
@@ -85,6 +85,6 @@ object PlaceStreamMultistreamDefsEventStatusSerializer : kotlinx.serialization.K
         val status: PlaceStreamMultistreamDefsEventStatus,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamMultistreamDefsEvent"
+            const val TYPE_IDENTIFIER = "place.stream.multistream.defs#event"
         }
     }

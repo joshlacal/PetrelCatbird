@@ -9,7 +9,7 @@ public struct PlaceStreamServerUpdateWebhook {
 
     public static let typeIdentifier = "place.stream.server.updateWebhook"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// The ID of the webhook to update.
         public let id: String
@@ -57,73 +57,114 @@ public struct PlaceStreamServerUpdateWebhook {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.id = try container.decode(String.self, forKey: .id)
-            self.url = try container.decodeIfPresent(URI.self, forKey: .url, rejectingNull: strict)
-            self.events = try container.decodeIfPresent([InputEvents].self, forKey: .events, rejectingNull: strict)
-            self.active = try container.decodeIfPresent(Bool.self, forKey: .active, rejectingNull: strict)
-            self.prefix = try container.decodeIfPresent(String.self, forKey: .prefix, rejectingNull: strict)
-            self.suffix = try container.decodeIfPresent(String.self, forKey: .suffix, rejectingNull: strict)
-            self.rewrite = try container.decodeIfPresent([PlaceStreamServerDefs.RewriteRule].self, forKey: .rewrite, rejectingNull: strict)
-            self.name = try container.decodeIfPresent(String.self, forKey: .name, rejectingNull: strict)
-            self.description = try container.decodeIfPresent(String.self, forKey: .description, rejectingNull: strict)
-            self.muteWords = try container.decodeIfPresent([String].self, forKey: .muteWords, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.id = try container.decode(String.self, forKey: "id")
+            self.url = try container.decodeIfPresent(URI.self, forKey: "url", rejectingNull: strict)
+            self.events = try container.decodeIfPresent([InputEvents].self, forKey: "events", rejectingNull: strict)
+            self.active = try container.decodeIfPresent(Bool.self, forKey: "active", rejectingNull: strict)
+            self.prefix = try container.decodeIfPresent(String.self, forKey: "prefix", rejectingNull: strict)
+            self.suffix = try container.decodeIfPresent(String.self, forKey: "suffix", rejectingNull: strict)
+            self.rewrite = try container.decodeIfPresent([PlaceStreamServerDefs.RewriteRule].self, forKey: "rewrite", rejectingNull: strict)
+            self.name = try container.decodeIfPresent(String.self, forKey: "name", rejectingNull: strict)
+            self.description = try container.decodeIfPresent(String.self, forKey: "description", rejectingNull: strict)
+            self.muteWords = try container.decodeIfPresent(_LexiconStringArray.self, forKey: "muteWords", rejectingNull: strict)?.values
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.id, forKey: .id)
-            try container.encodeIfPresent(self.url, forKey: .url)
-            try container.encodeIfPresent(self.events, forKey: .events)
-            try container.encodeIfPresent(self.active, forKey: .active)
-            try container.encodeIfPresent(self.prefix, forKey: .prefix)
-            try container.encodeIfPresent(self.suffix, forKey: .suffix)
-            try container.encodeIfPresent(self.rewrite, forKey: .rewrite)
-            try container.encodeIfPresent(self.name, forKey: .name)
-            try container.encodeIfPresent(self.description, forKey: .description)
-            try container.encodeIfPresent(self.muteWords, forKey: .muteWords)
+            if let value = self.url {
+                try container.encode(value, forKey: .url)
+            }
+            if let value = self.events {
+                try container.encode(value, forKey: .events)
+            }
+            if let value = self.active {
+                try container.encode(value, forKey: .active)
+            }
+            if let value = self.prefix {
+                try container.encode(value, forKey: .prefix)
+            }
+            if let value = self.suffix {
+                try container.encode(value, forKey: .suffix)
+            }
+            if let value = self.rewrite {
+                try container.encode(value, forKey: .rewrite)
+            }
+            if let value = self.name {
+                try container.encode(value, forKey: .name)
+            }
+            if let value = self.description {
+                try container.encode(value, forKey: .description)
+            }
+            if let value = self.muteWords {
+                try container.encode(value, forKey: .muteWords)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 10)
             let idValue = try self.id.toCBORValue()
-            map = map.adding(key: "id", value: idValue)
+            map.append(key: "id", value: idValue)
             if let value = self.url {
                 let urlValue = try value.toCBORValue()
-                map = map.adding(key: "url", value: urlValue)
+                map.append(key: "url", value: urlValue)
             }
             if let value = self.events {
                 let eventsValue = try value.toCBORValue()
-                map = map.adding(key: "events", value: eventsValue)
+                map.append(key: "events", value: eventsValue)
             }
             if let value = self.active {
                 let activeValue = try value.toCBORValue()
-                map = map.adding(key: "active", value: activeValue)
+                map.append(key: "active", value: activeValue)
             }
             if let value = self.prefix {
                 let prefixValue = try value.toCBORValue()
-                map = map.adding(key: "prefix", value: prefixValue)
+                map.append(key: "prefix", value: prefixValue)
             }
             if let value = self.suffix {
                 let suffixValue = try value.toCBORValue()
-                map = map.adding(key: "suffix", value: suffixValue)
+                map.append(key: "suffix", value: suffixValue)
             }
             if let value = self.rewrite {
                 let rewriteValue = try value.toCBORValue()
-                map = map.adding(key: "rewrite", value: rewriteValue)
+                map.append(key: "rewrite", value: rewriteValue)
             }
             if let value = self.name {
                 let nameValue = try value.toCBORValue()
-                map = map.adding(key: "name", value: nameValue)
+                map.append(key: "name", value: nameValue)
             }
             if let value = self.description {
                 let descriptionValue = try value.toCBORValue()
-                map = map.adding(key: "description", value: descriptionValue)
+                map.append(key: "description", value: descriptionValue)
             }
             if let value = self.muteWords {
                 let muteWordsValue = try value.toCBORValue()
-                map = map.adding(key: "muteWords", value: muteWordsValue)
+                map.append(key: "muteWords", value: muteWordsValue)
             }
             return map
         }
@@ -142,7 +183,7 @@ public struct PlaceStreamServerUpdateWebhook {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let webhook: PlaceStreamServerDefs.Webhook
 
@@ -153,19 +194,43 @@ public struct PlaceStreamServerUpdateWebhook {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.webhook = try container.decode(PlaceStreamServerDefs.Webhook.self, forKey: .webhook)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.webhook = try container.decode(PlaceStreamServerDefs.Webhook.self, forKey: "webhook")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.webhook, forKey: .webhook)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let webhookValue = try self.webhook.toCBORValue()
-            map = map.adding(key: "webhook", value: webhookValue)
+            map.append(key: "webhook", value: webhookValue)
             return map
         }
 

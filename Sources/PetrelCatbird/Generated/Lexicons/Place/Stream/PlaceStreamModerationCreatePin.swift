@@ -9,7 +9,7 @@ public struct PlaceStreamModerationCreatePin {
 
     public static let typeIdentifier = "place.stream.moderation.createPin"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// The DID of the streamer.
         public let streamer: DID
@@ -29,29 +29,54 @@ public struct PlaceStreamModerationCreatePin {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.streamer = try container.decode(DID.self, forKey: .streamer)
-            self.messageUri = try container.decode(ATProtocolURI.self, forKey: .messageUri)
-            self.expiresAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: .expiresAt, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.streamer = try container.decode(DID.self, forKey: "streamer")
+            self.messageUri = try container.decode(ATProtocolURI.self, forKey: "messageUri")
+            self.expiresAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: "expiresAt", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.streamer, forKey: .streamer)
             try container.encode(self.messageUri, forKey: .messageUri)
-            try container.encodeIfPresent(self.expiresAt, forKey: .expiresAt)
+            if let value = self.expiresAt {
+                try container.encode(value, forKey: .expiresAt)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let streamerValue = try self.streamer.toCBORValue()
-            map = map.adding(key: "streamer", value: streamerValue)
+            map.append(key: "streamer", value: streamerValue)
             let messageUriValue = try self.messageUri.toCBORValue()
-            map = map.adding(key: "messageUri", value: messageUriValue)
+            map.append(key: "messageUri", value: messageUriValue)
             if let value = self.expiresAt {
                 let expiresAtValue = try value.toCBORValue()
-                map = map.adding(key: "expiresAt", value: expiresAtValue)
+                map.append(key: "expiresAt", value: expiresAtValue)
             }
             return map
         }
@@ -63,7 +88,7 @@ public struct PlaceStreamModerationCreatePin {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// The AT-URI of the created pinned record.
         public let uri: ATProtocolURI
@@ -79,23 +104,47 @@ public struct PlaceStreamModerationCreatePin {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.uri = try container.decode(ATProtocolURI.self, forKey: .uri)
-            self.cid = try container.decode(CIDString.self, forKey: .cid)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
+            self.cid = try container.decode(CIDString.self, forKey: "cid")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.cid, forKey: .cid)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             return map
         }
 

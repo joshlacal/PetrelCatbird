@@ -9,7 +9,7 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.getChatDeviceKeys"
 
-    public struct ChatDeviceKey: ATProtocolCodable, ATProtocolValue {
+    public struct ChatDeviceKey: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.labyrinth.getChatDeviceKeys#chatDeviceKey"
 
         /// chat.device_keys key id.
@@ -41,36 +41,61 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.keyId = try container.decode(String.self, forKey: .keyId)
-            self.signingPublicKey = try container.decode(Bytes.self, forKey: .signingPublicKey)
-            self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
+            self.keyId = try container.decode(String.self, forKey: "keyId")
+            self.signingPublicKey = try container.decode(Bytes.self, forKey: "signingPublicKey")
+            self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
             do {
-                self.revokedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: .revokedAt, rejectingNull: strict)
+                self.revokedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: "revokedAt", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'revokedAt' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("revokedAt", error)
                 self.revokedAt = nil
                 malformedFields.insert("revokedAt")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.keyId, forKey: .keyId)
             try container.encode(self.signingPublicKey, forKey: .signingPublicKey)
             try container.encode(self.createdAt, forKey: .createdAt)
-            try container.encodeIfPresent(self.revokedAt, forKey: .revokedAt)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.revokedAt {
+                try container.encode(value, forKey: .revokedAt)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -87,36 +112,39 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.keyId != other.keyId {
-                return false
-            }
-            if self.signingPublicKey != other.signingPublicKey {
-                return false
-            }
-            if self.createdAt != other.createdAt {
-                return false
-            }
-            if self.revokedAt != other.revokedAt {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.keyId != rhs.keyId {
+                return false
+            }
+            if lhs.signingPublicKey != rhs.signingPublicKey {
+                return false
+            }
+            if lhs.createdAt != rhs.createdAt {
+                return false
+            }
+            if lhs.revokedAt != rhs.revokedAt {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let keyIdValue = try self.keyId.toCBORValue()
-            map = map.adding(key: "keyId", value: keyIdValue)
+            map.append(key: "keyId", value: keyIdValue)
             let signingPublicKeyValue = try self.signingPublicKey.toCBORValue()
-            map = map.adding(key: "signingPublicKey", value: signingPublicKeyValue)
+            map.append(key: "signingPublicKey", value: signingPublicKeyValue)
             let createdAtValue = try self.createdAt.toCBORValue()
-            map = map.adding(key: "createdAt", value: createdAtValue)
+            map.append(key: "createdAt", value: createdAtValue)
             if let value = self.revokedAt {
                 let revokedAtValue = try value.toCBORValue()
-                map = map.adding(key: "revokedAt", value: revokedAtValue)
+                map.append(key: "revokedAt", value: revokedAtValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -136,6 +164,7 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case keyId
             case signingPublicKey
             case createdAt
@@ -159,7 +188,7 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let items: [ChatDeviceKey]
         /// Opaque cursor from the previous page.
@@ -174,34 +203,56 @@ public struct BlueCatbirdLabyrinthGetChatDeviceKeys {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.items = try container.decode([ChatDeviceKey].self, forKey: .items)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.items = try container.decode([ChatDeviceKey].self, forKey: "items")
             do {
-                self.cursor = try container.decodeIfPresent(String.self, forKey: .cursor, rejectingNull: strict)
+                self.cursor = try container.decodeIfPresent(String.self, forKey: "cursor", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'cursor' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("cursor", error)
                 self.cursor = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.items, forKey: .items)
-            try container.encodeIfPresent(self.cursor, forKey: .cursor)
+            if let value = self.cursor {
+                try container.encode(value, forKey: .cursor)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let itemsValue = try self.items.toCBORValue()
-            map = map.adding(key: "items", value: itemsValue)
+            map.append(key: "items", value: itemsValue)
             if let value = self.cursor {
                 let cursorValue = try value.toCBORValue()
-                map = map.adding(key: "cursor", value: cursorValue)
+                map.append(key: "cursor", value: cursorValue)
             }
             return map
         }

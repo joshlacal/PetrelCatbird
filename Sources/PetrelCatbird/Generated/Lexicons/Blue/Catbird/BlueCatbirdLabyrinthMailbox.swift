@@ -20,7 +20,7 @@ public struct BlueCatbirdLabyrinthMailbox {
     public static let spaceDeclaration = SpaceDeclarationDescriptor(
         nsid: "blue.catbird.labyrinth.mailbox", keyType: "literal:self",
         title: "Catbird message backup", titleLang: [:],
-        collections: ["blue.catbird.labyrinth.device", "blue.catbird.labyrinth.virtualDevice", "blue.catbird.labyrinth.epoch", "blue.catbird.labyrinth.epochMember", "blue.catbird.labyrinth.otcSession", "blue.catbird.labyrinth.ownerBatch", "blue.catbird.labyrinth.attachmentManifest", "blue.catbird.labyrinth.readState", "blue.catbird.labyrinth.circleOwnerState"]
+        collections: ["blue.catbird.labyrinth.device", "blue.catbird.labyrinth.virtualDevice", "blue.catbird.labyrinth.epoch", "blue.catbird.labyrinth.epochMember", "blue.catbird.labyrinth.otcSession", "blue.catbird.labyrinth.ownerBatch", "blue.catbird.labyrinth.attachmentManifest", "blue.catbird.labyrinth.readState", "blue.catbird.labyrinth.circleOwnerState", "blue.catbird.labyrinth.inviteLinkSecret"]
     )
 
 }

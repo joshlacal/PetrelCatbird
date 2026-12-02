@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.richtext.facet
 
 /// Annotation of a sub-string within rich text.
-public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.richtext.facet"
 
@@ -28,19 +28,47 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
-        self.index = try container.decode(AppBskyRichtextFacet.ByteSlice.self, forKey: .index)
-        self.features = try container.decode([PlaceStreamRichtextFacetFeaturesUnion].self, forKey: .features)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-        wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+        let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict _: Bool,
+        hidingTypeTag: Bool
+    ) throws {
+        self.index = try container.decode(AppBskyRichtextFacet.ByteSlice.self, forKey: "index")
+        self.features = try container.decode([PlaceStreamRichtextFacetFeaturesUnion].self, forKey: "features")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(self.index, forKey: .index)
         try container.encode(self.features, forKey: .features)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-        try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        }
+        if let tag = typeTag ?? wireTypeTag {
+            try container.encode(tag, forKey: .typeIdentifier)
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -51,31 +79,35 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.index != other.index {
-            return false
-        }
-        if self.features != other.features {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.index != rhs.index {
+            return false
+        }
+        if lhs.features != rhs.features {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
+        var map = OrderedCBORMap(minimumCapacity: 2)
         let indexValue = try self.index.toCBORValue()
-        map = map.adding(key: "index", value: indexValue)
+        map.append(key: "index", value: indexValue)
         let featuresValue = try self.features.toCBORValue()
-        map = map.adding(key: "features", value: featuresValue)
+        map.append(key: "features", value: featuresValue)
+        if extraFields.isEmpty, wireTypeTag == nil {
+            return map
+        }
         return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "index", "features"]
 
     private enum CodingKeys: String, CodingKey {
+        case typeIdentifier = "$type"
         case index
         case features
     }
@@ -94,15 +126,15 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            let typeValue = try container.decode(String.self, forKey: .type)
+            let container = try decoder.container(keyedBy: LexiconCodingKey.self)
+            let typeValue = try container.decode(String.self, forKey: "$type")
 
             switch typeValue {
             case "app.bsky.richtext.facet#mention":
-                let value = try AppBskyRichtextFacet.Mention(from: ATProtoUnionMemberDecoder(decoder))
+                let value = try _LexiconUnionCoding.decodeMember(AppBskyRichtextFacet.Mention.self, from: container, decoder: decoder)
                 self = .appBskyRichtextFacetMention(value)
             case "app.bsky.richtext.facet#link":
-                let value = try AppBskyRichtextFacet.Link(from: ATProtoUnionMemberDecoder(decoder))
+                let value = try _LexiconUnionCoding.decodeMember(AppBskyRichtextFacet.Link.self, from: container, decoder: decoder)
                 self = .appBskyRichtextFacetLink(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -111,15 +143,11 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
         }
 
         public func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-
             switch self {
             case .appBskyRichtextFacetMention(let value):
-                try value.encode(to: encoder)
-                try container.encode("app.bsky.richtext.facet#mention", forKey: .type)
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "app.bsky.richtext.facet#mention", to: encoder)
             case .appBskyRichtextFacetLink(let value):
-                try value.encode(to: encoder)
-                try container.encode("app.bsky.richtext.facet#link", forKey: .type)
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "app.bsky.richtext.facet#link", to: encoder)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }
@@ -139,10 +167,6 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
             }
         }
 
-        private enum CodingKeys: String, CodingKey {
-            case type = "$type"
-        }
-
         public static func == (lhs: PlaceStreamRichtextFacetFeaturesUnion, rhs: PlaceStreamRichtextFacetFeaturesUnion) -> Bool {
             switch (lhs, rhs) {
             case (.appBskyRichtextFacetMention(let lhsValue),
@@ -152,7 +176,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
                   .appBskyRichtextFacetLink(let rhsValue)):
                 return lhsValue == rhsValue
             case (.unexpected(let lhsValue), .unexpected(let rhsValue)):
-                return lhsValue.isEqual(to: rhsValue)
+                return lhsValue == rhsValue
             default:
                 return false
             }
@@ -163,46 +187,20 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue {
             return self == other
         }
 
-        // DAGCBOR encoding with field ordering
+        // DAG-CBOR encoding with field ordering: `$type` first, then the variant's
+        // own entries in order (see OrderedCBORMap.unionVariant).
         public func toCBORValue() throws -> Any {
-            // Create an ordered map to maintain field order
-            var map = OrderedCBORMap()
-
             switch self {
             case .appBskyRichtextFacetMention(let value):
-                map = map.adding(key: "$type", value: "app.bsky.richtext.facet#mention")
-
-                let valueDict = try value.toCBORValue()
-
-                // If the value is already an OrderedCBORMap, merge its entries
-                if let orderedMap = valueDict as? OrderedCBORMap {
-                    for (key, value) in orderedMap.entries where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                } else if let dict = valueDict as? [String: Any] {
-                    // Otherwise add each key-value pair from the dictionary
-                    for (key, value) in dict where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                }
-                return map
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "app.bsky.richtext.facet#mention",
+                    payload: value.toCBORValue()
+                )
             case .appBskyRichtextFacetLink(let value):
-                map = map.adding(key: "$type", value: "app.bsky.richtext.facet#link")
-
-                let valueDict = try value.toCBORValue()
-
-                // If the value is already an OrderedCBORMap, merge its entries
-                if let orderedMap = valueDict as? OrderedCBORMap {
-                    for (key, value) in orderedMap.entries where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                } else if let dict = valueDict as? [String: Any] {
-                    // Otherwise add each key-value pair from the dictionary
-                    for (key, value) in dict where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                }
-                return map
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "app.bsky.richtext.facet#link",
+                    payload: value.toCBORValue()
+                )
             case .unexpected(let container):
                 return try container.toCBORValue()
             }

@@ -29,35 +29,19 @@ object PlaceStreamIngestGetIngestUrlsOutputIngestsUnionSerializer : kotlinx.seri
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("PlaceStreamIngestGetIngestUrlsOutputIngestsUnion")
 
-    private val TYPE_Ingest = kotlinx.serialization.json.JsonPrimitive("place.stream.ingest.defs#ingest")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamIngestGetIngestUrlsOutputIngestsUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is PlaceStreamIngestGetIngestUrlsOutputIngestsUnion.Ingest -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("PlaceStreamIngestGetIngestUrlsOutputIngestsUnion can only be serialized to JSON")
+        when (value) {
+            is PlaceStreamIngestGetIngestUrlsOutputIngestsUnion.Ingest ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.ingest.defs#ingest",
                     blue.catbird.petrel.generated.PlaceStreamIngestDefsIngest.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_Ingest
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_Ingest)
-                }
-                obj
-            }
-            is PlaceStreamIngestGetIngestUrlsOutputIngestsUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is PlaceStreamIngestGetIngestUrlsOutputIngestsUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamIngestGetIngestUrlsOutputIngestsUnion {
@@ -70,9 +54,11 @@ object PlaceStreamIngestGetIngestUrlsOutputIngestsUnionSerializer : kotlinx.seri
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return PlaceStreamIngestGetIngestUrlsOutputIngestsUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "place.stream.ingest.defs#ingest" -> PlaceStreamIngestGetIngestUrlsOutputIngestsUnion.Ingest(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamIngestDefsIngest.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamIngestDefsIngest.serializer(), payload)
             )
             else -> PlaceStreamIngestGetIngestUrlsOutputIngestsUnion.Unexpected(element)
         }

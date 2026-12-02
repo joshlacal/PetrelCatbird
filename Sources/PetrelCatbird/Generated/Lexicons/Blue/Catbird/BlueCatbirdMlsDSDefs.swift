@@ -9,7 +9,7 @@ public struct BlueCatbirdMlsDSDefs {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.defs"
 
-    public struct EnvelopeHeaderV1: ATProtocolCodable, ATProtocolValue {
+    public struct EnvelopeHeaderV1: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.mlsDS.defs#envelopeHeaderV1"
 
         public let protocolVersion: DefsProtocolVersion
@@ -53,21 +53,45 @@ public struct BlueCatbirdMlsDSDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.protocolVersion = try container.decode(DefsProtocolVersion.self, forKey: .protocolVersion)
-            self.deliveryId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: .deliveryId)
-            self.conversationId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: .conversationId)
-            self.senderDsDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: .senderDsDid)
-            self.receiverDsDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: .receiverDsDid)
-            self.sequencerDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: .sequencerDid)
-            self.sequencerTerm = try container.decode(Int.self, forKey: .sequencerTerm)
-            self.receivedAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: .receivedAt)
-            self.payloadSha256 = try container.decode(Bytes.self, forKey: .payloadSha256)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.protocolVersion = try container.decode(DefsProtocolVersion.self, forKey: "protocolVersion")
+            self.deliveryId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: "deliveryId")
+            self.conversationId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: "conversationId")
+            self.senderDsDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: "senderDsDid")
+            self.receiverDsDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: "receiverDsDid")
+            self.sequencerDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: "sequencerDid")
+            self.sequencerTerm = try container.decode(Int.self, forKey: "sequencerTerm")
+            self.receivedAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "receivedAt")
+            self.payloadSha256 = try container.decode(Bytes.self, forKey: "payloadSha256")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.protocolVersion, forKey: .protocolVersion)
             try container.encode(self.deliveryId, forKey: .deliveryId)
@@ -78,8 +102,12 @@ public struct BlueCatbirdMlsDSDefs {
             try container.encode(self.sequencerTerm, forKey: .sequencerTerm)
             try container.encode(self.receivedAt, forKey: .receivedAt)
             try container.encode(self.payloadSha256, forKey: .payloadSha256)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -97,66 +125,70 @@ public struct BlueCatbirdMlsDSDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.protocolVersion != other.protocolVersion {
-                return false
-            }
-            if self.deliveryId != other.deliveryId {
-                return false
-            }
-            if self.conversationId != other.conversationId {
-                return false
-            }
-            if self.senderDsDid != other.senderDsDid {
-                return false
-            }
-            if self.receiverDsDid != other.receiverDsDid {
-                return false
-            }
-            if self.sequencerDid != other.sequencerDid {
-                return false
-            }
-            if self.sequencerTerm != other.sequencerTerm {
-                return false
-            }
-            if self.receivedAt != other.receivedAt {
-                return false
-            }
-            if self.payloadSha256 != other.payloadSha256 {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.protocolVersion != rhs.protocolVersion {
+                return false
+            }
+            if lhs.deliveryId != rhs.deliveryId {
+                return false
+            }
+            if lhs.conversationId != rhs.conversationId {
+                return false
+            }
+            if lhs.senderDsDid != rhs.senderDsDid {
+                return false
+            }
+            if lhs.receiverDsDid != rhs.receiverDsDid {
+                return false
+            }
+            if lhs.sequencerDid != rhs.sequencerDid {
+                return false
+            }
+            if lhs.sequencerTerm != rhs.sequencerTerm {
+                return false
+            }
+            if lhs.receivedAt != rhs.receivedAt {
+                return false
+            }
+            if lhs.payloadSha256 != rhs.payloadSha256 {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 9)
             let protocolVersionValue = try self.protocolVersion.toCBORValue()
-            map = map.adding(key: "protocolVersion", value: protocolVersionValue)
+            map.append(key: "protocolVersion", value: protocolVersionValue)
             let deliveryIdValue = try self.deliveryId.toCBORValue()
-            map = map.adding(key: "deliveryId", value: deliveryIdValue)
+            map.append(key: "deliveryId", value: deliveryIdValue)
             let conversationIdValue = try self.conversationId.toCBORValue()
-            map = map.adding(key: "conversationId", value: conversationIdValue)
+            map.append(key: "conversationId", value: conversationIdValue)
             let senderDsDidValue = try self.senderDsDid.toCBORValue()
-            map = map.adding(key: "senderDsDid", value: senderDsDidValue)
+            map.append(key: "senderDsDid", value: senderDsDidValue)
             let receiverDsDidValue = try self.receiverDsDid.toCBORValue()
-            map = map.adding(key: "receiverDsDid", value: receiverDsDidValue)
+            map.append(key: "receiverDsDid", value: receiverDsDidValue)
             let sequencerDidValue = try self.sequencerDid.toCBORValue()
-            map = map.adding(key: "sequencerDid", value: sequencerDidValue)
+            map.append(key: "sequencerDid", value: sequencerDidValue)
             let sequencerTermValue = try self.sequencerTerm.toCBORValue()
-            map = map.adding(key: "sequencerTerm", value: sequencerTermValue)
+            map.append(key: "sequencerTerm", value: sequencerTermValue)
             let receivedAtValue = try self.receivedAt.toCBORValue()
-            map = map.adding(key: "receivedAt", value: receivedAtValue)
+            map.append(key: "receivedAt", value: receivedAtValue)
             let payloadSha256Value = try self.payloadSha256.toCBORValue()
-            map = map.adding(key: "payloadSha256", value: payloadSha256Value)
+            map.append(key: "payloadSha256", value: payloadSha256Value)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "protocolVersion", "deliveryId", "conversationId", "senderDsDid", "receiverDsDid", "sequencerDid", "sequencerTerm", "receivedAt", "payloadSha256"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case protocolVersion
             case deliveryId
             case conversationId
@@ -168,7 +200,7 @@ public struct BlueCatbirdMlsDSDefs {
             case payloadSha256
         }
     }
-    public struct EntryLocatorV1: ATProtocolCodable, ATProtocolValue {
+    public struct EntryLocatorV1: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.mlsDS.defs#entryLocatorV1"
 
         public let entryId: BlueCatbirdChatDefs.OperationId
@@ -196,23 +228,51 @@ public struct BlueCatbirdMlsDSDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.entryId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: .entryId)
-            self.seq = try container.decode(Int.self, forKey: .seq)
-            self.acceptedPayloadSha256 = try container.decode(Bytes.self, forKey: .acceptedPayloadSha256)
-            self.outerEntryFingerprint = try container.decode(Bytes.self, forKey: .outerEntryFingerprint)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.entryId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: "entryId")
+            self.seq = try container.decode(Int.self, forKey: "seq")
+            self.acceptedPayloadSha256 = try container.decode(Bytes.self, forKey: "acceptedPayloadSha256")
+            self.outerEntryFingerprint = try container.decode(Bytes.self, forKey: "outerEntryFingerprint")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.entryId, forKey: .entryId)
             try container.encode(self.seq, forKey: .seq)
             try container.encode(self.acceptedPayloadSha256, forKey: .acceptedPayloadSha256)
             try container.encode(self.outerEntryFingerprint, forKey: .outerEntryFingerprint)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -225,48 +285,52 @@ public struct BlueCatbirdMlsDSDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.entryId != other.entryId {
-                return false
-            }
-            if self.seq != other.seq {
-                return false
-            }
-            if self.acceptedPayloadSha256 != other.acceptedPayloadSha256 {
-                return false
-            }
-            if self.outerEntryFingerprint != other.outerEntryFingerprint {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.entryId != rhs.entryId {
+                return false
+            }
+            if lhs.seq != rhs.seq {
+                return false
+            }
+            if lhs.acceptedPayloadSha256 != rhs.acceptedPayloadSha256 {
+                return false
+            }
+            if lhs.outerEntryFingerprint != rhs.outerEntryFingerprint {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let entryIdValue = try self.entryId.toCBORValue()
-            map = map.adding(key: "entryId", value: entryIdValue)
+            map.append(key: "entryId", value: entryIdValue)
             let seqValue = try self.seq.toCBORValue()
-            map = map.adding(key: "seq", value: seqValue)
+            map.append(key: "seq", value: seqValue)
             let acceptedPayloadSha256Value = try self.acceptedPayloadSha256.toCBORValue()
-            map = map.adding(key: "acceptedPayloadSha256", value: acceptedPayloadSha256Value)
+            map.append(key: "acceptedPayloadSha256", value: acceptedPayloadSha256Value)
             let outerEntryFingerprintValue = try self.outerEntryFingerprint.toCBORValue()
-            map = map.adding(key: "outerEntryFingerprint", value: outerEntryFingerprintValue)
+            map.append(key: "outerEntryFingerprint", value: outerEntryFingerprintValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "entryId", "seq", "acceptedPayloadSha256", "outerEntryFingerprint"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case entryId
             case seq
             case acceptedPayloadSha256
             case outerEntryFingerprint
         }
     }
-    public struct FederationReceiptV1: ATProtocolCodable, ATProtocolValue {
+    public struct FederationReceiptV1: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.mlsDS.defs#federationReceiptV1"
 
         public let protocolVersion: DefsProtocolVersion
@@ -321,25 +385,49 @@ public struct BlueCatbirdMlsDSDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.protocolVersion = try container.decode(DefsProtocolVersion.self, forKey: .protocolVersion)
-            self.endpoint = try container.decode(DefsFederationEndpoint.self, forKey: .endpoint)
-            self.deliveryId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: .deliveryId)
-            self.conversationId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: .conversationId)
-            self.senderDsDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: .senderDsDid)
-            self.receiverDsDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: .receiverDsDid)
-            self.sequencerDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: .sequencerDid)
-            self.sequencerTerm = try container.decode(Int.self, forKey: .sequencerTerm)
-            self.envelopeSha256 = try container.decode(Bytes.self, forKey: .envelopeSha256)
-            self.resultSha256 = try container.decode(Bytes.self, forKey: .resultSha256)
-            self.sourceLocator = try container.decode(EntryLocatorV1.self, forKey: .sourceLocator)
-            self.completedAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: .completedAt)
-            self.signature = try container.decode(Bytes.self, forKey: .signature)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.protocolVersion = try container.decode(DefsProtocolVersion.self, forKey: "protocolVersion")
+            self.endpoint = try container.decode(DefsFederationEndpoint.self, forKey: "endpoint")
+            self.deliveryId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: "deliveryId")
+            self.conversationId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: "conversationId")
+            self.senderDsDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: "senderDsDid")
+            self.receiverDsDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: "receiverDsDid")
+            self.sequencerDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: "sequencerDid")
+            self.sequencerTerm = try container.decode(Int.self, forKey: "sequencerTerm")
+            self.envelopeSha256 = try container.decode(Bytes.self, forKey: "envelopeSha256")
+            self.resultSha256 = try container.decode(Bytes.self, forKey: "resultSha256")
+            self.sourceLocator = try container.decode(EntryLocatorV1.self, forKey: "sourceLocator")
+            self.completedAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "completedAt")
+            self.signature = try container.decode(Bytes.self, forKey: "signature")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.protocolVersion, forKey: .protocolVersion)
             try container.encode(self.endpoint, forKey: .endpoint)
@@ -354,8 +442,12 @@ public struct BlueCatbirdMlsDSDefs {
             try container.encode(self.sourceLocator, forKey: .sourceLocator)
             try container.encode(self.completedAt, forKey: .completedAt)
             try container.encode(self.signature, forKey: .signature)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -377,86 +469,90 @@ public struct BlueCatbirdMlsDSDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.protocolVersion != other.protocolVersion {
-                return false
-            }
-            if self.endpoint != other.endpoint {
-                return false
-            }
-            if self.deliveryId != other.deliveryId {
-                return false
-            }
-            if self.conversationId != other.conversationId {
-                return false
-            }
-            if self.senderDsDid != other.senderDsDid {
-                return false
-            }
-            if self.receiverDsDid != other.receiverDsDid {
-                return false
-            }
-            if self.sequencerDid != other.sequencerDid {
-                return false
-            }
-            if self.sequencerTerm != other.sequencerTerm {
-                return false
-            }
-            if self.envelopeSha256 != other.envelopeSha256 {
-                return false
-            }
-            if self.resultSha256 != other.resultSha256 {
-                return false
-            }
-            if self.sourceLocator != other.sourceLocator {
-                return false
-            }
-            if self.completedAt != other.completedAt {
-                return false
-            }
-            if self.signature != other.signature {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.protocolVersion != rhs.protocolVersion {
+                return false
+            }
+            if lhs.endpoint != rhs.endpoint {
+                return false
+            }
+            if lhs.deliveryId != rhs.deliveryId {
+                return false
+            }
+            if lhs.conversationId != rhs.conversationId {
+                return false
+            }
+            if lhs.senderDsDid != rhs.senderDsDid {
+                return false
+            }
+            if lhs.receiverDsDid != rhs.receiverDsDid {
+                return false
+            }
+            if lhs.sequencerDid != rhs.sequencerDid {
+                return false
+            }
+            if lhs.sequencerTerm != rhs.sequencerTerm {
+                return false
+            }
+            if lhs.envelopeSha256 != rhs.envelopeSha256 {
+                return false
+            }
+            if lhs.resultSha256 != rhs.resultSha256 {
+                return false
+            }
+            if lhs.sourceLocator != rhs.sourceLocator {
+                return false
+            }
+            if lhs.completedAt != rhs.completedAt {
+                return false
+            }
+            if lhs.signature != rhs.signature {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 13)
             let protocolVersionValue = try self.protocolVersion.toCBORValue()
-            map = map.adding(key: "protocolVersion", value: protocolVersionValue)
+            map.append(key: "protocolVersion", value: protocolVersionValue)
             let endpointValue = try self.endpoint.toCBORValue()
-            map = map.adding(key: "endpoint", value: endpointValue)
+            map.append(key: "endpoint", value: endpointValue)
             let deliveryIdValue = try self.deliveryId.toCBORValue()
-            map = map.adding(key: "deliveryId", value: deliveryIdValue)
+            map.append(key: "deliveryId", value: deliveryIdValue)
             let conversationIdValue = try self.conversationId.toCBORValue()
-            map = map.adding(key: "conversationId", value: conversationIdValue)
+            map.append(key: "conversationId", value: conversationIdValue)
             let senderDsDidValue = try self.senderDsDid.toCBORValue()
-            map = map.adding(key: "senderDsDid", value: senderDsDidValue)
+            map.append(key: "senderDsDid", value: senderDsDidValue)
             let receiverDsDidValue = try self.receiverDsDid.toCBORValue()
-            map = map.adding(key: "receiverDsDid", value: receiverDsDidValue)
+            map.append(key: "receiverDsDid", value: receiverDsDidValue)
             let sequencerDidValue = try self.sequencerDid.toCBORValue()
-            map = map.adding(key: "sequencerDid", value: sequencerDidValue)
+            map.append(key: "sequencerDid", value: sequencerDidValue)
             let sequencerTermValue = try self.sequencerTerm.toCBORValue()
-            map = map.adding(key: "sequencerTerm", value: sequencerTermValue)
+            map.append(key: "sequencerTerm", value: sequencerTermValue)
             let envelopeSha256Value = try self.envelopeSha256.toCBORValue()
-            map = map.adding(key: "envelopeSha256", value: envelopeSha256Value)
+            map.append(key: "envelopeSha256", value: envelopeSha256Value)
             let resultSha256Value = try self.resultSha256.toCBORValue()
-            map = map.adding(key: "resultSha256", value: resultSha256Value)
+            map.append(key: "resultSha256", value: resultSha256Value)
             let sourceLocatorValue = try self.sourceLocator.toCBORValue()
-            map = map.adding(key: "sourceLocator", value: sourceLocatorValue)
+            map.append(key: "sourceLocator", value: sourceLocatorValue)
             let completedAtValue = try self.completedAt.toCBORValue()
-            map = map.adding(key: "completedAt", value: completedAtValue)
+            map.append(key: "completedAt", value: completedAtValue)
             let signatureValue = try self.signature.toCBORValue()
-            map = map.adding(key: "signature", value: signatureValue)
+            map.append(key: "signature", value: signatureValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "protocolVersion", "endpoint", "deliveryId", "conversationId", "senderDsDid", "receiverDsDid", "sequencerDid", "sequencerTerm", "envelopeSha256", "resultSha256", "sourceLocator", "completedAt", "signature"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case protocolVersion
             case endpoint
             case deliveryId

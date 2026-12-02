@@ -24,7 +24,7 @@ object BlueCatbirdLabyrinthGetChatDeviceKeysDefs {
         val createdAt: ATProtocolDate,/** Revocation time. */        @SerialName("revokedAt")
         val revokedAt: ATProtocolDate? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthGetChatDeviceKeysChatDeviceKey"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.getChatDeviceKeys#chatDeviceKey"
         }
     }
 

@@ -19,13 +19,21 @@ object BlueCatbirdLabyrinthMailboxKeysDefs {
     /**
      * Published in the account's PUBLIC repo so any sender can address MEKs to the account's latest Labyrinth epoch ([CB-19]). Works on every PDS, with or without Spaces. rkey `self` holds the latest epoch and is overwritten on rotation; rkey = epochNumber zero-padded to 12 digits holds an immutable copy of every published epoch, so senders can verify the prev_sig chain from a pinned head ([CB-29]).
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthMailboxKeysSerializer::class)
     data class BlueCatbirdLabyrinthMailboxKeys(
         @SerialName("current")
         val current: BlueCatbirdLabyrinthDefsEpochPublic,/** Where the mailbox lives. */        @SerialName("backend")
         val backend: String? = null,        @SerialName("updatedAt")
         val updatedAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mailboxKeys"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthMailboxKeysSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthMailboxKeys>(
+        BlueCatbirdLabyrinthMailboxKeys.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthMailboxKeys.generatedSerializer(),
+    )

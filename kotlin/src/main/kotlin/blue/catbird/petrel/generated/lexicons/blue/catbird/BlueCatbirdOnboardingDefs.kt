@@ -120,23 +120,23 @@ object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serializa
     @Serializable
     data class BlueCatbirdOnboardingDefsCommunitySelection(
         @SerialName("communityId")
-        val communityId: Int,        @SerialName("weight")
+        val communityId: Long,        @SerialName("weight")
         val weight: Int    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsCommunitySelection"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#communitySelection"
         }
     }
 
     @Serializable
     data class BlueCatbirdOnboardingDefsCalibrationOption(
         @SerialName("communityId")
-        val communityId: Int,        @SerialName("title")
+        val communityId: Long,        @SerialName("title")
         val title: String,        @SerialName("subtitle")
         val subtitle: String,        @SerialName("sceneTitle")
         val sceneTitle: String,        @SerialName("samplePostUris")
         val samplePostUris: List<ATProtocolURI>    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsCalibrationOption"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#calibrationOption"
         }
     }
 
@@ -144,13 +144,13 @@ object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serializa
     data class BlueCatbirdOnboardingDefsCalibrationSwipeCard(
         @SerialName("swipeId")
         val swipeId: String,        @SerialName("step")
-        val step: Int,        @SerialName("kind")
+        val step: Long,        @SerialName("kind")
         val kind: String,        @SerialName("prompt")
         val prompt: String,        @SerialName("optionA")
         val optionA: BlueCatbirdOnboardingDefsCalibrationOption,        @SerialName("optionB")
         val optionB: BlueCatbirdOnboardingDefsCalibrationOption    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsCalibrationSwipeCard"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#calibrationSwipeCard"
         }
     }
 
@@ -158,11 +158,11 @@ object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serializa
     data class BlueCatbirdOnboardingDefsCalibrationSwipeAnswer(
         @SerialName("swipeId")
         val swipeId: String,        @SerialName("communityA")
-        val communityA: Int,        @SerialName("communityB")
-        val communityB: Int,        @SerialName("choice")
+        val communityA: Long,        @SerialName("communityB")
+        val communityB: Long,        @SerialName("choice")
         val choice: BlueCatbirdOnboardingDefsCalibrationSwipeAnswerChoice    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsCalibrationSwipeAnswer"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#calibrationSwipeAnswer"
         }
     }
 
@@ -172,7 +172,7 @@ object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serializa
         val pace: BlueCatbirdOnboardingDefsBundleControlsPace,        @SerialName("originalsOnlyForHeavyReposters")
         val originalsOnlyForHeavyReposters: Boolean    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsBundleControls"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#bundleControls"
         }
     }
 
@@ -183,7 +183,7 @@ object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serializa
     data class BlueCatbirdOnboardingDefsRecommendedFollow(
         @SerialName("did")
         val did: DID,        @SerialName("communityId")
-        val communityId: Int,        @SerialName("communityTitle")
+        val communityId: Long,        @SerialName("communityTitle")
         val communityTitle: String,        @SerialName("role")
         val role: String,        @SerialName("deliveryMode")
         val deliveryMode: String,        @SerialName("hideReposts")
@@ -192,7 +192,7 @@ object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serializa
         val estimatedPostsPerWeek: Int,        @SerialName("samplePostUri")
         val samplePostUri: ATProtocolURI? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsRecommendedFollow"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#recommendedFollow"
         }
     }
 
@@ -200,10 +200,10 @@ object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serializa
     data class BlueCatbirdOnboardingDefsRecommendedFeed(
         @SerialName("uri")
         val uri: ATProtocolURI,        @SerialName("communityId")
-        val communityId: Int,        @SerialName("communityTitle")
+        val communityId: Long,        @SerialName("communityTitle")
         val communityTitle: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsRecommendedFeed"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#recommendedFeed"
         }
     }
 
@@ -211,25 +211,25 @@ object BlueCatbirdOnboardingDefsBundleControlsPaceSerializer : kotlinx.serializa
     data class BlueCatbirdOnboardingDefsRecommendedStarterPack(
         @SerialName("uri")
         val uri: ATProtocolURI,        @SerialName("communityId")
-        val communityId: Int,        @SerialName("communityTitle")
+        val communityId: Long,        @SerialName("communityTitle")
         val communityTitle: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsRecommendedStarterPack"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#recommendedStarterPack"
         }
     }
 
     @Serializable
     data class BlueCatbirdOnboardingDefsBundleSummary(
         @SerialName("totalFollows")
-        val totalFollows: Int,        @SerialName("anchorCount")
-        val anchorCount: Int,        @SerialName("makerCount")
-        val makerCount: Int,        @SerialName("conversationalCount")
-        val conversationalCount: Int,        @SerialName("curatorCount")
-        val curatorCount: Int,        @SerialName("originalsOnlyCount")
-        val originalsOnlyCount: Int,        @SerialName("estimatedDailyPosts")
-        val estimatedDailyPosts: Int,        @SerialName("coveredCommunities")
-        val coveredCommunities: Int    ) {
+        val totalFollows: Long,        @SerialName("anchorCount")
+        val anchorCount: Long,        @SerialName("makerCount")
+        val makerCount: Long,        @SerialName("conversationalCount")
+        val conversationalCount: Long,        @SerialName("curatorCount")
+        val curatorCount: Long,        @SerialName("originalsOnlyCount")
+        val originalsOnlyCount: Long,        @SerialName("estimatedDailyPosts")
+        val estimatedDailyPosts: Long,        @SerialName("coveredCommunities")
+        val coveredCommunities: Long    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdOnboardingDefsBundleSummary"
+            const val TYPE_IDENTIFIER = "blue.catbird.onboarding.defs#bundleSummary"
         }
     }

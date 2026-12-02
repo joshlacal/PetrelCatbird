@@ -17,7 +17,7 @@ public struct PlaceStreamBroadcastGetBroadcaster {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// DID of the Streamplace broadcaster to which this server belongs
         public let broadcaster: DID
@@ -37,49 +37,70 @@ public struct PlaceStreamBroadcastGetBroadcaster {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.broadcaster = try container.decode(DID.self, forKey: .broadcaster)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.broadcaster = try container.decode(DID.self, forKey: "broadcaster")
             do {
-                self.server = try container.decodeIfPresent(DID.self, forKey: .server, rejectingNull: strict)
+                self.server = try container.decodeIfPresent(DID.self, forKey: "server", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'server' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("server", error)
                 self.server = nil
             }
             do {
-                self.admins = try container.decodeIfPresent([DID].self, forKey: .admins, rejectingNull: strict)
+                self.admins = try container.decodeIfPresent([DID].self, forKey: "admins", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'admins' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("admins", error)
                 self.admins = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.broadcaster, forKey: .broadcaster)
-            try container.encodeIfPresent(self.server, forKey: .server)
-            try container.encodeIfPresent(self.admins, forKey: .admins)
+            if let value = self.server {
+                try container.encode(value, forKey: .server)
+            }
+            if let value = self.admins {
+                try container.encode(value, forKey: .admins)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let broadcasterValue = try self.broadcaster.toCBORValue()
-            map = map.adding(key: "broadcaster", value: broadcasterValue)
+            map.append(key: "broadcaster", value: broadcasterValue)
             if let value = self.server {
                 let serverValue = try value.toCBORValue()
-                map = map.adding(key: "server", value: serverValue)
+                map.append(key: "server", value: serverValue)
             }
             if let value = self.admins {
                 let adminsValue = try value.toCBORValue()
-                map = map.adding(key: "admins", value: adminsValue)
+                map.append(key: "admins", value: adminsValue)
             }
             return map
         }

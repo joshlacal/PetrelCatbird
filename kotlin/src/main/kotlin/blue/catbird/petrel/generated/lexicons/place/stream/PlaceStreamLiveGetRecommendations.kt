@@ -29,35 +29,19 @@ object PlaceStreamLiveGetRecommendationsOutputRecommendationsUnionSerializer : k
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion")
 
-    private val TYPE_LivestreamRecommendation = kotlinx.serialization.json.JsonPrimitive("place.stream.live.getRecommendations#livestreamRecommendation")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion.LivestreamRecommendation -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion can only be serialized to JSON")
+        when (value) {
+            is PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion.LivestreamRecommendation ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.live.getRecommendations#livestreamRecommendation",
                     blue.catbird.petrel.generated.PlaceStreamLiveGetRecommendationsLivestreamRecommendation.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_LivestreamRecommendation
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_LivestreamRecommendation)
-                }
-                obj
-            }
-            is PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion {
@@ -70,9 +54,11 @@ object PlaceStreamLiveGetRecommendationsOutputRecommendationsUnionSerializer : k
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "place.stream.live.getRecommendations#livestreamRecommendation" -> PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion.LivestreamRecommendation(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLiveGetRecommendationsLivestreamRecommendation.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamLiveGetRecommendationsLivestreamRecommendation.serializer(), payload)
             )
             else -> PlaceStreamLiveGetRecommendationsOutputRecommendationsUnion.Unexpected(element)
         }
@@ -133,7 +119,7 @@ object PlaceStreamLiveGetRecommendationsLivestreamRecommendationSourceSerializer
         val did: DID,/** Source of the recommendation */        @SerialName("source")
         val source: PlaceStreamLiveGetRecommendationsLivestreamRecommendationSource    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamLiveGetRecommendationsLivestreamRecommendation"
+            const val TYPE_IDENTIFIER = "place.stream.live.getRecommendations#livestreamRecommendation"
         }
     }
 

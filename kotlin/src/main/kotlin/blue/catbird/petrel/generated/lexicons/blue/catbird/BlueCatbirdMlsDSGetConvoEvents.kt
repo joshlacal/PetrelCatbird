@@ -36,7 +36,7 @@ object BlueCatbirdMlsDSGetConvoEventsDefs {
         val sequencerReceipt: Bytes? = null,        @SerialName("outerFingerprint")
         val outerFingerprint: Bytes? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdMlsDSGetConvoEventsConvoEventEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.mlsDS.getConvoEvents#convoEventEntry"
         }
     }
 

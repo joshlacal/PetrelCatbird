@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.metadata.distributionPolicy
 
 /// Distribution and rebroadcast policy.
-public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.metadata.distributionPolicy"
 
@@ -30,20 +30,51 @@ public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtoc
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
-        self.deleteAfter = try container.decodeIfPresent(Int.self, forKey: .deleteAfter, rejectingNull: strict)
-        self.allowedBroadcasters = try container.decodeIfPresent([String].self, forKey: .allowedBroadcasters, rejectingNull: strict)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-        wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag: Bool
+    ) throws {
+        self.deleteAfter = try container.decodeIfPresent(Int.self, forKey: "deleteAfter", rejectingNull: strict)
+        self.allowedBroadcasters = try container.decodeIfPresent(_LexiconStringArray.self, forKey: "allowedBroadcasters", rejectingNull: strict)?.values
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encodeIfPresent(self.deleteAfter, forKey: .deleteAfter)
-        try container.encodeIfPresent(self.allowedBroadcasters, forKey: .allowedBroadcasters)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-        try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+        if let value = self.deleteAfter {
+            try container.encode(value, forKey: .deleteAfter)
+        }
+        if let value = self.allowedBroadcasters {
+            try container.encode(value, forKey: .allowedBroadcasters)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+        }
+        if let tag = typeTag ?? wireTypeTag {
+            try container.encode(tag, forKey: .typeIdentifier)
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -62,28 +93,31 @@ public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtoc
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.deleteAfter != other.deleteAfter {
-            return false
-        }
-        if self.allowedBroadcasters != other.allowedBroadcasters {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.deleteAfter != rhs.deleteAfter {
+            return false
+        }
+        if lhs.allowedBroadcasters != rhs.allowedBroadcasters {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
+        var map = OrderedCBORMap(minimumCapacity: 2)
         if let value = self.deleteAfter {
             let deleteAfterValue = try value.toCBORValue()
-            map = map.adding(key: "deleteAfter", value: deleteAfterValue)
+            map.append(key: "deleteAfter", value: deleteAfterValue)
         }
         if let value = self.allowedBroadcasters {
             let allowedBroadcastersValue = try value.toCBORValue()
-            map = map.adding(key: "allowedBroadcasters", value: allowedBroadcastersValue)
+            map.append(key: "allowedBroadcasters", value: allowedBroadcastersValue)
+        }
+        if extraFields.isEmpty, wireTypeTag == nil {
+            return map
         }
         return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
     }
@@ -91,6 +125,7 @@ public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtoc
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "deleteAfter", "allowedBroadcasters"]
 
     private enum CodingKeys: String, CodingKey {
+        case typeIdentifier = "$type"
         case deleteAfter
         case allowedBroadcasters
     }

@@ -8,7 +8,7 @@ public struct PlaceStreamChatDefs {
 
     public static let typeIdentifier = "place.stream.chat.defs"
 
-    public struct MessageView: ATProtocolCodable, ATProtocolValue {
+    public struct MessageView: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.chat.defs#messageView"
 
         public let uri: ATProtocolURI
@@ -53,79 +53,98 @@ public struct PlaceStreamChatDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.uri = try container.decode(ATProtocolURI.self, forKey: .uri)
-            self.cid = try container.decode(CIDString.self, forKey: .cid)
-            self.author = try container.decode(AppBskyActorDefs.ProfileViewBasic.self, forKey: .author)
-            self.record = try container.decode(ATProtocolValueContainer.self, forKey: .record)
-            self.indexedAt = try container.decode(ATProtocolDate.self, forKey: .indexedAt)
+            self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
+            self.cid = try container.decode(CIDString.self, forKey: "cid")
+            self.author = try container.decode(AppBskyActorDefs.ProfileViewBasic.self, forKey: "author")
+            self.record = try container.decode(ATProtocolValueContainer.self, forKey: "record")
+            self.indexedAt = try container.decode(ATProtocolDate.self, forKey: "indexedAt")
             do {
-                self.chatProfile = try container.decodeIfPresent(PlaceStreamChatProfile.self, forKey: .chatProfile, rejectingNull: strict)
+                self.chatProfile = try container.decodeIfPresent(PlaceStreamChatProfile.self, forKey: "chatProfile", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'chatProfile' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("chatProfile", error)
                 self.chatProfile = nil
                 malformedFields.insert("chatProfile")
             }
             do {
-                self.replyTo = try container.decodeIfPresent(MessageViewReplyToUnion.self, forKey: .replyTo, rejectingNull: strict)
+                self.replyTo = try container.decodeIfPresent(MessageViewReplyToUnion.self, forKey: "replyTo", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'replyTo' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("replyTo", error)
                 self.replyTo = nil
                 malformedFields.insert("replyTo")
             }
             do {
-                self.deleted = try container.decodeIfPresent(Bool.self, forKey: .deleted, rejectingNull: strict)
+                self.deleted = try container.decodeIfPresent(Bool.self, forKey: "deleted", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'deleted' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("deleted", error)
                 self.deleted = nil
                 malformedFields.insert("deleted")
             }
             do {
-                self.badges = try container.decodeIfPresent([PlaceStreamBadgeDefs.BadgeView].self, forKey: .badges, rejectingNull: strict)
+                self.badges = try container.decodeIfPresent([PlaceStreamBadgeDefs.BadgeView].self, forKey: "badges", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'badges' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("badges", error)
                 self.badges = nil
                 malformedFields.insert("badges")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.cid, forKey: .cid)
             try container.encode(self.author, forKey: .author)
             try container.encode(self.record, forKey: .record)
             try container.encode(self.indexedAt, forKey: .indexedAt)
-            try container.encodeIfPresent(self.chatProfile, forKey: .chatProfile)
-            try container.encodeIfPresent(self.replyTo, forKey: .replyTo)
-            try container.encodeIfPresent(self.deleted, forKey: .deleted)
-            try container.encodeIfPresent(self.badges, forKey: .badges)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.chatProfile {
+                try container.encode(value, forKey: .chatProfile)
+            }
+            if let value = self.replyTo {
+                try container.encode(value, forKey: .replyTo)
+            }
+            if let value = self.deleted {
+                try container.encode(value, forKey: .deleted)
+            }
+            if let value = self.badges {
+                try container.encode(value, forKey: .badges)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -159,67 +178,70 @@ public struct PlaceStreamChatDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.uri != other.uri {
-                return false
-            }
-            if self.cid != other.cid {
-                return false
-            }
-            if self.author != other.author {
-                return false
-            }
-            if self.record != other.record {
-                return false
-            }
-            if self.indexedAt != other.indexedAt {
-                return false
-            }
-            if self.chatProfile != other.chatProfile {
-                return false
-            }
-            if self.replyTo != other.replyTo {
-                return false
-            }
-            if self.deleted != other.deleted {
-                return false
-            }
-            if self.badges != other.badges {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.uri != rhs.uri {
+                return false
+            }
+            if lhs.cid != rhs.cid {
+                return false
+            }
+            if lhs.author != rhs.author {
+                return false
+            }
+            if lhs.record != rhs.record {
+                return false
+            }
+            if lhs.indexedAt != rhs.indexedAt {
+                return false
+            }
+            if lhs.chatProfile != rhs.chatProfile {
+                return false
+            }
+            if lhs.replyTo != rhs.replyTo {
+                return false
+            }
+            if lhs.deleted != rhs.deleted {
+                return false
+            }
+            if lhs.badges != rhs.badges {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 9)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             let authorValue = try self.author.toCBORValue()
-            map = map.adding(key: "author", value: authorValue)
+            map.append(key: "author", value: authorValue)
             let recordValue = try self.record.toCBORValue()
-            map = map.adding(key: "record", value: recordValue)
+            map.append(key: "record", value: recordValue)
             let indexedAtValue = try self.indexedAt.toCBORValue()
-            map = map.adding(key: "indexedAt", value: indexedAtValue)
+            map.append(key: "indexedAt", value: indexedAtValue)
             if let value = self.chatProfile {
                 let chatProfileValue = try value.toCBORValue()
-                map = map.adding(key: "chatProfile", value: chatProfileValue)
+                map.append(key: "chatProfile", value: chatProfileValue)
             }
             if let value = self.replyTo {
                 let replyToValue = try value.toCBORValue()
-                map = map.adding(key: "replyTo", value: replyToValue)
+                map.append(key: "replyTo", value: replyToValue)
             }
             if let value = self.deleted {
                 let deletedValue = try value.toCBORValue()
-                map = map.adding(key: "deleted", value: deletedValue)
+                map.append(key: "deleted", value: deletedValue)
             }
             if let value = self.badges {
                 let badgesValue = try value.toCBORValue()
-                map = map.adding(key: "badges", value: badgesValue)
+                map.append(key: "badges", value: badgesValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -244,6 +266,7 @@ public struct PlaceStreamChatDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case uri
             case cid
             case author
@@ -256,7 +279,7 @@ public struct PlaceStreamChatDefs {
         }
     }
     /// View of a pinned chat record with hydrated message data.
-    public struct PinnedRecordView: ATProtocolCodable, ATProtocolValue {
+    public struct PinnedRecordView: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.chat.defs#pinnedRecordView"
 
         public let uri: ATProtocolURI
@@ -290,51 +313,74 @@ public struct PlaceStreamChatDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.uri = try container.decode(ATProtocolURI.self, forKey: .uri)
-            self.cid = try container.decode(CIDString.self, forKey: .cid)
-            self.record = try container.decode(PlaceStreamChatPinnedRecord.self, forKey: .record)
-            self.indexedAt = try container.decode(ATProtocolDate.self, forKey: .indexedAt)
+            self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
+            self.cid = try container.decode(CIDString.self, forKey: "cid")
+            self.record = try container.decode(PlaceStreamChatPinnedRecord.self, forKey: "record")
+            self.indexedAt = try container.decode(ATProtocolDate.self, forKey: "indexedAt")
             do {
-                self.pinnedBy = try container.decodeIfPresent(PlaceStreamChatProfile.self, forKey: .pinnedBy, rejectingNull: strict)
+                self.pinnedBy = try container.decodeIfPresent(PlaceStreamChatProfile.self, forKey: "pinnedBy", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'pinnedBy' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("pinnedBy", error)
                 self.pinnedBy = nil
                 malformedFields.insert("pinnedBy")
             }
             do {
-                self.message = try container.decodeIfPresent(MessageView.self, forKey: .message, rejectingNull: strict)
+                self.message = try container.decodeIfPresent(MessageView.self, forKey: "message", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'message' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("message", error)
                 self.message = nil
                 malformedFields.insert("message")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.cid, forKey: .cid)
             try container.encode(self.record, forKey: .record)
             try container.encode(self.indexedAt, forKey: .indexedAt)
-            try container.encodeIfPresent(self.pinnedBy, forKey: .pinnedBy)
-            try container.encodeIfPresent(self.message, forKey: .message)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.pinnedBy {
+                try container.encode(value, forKey: .pinnedBy)
+            }
+            if let value = self.message {
+                try container.encode(value, forKey: .message)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -357,48 +403,51 @@ public struct PlaceStreamChatDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.uri != other.uri {
-                return false
-            }
-            if self.cid != other.cid {
-                return false
-            }
-            if self.record != other.record {
-                return false
-            }
-            if self.indexedAt != other.indexedAt {
-                return false
-            }
-            if self.pinnedBy != other.pinnedBy {
-                return false
-            }
-            if self.message != other.message {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.uri != rhs.uri {
+                return false
+            }
+            if lhs.cid != rhs.cid {
+                return false
+            }
+            if lhs.record != rhs.record {
+                return false
+            }
+            if lhs.indexedAt != rhs.indexedAt {
+                return false
+            }
+            if lhs.pinnedBy != rhs.pinnedBy {
+                return false
+            }
+            if lhs.message != rhs.message {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 6)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             let recordValue = try self.record.toCBORValue()
-            map = map.adding(key: "record", value: recordValue)
+            map.append(key: "record", value: recordValue)
             let indexedAtValue = try self.indexedAt.toCBORValue()
-            map = map.adding(key: "indexedAt", value: indexedAtValue)
+            map.append(key: "indexedAt", value: indexedAtValue)
             if let value = self.pinnedBy {
                 let pinnedByValue = try value.toCBORValue()
-                map = map.adding(key: "pinnedBy", value: pinnedByValue)
+                map.append(key: "pinnedBy", value: pinnedByValue)
             }
             if let value = self.message {
                 let messageValue = try value.toCBORValue()
-                map = map.adding(key: "message", value: messageValue)
+                map.append(key: "message", value: messageValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -420,6 +469,7 @@ public struct PlaceStreamChatDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case uri
             case cid
             case record
@@ -439,12 +489,12 @@ public struct PlaceStreamChatDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            let typeValue = try container.decode(String.self, forKey: .type)
+            let container = try decoder.container(keyedBy: LexiconCodingKey.self)
+            let typeValue = try container.decode(String.self, forKey: "$type")
 
             switch typeValue {
             case "place.stream.chat.defs#messageView":
-                let value = try PlaceStreamChatDefs.MessageView(from: ATProtoUnionMemberDecoder(decoder))
+                let value = try _LexiconUnionCoding.decodeMember(PlaceStreamChatDefs.MessageView.self, from: container, decoder: decoder)
                 self = .placeStreamChatDefsMessageView(value)
             default:
                 let unknownValue = try ATProtocolValueContainer(from: decoder)
@@ -453,12 +503,9 @@ public struct PlaceStreamChatDefs {
         }
 
         public func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-
             switch self {
             case .placeStreamChatDefsMessageView(let value):
-                try value.encode(to: encoder)
-                try container.encode("place.stream.chat.defs#messageView", forKey: .type)
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "place.stream.chat.defs#messageView", to: encoder)
             case .unexpected(let container):
                 try container.encode(to: encoder)
             }
@@ -475,17 +522,13 @@ public struct PlaceStreamChatDefs {
             }
         }
 
-        private enum CodingKeys: String, CodingKey {
-            case type = "$type"
-        }
-
         public static func == (lhs: MessageViewReplyToUnion, rhs: MessageViewReplyToUnion) -> Bool {
             switch (lhs, rhs) {
             case (.placeStreamChatDefsMessageView(let lhsValue),
                   .placeStreamChatDefsMessageView(let rhsValue)):
                 return lhsValue == rhsValue
             case (.unexpected(let lhsValue), .unexpected(let rhsValue)):
-                return lhsValue.isEqual(to: rhsValue)
+                return lhsValue == rhsValue
             default:
                 return false
             }
@@ -496,29 +539,15 @@ public struct PlaceStreamChatDefs {
             return self == other
         }
 
-        // DAGCBOR encoding with field ordering
+        // DAG-CBOR encoding with field ordering: `$type` first, then the variant's
+        // own entries in order (see OrderedCBORMap.unionVariant).
         public func toCBORValue() throws -> Any {
-            // Create an ordered map to maintain field order
-            var map = OrderedCBORMap()
-
             switch self {
             case .placeStreamChatDefsMessageView(let value):
-                map = map.adding(key: "$type", value: "place.stream.chat.defs#messageView")
-
-                let valueDict = try value.toCBORValue()
-
-                // If the value is already an OrderedCBORMap, merge its entries
-                if let orderedMap = valueDict as? OrderedCBORMap {
-                    for (key, value) in orderedMap.entries where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                } else if let dict = valueDict as? [String: Any] {
-                    // Otherwise add each key-value pair from the dictionary
-                    for (key, value) in dict where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                }
-                return map
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "place.stream.chat.defs#messageView",
+                    payload: value.toCBORValue()
+                )
             case .unexpected(let container):
                 return try container.toCBORValue()
             }

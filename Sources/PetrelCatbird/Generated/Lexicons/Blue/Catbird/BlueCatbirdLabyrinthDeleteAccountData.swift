@@ -9,18 +9,47 @@ public struct BlueCatbirdLabyrinthDeleteAccountData {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.deleteAccountData"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public init(
         ) {
         }
 
         public init(from decoder: Decoder) throws {
-            _ = try decoder.container(keyedBy: CodingKeys.self)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer _: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
         }
 
         public func encode(to encoder: Encoder) throws {
-            _ = encoder.container(keyedBy: CodingKeys.self)
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
+            if let typeTag {
+                var tagContainer = encoder.container(keyedBy: LexiconCodingKey.self)
+                try tagContainer.encode(typeTag, forKey: "$type")
+            } else {
+                _ = encoder.container(keyedBy: CodingKeys.self)
+            }
         }
 
         public func toCBORValue() throws -> Any {
@@ -32,7 +61,7 @@ public struct BlueCatbirdLabyrinthDeleteAccountData {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Present as confirmed only after the service verifies completion for the authenticated deletion operation at every required peer. Hosted callers require this exact value before proceeding with account shutdown.
         public let erasureCompletion: String?
@@ -44,30 +73,52 @@ public struct BlueCatbirdLabyrinthDeleteAccountData {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
             do {
-                self.erasureCompletion = try container.decodeIfPresent(String.self, forKey: .erasureCompletion, rejectingNull: strict)
+                self.erasureCompletion = try container.decodeIfPresent(String.self, forKey: "erasureCompletion", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'erasureCompletion' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("erasureCompletion", error)
                 self.erasureCompletion = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encodeIfPresent(self.erasureCompletion, forKey: .erasureCompletion)
+            if let value = self.erasureCompletion {
+                try container.encode(value, forKey: .erasureCompletion)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             if let value = self.erasureCompletion {
                 let erasureCompletionValue = try value.toCBORValue()
-                map = map.adding(key: "erasureCompletion", value: erasureCompletionValue)
+                map.append(key: "erasureCompletion", value: erasureCompletionValue)
             }
             return map
         }

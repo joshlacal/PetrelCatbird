@@ -32,7 +32,7 @@ public struct BlueCatbirdIntelListCommunities {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let catalogVersion: String
         public let totalCount: Int
@@ -55,47 +55,69 @@ public struct BlueCatbirdIntelListCommunities {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.catalogVersion = try container.decode(String.self, forKey: .catalogVersion)
-            self.totalCount = try container.decode(Int.self, forKey: .totalCount)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.catalogVersion = try container.decode(String.self, forKey: "catalogVersion")
+            self.totalCount = try container.decode(Int.self, forKey: "totalCount")
             do {
-                self.cursor = try container.decodeIfPresent(String.self, forKey: .cursor, rejectingNull: strict)
+                self.cursor = try container.decodeIfPresent(String.self, forKey: "cursor", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'cursor' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("cursor", error)
                 self.cursor = nil
             }
-            self.scenes = try container.decode([BlueCatbirdIntelDefs.SceneGroup].self, forKey: .scenes)
-            self.communities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: .communities)
+            self.scenes = try container.decode([BlueCatbirdIntelDefs.SceneGroup].self, forKey: "scenes")
+            self.communities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: "communities")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.catalogVersion, forKey: .catalogVersion)
             try container.encode(self.totalCount, forKey: .totalCount)
-            try container.encodeIfPresent(self.cursor, forKey: .cursor)
+            if let value = self.cursor {
+                try container.encode(value, forKey: .cursor)
+            }
             try container.encode(self.scenes, forKey: .scenes)
             try container.encode(self.communities, forKey: .communities)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 5)
             let catalogVersionValue = try self.catalogVersion.toCBORValue()
-            map = map.adding(key: "catalogVersion", value: catalogVersionValue)
+            map.append(key: "catalogVersion", value: catalogVersionValue)
             let totalCountValue = try self.totalCount.toCBORValue()
-            map = map.adding(key: "totalCount", value: totalCountValue)
+            map.append(key: "totalCount", value: totalCountValue)
             if let value = self.cursor {
                 let cursorValue = try value.toCBORValue()
-                map = map.adding(key: "cursor", value: cursorValue)
+                map.append(key: "cursor", value: cursorValue)
             }
             let scenesValue = try self.scenes.toCBORValue()
-            map = map.adding(key: "scenes", value: scenesValue)
+            map.append(key: "scenes", value: scenesValue)
             let communitiesValue = try self.communities.toCBORValue()
-            map = map.adding(key: "communities", value: communitiesValue)
+            map.append(key: "communities", value: communitiesValue)
             return map
         }
 

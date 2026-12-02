@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.moderation.permission
 
 /// Record granting moderation permissions to a user for this streamer's content.
-public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.moderation.permission"
 
@@ -39,35 +39,58 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.moderator = try container.decode(DID.self, forKey: .moderator)
-        self.permissions = try container.decode([PlaceStreamModerationPermissionPermissions].self, forKey: .permissions)
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
+        self.moderator = try container.decode(DID.self, forKey: "moderator")
+        self.permissions = try container.decode([PlaceStreamModerationPermissionPermissions].self, forKey: "permissions")
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
         do {
-            self.expirationTime = try container.decodeIfPresent(ATProtocolDate.self, forKey: .expirationTime, rejectingNull: strict)
+            self.expirationTime = try container.decodeIfPresent(ATProtocolDate.self, forKey: "expirationTime", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'expirationTime' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("expirationTime", error)
             self.expirationTime = nil
             malformedFields.insert("expirationTime")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.moderator, forKey: .moderator)
         try container.encode(self.permissions, forKey: .permissions)
         try container.encode(self.createdAt, forKey: .createdAt)
-        try container.encodeIfPresent(self.expirationTime, forKey: .expirationTime)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.expirationTime {
+            try container.encode(value, forKey: .expirationTime)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -84,37 +107,40 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.moderator != other.moderator {
-            return false
-        }
-        if self.permissions != other.permissions {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        if self.expirationTime != other.expirationTime {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.moderator != rhs.moderator {
+            return false
+        }
+        if lhs.permissions != rhs.permissions {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        if lhs.expirationTime != rhs.expirationTime {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 5)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let moderatorValue = try self.moderator.toCBORValue()
-        map = map.adding(key: "moderator", value: moderatorValue)
+        map.append(key: "moderator", value: moderatorValue)
         let permissionsValue = try self.permissions.toCBORValue()
-        map = map.adding(key: "permissions", value: permissionsValue)
+        map.append(key: "permissions", value: permissionsValue)
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
         if let value = self.expirationTime {
             let expirationTimeValue = try value.toCBORValue()
-            map = map.adding(key: "expirationTime", value: expirationTimeValue)
+            map.append(key: "expirationTime", value: expirationTimeValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }

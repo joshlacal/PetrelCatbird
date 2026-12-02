@@ -9,7 +9,7 @@ public struct BlueCatbirdCircleGetCapabilities {
 
     public static let typeIdentifier = "blue.catbird.circle.getCapabilities"
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let enabled: Bool
         public let protocolRevision: String
@@ -30,42 +30,64 @@ public struct BlueCatbirdCircleGetCapabilities {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.enabled = try container.decode(Bool.self, forKey: .enabled)
-            self.protocolRevision = try container.decode(String.self, forKey: .protocolRevision)
-            self.supportsImages = try container.decode(Bool.self, forKey: .supportsImages)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.enabled = try container.decode(Bool.self, forKey: "enabled")
+            self.protocolRevision = try container.decode(String.self, forKey: "protocolRevision")
+            self.supportsImages = try container.decode(Bool.self, forKey: "supportsImages")
             do {
-                self.supportsEncryptedPosts = try container.decodeIfPresent(Bool.self, forKey: .supportsEncryptedPosts, rejectingNull: strict)
+                self.supportsEncryptedPosts = try container.decodeIfPresent(Bool.self, forKey: "supportsEncryptedPosts", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'supportsEncryptedPosts' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("supportsEncryptedPosts", error)
                 self.supportsEncryptedPosts = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.enabled, forKey: .enabled)
             try container.encode(self.protocolRevision, forKey: .protocolRevision)
             try container.encode(self.supportsImages, forKey: .supportsImages)
-            try container.encodeIfPresent(self.supportsEncryptedPosts, forKey: .supportsEncryptedPosts)
+            if let value = self.supportsEncryptedPosts {
+                try container.encode(value, forKey: .supportsEncryptedPosts)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let enabledValue = try self.enabled.toCBORValue()
-            map = map.adding(key: "enabled", value: enabledValue)
+            map.append(key: "enabled", value: enabledValue)
             let protocolRevisionValue = try self.protocolRevision.toCBORValue()
-            map = map.adding(key: "protocolRevision", value: protocolRevisionValue)
+            map.append(key: "protocolRevision", value: protocolRevisionValue)
             let supportsImagesValue = try self.supportsImages.toCBORValue()
-            map = map.adding(key: "supportsImages", value: supportsImagesValue)
+            map.append(key: "supportsImages", value: supportsImagesValue)
             if let value = self.supportsEncryptedPosts {
                 let supportsEncryptedPostsValue = try value.toCBORValue()
-                map = map.adding(key: "supportsEncryptedPosts", value: supportsEncryptedPostsValue)
+                map.append(key: "supportsEncryptedPosts", value: supportsEncryptedPostsValue)
             }
             return map
         }

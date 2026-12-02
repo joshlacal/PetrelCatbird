@@ -23,7 +23,7 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let space: SpaceRef
         public let generation: String
@@ -46,15 +46,39 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.space = try container.decode(SpaceRef.self, forKey: .space)
-            self.generation = try container.decode(String.self, forKey: .generation)
-            self.user = try container.decode(DID.self, forKey: .user)
-            self.chatGeneration = try container.decode(Int.self, forKey: .chatGeneration)
-            self.chatSeq = try container.decode(Int.self, forKey: .chatSeq)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.space = try container.decode(SpaceRef.self, forKey: "space")
+            self.generation = try container.decode(String.self, forKey: "generation")
+            self.user = try container.decode(DID.self, forKey: "user")
+            self.chatGeneration = try container.decode(Int.self, forKey: "chatGeneration")
+            self.chatSeq = try container.decode(Int.self, forKey: "chatSeq")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.space, forKey: .space)
             try container.encode(self.generation, forKey: .generation)
@@ -64,17 +88,17 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 5)
             let spaceValue = try self.space.toCBORValue()
-            map = map.adding(key: "space", value: spaceValue)
+            map.append(key: "space", value: spaceValue)
             let generationValue = try self.generation.toCBORValue()
-            map = map.adding(key: "generation", value: generationValue)
+            map.append(key: "generation", value: generationValue)
             let userValue = try self.user.toCBORValue()
-            map = map.adding(key: "user", value: userValue)
+            map.append(key: "user", value: userValue)
             let chatGenerationValue = try self.chatGeneration.toCBORValue()
-            map = map.adding(key: "chatGeneration", value: chatGenerationValue)
+            map.append(key: "chatGeneration", value: chatGenerationValue)
             let chatSeqValue = try self.chatSeq.toCBORValue()
-            map = map.adding(key: "chatSeq", value: chatSeqValue)
+            map.append(key: "chatSeq", value: chatSeqValue)
             return map
         }
 

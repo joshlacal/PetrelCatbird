@@ -32,50 +32,26 @@ object BlueCatbirdChatGetPendingWelcomesOutputItemsUnionSerializer : kotlinx.ser
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatGetPendingWelcomesOutputItemsUnion")
 
-    private val TYPE_WelcomeView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#welcomeView")
-    private val TYPE_DirectRequestWelcomeView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.chat.defs#directRequestWelcomeView")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatGetPendingWelcomesOutputItemsUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.WelcomeView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatGetPendingWelcomesOutputItemsUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.WelcomeView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#welcomeView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_WelcomeView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_WelcomeView)
-                }
-                obj
-            }
-            is BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.DirectRequestWelcomeView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.DirectRequestWelcomeView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#directRequestWelcomeView",
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestWelcomeView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_DirectRequestWelcomeView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_DirectRequestWelcomeView)
-                }
-                obj
-            }
-            is BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatGetPendingWelcomesOutputItemsUnion {
@@ -88,12 +64,14 @@ object BlueCatbirdChatGetPendingWelcomesOutputItemsUnionSerializer : kotlinx.ser
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "blue.catbird.chat.defs#welcomeView" -> BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.WelcomeView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsWelcomeView.serializer(), payload)
             )
             "blue.catbird.chat.defs#directRequestWelcomeView" -> BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.DirectRequestWelcomeView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestWelcomeView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsDirectRequestWelcomeView.serializer(), payload)
             )
             else -> BlueCatbirdChatGetPendingWelcomesOutputItemsUnion.Unexpected(element)
         }

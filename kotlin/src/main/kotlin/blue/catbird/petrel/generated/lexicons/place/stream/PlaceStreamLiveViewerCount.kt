@@ -19,14 +19,22 @@ object PlaceStreamLiveViewerCountDefs {
     /**
      * Current viewer count for a livestream on a particular server. Record keys are streamer_did::server_did by convention.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamLiveViewerCountSerializer::class)
     data class PlaceStreamLiveViewerCount(
 /** The DID of the streamer to teleport to. */        @SerialName("streamer")
         val streamer: DID,/** The DID of the server to get the view count for. */        @SerialName("server")
         val server: DID,/** The current view count for the livestream. */        @SerialName("count")
-        val count: Int,/** The time the view count was last updated. */        @SerialName("updatedAt")
+        val count: Long,/** The time the view count was last updated. */        @SerialName("updatedAt")
         val updatedAt: ATProtocolDate? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.live.viewerCount"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamLiveViewerCountSerializer : RecordTaggedSerializer<PlaceStreamLiveViewerCount>(
+        PlaceStreamLiveViewerCount.TYPE_IDENTIFIER,
+        PlaceStreamLiveViewerCount.generatedSerializer(),
+    )

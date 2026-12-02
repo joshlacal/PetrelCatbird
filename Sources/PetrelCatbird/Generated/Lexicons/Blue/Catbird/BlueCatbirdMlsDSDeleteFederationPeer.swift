@@ -9,7 +9,7 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.deleteFederationPeer"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// DID of the peer delivery service to remove
         public let dsDid: String
@@ -21,19 +21,43 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.dsDid = try container.decode(String.self, forKey: .dsDid)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.dsDid = try container.decode(String.self, forKey: "dsDid")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.dsDid, forKey: .dsDid)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let dsDidValue = try self.dsDid.toCBORValue()
-            map = map.adding(key: "dsDid", value: dsDidValue)
+            map.append(key: "dsDid", value: dsDidValue)
             return map
         }
 
@@ -42,7 +66,7 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Whether the peer was deleted
         public let deleted: Bool
@@ -58,23 +82,47 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.deleted = try container.decode(Bool.self, forKey: .deleted)
-            self.dsDid = try container.decode(String.self, forKey: .dsDid)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.deleted = try container.decode(Bool.self, forKey: "deleted")
+            self.dsDid = try container.decode(String.self, forKey: "dsDid")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.deleted, forKey: .deleted)
             try container.encode(self.dsDid, forKey: .dsDid)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let deletedValue = try self.deleted.toCBORValue()
-            map = map.adding(key: "deleted", value: deletedValue)
+            map.append(key: "deleted", value: deletedValue)
             let dsDidValue = try self.dsDid.toCBORValue()
-            map = map.adding(key: "dsDid", value: dsDidValue)
+            map.append(key: "dsDid", value: dsDidValue)
             return map
         }
 

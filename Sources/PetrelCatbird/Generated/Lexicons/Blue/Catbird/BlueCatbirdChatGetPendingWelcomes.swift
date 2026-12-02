@@ -32,7 +32,7 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let items: [OutputItemsUnion]
         public let inventorySessionId: String
@@ -61,65 +61,86 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.items = try container.decode([OutputItemsUnion].self, forKey: .items)
-            self.inventorySessionId = try container.decode(String.self, forKey: .inventorySessionId)
-            self.snapshotEventCursor = try container.decode(String.self, forKey: .snapshotEventCursor)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.items = try container.decode([OutputItemsUnion].self, forKey: "items")
+            self.inventorySessionId = try container.decode(String.self, forKey: "inventorySessionId")
+            self.snapshotEventCursor = try container.decode(String.self, forKey: "snapshotEventCursor")
             do {
-                self.nextPageCursor = try container.decodeIfPresent(String.self, forKey: .nextPageCursor, rejectingNull: strict)
+                self.nextPageCursor = try container.decodeIfPresent(String.self, forKey: "nextPageCursor", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'nextPageCursor' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("nextPageCursor", error)
                 self.nextPageCursor = nil
             }
-            self.hasMore = try container.decode(Bool.self, forKey: .hasMore)
-            self.snapshotExpiresAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: .snapshotExpiresAt)
+            self.hasMore = try container.decode(Bool.self, forKey: "hasMore")
+            self.snapshotExpiresAt = try container.decode(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "snapshotExpiresAt")
             do {
-                self.inventoryScope = try container.decodeIfPresent(BlueCatbirdChatDefs.DirectRequestInventoryScope.self, forKey: .inventoryScope, rejectingNull: strict)
+                self.inventoryScope = try container.decodeIfPresent(BlueCatbirdChatDefs.DirectRequestInventoryScope.self, forKey: "inventoryScope", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'inventoryScope' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("inventoryScope", error)
                 self.inventoryScope = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.items, forKey: .items)
             try container.encode(self.inventorySessionId, forKey: .inventorySessionId)
             try container.encode(self.snapshotEventCursor, forKey: .snapshotEventCursor)
-            try container.encodeIfPresent(self.nextPageCursor, forKey: .nextPageCursor)
+            if let value = self.nextPageCursor {
+                try container.encode(value, forKey: .nextPageCursor)
+            }
             try container.encode(self.hasMore, forKey: .hasMore)
             try container.encode(self.snapshotExpiresAt, forKey: .snapshotExpiresAt)
-            try container.encodeIfPresent(self.inventoryScope, forKey: .inventoryScope)
+            if let value = self.inventoryScope {
+                try container.encode(value, forKey: .inventoryScope)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 7)
             let itemsValue = try self.items.toCBORValue()
-            map = map.adding(key: "items", value: itemsValue)
+            map.append(key: "items", value: itemsValue)
             let inventorySessionIdValue = try self.inventorySessionId.toCBORValue()
-            map = map.adding(key: "inventorySessionId", value: inventorySessionIdValue)
+            map.append(key: "inventorySessionId", value: inventorySessionIdValue)
             let snapshotEventCursorValue = try self.snapshotEventCursor.toCBORValue()
-            map = map.adding(key: "snapshotEventCursor", value: snapshotEventCursorValue)
+            map.append(key: "snapshotEventCursor", value: snapshotEventCursorValue)
             if let value = self.nextPageCursor {
                 let nextPageCursorValue = try value.toCBORValue()
-                map = map.adding(key: "nextPageCursor", value: nextPageCursorValue)
+                map.append(key: "nextPageCursor", value: nextPageCursorValue)
             }
             let hasMoreValue = try self.hasMore.toCBORValue()
-            map = map.adding(key: "hasMore", value: hasMoreValue)
+            map.append(key: "hasMore", value: hasMoreValue)
             let snapshotExpiresAtValue = try self.snapshotExpiresAt.toCBORValue()
-            map = map.adding(key: "snapshotExpiresAt", value: snapshotExpiresAtValue)
+            map.append(key: "snapshotExpiresAt", value: snapshotExpiresAtValue)
             if let value = self.inventoryScope {
                 let inventoryScopeValue = try value.toCBORValue()
-                map = map.adding(key: "inventoryScope", value: inventoryScopeValue)
+                map.append(key: "inventoryScope", value: inventoryScopeValue)
             }
             return map
         }
@@ -231,19 +252,19 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            let typeValue = try container.decode(String.self, forKey: .type)
+            let container = try decoder.container(keyedBy: LexiconCodingKey.self)
+            let typeValue = try container.decode(String.self, forKey: "$type")
 
             switch typeValue {
             case "blue.catbird.chat.defs#welcomeView":
-                let value = try BlueCatbirdChatDefs.WelcomeView(from: ATProtoUnionMemberDecoder(decoder))
+                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdChatDefs.WelcomeView.self, from: container, decoder: decoder)
                 self = .blueCatbirdChatDefsWelcomeView(value)
             case "blue.catbird.chat.defs#directRequestWelcomeView":
-                let value = try BlueCatbirdChatDefs.DirectRequestWelcomeView(from: ATProtoUnionMemberDecoder(decoder))
+                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdChatDefs.DirectRequestWelcomeView.self, from: container, decoder: decoder)
                 self = .blueCatbirdChatDefsDirectRequestWelcomeView(value)
             default:
                 throw DecodingError.dataCorruptedError(
-                    forKey: .type,
+                    forKey: "$type",
                     in: container,
                     debugDescription: "'\(typeValue)' is not a member of this closed union"
                 )
@@ -251,15 +272,11 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         public func encode(to encoder: Encoder) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-
             switch self {
             case .blueCatbirdChatDefsWelcomeView(let value):
-                try value.encode(to: encoder)
-                try container.encode("blue.catbird.chat.defs#welcomeView", forKey: .type)
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#welcomeView", to: encoder)
             case .blueCatbirdChatDefsDirectRequestWelcomeView(let value):
-                try value.encode(to: encoder)
-                try container.encode("blue.catbird.chat.defs#directRequestWelcomeView", forKey: .type)
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#directRequestWelcomeView", to: encoder)
             }
         }
 
@@ -272,10 +289,6 @@ public struct BlueCatbirdChatGetPendingWelcomes {
                 hasher.combine("blue.catbird.chat.defs#directRequestWelcomeView")
                 hasher.combine(value)
             }
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case type = "$type"
         }
 
         public static func == (lhs: OutputItemsUnion, rhs: OutputItemsUnion) -> Bool {
@@ -296,46 +309,20 @@ public struct BlueCatbirdChatGetPendingWelcomes {
             return self == other
         }
 
-        // DAGCBOR encoding with field ordering
+        // DAG-CBOR encoding with field ordering: `$type` first, then the variant's
+        // own entries in order (see OrderedCBORMap.unionVariant).
         public func toCBORValue() throws -> Any {
-            // Create an ordered map to maintain field order
-            var map = OrderedCBORMap()
-
             switch self {
             case .blueCatbirdChatDefsWelcomeView(let value):
-                map = map.adding(key: "$type", value: "blue.catbird.chat.defs#welcomeView")
-
-                let valueDict = try value.toCBORValue()
-
-                // If the value is already an OrderedCBORMap, merge its entries
-                if let orderedMap = valueDict as? OrderedCBORMap {
-                    for (key, value) in orderedMap.entries where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                } else if let dict = valueDict as? [String: Any] {
-                    // Otherwise add each key-value pair from the dictionary
-                    for (key, value) in dict where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                }
-                return map
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "blue.catbird.chat.defs#welcomeView",
+                    payload: value.toCBORValue()
+                )
             case .blueCatbirdChatDefsDirectRequestWelcomeView(let value):
-                map = map.adding(key: "$type", value: "blue.catbird.chat.defs#directRequestWelcomeView")
-
-                let valueDict = try value.toCBORValue()
-
-                // If the value is already an OrderedCBORMap, merge its entries
-                if let orderedMap = valueDict as? OrderedCBORMap {
-                    for (key, value) in orderedMap.entries where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                } else if let dict = valueDict as? [String: Any] {
-                    // Otherwise add each key-value pair from the dictionary
-                    for (key, value) in dict where key != "$type" {
-                        map = map.adding(key: key, value: value)
-                    }
-                }
-                return map
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "blue.catbird.chat.defs#directRequestWelcomeView",
+                    payload: value.toCBORValue()
+                )
             }
         }
     }

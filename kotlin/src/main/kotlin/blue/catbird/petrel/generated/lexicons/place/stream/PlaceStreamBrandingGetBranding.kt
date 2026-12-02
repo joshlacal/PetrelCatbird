@@ -23,10 +23,10 @@ object PlaceStreamBrandingGetBrandingDefs {
         val mimeType: String,/** URL to fetch the asset blob (for images) */        @SerialName("url")
         val url: String? = null,/** Inline data for text assets */        @SerialName("data")
         val `data`: String? = null,/** Image width in pixels (optional, for images only) */        @SerialName("width")
-        val width: Int? = null,/** Image height in pixels (optional, for images only) */        @SerialName("height")
-        val height: Int? = null    ) {
+        val width: Long? = null,/** Image height in pixels (optional, for images only) */        @SerialName("height")
+        val height: Long? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamBrandingGetBrandingBrandingAsset"
+            const val TYPE_IDENTIFIER = "place.stream.branding.getBranding#brandingAsset"
         }
     }
 

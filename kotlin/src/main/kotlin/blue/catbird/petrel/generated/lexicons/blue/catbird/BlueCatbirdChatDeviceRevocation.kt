@@ -19,7 +19,9 @@ object BlueCatbirdChatDeviceRevocationDefs {
     /**
      * Append-only signed device revocation record published to the user's repo via createRecord. Excludes a retired or revoked chat device from peer key-package directory verification without requiring deleteRecord permissions on blue.catbird.chat.device.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdChatDeviceRevocationSerializer::class)
     data class BlueCatbirdChatDeviceRevocation(
 /** UUIDv4 device identifier of the revoked chat device (matches the record key). */        @SerialName("targetDeviceId")
         val targetDeviceId: String,/** UUIDv4 device identifier of the device that signed this revocation (targetDeviceId for self-retirement or an active sibling device). */        @SerialName("actorDeviceId")
@@ -30,6 +32,12 @@ object BlueCatbirdChatDeviceRevocationDefs {
         val reason: String? = null,/** Timestamp when this device revocation record was created. */        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.deviceRevocation"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdChatDeviceRevocationSerializer : RecordTaggedSerializer<BlueCatbirdChatDeviceRevocation>(
+        BlueCatbirdChatDeviceRevocation.TYPE_IDENTIFIER,
+        BlueCatbirdChatDeviceRevocation.generatedSerializer(),
+    )

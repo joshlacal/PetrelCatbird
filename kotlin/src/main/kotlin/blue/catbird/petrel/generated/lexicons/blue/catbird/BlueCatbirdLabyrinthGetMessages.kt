@@ -24,7 +24,7 @@ object BlueCatbirdLabyrinthGetMessagesDefs {
         val record: JsonElement,        @SerialName("order")
         val order: BlueCatbirdLabyrinthDefsServerOrder    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthGetMessagesAuthoredView"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.getMessages#authoredView"
         }
     }
 

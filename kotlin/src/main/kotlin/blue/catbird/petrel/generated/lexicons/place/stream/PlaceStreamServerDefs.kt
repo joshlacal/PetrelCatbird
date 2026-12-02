@@ -84,10 +84,10 @@ object PlaceStreamServerDefsWebhookEventsSerializer : kotlinx.serialization.KSer
         val name: String? = null,/** A description of what this webhook is used for. */        @SerialName("description")
         val description: String? = null,/** When this webhook was last triggered. */        @SerialName("lastTriggered")
         val lastTriggered: ATProtocolDate? = null,/** Number of consecutive errors for this webhook. */        @SerialName("errorCount")
-        val errorCount: Int? = null,/** Words to filter out from chat messages. Messages containing any of these words will not be forwarded. */        @SerialName("muteWords")
+        val errorCount: Long? = null,/** Words to filter out from chat messages. Messages containing any of these words will not be forwarded. */        @SerialName("muteWords")
         val muteWords: List<String>? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamServerDefsWebhook"
+            const val TYPE_IDENTIFIER = "place.stream.server.defs#webhook"
         }
     }
 
@@ -97,6 +97,6 @@ object PlaceStreamServerDefsWebhookEventsSerializer : kotlinx.serialization.KSer
         val from: String,/** Text to replace with. */        @SerialName("to")
         val to: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamServerDefsRewriteRule"
+            const val TYPE_IDENTIFIER = "place.stream.server.defs#rewriteRule"
         }
     }

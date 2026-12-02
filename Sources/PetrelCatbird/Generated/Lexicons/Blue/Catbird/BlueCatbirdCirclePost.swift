@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.circle.post
 
 /// An encrypted Circle post. The post body is ciphertext under the named Circle key version; only the reply reference and attachment blobs are visible to the service.
-public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.circle.post"
 
@@ -53,43 +53,58 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.circleId = try container.decode(TID.self, forKey: .circleId)
-        self.keyVersion = try container.decode(Int.self, forKey: .keyVersion)
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-        self.ciphertext = try container.decode(Bytes.self, forKey: .ciphertext)
-        self.sig = try container.decode(Bytes.self, forKey: .sig)
-        self.authorEpochHead = try container.decode(Bytes.self, forKey: .authorEpochHead)
+        self.circleId = try container.decode(TID.self, forKey: "circleId")
+        self.keyVersion = try container.decode(Int.self, forKey: "keyVersion")
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+        self.ciphertext = try container.decode(Bytes.self, forKey: "ciphertext")
+        self.sig = try container.decode(Bytes.self, forKey: "sig")
+        self.authorEpochHead = try container.decode(Bytes.self, forKey: "authorEpochHead")
         do {
-            self.reply = try container.decodeIfPresent(AppBskyFeedPost.ReplyRef.self, forKey: .reply, rejectingNull: strict)
+            self.reply = try container.decodeIfPresent(AppBskyFeedPost.ReplyRef.self, forKey: "reply", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'reply' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("reply", error)
             self.reply = nil
             malformedFields.insert("reply")
         }
         do {
-            self.attachments = try container.decodeIfPresent([Blob].self, forKey: .attachments, rejectingNull: strict)
+            self.attachments = try container.decodeIfPresent([Blob].self, forKey: "attachments", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'attachments' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("attachments", error)
             self.attachments = nil
             malformedFields.insert("attachments")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.circleId, forKey: .circleId)
@@ -98,9 +113,15 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue {
         try container.encode(self.ciphertext, forKey: .ciphertext)
         try container.encode(self.sig, forKey: .sig)
         try container.encode(self.authorEpochHead, forKey: .authorEpochHead)
-        try container.encodeIfPresent(self.reply, forKey: .reply)
-        try container.encodeIfPresent(self.attachments, forKey: .attachments)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.reply {
+            try container.encode(value, forKey: .reply)
+        }
+        if let value = self.attachments {
+            try container.encode(value, forKey: .attachments)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -125,59 +146,62 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.circleId != other.circleId {
-            return false
-        }
-        if self.keyVersion != other.keyVersion {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        if self.ciphertext != other.ciphertext {
-            return false
-        }
-        if self.sig != other.sig {
-            return false
-        }
-        if self.authorEpochHead != other.authorEpochHead {
-            return false
-        }
-        if self.reply != other.reply {
-            return false
-        }
-        if self.attachments != other.attachments {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.circleId != rhs.circleId {
+            return false
+        }
+        if lhs.keyVersion != rhs.keyVersion {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        if lhs.ciphertext != rhs.ciphertext {
+            return false
+        }
+        if lhs.sig != rhs.sig {
+            return false
+        }
+        if lhs.authorEpochHead != rhs.authorEpochHead {
+            return false
+        }
+        if lhs.reply != rhs.reply {
+            return false
+        }
+        if lhs.attachments != rhs.attachments {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 9)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let circleIdValue = try self.circleId.toCBORValue()
-        map = map.adding(key: "circleId", value: circleIdValue)
+        map.append(key: "circleId", value: circleIdValue)
         let keyVersionValue = try self.keyVersion.toCBORValue()
-        map = map.adding(key: "keyVersion", value: keyVersionValue)
+        map.append(key: "keyVersion", value: keyVersionValue)
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
         let ciphertextValue = try self.ciphertext.toCBORValue()
-        map = map.adding(key: "ciphertext", value: ciphertextValue)
+        map.append(key: "ciphertext", value: ciphertextValue)
         let sigValue = try self.sig.toCBORValue()
-        map = map.adding(key: "sig", value: sigValue)
+        map.append(key: "sig", value: sigValue)
         let authorEpochHeadValue = try self.authorEpochHead.toCBORValue()
-        map = map.adding(key: "authorEpochHead", value: authorEpochHeadValue)
+        map.append(key: "authorEpochHead", value: authorEpochHeadValue)
         if let value = self.reply {
             let replyValue = try value.toCBORValue()
-            map = map.adding(key: "reply", value: replyValue)
+            map.append(key: "reply", value: replyValue)
         }
         if let value = self.attachments {
             let attachmentsValue = try value.toCBORValue()
-            map = map.adding(key: "attachments", value: attachmentsValue)
+            map.append(key: "attachments", value: attachmentsValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }

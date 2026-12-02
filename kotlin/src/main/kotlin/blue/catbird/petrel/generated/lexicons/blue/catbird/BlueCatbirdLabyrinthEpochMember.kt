@@ -19,7 +19,9 @@ object BlueCatbirdLabyrinthEpochMemberDefs {
     /**
      * Membership of one device in one epoch (SPEC §5.4-5.5). rkey = '<12-digit epoch>-<hex deviceKeyPubkey>'. Separate from the epoch record so adding a device never rewrites shared state. Immutable.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthEpochMemberSerializer::class)
     data class BlueCatbirdLabyrinthEpochMember(
 /** Sequence number of the epoch. */        @SerialName("epochNumber")
         val epochNumber: Long,/** The member device's deviceKeyPubkey. */        @SerialName("deviceKeyPubkey")
@@ -28,6 +30,12 @@ object BlueCatbirdLabyrinthEpochMemberDefs {
         val encryptedEntropy: Bytes? = null,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.epochMember"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthEpochMemberSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthEpochMember>(
+        BlueCatbirdLabyrinthEpochMember.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthEpochMember.generatedSerializer(),
+    )

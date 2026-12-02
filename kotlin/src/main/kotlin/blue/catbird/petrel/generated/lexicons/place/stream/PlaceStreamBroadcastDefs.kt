@@ -24,6 +24,6 @@ object PlaceStreamBroadcastDefsDefs {
         val author: AppBskyActorDefsProfileViewBasic,        @SerialName("record")
         val record: JsonElement    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamBroadcastDefsBroadcastOriginView"
+            const val TYPE_IDENTIFIER = "place.stream.broadcast.defs#broadcastOriginView"
         }
     }

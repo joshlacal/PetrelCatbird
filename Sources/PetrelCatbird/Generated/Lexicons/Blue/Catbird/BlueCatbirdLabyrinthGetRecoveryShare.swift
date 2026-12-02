@@ -9,7 +9,7 @@ public struct BlueCatbirdLabyrinthGetRecoveryShare {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.getRecoveryShare"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Recovery bundle (virtual device) id: the 16-byte vid derived from the recovery code, equal to the bundle's record key in hex.
         public let vdeviceId: Bytes
@@ -33,33 +33,58 @@ public struct BlueCatbirdLabyrinthGetRecoveryShare {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.vdeviceId = try container.decode(Bytes.self, forKey: .vdeviceId)
-            self.fetchToken = try container.decode(Bytes.self, forKey: .fetchToken)
-            self.recipientPublicKey = try container.decode(Bytes.self, forKey: .recipientPublicKey)
-            self.purpose = try container.decodeIfPresent(String.self, forKey: .purpose, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.vdeviceId = try container.decode(Bytes.self, forKey: "vdeviceId")
+            self.fetchToken = try container.decode(Bytes.self, forKey: "fetchToken")
+            self.recipientPublicKey = try container.decode(Bytes.self, forKey: "recipientPublicKey")
+            self.purpose = try container.decodeIfPresent(String.self, forKey: "purpose", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.vdeviceId, forKey: .vdeviceId)
             try container.encode(self.fetchToken, forKey: .fetchToken)
             try container.encode(self.recipientPublicKey, forKey: .recipientPublicKey)
-            try container.encodeIfPresent(self.purpose, forKey: .purpose)
+            if let value = self.purpose {
+                try container.encode(value, forKey: .purpose)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let vdeviceIdValue = try self.vdeviceId.toCBORValue()
-            map = map.adding(key: "vdeviceId", value: vdeviceIdValue)
+            map.append(key: "vdeviceId", value: vdeviceIdValue)
             let fetchTokenValue = try self.fetchToken.toCBORValue()
-            map = map.adding(key: "fetchToken", value: fetchTokenValue)
+            map.append(key: "fetchToken", value: fetchTokenValue)
             let recipientPublicKeyValue = try self.recipientPublicKey.toCBORValue()
-            map = map.adding(key: "recipientPublicKey", value: recipientPublicKeyValue)
+            map.append(key: "recipientPublicKey", value: recipientPublicKeyValue)
             if let value = self.purpose {
                 let purposeValue = try value.toCBORValue()
-                map = map.adding(key: "purpose", value: purposeValue)
+                map.append(key: "purpose", value: purposeValue)
             }
             return map
         }
@@ -72,7 +97,7 @@ public struct BlueCatbirdLabyrinthGetRecoveryShare {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Recovery bundle (virtual device) id: the 16-byte vid derived from the recovery code, equal to the bundle's record key in hex.
         public let vdeviceId: Bytes
@@ -92,13 +117,37 @@ public struct BlueCatbirdLabyrinthGetRecoveryShare {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.vdeviceId = try container.decode(Bytes.self, forKey: .vdeviceId)
-            self.enc = try container.decode(Bytes.self, forKey: .enc)
-            self.sealedShare = try container.decode(Bytes.self, forKey: .sealedShare)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.vdeviceId = try container.decode(Bytes.self, forKey: "vdeviceId")
+            self.enc = try container.decode(Bytes.self, forKey: "enc")
+            self.sealedShare = try container.decode(Bytes.self, forKey: "sealedShare")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.vdeviceId, forKey: .vdeviceId)
             try container.encode(self.enc, forKey: .enc)
@@ -106,13 +155,13 @@ public struct BlueCatbirdLabyrinthGetRecoveryShare {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let vdeviceIdValue = try self.vdeviceId.toCBORValue()
-            map = map.adding(key: "vdeviceId", value: vdeviceIdValue)
+            map.append(key: "vdeviceId", value: vdeviceIdValue)
             let encValue = try self.enc.toCBORValue()
-            map = map.adding(key: "enc", value: encValue)
+            map.append(key: "enc", value: encValue)
             let sealedShareValue = try self.sealedShare.toCBORValue()
-            map = map.adding(key: "sealedShare", value: sealedShareValue)
+            map.append(key: "sealedShare", value: sealedShareValue)
             return map
         }
 

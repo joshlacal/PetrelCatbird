@@ -17,7 +17,7 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let supported: Bool
         /// Recovery-share service protocol version, distinct from recovery-code version 3.
@@ -39,14 +39,38 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.supported = try container.decode(Bool.self, forKey: .supported)
-            self.version = try container.decode(Int.self, forKey: .version)
-            self.hpkeSuite = try container.decode(String.self, forKey: .hpkeSuite)
-            self.keyId = try container.decode(String.self, forKey: .keyId)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.supported = try container.decode(Bool.self, forKey: "supported")
+            self.version = try container.decode(Int.self, forKey: "version")
+            self.hpkeSuite = try container.decode(String.self, forKey: "hpkeSuite")
+            self.keyId = try container.decode(String.self, forKey: "keyId")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.supported, forKey: .supported)
             try container.encode(self.version, forKey: .version)
@@ -55,15 +79,15 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let supportedValue = try self.supported.toCBORValue()
-            map = map.adding(key: "supported", value: supportedValue)
+            map.append(key: "supported", value: supportedValue)
             let versionValue = try self.version.toCBORValue()
-            map = map.adding(key: "version", value: versionValue)
+            map.append(key: "version", value: versionValue)
             let hpkeSuiteValue = try self.hpkeSuite.toCBORValue()
-            map = map.adding(key: "hpkeSuite", value: hpkeSuiteValue)
+            map.append(key: "hpkeSuite", value: hpkeSuiteValue)
             let keyIdValue = try self.keyId.toCBORValue()
-            map = map.adding(key: "keyId", value: keyIdValue)
+            map.append(key: "keyId", value: keyIdValue)
             return map
         }
 

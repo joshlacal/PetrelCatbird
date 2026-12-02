@@ -22,7 +22,7 @@ object BlueCatbirdLabyrinthListEpochsDefs {
         val epochId: String,/** A blue.catbird.labyrinth.epoch record. */        @SerialName("record")
         val record: JsonElement    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthListEpochsEpochView"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.listEpochs#epochView"
         }
     }
 

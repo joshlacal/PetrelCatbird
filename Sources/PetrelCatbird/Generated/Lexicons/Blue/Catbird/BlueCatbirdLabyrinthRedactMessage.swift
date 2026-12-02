@@ -9,7 +9,7 @@ public struct BlueCatbirdLabyrinthRedactMessage {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.redactMessage"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// The chat conversation id ([CB-2]).
         public let threadId: String
@@ -28,13 +28,37 @@ public struct BlueCatbirdLabyrinthRedactMessage {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.threadId = try container.decode(String.self, forKey: .threadId)
-            self.messageId = try container.decode(String.self, forKey: .messageId)
-            self.redaction = try container.decode(BlueCatbirdLabyrinthDefs.Redaction.self, forKey: .redaction)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.threadId = try container.decode(String.self, forKey: "threadId")
+            self.messageId = try container.decode(String.self, forKey: "messageId")
+            self.redaction = try container.decode(BlueCatbirdLabyrinthDefs.Redaction.self, forKey: "redaction")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.threadId, forKey: .threadId)
             try container.encode(self.messageId, forKey: .messageId)
@@ -42,13 +66,13 @@ public struct BlueCatbirdLabyrinthRedactMessage {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let threadIdValue = try self.threadId.toCBORValue()
-            map = map.adding(key: "threadId", value: threadIdValue)
+            map.append(key: "threadId", value: threadIdValue)
             let messageIdValue = try self.messageId.toCBORValue()
-            map = map.adding(key: "messageId", value: messageIdValue)
+            map.append(key: "messageId", value: messageIdValue)
             let redactionValue = try self.redaction.toCBORValue()
-            map = map.adding(key: "redaction", value: redactionValue)
+            map.append(key: "redaction", value: redactionValue)
             return map
         }
 
@@ -59,7 +83,7 @@ public struct BlueCatbirdLabyrinthRedactMessage {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// How many stored items this call redacted.
         public let redacted: Int
@@ -71,19 +95,43 @@ public struct BlueCatbirdLabyrinthRedactMessage {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.redacted = try container.decode(Int.self, forKey: .redacted)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.redacted = try container.decode(Int.self, forKey: "redacted")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.redacted, forKey: .redacted)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 1)
             let redactedValue = try self.redacted.toCBORValue()
-            map = map.adding(key: "redacted", value: redactedValue)
+            map.append(key: "redacted", value: redactedValue)
             return map
         }
 

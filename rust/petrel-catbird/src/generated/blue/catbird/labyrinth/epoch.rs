@@ -7,7 +7,7 @@ pub const NSID: &str = "blue.catbird.labyrinth.epoch";
 /// One mailbox epoch (SPEC §5). rkey = epochNumber zero-padded to 12 digits; creating an existing rkey fails with RecordAlreadyExists, which is the race guard between devices ([CB-9]). Immutable once written.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Epoch {
-    pub public: crate::generated::blue::catbird::labyrinth::defs::EpochPublic,
+    pub public: Box<crate::generated::blue::catbird::labyrinth::defs::EpochPublic>,
     /// encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0.
     pub encrypted_previous_epoch_number: Option<petrel_core::Bytes>,
     /// encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0.
@@ -26,7 +26,7 @@ impl Epoch {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.labyrinth.epoch";
     pub const DECLARED_FIELDS: &'static [&'static str] = &["public", "encryptedPreviousEpochNumber", "encryptedPreviousEpochRootKey", "openedBy", "revocations", "revocationsSig", "createdAt"];
 
-    pub fn new(public: crate::generated::blue::catbird::labyrinth::defs::EpochPublic, opened_by: petrel_core::Bytes, created_at: petrel_core::Datetime) -> Self {
+    pub fn new(public: Box<crate::generated::blue::catbird::labyrinth::defs::EpochPublic>, opened_by: petrel_core::Bytes, created_at: petrel_core::Datetime) -> Self {
         Self {
             public,
             encrypted_previous_epoch_number: None,
@@ -110,9 +110,63 @@ impl petrel_core::ToValue for Epoch {
         writer.extra(self.extra_data.as_ref());
         Ok(writer.finish())
     }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 4usize + usize::from(self.encrypted_previous_epoch_number.is_some()) + usize::from(self.encrypted_previous_epoch_root_key.is_some()) + usize::from(self.revocations.is_some()) + usize::from(self.revocations_sig.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some("blue.catbird.labyrinth.epoch"))?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        if type_id != "blue.catbird.labyrinth.epoch" {
+            return Err(serde::ser::Error::custom(format!(
+                "union member carries a different $type from `{type_id}`"
+            )));
+        }
+        self.serialize_value(serializer)
+    }
 }
 
 impl Epoch {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "createdAt", &self.created_at)?;
+        petrel_core::serde_bridge::ser_optional(map, "encryptedPreviousEpochNumber", &self.encrypted_previous_epoch_number)?;
+        petrel_core::serde_bridge::ser_optional(map, "encryptedPreviousEpochRootKey", &self.encrypted_previous_epoch_root_key)?;
+        petrel_core::serde_bridge::ser_field(map, "openedBy", &self.opened_by)?;
+        petrel_core::serde_bridge::ser_field(map, "public", &self.public)?;
+        petrel_core::serde_bridge::ser_optional(map, "revocations", &self.revocations)?;
+        petrel_core::serde_bridge::ser_optional(map, "revocationsSig", &self.revocations_sig)?;
+        Ok(())
+    }
+
     /// Reads the fields. The reader decides whether a malformed optional
     /// field is an error (an XRPC input) or is kept as raw data.
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
@@ -129,13 +183,147 @@ impl Epoch {
     }
 }
 
+impl petrel_core::serde_bridge::StreamLenientMap for Epoch {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        let mut f_6 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, None)?,
+                "public" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "public", &mut state)?;
+                }
+                "encryptedPreviousEpochNumber" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "encryptedPreviousEpochNumber", 1, &mut state)?;
+                }
+                "encryptedPreviousEpochRootKey" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "encryptedPreviousEpochRootKey", 2, &mut state)?;
+                }
+                "openedBy" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "openedBy", &mut state)?;
+                }
+                "revocations" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "revocations", 4, &mut state)?;
+                }
+                "revocationsSig" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "revocationsSig", 5, &mut state)?;
+                }
+                "createdAt" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_required_field(&mut access, "createdAt", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 73_u64) != 73_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "public", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "encryptedPreviousEpochNumber", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "encryptedPreviousEpochRootKey", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "openedBy", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "revocations", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "revocationsSig", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "createdAt", f_6.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            public: f_0.ok_or_else(|| serde::de::Error::missing_field("public"))?,
+            encrypted_previous_epoch_number: f_1,
+            encrypted_previous_epoch_root_key: f_2,
+            opened_by: f_3.ok_or_else(|| serde::de::Error::missing_field("openedBy"))?,
+            revocations: f_4,
+            revocations_sig: f_5,
+            created_at: f_6.ok_or_else(|| serde::de::Error::missing_field("createdAt"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
 impl petrel_core::FromValue for Epoch {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new(value)?)
     }
 
     fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
         Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
     }
 }
 

@@ -16,7 +16,9 @@ object BlueCatbirdLabyrinthAuthorRedactionDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.authorRedaction"
 }
 
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthAuthorRedactionSerializer::class)
     data class BlueCatbirdLabyrinthAuthorRedaction(
         @SerialName("threadId")
         val threadId: String,        @SerialName("messageId")
@@ -24,6 +26,12 @@ object BlueCatbirdLabyrinthAuthorRedactionDefs {
         val redaction: BlueCatbirdLabyrinthDefsRedaction,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.authorRedaction"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthAuthorRedactionSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthAuthorRedaction>(
+        BlueCatbirdLabyrinthAuthorRedaction.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthAuthorRedaction.generatedSerializer(),
+    )

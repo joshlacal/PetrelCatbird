@@ -29,7 +29,7 @@ public struct BlueCatbirdOnboardingGetCatalog {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let catalogVersion: String
         public let totalCommunities: Int
@@ -52,15 +52,39 @@ public struct BlueCatbirdOnboardingGetCatalog {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.catalogVersion = try container.decode(String.self, forKey: .catalogVersion)
-            self.totalCommunities = try container.decode(Int.self, forKey: .totalCommunities)
-            self.scenes = try container.decode([BlueCatbirdIntelDefs.SceneGroup].self, forKey: .scenes)
-            self.featuredCommunities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: .featuredCommunities)
-            self.warmStartCommunities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: .warmStartCommunities)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.catalogVersion = try container.decode(String.self, forKey: "catalogVersion")
+            self.totalCommunities = try container.decode(Int.self, forKey: "totalCommunities")
+            self.scenes = try container.decode([BlueCatbirdIntelDefs.SceneGroup].self, forKey: "scenes")
+            self.featuredCommunities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: "featuredCommunities")
+            self.warmStartCommunities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: "warmStartCommunities")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.catalogVersion, forKey: .catalogVersion)
             try container.encode(self.totalCommunities, forKey: .totalCommunities)
@@ -70,17 +94,17 @@ public struct BlueCatbirdOnboardingGetCatalog {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 5)
             let catalogVersionValue = try self.catalogVersion.toCBORValue()
-            map = map.adding(key: "catalogVersion", value: catalogVersionValue)
+            map.append(key: "catalogVersion", value: catalogVersionValue)
             let totalCommunitiesValue = try self.totalCommunities.toCBORValue()
-            map = map.adding(key: "totalCommunities", value: totalCommunitiesValue)
+            map.append(key: "totalCommunities", value: totalCommunitiesValue)
             let scenesValue = try self.scenes.toCBORValue()
-            map = map.adding(key: "scenes", value: scenesValue)
+            map.append(key: "scenes", value: scenesValue)
             let featuredCommunitiesValue = try self.featuredCommunities.toCBORValue()
-            map = map.adding(key: "featuredCommunities", value: featuredCommunitiesValue)
+            map.append(key: "featuredCommunities", value: featuredCommunitiesValue)
             let warmStartCommunitiesValue = try self.warmStartCommunities.toCBORValue()
-            map = map.adding(key: "warmStartCommunities", value: warmStartCommunitiesValue)
+            map.append(key: "warmStartCommunities", value: warmStartCommunitiesValue)
             return map
         }
 

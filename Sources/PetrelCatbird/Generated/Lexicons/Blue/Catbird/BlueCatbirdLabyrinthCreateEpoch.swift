@@ -9,7 +9,7 @@ public struct BlueCatbirdLabyrinthCreateEpoch {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.createEpoch"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// A blue.catbird.labyrinth.epoch record.
         public let epoch: ATProtocolValueContainer
@@ -24,23 +24,47 @@ public struct BlueCatbirdLabyrinthCreateEpoch {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.epoch = try container.decode(ATProtocolValueContainer.self, forKey: .epoch)
-            self.members = try container.decode([ATProtocolValueContainer].self, forKey: .members)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.epoch = try container.decode(ATProtocolValueContainer.self, forKey: "epoch")
+            self.members = try container.decode([ATProtocolValueContainer].self, forKey: "members")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.epoch, forKey: .epoch)
             try container.encode(self.members, forKey: .members)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let epochValue = try self.epoch.toCBORValue()
-            map = map.adding(key: "epoch", value: epochValue)
+            map.append(key: "epoch", value: epochValue)
             let membersValue = try self.members.toCBORValue()
-            map = map.adding(key: "members", value: membersValue)
+            map.append(key: "members", value: membersValue)
             return map
         }
 
@@ -50,7 +74,7 @@ public struct BlueCatbirdLabyrinthCreateEpoch {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Backend-assigned epochID.
         public let epochId: String
@@ -66,23 +90,47 @@ public struct BlueCatbirdLabyrinthCreateEpoch {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.epochId = try container.decode(String.self, forKey: .epochId)
-            self.epochNumber = try container.decode(Int.self, forKey: .epochNumber)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.epochId = try container.decode(String.self, forKey: "epochId")
+            self.epochNumber = try container.decode(Int.self, forKey: "epochNumber")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.epochId, forKey: .epochId)
             try container.encode(self.epochNumber, forKey: .epochNumber)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let epochIdValue = try self.epochId.toCBORValue()
-            map = map.adding(key: "epochId", value: epochIdValue)
+            map.append(key: "epochId", value: epochIdValue)
             let epochNumberValue = try self.epochNumber.toCBORValue()
-            map = map.adding(key: "epochNumber", value: epochNumberValue)
+            map.append(key: "epochNumber", value: epochNumberValue)
             return map
         }
 

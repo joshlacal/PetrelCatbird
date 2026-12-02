@@ -9,7 +9,7 @@ public struct PlaceStreamLiveStartLivestream {
 
     public static let typeIdentifier = "place.stream.live.startLivestream"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let livestream: PlaceStreamLivestream
         /// The DID of the streamer.
@@ -28,29 +28,54 @@ public struct PlaceStreamLiveStartLivestream {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.livestream = try container.decode(PlaceStreamLivestream.self, forKey: .livestream)
-            self.streamer = try container.decode(DID.self, forKey: .streamer)
-            self.createBlueskyPost = try container.decodeIfPresent(Bool.self, forKey: .createBlueskyPost, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.livestream = try container.decode(PlaceStreamLivestream.self, forKey: "livestream")
+            self.streamer = try container.decode(DID.self, forKey: "streamer")
+            self.createBlueskyPost = try container.decodeIfPresent(Bool.self, forKey: "createBlueskyPost", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.livestream, forKey: .livestream)
             try container.encode(self.streamer, forKey: .streamer)
-            try container.encodeIfPresent(self.createBlueskyPost, forKey: .createBlueskyPost)
+            if let value = self.createBlueskyPost {
+                try container.encode(value, forKey: .createBlueskyPost)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let livestreamValue = try self.livestream.toCBORValue()
-            map = map.adding(key: "livestream", value: livestreamValue)
+            map.append(key: "livestream", value: livestreamValue)
             let streamerValue = try self.streamer.toCBORValue()
-            map = map.adding(key: "streamer", value: streamerValue)
+            map.append(key: "streamer", value: streamerValue)
             if let value = self.createBlueskyPost {
                 let createBlueskyPostValue = try value.toCBORValue()
-                map = map.adding(key: "createBlueskyPost", value: createBlueskyPostValue)
+                map.append(key: "createBlueskyPost", value: createBlueskyPostValue)
             }
             return map
         }
@@ -62,7 +87,7 @@ public struct PlaceStreamLiveStartLivestream {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// The URI of the livestream record.
         public let uri: URI
@@ -78,23 +103,47 @@ public struct PlaceStreamLiveStartLivestream {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.uri = try container.decode(URI.self, forKey: .uri)
-            self.cid = try container.decode(CIDString.self, forKey: .cid)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.uri = try container.decode(URI.self, forKey: "uri")
+            self.cid = try container.decode(CIDString.self, forKey: "cid")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.cid, forKey: .cid)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let cidValue = try self.cid.toCBORValue()
-            map = map.adding(key: "cid", value: cidValue)
+            map.append(key: "cid", value: cidValue)
             return map
         }
 

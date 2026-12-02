@@ -22,7 +22,7 @@ object BlueCatbirdLabyrinthRegisterOrfStateDefs {
         val deviceKeyPubkey: Bytes,/** ORF evolve token. */        @SerialName("evolveToken")
         val evolveToken: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthRegisterOrfStateParent"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.registerOrfState#parent"
         }
     }
 

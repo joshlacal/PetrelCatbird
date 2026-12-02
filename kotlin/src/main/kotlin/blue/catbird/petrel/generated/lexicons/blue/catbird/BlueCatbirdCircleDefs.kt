@@ -32,50 +32,26 @@ object BlueCatbirdCircleDefsFeedItemPostUnionSerializer : kotlinx.serialization.
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdCircleDefsFeedItemPostUnion")
 
-    private val TYPE_FeedViewPost = kotlinx.serialization.json.JsonPrimitive("app.bsky.feed.defs#feedViewPost")
-    private val TYPE_EncryptedPostView = kotlinx.serialization.json.JsonPrimitive("blue.catbird.circle.defs#encryptedPostView")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdCircleDefsFeedItemPostUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is BlueCatbirdCircleDefsFeedItemPostUnion.FeedViewPost -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdCircleDefsFeedItemPostUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdCircleDefsFeedItemPostUnion.FeedViewPost ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "app.bsky.feed.defs#feedViewPost",
                     blue.catbird.petrel.generated.AppBskyFeedDefsFeedViewPost.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_FeedViewPost
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_FeedViewPost)
-                }
-                obj
-            }
-            is BlueCatbirdCircleDefsFeedItemPostUnion.EncryptedPostView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+                )
+            is BlueCatbirdCircleDefsFeedItemPostUnion.EncryptedPostView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.circle.defs#encryptedPostView",
                     blue.catbird.petrel.generated.BlueCatbirdCircleDefsEncryptedPostView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_EncryptedPostView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_EncryptedPostView)
-                }
-                obj
-            }
-            is BlueCatbirdCircleDefsFeedItemPostUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is BlueCatbirdCircleDefsFeedItemPostUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdCircleDefsFeedItemPostUnion {
@@ -88,12 +64,14 @@ object BlueCatbirdCircleDefsFeedItemPostUnionSerializer : kotlinx.serialization.
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return BlueCatbirdCircleDefsFeedItemPostUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "app.bsky.feed.defs#feedViewPost" -> BlueCatbirdCircleDefsFeedItemPostUnion.FeedViewPost(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.AppBskyFeedDefsFeedViewPost.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.AppBskyFeedDefsFeedViewPost.serializer(), payload)
             )
             "blue.catbird.circle.defs#encryptedPostView" -> BlueCatbirdCircleDefsFeedItemPostUnion.EncryptedPostView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdCircleDefsEncryptedPostView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdCircleDefsEncryptedPostView.serializer(), payload)
             )
             else -> BlueCatbirdCircleDefsFeedItemPostUnion.Unexpected(element)
         }
@@ -155,11 +133,11 @@ object BlueCatbirdCircleDefsNotificationReasonSerializer : kotlinx.serialization
         val circleId: String,        @SerialName("name")
         val name: String,        @SerialName("owner")
         val owner: DID,/** Number of members on the owner's PDS member list. The member list itself is owner-only and is read from the owner's PDS, not from this service. */        @SerialName("memberCount")
-        val memberCount: Int? = null,        @SerialName("muted")
+        val memberCount: Long? = null,        @SerialName("muted")
         val muted: Boolean? = null,/** Latest content-key version known for an encrypted Circle; absent for plaintext Circles. */        @SerialName("latestKeyVersion")
-        val latestKeyVersion: Int? = null    ) {
+        val latestKeyVersion: Long? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdCircleDefsCircleSummary"
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.defs#circleSummary"
         }
     }
 
@@ -169,7 +147,7 @@ object BlueCatbirdCircleDefsNotificationReasonSerializer : kotlinx.serialization
         val post: BlueCatbirdCircleDefsFeedItemPostUnion,        @SerialName("circle")
         val circle: BlueCatbirdCircleDefsCircleSummary    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdCircleDefsFeedItem"
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.defs#feedItem"
         }
     }
 
@@ -183,7 +161,7 @@ object BlueCatbirdCircleDefsNotificationReasonSerializer : kotlinx.serialization
         val indexedAt: ATProtocolDate,        @SerialName("circle")
         val circle: BlueCatbirdCircleDefsCircleSummary    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdCircleDefsNotification"
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.defs#notification"
         }
     }
 
@@ -195,10 +173,10 @@ object BlueCatbirdCircleDefsNotificationReasonSerializer : kotlinx.serialization
         val author: AppBskyActorDefsProfileViewBasic,        @SerialName("record")
         val record: BlueCatbirdCirclePost,        @SerialName("indexedAt")
         val indexedAt: ATProtocolDate,        @SerialName("likeCount")
-        val likeCount: Int? = null,        @SerialName("replyCount")
-        val replyCount: Int? = null,        @SerialName("viewer")
+        val likeCount: Long? = null,        @SerialName("replyCount")
+        val replyCount: Long? = null,        @SerialName("viewer")
         val viewer: AppBskyFeedDefsViewerState? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdCircleDefsEncryptedPostView"
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.defs#encryptedPostView"
         }
     }

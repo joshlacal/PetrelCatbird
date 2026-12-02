@@ -33,7 +33,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val prevSig: Bytes? = null,        @SerialName("attestation")
         val attestation: BlueCatbirdLabyrinthDefsTransportAttestation    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsEpochPublic"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#epochPublic"
         }
     }
 
@@ -46,7 +46,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val transportPubkey: Bytes,/** Ed25519 signature. */        @SerialName("sig")
         val sig: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsTransportAttestation"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#transportAttestation"
         }
     }
 
@@ -59,7 +59,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val revokedBy: Bytes,/** XEdDSA signature over the domain-separated (did, targetDeviceKey, revokedAt) revocation statement. */        @SerialName("sig")
         val sig: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsDeviceRevocation"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#deviceRevocation"
         }
     }
 
@@ -74,7 +74,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val senderTransportPubkey: Bytes,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#originalSenderArchiveAttestation"
         }
     }
 
@@ -99,7 +99,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val signature: Bytes,        @SerialName("originalSenderAttestation")
         val originalSenderAttestation: BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsSequencerReceipt"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#sequencerReceipt"
         }
     }
 
@@ -118,7 +118,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = null,/** Present when the author unsent the message ([CB-38]). */        @SerialName("redaction")
         val redaction: BlueCatbirdLabyrinthDefsRedaction? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsSealedMessage"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#sealedMessage"
         }
     }
 
@@ -137,7 +137,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val encrypted: Bytes,        @SerialName("sequencerReceipt")
         val sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsOwnerMessage"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#ownerMessage"
         }
     }
 
@@ -148,7 +148,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val recipientEpochHead: Bytes,/** hawk_encrypt output: 0x01 || eph(32) || kemCt(1088) || ct. */        @SerialName("ciphertext")
         val ciphertext: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsMekRecipient"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#mekRecipient"
         }
     }
 
@@ -162,7 +162,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val chatSeq: Long? = null,/** Receive time on the server clock. */        @SerialName("receivedAt")
         val receivedAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsServerOrder"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#serverOrder"
         }
     }
 
@@ -178,7 +178,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val `by`: DID? = null,/** Server redactions: why the server redacted the item. */        @SerialName("reason")
         val reason: String? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsRedaction"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#redaction"
         }
     }
 
@@ -192,7 +192,7 @@ object BlueCatbirdLabyrinthDefsDefs {
         val timestamp: Long,        @SerialName("redaction")
         val redaction: BlueCatbirdLabyrinthDefsRedaction    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsSpaceBatchRedaction"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#spaceBatchRedaction"
         }
     }
 
@@ -211,6 +211,6 @@ object BlueCatbirdLabyrinthDefsDefs {
         val redactions: List<BlueCatbirdLabyrinthDefsSpaceBatchRedaction>,/** Original batch item count. Only a complete distinct redaction overlay can replace a purged source record. */        @SerialName("itemCount")
         val itemCount: Int    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdLabyrinthDefsSpaceBatchView"
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#spaceBatchView"
         }
     }

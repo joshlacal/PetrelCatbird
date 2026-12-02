@@ -21,10 +21,10 @@ object BlueCatbirdCircleGetKeysDefs {
         @SerialName("uri")
         val uri: ATProtocolURI,        @SerialName("cid")
         val cid: CID,        @SerialName("keyVersion")
-        val keyVersion: Int,        @SerialName("record")
+        val keyVersion: Long,        @SerialName("record")
         val record: BlueCatbirdCircleKey    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdCircleGetKeysKeyEntry"
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.getKeys#keyEntry"
         }
     }
 
@@ -32,15 +32,15 @@ object BlueCatbirdCircleGetKeysDefs {
     data class BlueCatbirdCircleGetKeysParameters(
         @SerialName("space")
         val space: SpaceRef,// Return only keys with a keyVersion greater than this.        @SerialName("sinceVersion")
-        val sinceVersion: Int? = null,        @SerialName("limit")
+        val sinceVersion: Long? = null,        @SerialName("limit")
         val limit: Int? = null    )
 
     @Serializable
     data class BlueCatbirdCircleGetKeysOutput(
         @SerialName("keys")
         val keys: List<BlueCatbirdCircleGetKeysKeyEntry>,        @SerialName("latestKeyVersion")
-        val latestKeyVersion: Int,// Number of stored key records the server could not serve on this page. Greater than 0 means the page is incomplete.        @SerialName("skipped")
-        val skipped: Int? = null    )
+        val latestKeyVersion: Long,// Number of stored key records the server could not serve on this page. Greater than 0 means the page is incomplete.        @SerialName("skipped")
+        val skipped: Long? = null    )
 
 sealed class BlueCatbirdCircleGetKeysError(val name: String, val description: String?) {
         object AuthRequired: BlueCatbirdCircleGetKeysError("AuthRequired", null)

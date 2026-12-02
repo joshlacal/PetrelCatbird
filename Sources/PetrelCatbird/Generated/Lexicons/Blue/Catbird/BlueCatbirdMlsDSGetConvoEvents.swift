@@ -10,7 +10,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
     public static let typeIdentifier = "blue.catbird.mlsDS.getConvoEvents"
 
     /// A single conversation event (message) with metadata.
-    public struct ConvoEventEntry: ATProtocolCodable, ATProtocolValue {
+    public struct ConvoEventEntry: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.mlsDS.getConvoEvents#convoEventEntry"
 
         /// Sequence number
@@ -72,93 +72,92 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.seq = try container.decode(Int.self, forKey: .seq)
-            self.epoch = try container.decode(Int.self, forKey: .epoch)
-            self.msgId = try container.decode(String.self, forKey: .msgId)
-            self.messageType = try container.decode(String.self, forKey: .messageType)
-            self.ciphertext = try container.decode(Bytes.self, forKey: .ciphertext)
-            self.paddedSize = try container.decode(Int.self, forKey: .paddedSize)
-            self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
+            self.seq = try container.decode(Int.self, forKey: "seq")
+            self.epoch = try container.decode(Int.self, forKey: "epoch")
+            self.msgId = try container.decode(String.self, forKey: "msgId")
+            self.messageType = try container.decode(String.self, forKey: "messageType")
+            self.ciphertext = try container.decode(Bytes.self, forKey: "ciphertext")
+            self.paddedSize = try container.decode(Int.self, forKey: "paddedSize")
+            self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
             do {
-                self.entryId = try container.decodeIfPresent(String.self, forKey: .entryId, rejectingNull: strict)
+                self.entryId = try container.decodeIfPresent(String.self, forKey: "entryId", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'entryId' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("entryId", error)
                 self.entryId = nil
                 malformedFields.insert("entryId")
             }
             do {
-                self.entryKind = try container.decodeIfPresent(String.self, forKey: .entryKind, rejectingNull: strict)
+                self.entryKind = try container.decodeIfPresent(String.self, forKey: "entryKind", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'entryKind' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("entryKind", error)
                 self.entryKind = nil
                 malformedFields.insert("entryKind")
             }
             do {
-                self.acceptedPayloadSha256 = try container.decodeIfPresent(Bytes.self, forKey: .acceptedPayloadSha256, rejectingNull: strict)
+                self.acceptedPayloadSha256 = try container.decodeIfPresent(Bytes.self, forKey: "acceptedPayloadSha256", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'acceptedPayloadSha256' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("acceptedPayloadSha256", error)
                 self.acceptedPayloadSha256 = nil
                 malformedFields.insert("acceptedPayloadSha256")
             }
             do {
-                self.signedRequest = try container.decodeIfPresent(Bytes.self, forKey: .signedRequest, rejectingNull: strict)
+                self.signedRequest = try container.decodeIfPresent(Bytes.self, forKey: "signedRequest", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'signedRequest' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("signedRequest", error)
                 self.signedRequest = nil
                 malformedFields.insert("signedRequest")
             }
             do {
-                self.sequencerReceipt = try container.decodeIfPresent(Bytes.self, forKey: .sequencerReceipt, rejectingNull: strict)
+                self.sequencerReceipt = try container.decodeIfPresent(Bytes.self, forKey: "sequencerReceipt", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'sequencerReceipt' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("sequencerReceipt", error)
                 self.sequencerReceipt = nil
                 malformedFields.insert("sequencerReceipt")
             }
             do {
-                self.outerFingerprint = try container.decodeIfPresent(Bytes.self, forKey: .outerFingerprint, rejectingNull: strict)
+                self.outerFingerprint = try container.decodeIfPresent(Bytes.self, forKey: "outerFingerprint", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'outerFingerprint' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("outerFingerprint", error)
                 self.outerFingerprint = nil
                 malformedFields.insert("outerFingerprint")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.seq, forKey: .seq)
             try container.encode(self.epoch, forKey: .epoch)
@@ -167,14 +166,30 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             try container.encode(self.ciphertext, forKey: .ciphertext)
             try container.encode(self.paddedSize, forKey: .paddedSize)
             try container.encode(self.createdAt, forKey: .createdAt)
-            try container.encodeIfPresent(self.entryId, forKey: .entryId)
-            try container.encodeIfPresent(self.entryKind, forKey: .entryKind)
-            try container.encodeIfPresent(self.acceptedPayloadSha256, forKey: .acceptedPayloadSha256)
-            try container.encodeIfPresent(self.signedRequest, forKey: .signedRequest)
-            try container.encodeIfPresent(self.sequencerReceipt, forKey: .sequencerReceipt)
-            try container.encodeIfPresent(self.outerFingerprint, forKey: .outerFingerprint)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.entryId {
+                try container.encode(value, forKey: .entryId)
+            }
+            if let value = self.entryKind {
+                try container.encode(value, forKey: .entryKind)
+            }
+            if let value = self.acceptedPayloadSha256 {
+                try container.encode(value, forKey: .acceptedPayloadSha256)
+            }
+            if let value = self.signedRequest {
+                try container.encode(value, forKey: .signedRequest)
+            }
+            if let value = self.sequencerReceipt {
+                try container.encode(value, forKey: .sequencerReceipt)
+            }
+            if let value = self.outerFingerprint {
+                try container.encode(value, forKey: .outerFingerprint)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -220,91 +235,94 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.seq != other.seq {
-                return false
-            }
-            if self.epoch != other.epoch {
-                return false
-            }
-            if self.msgId != other.msgId {
-                return false
-            }
-            if self.messageType != other.messageType {
-                return false
-            }
-            if self.ciphertext != other.ciphertext {
-                return false
-            }
-            if self.paddedSize != other.paddedSize {
-                return false
-            }
-            if self.createdAt != other.createdAt {
-                return false
-            }
-            if self.entryId != other.entryId {
-                return false
-            }
-            if self.entryKind != other.entryKind {
-                return false
-            }
-            if self.acceptedPayloadSha256 != other.acceptedPayloadSha256 {
-                return false
-            }
-            if self.signedRequest != other.signedRequest {
-                return false
-            }
-            if self.sequencerReceipt != other.sequencerReceipt {
-                return false
-            }
-            if self.outerFingerprint != other.outerFingerprint {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.seq != rhs.seq {
+                return false
+            }
+            if lhs.epoch != rhs.epoch {
+                return false
+            }
+            if lhs.msgId != rhs.msgId {
+                return false
+            }
+            if lhs.messageType != rhs.messageType {
+                return false
+            }
+            if lhs.ciphertext != rhs.ciphertext {
+                return false
+            }
+            if lhs.paddedSize != rhs.paddedSize {
+                return false
+            }
+            if lhs.createdAt != rhs.createdAt {
+                return false
+            }
+            if lhs.entryId != rhs.entryId {
+                return false
+            }
+            if lhs.entryKind != rhs.entryKind {
+                return false
+            }
+            if lhs.acceptedPayloadSha256 != rhs.acceptedPayloadSha256 {
+                return false
+            }
+            if lhs.signedRequest != rhs.signedRequest {
+                return false
+            }
+            if lhs.sequencerReceipt != rhs.sequencerReceipt {
+                return false
+            }
+            if lhs.outerFingerprint != rhs.outerFingerprint {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 13)
             let seqValue = try self.seq.toCBORValue()
-            map = map.adding(key: "seq", value: seqValue)
+            map.append(key: "seq", value: seqValue)
             let epochValue = try self.epoch.toCBORValue()
-            map = map.adding(key: "epoch", value: epochValue)
+            map.append(key: "epoch", value: epochValue)
             let msgIdValue = try self.msgId.toCBORValue()
-            map = map.adding(key: "msgId", value: msgIdValue)
+            map.append(key: "msgId", value: msgIdValue)
             let messageTypeValue = try self.messageType.toCBORValue()
-            map = map.adding(key: "messageType", value: messageTypeValue)
+            map.append(key: "messageType", value: messageTypeValue)
             let ciphertextValue = try self.ciphertext.toCBORValue()
-            map = map.adding(key: "ciphertext", value: ciphertextValue)
+            map.append(key: "ciphertext", value: ciphertextValue)
             let paddedSizeValue = try self.paddedSize.toCBORValue()
-            map = map.adding(key: "paddedSize", value: paddedSizeValue)
+            map.append(key: "paddedSize", value: paddedSizeValue)
             let createdAtValue = try self.createdAt.toCBORValue()
-            map = map.adding(key: "createdAt", value: createdAtValue)
+            map.append(key: "createdAt", value: createdAtValue)
             if let value = self.entryId {
                 let entryIdValue = try value.toCBORValue()
-                map = map.adding(key: "entryId", value: entryIdValue)
+                map.append(key: "entryId", value: entryIdValue)
             }
             if let value = self.entryKind {
                 let entryKindValue = try value.toCBORValue()
-                map = map.adding(key: "entryKind", value: entryKindValue)
+                map.append(key: "entryKind", value: entryKindValue)
             }
             if let value = self.acceptedPayloadSha256 {
                 let acceptedPayloadSha256Value = try value.toCBORValue()
-                map = map.adding(key: "acceptedPayloadSha256", value: acceptedPayloadSha256Value)
+                map.append(key: "acceptedPayloadSha256", value: acceptedPayloadSha256Value)
             }
             if let value = self.signedRequest {
                 let signedRequestValue = try value.toCBORValue()
-                map = map.adding(key: "signedRequest", value: signedRequestValue)
+                map.append(key: "signedRequest", value: signedRequestValue)
             }
             if let value = self.sequencerReceipt {
                 let sequencerReceiptValue = try value.toCBORValue()
-                map = map.adding(key: "sequencerReceipt", value: sequencerReceiptValue)
+                map.append(key: "sequencerReceipt", value: sequencerReceiptValue)
             }
             if let value = self.outerFingerprint {
                 let outerFingerprintValue = try value.toCBORValue()
-                map = map.adding(key: "outerFingerprint", value: outerFingerprintValue)
+                map.append(key: "outerFingerprint", value: outerFingerprintValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -333,6 +351,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case seq
             case epoch
             case msgId
@@ -365,7 +384,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Conversation ID
         public let convoId: String
@@ -389,14 +408,38 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.convoId = try container.decode(String.self, forKey: .convoId)
-            self.fromSeqExclusive = try container.decode(Int.self, forKey: .fromSeqExclusive)
-            self.toSeqInclusive = try container.decode(Int.self, forKey: .toSeqInclusive)
-            self.events = try container.decode([ConvoEventEntry].self, forKey: .events)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.convoId = try container.decode(String.self, forKey: "convoId")
+            self.fromSeqExclusive = try container.decode(Int.self, forKey: "fromSeqExclusive")
+            self.toSeqInclusive = try container.decode(Int.self, forKey: "toSeqInclusive")
+            self.events = try container.decode([ConvoEventEntry].self, forKey: "events")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.convoId, forKey: .convoId)
             try container.encode(self.fromSeqExclusive, forKey: .fromSeqExclusive)
@@ -405,15 +448,15 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let convoIdValue = try self.convoId.toCBORValue()
-            map = map.adding(key: "convoId", value: convoIdValue)
+            map.append(key: "convoId", value: convoIdValue)
             let fromSeqExclusiveValue = try self.fromSeqExclusive.toCBORValue()
-            map = map.adding(key: "fromSeqExclusive", value: fromSeqExclusiveValue)
+            map.append(key: "fromSeqExclusive", value: fromSeqExclusiveValue)
             let toSeqInclusiveValue = try self.toSeqInclusive.toCBORValue()
-            map = map.adding(key: "toSeqInclusive", value: toSeqInclusiveValue)
+            map.append(key: "toSeqInclusive", value: toSeqInclusiveValue)
             let eventsValue = try self.events.toCBORValue()
-            map = map.adding(key: "events", value: eventsValue)
+            map.append(key: "events", value: eventsValue)
             return map
         }
 

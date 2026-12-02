@@ -27,18 +27,20 @@ object PlaceStreamLiveSubscribeSegmentsMessageUnionSerializer : kotlinx.serializ
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("PlaceStreamLiveSubscribeSegmentsMessageUnion")
 
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamLiveSubscribeSegmentsMessageUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is PlaceStreamLiveSubscribeSegmentsMessageUnion.Unexpected -> value.value
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("PlaceStreamLiveSubscribeSegmentsMessageUnion can only be serialized to JSON")
+        when (value) {
+            is PlaceStreamLiveSubscribeSegmentsMessageUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
             // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
             // subscription codegen) are runtime-only sentinels; JSON round-trip
             // serialises them as an empty object tagged with the variant class
             // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+            is PlaceStreamLiveSubscribeSegmentsMessageUnionError, is PlaceStreamLiveSubscribeSegmentsMessageUnionUnexpected -> jsonEncoder.encodeJsonElement(
+                kotlinx.serialization.json.buildJsonObject {
+                    put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
+                }
+            )
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamLiveSubscribeSegmentsMessageUnion {
@@ -51,6 +53,8 @@ object PlaceStreamLiveSubscribeSegmentsMessageUnionSerializer : kotlinx.serializ
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return PlaceStreamLiveSubscribeSegmentsMessageUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             else -> PlaceStreamLiveSubscribeSegmentsMessageUnion.Unexpected(element)
         }
@@ -105,10 +109,6 @@ hostOverride: String? = null,
             is blue.catbird.petrel.runtime.subscription.CborFrame.Error ->
                 PlaceStreamLiveSubscribeSegmentsMessageUnionError(frame.name, frame.message)
             is blue.catbird.petrel.runtime.subscription.CborFrame.Message -> {
-                val json = kotlinx.serialization.json.Json {
-                    ignoreUnknownKeys = true
-                    isLenient = true
-                }
                 try {
                     when (frame.header.t) {
                         // "#segment" -> payload type `PlaceStreamLiveSubscribeSegmentsSegment` is
@@ -116,6 +116,8 @@ hostOverride: String? = null,
                         // it via `Unexpected` until the generator grows primitive-ref support.
                         else -> PlaceStreamLiveSubscribeSegmentsMessageUnionUnexpected(frame.header.t, frame.payload)
                     }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Throwable) {
                     PlaceStreamLiveSubscribeSegmentsMessageUnionUnexpected(frame.header.t, frame.payload)
                 }

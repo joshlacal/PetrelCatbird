@@ -9,7 +9,7 @@ public struct BlueCatbirdChatRelaySpaceRead {
 
     public static let typeIdentifier = "blue.catbird.chat.relaySpaceRead"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let actorDeviceId: BlueCatbirdChatDefs.DeviceId
         /// DID whose #atproto_pds or #atproto_mls endpoint serves the requested com.atproto.space.* read endpoint.
@@ -56,61 +56,90 @@ public struct BlueCatbirdChatRelaySpaceRead {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.actorDeviceId = try container.decode(BlueCatbirdChatDefs.DeviceId.self, forKey: .actorDeviceId)
-            self.targetDid = try container.decode(DID.self, forKey: .targetDid)
-            self.nsid = try container.decode(String.self, forKey: .nsid)
-            self.query = try container.decodeIfPresent(String.self, forKey: .query, rejectingNull: strict)
-            self.credential = try container.decode(String.self, forKey: .credential)
-            self.spaceAudience = try container.decode(String.self, forKey: .spaceAudience)
-            self.wantMac = try container.decodeIfPresent(String.self, forKey: .wantMac, rejectingNull: strict)
-            self.signatureInput = try container.decode(String.self, forKey: .signatureInput)
-            self.signature = try container.decode(String.self, forKey: .signature)
-            self.acceptSignature = try container.decodeIfPresent(String.self, forKey: .acceptSignature, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.actorDeviceId = try container.decode(BlueCatbirdChatDefs.DeviceId.self, forKey: "actorDeviceId")
+            self.targetDid = try container.decode(DID.self, forKey: "targetDid")
+            self.nsid = try container.decode(String.self, forKey: "nsid")
+            self.query = try container.decodeIfPresent(String.self, forKey: "query", rejectingNull: strict)
+            self.credential = try container.decode(String.self, forKey: "credential")
+            self.spaceAudience = try container.decode(String.self, forKey: "spaceAudience")
+            self.wantMac = try container.decodeIfPresent(String.self, forKey: "wantMac", rejectingNull: strict)
+            self.signatureInput = try container.decode(String.self, forKey: "signatureInput")
+            self.signature = try container.decode(String.self, forKey: "signature")
+            self.acceptSignature = try container.decodeIfPresent(String.self, forKey: "acceptSignature", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.actorDeviceId, forKey: .actorDeviceId)
             try container.encode(self.targetDid, forKey: .targetDid)
             try container.encode(self.nsid, forKey: .nsid)
-            try container.encodeIfPresent(self.query, forKey: .query)
+            if let value = self.query {
+                try container.encode(value, forKey: .query)
+            }
             try container.encode(self.credential, forKey: .credential)
             try container.encode(self.spaceAudience, forKey: .spaceAudience)
-            try container.encodeIfPresent(self.wantMac, forKey: .wantMac)
+            if let value = self.wantMac {
+                try container.encode(value, forKey: .wantMac)
+            }
             try container.encode(self.signatureInput, forKey: .signatureInput)
             try container.encode(self.signature, forKey: .signature)
-            try container.encodeIfPresent(self.acceptSignature, forKey: .acceptSignature)
+            if let value = self.acceptSignature {
+                try container.encode(value, forKey: .acceptSignature)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 10)
             let actorDeviceIdValue = try self.actorDeviceId.toCBORValue()
-            map = map.adding(key: "actorDeviceId", value: actorDeviceIdValue)
+            map.append(key: "actorDeviceId", value: actorDeviceIdValue)
             let targetDidValue = try self.targetDid.toCBORValue()
-            map = map.adding(key: "targetDid", value: targetDidValue)
+            map.append(key: "targetDid", value: targetDidValue)
             let nsidValue = try self.nsid.toCBORValue()
-            map = map.adding(key: "nsid", value: nsidValue)
+            map.append(key: "nsid", value: nsidValue)
             if let value = self.query {
                 let queryValue = try value.toCBORValue()
-                map = map.adding(key: "query", value: queryValue)
+                map.append(key: "query", value: queryValue)
             }
             let credentialValue = try self.credential.toCBORValue()
-            map = map.adding(key: "credential", value: credentialValue)
+            map.append(key: "credential", value: credentialValue)
             let spaceAudienceValue = try self.spaceAudience.toCBORValue()
-            map = map.adding(key: "spaceAudience", value: spaceAudienceValue)
+            map.append(key: "spaceAudience", value: spaceAudienceValue)
             if let value = self.wantMac {
                 let wantMacValue = try value.toCBORValue()
-                map = map.adding(key: "wantMac", value: wantMacValue)
+                map.append(key: "wantMac", value: wantMacValue)
             }
             let signatureInputValue = try self.signatureInput.toCBORValue()
-            map = map.adding(key: "signatureInput", value: signatureInputValue)
+            map.append(key: "signatureInput", value: signatureInputValue)
             let signatureValue = try self.signature.toCBORValue()
-            map = map.adding(key: "signature", value: signatureValue)
+            map.append(key: "signature", value: signatureValue)
             if let value = self.acceptSignature {
                 let acceptSignatureValue = try value.toCBORValue()
-                map = map.adding(key: "acceptSignature", value: acceptSignatureValue)
+                map.append(key: "acceptSignature", value: acceptSignatureValue)
             }
             return map
         }

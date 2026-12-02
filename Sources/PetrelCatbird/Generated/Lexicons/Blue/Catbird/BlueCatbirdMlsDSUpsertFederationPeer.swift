@@ -9,7 +9,7 @@ public struct BlueCatbirdMlsDSUpsertFederationPeer {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.upsertFederationPeer"
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// DID of the peer delivery service
         public let dsDid: String
@@ -33,35 +33,62 @@ public struct BlueCatbirdMlsDSUpsertFederationPeer {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.dsDid = try container.decode(String.self, forKey: .dsDid)
-            self.status = try container.decode(String.self, forKey: .status)
-            self.maxRequestsPerMinute = try container.decodeIfPresent(Int.self, forKey: .maxRequestsPerMinute, rejectingNull: strict)
-            self.note = try container.decodeIfPresent(String.self, forKey: .note, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.dsDid = try container.decode(String.self, forKey: "dsDid")
+            self.status = try container.decode(String.self, forKey: "status")
+            self.maxRequestsPerMinute = try container.decodeIfPresent(Int.self, forKey: "maxRequestsPerMinute", rejectingNull: strict)
+            self.note = try container.decodeIfPresent(String.self, forKey: "note", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.dsDid, forKey: .dsDid)
             try container.encode(self.status, forKey: .status)
-            try container.encodeIfPresent(self.maxRequestsPerMinute, forKey: .maxRequestsPerMinute)
-            try container.encodeIfPresent(self.note, forKey: .note)
+            if let value = self.maxRequestsPerMinute {
+                try container.encode(value, forKey: .maxRequestsPerMinute)
+            }
+            if let value = self.note {
+                try container.encode(value, forKey: .note)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let dsDidValue = try self.dsDid.toCBORValue()
-            map = map.adding(key: "dsDid", value: dsDidValue)
+            map.append(key: "dsDid", value: dsDidValue)
             let statusValue = try self.status.toCBORValue()
-            map = map.adding(key: "status", value: statusValue)
+            map.append(key: "status", value: statusValue)
             if let value = self.maxRequestsPerMinute {
                 let maxRequestsPerMinuteValue = try value.toCBORValue()
-                map = map.adding(key: "maxRequestsPerMinute", value: maxRequestsPerMinuteValue)
+                map.append(key: "maxRequestsPerMinute", value: maxRequestsPerMinuteValue)
             }
             if let value = self.note {
                 let noteValue = try value.toCBORValue()
-                map = map.adding(key: "note", value: noteValue)
+                map.append(key: "note", value: noteValue)
             }
             return map
         }
@@ -74,7 +101,7 @@ public struct BlueCatbirdMlsDSUpsertFederationPeer {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         /// Whether the upsert succeeded
         public let updated: Bool
@@ -89,23 +116,47 @@ public struct BlueCatbirdMlsDSUpsertFederationPeer {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.updated = try container.decode(Bool.self, forKey: .updated)
-            self.peer = try container.decode(BlueCatbirdMlsDSGetFederationPeers.PeerRecord.self, forKey: .peer)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.updated = try container.decode(Bool.self, forKey: "updated")
+            self.peer = try container.decode(BlueCatbirdMlsDSGetFederationPeers.PeerRecord.self, forKey: "peer")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.updated, forKey: .updated)
             try container.encode(self.peer, forKey: .peer)
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let updatedValue = try self.updated.toCBORValue()
-            map = map.adding(key: "updated", value: updatedValue)
+            map.append(key: "updated", value: updatedValue)
             let peerValue = try self.peer.toCBORValue()
-            map = map.adding(key: "peer", value: peerValue)
+            map.append(key: "peer", value: peerValue)
             return map
         }
 

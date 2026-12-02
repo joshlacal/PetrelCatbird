@@ -29,35 +29,19 @@ object PlaceStreamChatDefsMessageViewReplyToUnionSerializer : kotlinx.serializat
     override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
         kotlinx.serialization.descriptors.buildClassSerialDescriptor("PlaceStreamChatDefsMessageViewReplyToUnion")
 
-    private val TYPE_MessageView = kotlinx.serialization.json.JsonPrimitive("place.stream.chat.defs#messageView")
-
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: PlaceStreamChatDefsMessageViewReplyToUnion) {
-        val jsonEncoder = encoder as kotlinx.serialization.json.JsonEncoder
-        val element = when (value) {
-            is PlaceStreamChatDefsMessageViewReplyToUnion.MessageView -> {
-                val obj = (jsonEncoder.json.encodeToJsonElement(
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("PlaceStreamChatDefsMessageViewReplyToUnion can only be serialized to JSON")
+        when (value) {
+            is PlaceStreamChatDefsMessageViewReplyToUnion.MessageView ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "place.stream.chat.defs#messageView",
                     blue.catbird.petrel.generated.PlaceStreamChatDefsMessageView.serializer(),
                     value.value
-                ) as? kotlinx.serialization.json.JsonObject)?.let { original ->
-                    val map = java.util.LinkedHashMap<String, kotlinx.serialization.json.JsonElement>(original.size + 1)
-                    map["\$type"] = TYPE_MessageView
-                    map.putAll(original)
-                    kotlinx.serialization.json.JsonObject(map)
-                } ?: kotlinx.serialization.json.buildJsonObject {
-                    put("\$type", TYPE_MessageView)
-                }
-                obj
-            }
-            is PlaceStreamChatDefsMessageViewReplyToUnion.Unexpected -> value.value
-            // Synthetic variants (e.g. <Union>Error / <Union>Unexpected added by
-            // subscription codegen) are runtime-only sentinels; JSON round-trip
-            // serialises them as an empty object tagged with the variant class
-            // name. Consumers should filter these before JSON serialisation.
-            else -> kotlinx.serialization.json.buildJsonObject {
-                put("\$type", kotlinx.serialization.json.JsonPrimitive(value::class.simpleName ?: "Unknown"))
-            }
+                )
+            is PlaceStreamChatDefsMessageViewReplyToUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
-        jsonEncoder.encodeJsonElement(element)
     }
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): PlaceStreamChatDefsMessageViewReplyToUnion {
@@ -70,9 +54,11 @@ object PlaceStreamChatDefsMessageViewReplyToUnionSerializer : kotlinx.serializat
         val type = if (primitive != null && primitive.isString) primitive.content else null
             ?: return PlaceStreamChatDefsMessageViewReplyToUnion.Unexpected(element)
 
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
             "place.stream.chat.defs#messageView" -> PlaceStreamChatDefsMessageViewReplyToUnion.MessageView(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamChatDefsMessageView.serializer(), element)
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.PlaceStreamChatDefsMessageView.serializer(), payload)
             )
             else -> PlaceStreamChatDefsMessageViewReplyToUnion.Unexpected(element)
         }
@@ -92,7 +78,7 @@ object PlaceStreamChatDefsMessageViewReplyToUnionSerializer : kotlinx.serializat
         val deleted: Boolean? = null,/** Up to 3 badge tokens to display with the message. First badge is server-controlled, remaining badges are user-settable. Tokens are looked up in badges.json for display info. */        @SerialName("badges")
         val badges: List<PlaceStreamBadgeDefsBadgeView>? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamChatDefsMessageView"
+            const val TYPE_IDENTIFIER = "place.stream.chat.defs#messageView"
         }
     }
 
@@ -109,6 +95,6 @@ object PlaceStreamChatDefsMessageViewReplyToUnionSerializer : kotlinx.serializat
         val pinnedBy: PlaceStreamChatProfile? = null,        @SerialName("message")
         val message: PlaceStreamChatDefsMessageView? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamChatDefsPinnedRecordView"
+            const val TYPE_IDENTIFIER = "place.stream.chat.defs#pinnedRecordView"
         }
     }

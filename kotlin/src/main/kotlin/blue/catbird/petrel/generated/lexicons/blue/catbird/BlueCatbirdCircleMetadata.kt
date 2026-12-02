@@ -65,14 +65,16 @@ object BlueCatbirdCircleMetadataEncryptionSchemeSerializer : kotlinx.serializati
 /** Encryption scheme identifier. */        @SerialName("scheme")
         val scheme: BlueCatbirdCircleMetadataEncryptionScheme    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdCircleMetadataEncryption"
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.metadata#encryption"
         }
     }
 
     /**
      * Circle metadata, authored by the Space authority into its own permissioned repo. The only Catbird-specific record type in a Circle; posts and likes are unmodified Bluesky records.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdCircleMetadataSerializer::class)
     data class BlueCatbirdCircleMetadata(
 /** Stable Circle identity, independent of the Space key. Survives migration to a different Space, which is the only identifier that does. */        @SerialName("circleId")
         val circleId: String,        @SerialName("name")
@@ -83,6 +85,12 @@ object BlueCatbirdCircleMetadataEncryptionSchemeSerializer : kotlinx.serializati
         val historyForNewMembers: Boolean? = null,/** Present only on encrypted Circles; absent on plaintext Circles. */        @SerialName("encryption")
         val encryption: BlueCatbirdCircleMetadataEncryption? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.metadata"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdCircleMetadataSerializer : RecordTaggedSerializer<BlueCatbirdCircleMetadata>(
+        BlueCatbirdCircleMetadata.TYPE_IDENTIFIER,
+        BlueCatbirdCircleMetadata.generatedSerializer(),
+    )

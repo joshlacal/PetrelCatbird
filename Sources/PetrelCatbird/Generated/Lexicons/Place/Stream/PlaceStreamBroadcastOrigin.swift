@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: place.stream.broadcast.origin
 
 /// Record indicating a livestream is published and available for replication at a given address. By convention, the record key is streamer::server
-public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue {
+public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.broadcast.origin"
 
@@ -47,61 +47,80 @@ public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.streamer = try container.decode(DID.self, forKey: .streamer)
-        self.server = try container.decode(DID.self, forKey: .server)
+        self.streamer = try container.decode(DID.self, forKey: "streamer")
+        self.server = try container.decode(DID.self, forKey: "server")
         do {
-            self.broadcaster = try container.decodeIfPresent(DID.self, forKey: .broadcaster, rejectingNull: strict)
+            self.broadcaster = try container.decodeIfPresent(DID.self, forKey: "broadcaster", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'broadcaster' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("broadcaster", error)
             self.broadcaster = nil
             malformedFields.insert("broadcaster")
         }
-        self.updatedAt = try container.decode(ATProtocolDate.self, forKey: .updatedAt)
+        self.updatedAt = try container.decode(ATProtocolDate.self, forKey: "updatedAt")
         do {
-            self.irohTicket = try container.decodeIfPresent(String.self, forKey: .irohTicket, rejectingNull: strict)
+            self.irohTicket = try container.decodeIfPresent(String.self, forKey: "irohTicket", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'irohTicket' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("irohTicket", error)
             self.irohTicket = nil
             malformedFields.insert("irohTicket")
         }
         do {
-            self.websocketURL = try container.decodeIfPresent(URI.self, forKey: .websocketURL, rejectingNull: strict)
+            self.websocketURL = try container.decodeIfPresent(URI.self, forKey: "websocketURL", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'websocketURL' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("websocketURL", error)
             self.websocketURL = nil
             malformedFields.insert("websocketURL")
         }
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.streamer, forKey: .streamer)
         try container.encode(self.server, forKey: .server)
-        try container.encodeIfPresent(self.broadcaster, forKey: .broadcaster)
+        if let value = self.broadcaster {
+            try container.encode(value, forKey: .broadcaster)
+        }
         try container.encode(self.updatedAt, forKey: .updatedAt)
-        try container.encodeIfPresent(self.irohTicket, forKey: .irohTicket)
-        try container.encodeIfPresent(self.websocketURL, forKey: .websocketURL)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if let value = self.irohTicket {
+            try container.encode(value, forKey: .irohTicket)
+        }
+        if let value = self.websocketURL {
+            try container.encode(value, forKey: .websocketURL)
+        }
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -128,51 +147,54 @@ public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.streamer != other.streamer {
-            return false
-        }
-        if self.server != other.server {
-            return false
-        }
-        if self.broadcaster != other.broadcaster {
-            return false
-        }
-        if self.updatedAt != other.updatedAt {
-            return false
-        }
-        if self.irohTicket != other.irohTicket {
-            return false
-        }
-        if self.websocketURL != other.websocketURL {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.streamer != rhs.streamer {
+            return false
+        }
+        if lhs.server != rhs.server {
+            return false
+        }
+        if lhs.broadcaster != rhs.broadcaster {
+            return false
+        }
+        if lhs.updatedAt != rhs.updatedAt {
+            return false
+        }
+        if lhs.irohTicket != rhs.irohTicket {
+            return false
+        }
+        if lhs.websocketURL != rhs.websocketURL {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 7)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let streamerValue = try self.streamer.toCBORValue()
-        map = map.adding(key: "streamer", value: streamerValue)
+        map.append(key: "streamer", value: streamerValue)
         let serverValue = try self.server.toCBORValue()
-        map = map.adding(key: "server", value: serverValue)
+        map.append(key: "server", value: serverValue)
         if let value = self.broadcaster {
             let broadcasterValue = try value.toCBORValue()
-            map = map.adding(key: "broadcaster", value: broadcasterValue)
+            map.append(key: "broadcaster", value: broadcasterValue)
         }
         let updatedAtValue = try self.updatedAt.toCBORValue()
-        map = map.adding(key: "updatedAt", value: updatedAtValue)
+        map.append(key: "updatedAt", value: updatedAtValue)
         if let value = self.irohTicket {
             let irohTicketValue = try value.toCBORValue()
-            map = map.adding(key: "irohTicket", value: irohTicketValue)
+            map.append(key: "irohTicket", value: irohTicketValue)
         }
         if let value = self.websocketURL {
             let websocketURLValue = try value.toCBORValue()
-            map = map.adding(key: "websocketURL", value: websocketURLValue)
+            map.append(key: "websocketURL", value: websocketURLValue)
+        }
+        if extraFields.isEmpty {
+            return map
         }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }

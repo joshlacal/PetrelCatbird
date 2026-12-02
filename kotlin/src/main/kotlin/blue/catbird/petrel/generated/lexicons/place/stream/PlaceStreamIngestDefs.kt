@@ -25,6 +25,6 @@ object PlaceStreamIngestDefsDefs {
         val type: String,/** The URL of the ingest endpoint. */        @SerialName("url")
         val url: URI    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamIngestDefsIngest"
+            const val TYPE_IDENTIFIER = "place.stream.ingest.defs#ingest"
         }
     }

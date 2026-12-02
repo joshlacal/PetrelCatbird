@@ -19,7 +19,9 @@
             "applicationMessage",
             "controlTransition",
             "directRequest",
-            "welcome"
+            "welcome",
+            "group_join_fulfillment_needed",
+            "group_join_request_pending"
           ]
         },
         "conversationId": {

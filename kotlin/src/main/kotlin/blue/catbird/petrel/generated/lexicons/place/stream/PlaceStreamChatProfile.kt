@@ -26,18 +26,26 @@ object PlaceStreamChatProfileDefs {
         val green: Int,        @SerialName("blue")
         val blue: Int    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamChatProfileColor"
+            const val TYPE_IDENTIFIER = "place.stream.chat.profile#color"
         }
     }
 
     /**
      * Record containing customizations for a user's chat profile.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamChatProfileSerializer::class)
     data class PlaceStreamChatProfile(
         @SerialName("color")
         val color: PlaceStreamChatProfileColor? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.chat.profile"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamChatProfileSerializer : RecordTaggedSerializer<PlaceStreamChatProfile>(
+        PlaceStreamChatProfile.TYPE_IDENTIFIER,
+        PlaceStreamChatProfile.generatedSerializer(),
+    )

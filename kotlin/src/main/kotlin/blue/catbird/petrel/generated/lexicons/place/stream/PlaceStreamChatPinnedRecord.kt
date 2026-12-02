@@ -19,7 +19,9 @@ object PlaceStreamChatPinnedRecordDefs {
     /**
      * Record pinning a chat message for prominent display.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamChatPinnedRecordSerializer::class)
     data class PlaceStreamChatPinnedRecord(
 /** AT-URI of the pinned chat message. */        @SerialName("pinnedMessage")
         val pinnedMessage: ATProtocolURI,/** DID of the user who pinned the message. */        @SerialName("pinnedBy")
@@ -27,6 +29,12 @@ object PlaceStreamChatPinnedRecordDefs {
         val createdAt: ATProtocolDate,/** Optional expiration time. If set, the pin is considered inactive after this time. */        @SerialName("expiresAt")
         val expiresAt: ATProtocolDate? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.chat.pinnedRecord"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamChatPinnedRecordSerializer : RecordTaggedSerializer<PlaceStreamChatPinnedRecord>(
+        PlaceStreamChatPinnedRecord.TYPE_IDENTIFIER,
+        PlaceStreamChatPinnedRecord.generatedSerializer(),
+    )

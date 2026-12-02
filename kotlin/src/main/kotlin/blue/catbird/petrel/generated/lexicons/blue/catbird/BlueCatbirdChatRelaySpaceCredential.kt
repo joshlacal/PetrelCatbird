@@ -22,7 +22,7 @@ object BlueCatbirdChatRelaySpaceCredentialDefs {
         val endpoint: URI,        @SerialName("token")
         val token: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdChatRelaySpaceCredentialNotifyTarget"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.relaySpaceCredential#notifyTarget"
         }
     }
 

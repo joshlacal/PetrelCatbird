@@ -9,7 +9,7 @@ public struct BlueCatbirdLabyrinthRegisterOrfState {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.registerOrfState"
 
-    public struct Parent: ATProtocolCodable, ATProtocolValue {
+    public struct Parent: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.labyrinth.registerOrfState#parent"
 
         /// Parent device.
@@ -33,19 +33,47 @@ public struct BlueCatbirdLabyrinthRegisterOrfState {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: .deviceKeyPubkey)
-            self.evolveToken = try container.decode(Bytes.self, forKey: .evolveToken)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: "deviceKeyPubkey")
+            self.evolveToken = try container.decode(Bytes.self, forKey: "evolveToken")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.deviceKeyPubkey, forKey: .deviceKeyPubkey)
             try container.encode(self.evolveToken, forKey: .evolveToken)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -56,37 +84,41 @@ public struct BlueCatbirdLabyrinthRegisterOrfState {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.deviceKeyPubkey != other.deviceKeyPubkey {
-                return false
-            }
-            if self.evolveToken != other.evolveToken {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.deviceKeyPubkey != rhs.deviceKeyPubkey {
+                return false
+            }
+            if lhs.evolveToken != rhs.evolveToken {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let deviceKeyPubkeyValue = try self.deviceKeyPubkey.toCBORValue()
-            map = map.adding(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
+            map.append(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
             let evolveTokenValue = try self.evolveToken.toCBORValue()
-            map = map.adding(key: "evolveToken", value: evolveTokenValue)
+            map.append(key: "evolveToken", value: evolveTokenValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "deviceKeyPubkey", "evolveToken"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case deviceKeyPubkey
             case evolveToken
         }
     }
 
-    public struct Input: ATProtocolCodable {
+    public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// The device (or a one-time-code temporary id).
         public let deviceKeyPubkey: Bytes
@@ -101,25 +133,50 @@ public struct BlueCatbirdLabyrinthRegisterOrfState {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: .deviceKeyPubkey)
-            self.parent = try container.decodeIfPresent(Parent.self, forKey: .parent, rejectingNull: strict)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: "deviceKeyPubkey")
+            self.parent = try container.decodeIfPresent(Parent.self, forKey: "parent", rejectingNull: strict)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.deviceKeyPubkey, forKey: .deviceKeyPubkey)
-            try container.encodeIfPresent(self.parent, forKey: .parent)
+            if let value = self.parent {
+                try container.encode(value, forKey: .parent)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let deviceKeyPubkeyValue = try self.deviceKeyPubkey.toCBORValue()
-            map = map.adding(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
+            map.append(key: "deviceKeyPubkey", value: deviceKeyPubkeyValue)
             if let value = self.parent {
                 let parentValue = try value.toCBORValue()
-                map = map.adding(key: "parent", value: parentValue)
+                map.append(key: "parent", value: parentValue)
             }
             return map
         }
@@ -130,18 +187,47 @@ public struct BlueCatbirdLabyrinthRegisterOrfState {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public init(
         ) {
         }
 
         public init(from decoder: Decoder) throws {
-            _ = try decoder.container(keyedBy: CodingKeys.self)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer _: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
         }
 
         public func encode(to encoder: Encoder) throws {
-            _ = encoder.container(keyedBy: CodingKeys.self)
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
+            if let typeTag {
+                var tagContainer = encoder.container(keyedBy: LexiconCodingKey.self)
+                try tagContainer.encode(typeTag, forKey: "$type")
+            } else {
+                _ = encoder.container(keyedBy: CodingKeys.self)
+            }
         }
 
         public func toCBORValue() throws -> Any {

@@ -9,7 +9,7 @@ public struct BlueCatbirdOnboardingDefs {
     public static let typeIdentifier = "blue.catbird.onboarding.defs"
 
     /// A user-selected community card with 1x (picked) or 2x (heart-boosted) priority weight.
-    public struct CommunitySelection: ATProtocolCodable, ATProtocolValue {
+    public struct CommunitySelection: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#communitySelection"
 
         public let communityId: Int
@@ -31,19 +31,47 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.communityId = try container.decode(Int.self, forKey: .communityId)
-            self.weight = try container.decode(Int.self, forKey: .weight)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.communityId = try container.decode(Int.self, forKey: "communityId")
+            self.weight = try container.decode(Int.self, forKey: "weight")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.weight, forKey: .weight)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -54,36 +82,40 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.communityId != other.communityId {
-                return false
-            }
-            if self.weight != other.weight {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.communityId != rhs.communityId {
+                return false
+            }
+            if lhs.weight != rhs.weight {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let communityIdValue = try self.communityId.toCBORValue()
-            map = map.adding(key: "communityId", value: communityIdValue)
+            map.append(key: "communityId", value: communityIdValue)
             let weightValue = try self.weight.toCBORValue()
-            map = map.adding(key: "weight", value: weightValue)
+            map.append(key: "weight", value: weightValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "communityId", "weight"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case communityId
             case weight
         }
     }
-    public struct CalibrationOption: ATProtocolCodable, ATProtocolValue {
+    public struct CalibrationOption: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#calibrationOption"
 
         public let communityId: Int
@@ -114,25 +146,53 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.communityId = try container.decode(Int.self, forKey: .communityId)
-            self.title = try container.decode(String.self, forKey: .title)
-            self.subtitle = try container.decode(String.self, forKey: .subtitle)
-            self.sceneTitle = try container.decode(String.self, forKey: .sceneTitle)
-            self.samplePostUris = try container.decode([ATProtocolURI].self, forKey: .samplePostUris)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.communityId = try container.decode(Int.self, forKey: "communityId")
+            self.title = try container.decode(String.self, forKey: "title")
+            self.subtitle = try container.decode(String.self, forKey: "subtitle")
+            self.sceneTitle = try container.decode(String.self, forKey: "sceneTitle")
+            self.samplePostUris = try container.decode([ATProtocolURI].self, forKey: "samplePostUris")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.title, forKey: .title)
             try container.encode(self.subtitle, forKey: .subtitle)
             try container.encode(self.sceneTitle, forKey: .sceneTitle)
             try container.encode(self.samplePostUris, forKey: .samplePostUris)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -146,46 +206,50 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.communityId != other.communityId {
-                return false
-            }
-            if self.title != other.title {
-                return false
-            }
-            if self.subtitle != other.subtitle {
-                return false
-            }
-            if self.sceneTitle != other.sceneTitle {
-                return false
-            }
-            if self.samplePostUris != other.samplePostUris {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.communityId != rhs.communityId {
+                return false
+            }
+            if lhs.title != rhs.title {
+                return false
+            }
+            if lhs.subtitle != rhs.subtitle {
+                return false
+            }
+            if lhs.sceneTitle != rhs.sceneTitle {
+                return false
+            }
+            if lhs.samplePostUris != rhs.samplePostUris {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 5)
             let communityIdValue = try self.communityId.toCBORValue()
-            map = map.adding(key: "communityId", value: communityIdValue)
+            map.append(key: "communityId", value: communityIdValue)
             let titleValue = try self.title.toCBORValue()
-            map = map.adding(key: "title", value: titleValue)
+            map.append(key: "title", value: titleValue)
             let subtitleValue = try self.subtitle.toCBORValue()
-            map = map.adding(key: "subtitle", value: subtitleValue)
+            map.append(key: "subtitle", value: subtitleValue)
             let sceneTitleValue = try self.sceneTitle.toCBORValue()
-            map = map.adding(key: "sceneTitle", value: sceneTitleValue)
+            map.append(key: "sceneTitle", value: sceneTitleValue)
             let samplePostUrisValue = try self.samplePostUris.toCBORValue()
-            map = map.adding(key: "samplePostUris", value: samplePostUrisValue)
+            map.append(key: "samplePostUris", value: samplePostUrisValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "communityId", "title", "subtitle", "sceneTitle", "samplePostUris"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case communityId
             case title
             case subtitle
@@ -193,7 +257,7 @@ public struct BlueCatbirdOnboardingDefs {
             case samplePostUris
         }
     }
-    public struct CalibrationSwipeCard: ATProtocolCodable, ATProtocolValue {
+    public struct CalibrationSwipeCard: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#calibrationSwipeCard"
 
         public let swipeId: String
@@ -227,18 +291,42 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.swipeId = try container.decode(String.self, forKey: .swipeId)
-            self.step = try container.decode(Int.self, forKey: .step)
-            self.kind = try container.decode(String.self, forKey: .kind)
-            self.prompt = try container.decode(String.self, forKey: .prompt)
-            self.optionA = try container.decode(CalibrationOption.self, forKey: .optionA)
-            self.optionB = try container.decode(CalibrationOption.self, forKey: .optionB)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.swipeId = try container.decode(String.self, forKey: "swipeId")
+            self.step = try container.decode(Int.self, forKey: "step")
+            self.kind = try container.decode(String.self, forKey: "kind")
+            self.prompt = try container.decode(String.self, forKey: "prompt")
+            self.optionA = try container.decode(CalibrationOption.self, forKey: "optionA")
+            self.optionB = try container.decode(CalibrationOption.self, forKey: "optionB")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.swipeId, forKey: .swipeId)
             try container.encode(self.step, forKey: .step)
@@ -246,8 +334,12 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.prompt, forKey: .prompt)
             try container.encode(self.optionA, forKey: .optionA)
             try container.encode(self.optionB, forKey: .optionB)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -262,51 +354,55 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.swipeId != other.swipeId {
-                return false
-            }
-            if self.step != other.step {
-                return false
-            }
-            if self.kind != other.kind {
-                return false
-            }
-            if self.prompt != other.prompt {
-                return false
-            }
-            if self.optionA != other.optionA {
-                return false
-            }
-            if self.optionB != other.optionB {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.swipeId != rhs.swipeId {
+                return false
+            }
+            if lhs.step != rhs.step {
+                return false
+            }
+            if lhs.kind != rhs.kind {
+                return false
+            }
+            if lhs.prompt != rhs.prompt {
+                return false
+            }
+            if lhs.optionA != rhs.optionA {
+                return false
+            }
+            if lhs.optionB != rhs.optionB {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 6)
             let swipeIdValue = try self.swipeId.toCBORValue()
-            map = map.adding(key: "swipeId", value: swipeIdValue)
+            map.append(key: "swipeId", value: swipeIdValue)
             let stepValue = try self.step.toCBORValue()
-            map = map.adding(key: "step", value: stepValue)
+            map.append(key: "step", value: stepValue)
             let kindValue = try self.kind.toCBORValue()
-            map = map.adding(key: "kind", value: kindValue)
+            map.append(key: "kind", value: kindValue)
             let promptValue = try self.prompt.toCBORValue()
-            map = map.adding(key: "prompt", value: promptValue)
+            map.append(key: "prompt", value: promptValue)
             let optionAValue = try self.optionA.toCBORValue()
-            map = map.adding(key: "optionA", value: optionAValue)
+            map.append(key: "optionA", value: optionAValue)
             let optionBValue = try self.optionB.toCBORValue()
-            map = map.adding(key: "optionB", value: optionBValue)
+            map.append(key: "optionB", value: optionBValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "swipeId", "step", "kind", "prompt", "optionA", "optionB"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case swipeId
             case step
             case kind
@@ -315,7 +411,7 @@ public struct BlueCatbirdOnboardingDefs {
             case optionB
         }
     }
-    public struct CalibrationSwipeAnswer: ATProtocolCodable, ATProtocolValue {
+    public struct CalibrationSwipeAnswer: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#calibrationSwipeAnswer"
 
         public let swipeId: String
@@ -343,23 +439,51 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.swipeId = try container.decode(String.self, forKey: .swipeId)
-            self.communityA = try container.decode(Int.self, forKey: .communityA)
-            self.communityB = try container.decode(Int.self, forKey: .communityB)
-            self.choice = try container.decode(CalibrationSwipeAnswerChoice.self, forKey: .choice)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.swipeId = try container.decode(String.self, forKey: "swipeId")
+            self.communityA = try container.decode(Int.self, forKey: "communityA")
+            self.communityB = try container.decode(Int.self, forKey: "communityB")
+            self.choice = try container.decode(CalibrationSwipeAnswerChoice.self, forKey: "choice")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.swipeId, forKey: .swipeId)
             try container.encode(self.communityA, forKey: .communityA)
             try container.encode(self.communityB, forKey: .communityB)
             try container.encode(self.choice, forKey: .choice)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -372,48 +496,52 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.swipeId != other.swipeId {
-                return false
-            }
-            if self.communityA != other.communityA {
-                return false
-            }
-            if self.communityB != other.communityB {
-                return false
-            }
-            if self.choice != other.choice {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.swipeId != rhs.swipeId {
+                return false
+            }
+            if lhs.communityA != rhs.communityA {
+                return false
+            }
+            if lhs.communityB != rhs.communityB {
+                return false
+            }
+            if lhs.choice != rhs.choice {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let swipeIdValue = try self.swipeId.toCBORValue()
-            map = map.adding(key: "swipeId", value: swipeIdValue)
+            map.append(key: "swipeId", value: swipeIdValue)
             let communityAValue = try self.communityA.toCBORValue()
-            map = map.adding(key: "communityA", value: communityAValue)
+            map.append(key: "communityA", value: communityAValue)
             let communityBValue = try self.communityB.toCBORValue()
-            map = map.adding(key: "communityB", value: communityBValue)
+            map.append(key: "communityB", value: communityBValue)
             let choiceValue = try self.choice.toCBORValue()
-            map = map.adding(key: "choice", value: choiceValue)
+            map.append(key: "choice", value: choiceValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "swipeId", "communityA", "communityB", "choice"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case swipeId
             case communityA
             case communityB
             case choice
         }
     }
-    public struct BundleControls: ATProtocolCodable, ATProtocolValue {
+    public struct BundleControls: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#bundleControls"
 
         public let pace: BundleControlsPace
@@ -435,19 +563,47 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.pace = try container.decode(BundleControlsPace.self, forKey: .pace)
-            self.originalsOnlyForHeavyReposters = try container.decode(Bool.self, forKey: .originalsOnlyForHeavyReposters)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.pace = try container.decode(BundleControlsPace.self, forKey: "pace")
+            self.originalsOnlyForHeavyReposters = try container.decode(Bool.self, forKey: "originalsOnlyForHeavyReposters")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.pace, forKey: .pace)
             try container.encode(self.originalsOnlyForHeavyReposters, forKey: .originalsOnlyForHeavyReposters)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -458,37 +614,41 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.pace != other.pace {
-                return false
-            }
-            if self.originalsOnlyForHeavyReposters != other.originalsOnlyForHeavyReposters {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.pace != rhs.pace {
+                return false
+            }
+            if lhs.originalsOnlyForHeavyReposters != rhs.originalsOnlyForHeavyReposters {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 2)
             let paceValue = try self.pace.toCBORValue()
-            map = map.adding(key: "pace", value: paceValue)
+            map.append(key: "pace", value: paceValue)
             let originalsOnlyForHeavyRepostersValue = try self.originalsOnlyForHeavyReposters.toCBORValue()
-            map = map.adding(key: "originalsOnlyForHeavyReposters", value: originalsOnlyForHeavyRepostersValue)
+            map.append(key: "originalsOnlyForHeavyReposters", value: originalsOnlyForHeavyRepostersValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "pace", "originalsOnlyForHeavyReposters"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case pace
             case originalsOnlyForHeavyReposters
         }
     }
     /// A transparent account recommendation in the solved starting lineup. Client applies follow and hideReposts only upon explicit user confirmation.
-    public struct RecommendedFollow: ATProtocolCodable, ATProtocolValue {
+    public struct RecommendedFollow: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#recommendedFollow"
 
         public let did: DID
@@ -531,34 +691,53 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
             var malformedFields: Swift.Set<String> = []
-            self.did = try container.decode(DID.self, forKey: .did)
-            self.communityId = try container.decode(Int.self, forKey: .communityId)
-            self.communityTitle = try container.decode(String.self, forKey: .communityTitle)
-            self.role = try container.decode(String.self, forKey: .role)
-            self.deliveryMode = try container.decode(String.self, forKey: .deliveryMode)
-            self.hideReposts = try container.decode(Bool.self, forKey: .hideReposts)
-            self.whyPicked = try container.decode(String.self, forKey: .whyPicked)
-            self.estimatedPostsPerWeek = try container.decode(Int.self, forKey: .estimatedPostsPerWeek)
+            self.did = try container.decode(DID.self, forKey: "did")
+            self.communityId = try container.decode(Int.self, forKey: "communityId")
+            self.communityTitle = try container.decode(String.self, forKey: "communityTitle")
+            self.role = try container.decode(String.self, forKey: "role")
+            self.deliveryMode = try container.decode(String.self, forKey: "deliveryMode")
+            self.hideReposts = try container.decode(Bool.self, forKey: "hideReposts")
+            self.whyPicked = try container.decode(String.self, forKey: "whyPicked")
+            self.estimatedPostsPerWeek = try container.decode(Int.self, forKey: "estimatedPostsPerWeek")
             do {
-                self.samplePostUri = try container.decodeIfPresent(ATProtocolURI.self, forKey: .samplePostUri, rejectingNull: strict)
+                self.samplePostUri = try container.decodeIfPresent(ATProtocolURI.self, forKey: "samplePostUri", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // reads only the malformed optional field as nil. Its raw value is kept in
-                // the extra fields, so writing this value back does not lose it.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'samplePostUri' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("samplePostUri", error)
                 self.samplePostUri = nil
                 malformedFields.insert("samplePostUri")
             }
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.did, forKey: .did)
             try container.encode(self.communityId, forKey: .communityId)
@@ -568,9 +747,15 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.hideReposts, forKey: .hideReposts)
             try container.encode(self.whyPicked, forKey: .whyPicked)
             try container.encode(self.estimatedPostsPerWeek, forKey: .estimatedPostsPerWeek)
-            try container.encodeIfPresent(self.samplePostUri, forKey: .samplePostUri)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if let value = self.samplePostUri {
+                try container.encode(value, forKey: .samplePostUri)
+            }
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -592,61 +777,64 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.did != other.did {
-                return false
-            }
-            if self.communityId != other.communityId {
-                return false
-            }
-            if self.communityTitle != other.communityTitle {
-                return false
-            }
-            if self.role != other.role {
-                return false
-            }
-            if self.deliveryMode != other.deliveryMode {
-                return false
-            }
-            if self.hideReposts != other.hideReposts {
-                return false
-            }
-            if self.whyPicked != other.whyPicked {
-                return false
-            }
-            if self.estimatedPostsPerWeek != other.estimatedPostsPerWeek {
-                return false
-            }
-            if self.samplePostUri != other.samplePostUri {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.did != rhs.did {
+                return false
+            }
+            if lhs.communityId != rhs.communityId {
+                return false
+            }
+            if lhs.communityTitle != rhs.communityTitle {
+                return false
+            }
+            if lhs.role != rhs.role {
+                return false
+            }
+            if lhs.deliveryMode != rhs.deliveryMode {
+                return false
+            }
+            if lhs.hideReposts != rhs.hideReposts {
+                return false
+            }
+            if lhs.whyPicked != rhs.whyPicked {
+                return false
+            }
+            if lhs.estimatedPostsPerWeek != rhs.estimatedPostsPerWeek {
+                return false
+            }
+            if lhs.samplePostUri != rhs.samplePostUri {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 9)
             let didValue = try self.did.toCBORValue()
-            map = map.adding(key: "did", value: didValue)
+            map.append(key: "did", value: didValue)
             let communityIdValue = try self.communityId.toCBORValue()
-            map = map.adding(key: "communityId", value: communityIdValue)
+            map.append(key: "communityId", value: communityIdValue)
             let communityTitleValue = try self.communityTitle.toCBORValue()
-            map = map.adding(key: "communityTitle", value: communityTitleValue)
+            map.append(key: "communityTitle", value: communityTitleValue)
             let roleValue = try self.role.toCBORValue()
-            map = map.adding(key: "role", value: roleValue)
+            map.append(key: "role", value: roleValue)
             let deliveryModeValue = try self.deliveryMode.toCBORValue()
-            map = map.adding(key: "deliveryMode", value: deliveryModeValue)
+            map.append(key: "deliveryMode", value: deliveryModeValue)
             let hideRepostsValue = try self.hideReposts.toCBORValue()
-            map = map.adding(key: "hideReposts", value: hideRepostsValue)
+            map.append(key: "hideReposts", value: hideRepostsValue)
             let whyPickedValue = try self.whyPicked.toCBORValue()
-            map = map.adding(key: "whyPicked", value: whyPickedValue)
+            map.append(key: "whyPicked", value: whyPickedValue)
             let estimatedPostsPerWeekValue = try self.estimatedPostsPerWeek.toCBORValue()
-            map = map.adding(key: "estimatedPostsPerWeek", value: estimatedPostsPerWeekValue)
+            map.append(key: "estimatedPostsPerWeek", value: estimatedPostsPerWeekValue)
             if let value = self.samplePostUri {
                 let samplePostUriValue = try value.toCBORValue()
-                map = map.adding(key: "samplePostUri", value: samplePostUriValue)
+                map.append(key: "samplePostUri", value: samplePostUriValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
             }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
@@ -671,6 +859,7 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case did
             case communityId
             case communityTitle
@@ -682,7 +871,7 @@ public struct BlueCatbirdOnboardingDefs {
             case samplePostUri
         }
     }
-    public struct RecommendedFeed: ATProtocolCodable, ATProtocolValue {
+    public struct RecommendedFeed: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#recommendedFeed"
 
         public let uri: ATProtocolURI
@@ -707,21 +896,49 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.uri = try container.decode(ATProtocolURI.self, forKey: .uri)
-            self.communityId = try container.decode(Int.self, forKey: .communityId)
-            self.communityTitle = try container.decode(String.self, forKey: .communityTitle)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
+            self.communityId = try container.decode(Int.self, forKey: "communityId")
+            self.communityTitle = try container.decode(String.self, forKey: "communityTitle")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.communityTitle, forKey: .communityTitle)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -733,42 +950,46 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.uri != other.uri {
-                return false
-            }
-            if self.communityId != other.communityId {
-                return false
-            }
-            if self.communityTitle != other.communityTitle {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.uri != rhs.uri {
+                return false
+            }
+            if lhs.communityId != rhs.communityId {
+                return false
+            }
+            if lhs.communityTitle != rhs.communityTitle {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let communityIdValue = try self.communityId.toCBORValue()
-            map = map.adding(key: "communityId", value: communityIdValue)
+            map.append(key: "communityId", value: communityIdValue)
             let communityTitleValue = try self.communityTitle.toCBORValue()
-            map = map.adding(key: "communityTitle", value: communityTitleValue)
+            map.append(key: "communityTitle", value: communityTitleValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "communityId", "communityTitle"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case uri
             case communityId
             case communityTitle
         }
     }
-    public struct RecommendedStarterPack: ATProtocolCodable, ATProtocolValue {
+    public struct RecommendedStarterPack: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#recommendedStarterPack"
 
         public let uri: ATProtocolURI
@@ -793,21 +1014,49 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.uri = try container.decode(ATProtocolURI.self, forKey: .uri)
-            self.communityId = try container.decode(Int.self, forKey: .communityId)
-            self.communityTitle = try container.decode(String.self, forKey: .communityTitle)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
+            self.communityId = try container.decode(Int.self, forKey: "communityId")
+            self.communityTitle = try container.decode(String.self, forKey: "communityTitle")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.uri, forKey: .uri)
             try container.encode(self.communityId, forKey: .communityId)
             try container.encode(self.communityTitle, forKey: .communityTitle)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -819,42 +1068,46 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.uri != other.uri {
-                return false
-            }
-            if self.communityId != other.communityId {
-                return false
-            }
-            if self.communityTitle != other.communityTitle {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.uri != rhs.uri {
+                return false
+            }
+            if lhs.communityId != rhs.communityId {
+                return false
+            }
+            if lhs.communityTitle != rhs.communityTitle {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let uriValue = try self.uri.toCBORValue()
-            map = map.adding(key: "uri", value: uriValue)
+            map.append(key: "uri", value: uriValue)
             let communityIdValue = try self.communityId.toCBORValue()
-            map = map.adding(key: "communityId", value: communityIdValue)
+            map.append(key: "communityId", value: communityIdValue)
             let communityTitleValue = try self.communityTitle.toCBORValue()
-            map = map.adding(key: "communityTitle", value: communityTitleValue)
+            map.append(key: "communityTitle", value: communityTitleValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "communityId", "communityTitle"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case uri
             case communityId
             case communityTitle
         }
     }
-    public struct BundleSummary: ATProtocolCodable, ATProtocolValue {
+    public struct BundleSummary: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.onboarding.defs#bundleSummary"
 
         public let totalFollows: Int
@@ -894,20 +1147,44 @@ public struct BlueCatbirdOnboardingDefs {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.totalFollows = try container.decode(Int.self, forKey: .totalFollows)
-            self.anchorCount = try container.decode(Int.self, forKey: .anchorCount)
-            self.makerCount = try container.decode(Int.self, forKey: .makerCount)
-            self.conversationalCount = try container.decode(Int.self, forKey: .conversationalCount)
-            self.curatorCount = try container.decode(Int.self, forKey: .curatorCount)
-            self.originalsOnlyCount = try container.decode(Int.self, forKey: .originalsOnlyCount)
-            self.estimatedDailyPosts = try container.decode(Int.self, forKey: .estimatedDailyPosts)
-            self.coveredCommunities = try container.decode(Int.self, forKey: .coveredCommunities)
-            self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = try ATProtocolValueContainer.decodeTypeTag(from: decoder)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.totalFollows = try container.decode(Int.self, forKey: "totalFollows")
+            self.anchorCount = try container.decode(Int.self, forKey: "anchorCount")
+            self.makerCount = try container.decode(Int.self, forKey: "makerCount")
+            self.conversationalCount = try container.decode(Int.self, forKey: "conversationalCount")
+            self.curatorCount = try container.decode(Int.self, forKey: "curatorCount")
+            self.originalsOnlyCount = try container.decode(Int.self, forKey: "originalsOnlyCount")
+            self.estimatedDailyPosts = try container.decode(Int.self, forKey: "estimatedDailyPosts")
+            self.coveredCommunities = try container.decode(Int.self, forKey: "coveredCommunities")
+            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.totalFollows, forKey: .totalFollows)
             try container.encode(self.anchorCount, forKey: .anchorCount)
@@ -917,8 +1194,12 @@ public struct BlueCatbirdOnboardingDefs {
             try container.encode(self.originalsOnlyCount, forKey: .originalsOnlyCount)
             try container.encode(self.estimatedDailyPosts, forKey: .estimatedDailyPosts)
             try container.encode(self.coveredCommunities, forKey: .coveredCommunities)
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
-            try ATProtocolValueContainer.encodeTypeTag(wireTypeTag, to: encoder)
+            if !extraFields.isEmpty {
+                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -935,61 +1216,65 @@ public struct BlueCatbirdOnboardingDefs {
 
         public func isEqual(to other: any ATProtocolValue) -> Bool {
             guard let other = other as? Self else { return false }
-            if self.totalFollows != other.totalFollows {
-                return false
-            }
-            if self.anchorCount != other.anchorCount {
-                return false
-            }
-            if self.makerCount != other.makerCount {
-                return false
-            }
-            if self.conversationalCount != other.conversationalCount {
-                return false
-            }
-            if self.curatorCount != other.curatorCount {
-                return false
-            }
-            if self.originalsOnlyCount != other.originalsOnlyCount {
-                return false
-            }
-            if self.estimatedDailyPosts != other.estimatedDailyPosts {
-                return false
-            }
-            if self.coveredCommunities != other.coveredCommunities {
-                return false
-            }
-            return self.extraFields == other.extraFields
+            return self == other
         }
 
         public static func == (lhs: Self, rhs: Self) -> Bool {
-            return lhs.isEqual(to: rhs)
+            if lhs.totalFollows != rhs.totalFollows {
+                return false
+            }
+            if lhs.anchorCount != rhs.anchorCount {
+                return false
+            }
+            if lhs.makerCount != rhs.makerCount {
+                return false
+            }
+            if lhs.conversationalCount != rhs.conversationalCount {
+                return false
+            }
+            if lhs.curatorCount != rhs.curatorCount {
+                return false
+            }
+            if lhs.originalsOnlyCount != rhs.originalsOnlyCount {
+                return false
+            }
+            if lhs.estimatedDailyPosts != rhs.estimatedDailyPosts {
+                return false
+            }
+            if lhs.coveredCommunities != rhs.coveredCommunities {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 8)
             let totalFollowsValue = try self.totalFollows.toCBORValue()
-            map = map.adding(key: "totalFollows", value: totalFollowsValue)
+            map.append(key: "totalFollows", value: totalFollowsValue)
             let anchorCountValue = try self.anchorCount.toCBORValue()
-            map = map.adding(key: "anchorCount", value: anchorCountValue)
+            map.append(key: "anchorCount", value: anchorCountValue)
             let makerCountValue = try self.makerCount.toCBORValue()
-            map = map.adding(key: "makerCount", value: makerCountValue)
+            map.append(key: "makerCount", value: makerCountValue)
             let conversationalCountValue = try self.conversationalCount.toCBORValue()
-            map = map.adding(key: "conversationalCount", value: conversationalCountValue)
+            map.append(key: "conversationalCount", value: conversationalCountValue)
             let curatorCountValue = try self.curatorCount.toCBORValue()
-            map = map.adding(key: "curatorCount", value: curatorCountValue)
+            map.append(key: "curatorCount", value: curatorCountValue)
             let originalsOnlyCountValue = try self.originalsOnlyCount.toCBORValue()
-            map = map.adding(key: "originalsOnlyCount", value: originalsOnlyCountValue)
+            map.append(key: "originalsOnlyCount", value: originalsOnlyCountValue)
             let estimatedDailyPostsValue = try self.estimatedDailyPosts.toCBORValue()
-            map = map.adding(key: "estimatedDailyPosts", value: estimatedDailyPostsValue)
+            map.append(key: "estimatedDailyPosts", value: estimatedDailyPostsValue)
             let coveredCommunitiesValue = try self.coveredCommunities.toCBORValue()
-            map = map.adding(key: "coveredCommunities", value: coveredCommunitiesValue)
+            map.append(key: "coveredCommunities", value: coveredCommunitiesValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "totalFollows", "anchorCount", "makerCount", "conversationalCount", "curatorCount", "originalsOnlyCount", "estimatedDailyPosts", "coveredCommunities"]
 
         private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
             case totalFollows
             case anchorCount
             case makerCount

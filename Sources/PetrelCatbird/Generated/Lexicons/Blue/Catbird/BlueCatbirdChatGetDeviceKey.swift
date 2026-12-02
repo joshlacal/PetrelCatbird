@@ -29,7 +29,7 @@ public struct BlueCatbirdChatGetDeviceKey {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let ownerDid: BlueCatbirdChatDefs.BareDid
         public let deviceId: BlueCatbirdChatDefs.DeviceId
@@ -49,14 +49,38 @@ public struct BlueCatbirdChatGetDeviceKey {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
-            self.ownerDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: .ownerDid)
-            self.deviceId = try container.decode(BlueCatbirdChatDefs.DeviceId.self, forKey: .deviceId)
-            self.keyId = try container.decode(BlueCatbirdChatDefs.KeyId.self, forKey: .keyId)
-            self.signaturePublicKey = try container.decode(Bytes.self, forKey: .signaturePublicKey)
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.ownerDid = try container.decode(BlueCatbirdChatDefs.BareDid.self, forKey: "ownerDid")
+            self.deviceId = try container.decode(BlueCatbirdChatDefs.DeviceId.self, forKey: "deviceId")
+            self.keyId = try container.decode(BlueCatbirdChatDefs.KeyId.self, forKey: "keyId")
+            self.signaturePublicKey = try container.decode(Bytes.self, forKey: "signaturePublicKey")
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.ownerDid, forKey: .ownerDid)
             try container.encode(self.deviceId, forKey: .deviceId)
@@ -65,15 +89,15 @@ public struct BlueCatbirdChatGetDeviceKey {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let ownerDidValue = try self.ownerDid.toCBORValue()
-            map = map.adding(key: "ownerDid", value: ownerDidValue)
+            map.append(key: "ownerDid", value: ownerDidValue)
             let deviceIdValue = try self.deviceId.toCBORValue()
-            map = map.adding(key: "deviceId", value: deviceIdValue)
+            map.append(key: "deviceId", value: deviceIdValue)
             let keyIdValue = try self.keyId.toCBORValue()
-            map = map.adding(key: "keyId", value: keyIdValue)
+            map.append(key: "keyId", value: keyIdValue)
             let signaturePublicKeyValue = try self.signaturePublicKey.toCBORValue()
-            map = map.adding(key: "signaturePublicKey", value: signaturePublicKeyValue)
+            map.append(key: "signaturePublicKey", value: signaturePublicKeyValue)
             return map
         }
 

@@ -29,7 +29,7 @@ object BlueCatbirdIntelListCommunitiesDefs {
     data class BlueCatbirdIntelListCommunitiesOutput(
         @SerialName("catalogVersion")
         val catalogVersion: String,        @SerialName("totalCount")
-        val totalCount: Int,        @SerialName("cursor")
+        val totalCount: Long,        @SerialName("cursor")
         val cursor: String? = null,        @SerialName("scenes")
         val scenes: List<BlueCatbirdIntelDefsSceneGroup>,        @SerialName("communities")
         val communities: List<BlueCatbirdIntelDefsCommunitySummary>    )

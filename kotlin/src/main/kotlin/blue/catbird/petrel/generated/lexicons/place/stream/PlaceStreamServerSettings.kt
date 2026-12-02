@@ -19,11 +19,19 @@ object PlaceStreamServerSettingsDefs {
     /**
      * Record containing user settings for a particular Streamplace node
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = PlaceStreamServerSettingsSerializer::class)
     data class PlaceStreamServerSettings(
 /** Whether this node may archive your livestream for improving the service */        @SerialName("debugRecording")
         val debugRecording: Boolean? = null    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "place.stream.server.settings"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object PlaceStreamServerSettingsSerializer : RecordTaggedSerializer<PlaceStreamServerSettings>(
+        PlaceStreamServerSettings.TYPE_IDENTIFIER,
+        PlaceStreamServerSettings.generatedSerializer(),
+    )

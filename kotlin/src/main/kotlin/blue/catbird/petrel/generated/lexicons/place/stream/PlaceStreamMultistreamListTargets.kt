@@ -23,7 +23,7 @@ object PlaceStreamMultistreamListTargetsDefs {
         val cid: CID,        @SerialName("value")
         val value: JsonElement    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#placeStreamMultistreamListTargetsRecord"
+            const val TYPE_IDENTIFIER = "place.stream.multistream.listTargets#record"
         }
     }
 

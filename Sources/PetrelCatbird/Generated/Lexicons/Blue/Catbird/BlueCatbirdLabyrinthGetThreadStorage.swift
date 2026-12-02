@@ -23,7 +23,7 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
         }
     }
 
-    public struct Output: ATProtocolCodable {
+    public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
         public let placement: String
         /// Immutable UUID identifying this conversation storage lifecycle. A recreated Space requires a new generation.
@@ -42,38 +42,60 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
         }
 
         public init(from decoder: Decoder) throws {
-            let container = try decoder.container(keyedBy: CodingKeys.self)
             let strict = decoder.isATProtoStrictDecoding
-            self.placement = try container.decode(String.self, forKey: .placement)
-            self.generation = try container.decode(String.self, forKey: .generation)
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag _: Bool
+        ) throws {
+            self.placement = try container.decode(String.self, forKey: "placement")
+            self.generation = try container.decode(String.self, forKey: "generation")
             do {
-                self.space = try container.decodeIfPresent(SpaceRef.self, forKey: .space, rejectingNull: strict)
+                self.space = try container.decodeIfPresent(SpaceRef.self, forKey: "space", rejectingNull: strict)
             } catch {
-                // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-                // fail here. The default keeps reading what the network actually serves and
-                // drops only the malformed optional field.
                 guard !strict else { throw error }
-                LogManager.logWarning("Decoding error for optional property 'space' — degrading to nil: \(error)")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("space", error)
                 self.space = nil
             }
         }
 
         public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.placement, forKey: .placement)
             try container.encode(self.generation, forKey: .generation)
-            try container.encodeIfPresent(self.space, forKey: .space)
+            if let value = self.space {
+                try container.encode(value, forKey: .space)
+            }
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap()
+            var map = OrderedCBORMap(minimumCapacity: 3)
             let placementValue = try self.placement.toCBORValue()
-            map = map.adding(key: "placement", value: placementValue)
+            map.append(key: "placement", value: placementValue)
             let generationValue = try self.generation.toCBORValue()
-            map = map.adding(key: "generation", value: generationValue)
+            map.append(key: "generation", value: generationValue)
             if let value = self.space {
                 let spaceValue = try value.toCBORValue()
-                map = map.adding(key: "space", value: spaceValue)
+                map.append(key: "space", value: spaceValue)
             }
             return map
         }

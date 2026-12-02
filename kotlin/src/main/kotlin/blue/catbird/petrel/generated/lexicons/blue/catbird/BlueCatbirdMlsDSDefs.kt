@@ -121,7 +121,7 @@ object BlueCatbirdMlsDSDefsDefsFederationEndpointSerializer : kotlinx.serializat
         val receivedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("payloadSha256")
         val payloadSha256: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdMlsDSDefsEnvelopeHeaderV1"
+            const val TYPE_IDENTIFIER = "blue.catbird.mlsDS.defs#envelopeHeaderV1"
         }
     }
 
@@ -133,7 +133,7 @@ object BlueCatbirdMlsDSDefsDefsFederationEndpointSerializer : kotlinx.serializat
         val acceptedPayloadSha256: Bytes,        @SerialName("outerEntryFingerprint")
         val outerEntryFingerprint: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdMlsDSDefsEntryLocatorV1"
+            const val TYPE_IDENTIFIER = "blue.catbird.mlsDS.defs#entryLocatorV1"
         }
     }
 
@@ -154,6 +154,6 @@ object BlueCatbirdMlsDSDefsDefsFederationEndpointSerializer : kotlinx.serializat
         val completedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("signature")
         val signature: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdMlsDSDefsFederationReceiptV1"
+            const val TYPE_IDENTIFIER = "blue.catbird.mlsDS.defs#federationReceiptV1"
         }
     }

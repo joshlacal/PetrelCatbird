@@ -21,7 +21,7 @@ object BlueCatbirdMlsDSHealthCheckDefs {
 // Service DID of this delivery service        @SerialName("did")
         val did: String,// Server version        @SerialName("version")
         val version: String,// Server uptime in seconds        @SerialName("uptime")
-        val uptime: Int,// List of supported federation capabilities        @SerialName("federationCapabilities")
+        val uptime: Long,// List of supported federation capabilities        @SerialName("federationCapabilities")
         val federationCapabilities: List<String>    )
 
 /**

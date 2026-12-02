@@ -19,7 +19,9 @@ object BlueCatbirdLabyrinthEpochDefs {
     /**
      * One mailbox epoch (SPEC §5). rkey = epochNumber zero-padded to 12 digits; creating an existing rkey fails with RecordAlreadyExists, which is the race guard between devices ([CB-9]). Immutable once written.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthEpochSerializer::class)
     data class BlueCatbirdLabyrinthEpoch(
         @SerialName("public")
         val `public`: BlueCatbirdLabyrinthDefsEpochPublic,/** encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0. */        @SerialName("encryptedPreviousEpochNumber")
@@ -30,6 +32,12 @@ object BlueCatbirdLabyrinthEpochDefs {
         val revocationsSig: Bytes? = null,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.epoch"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthEpochSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthEpoch>(
+        BlueCatbirdLabyrinthEpoch.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthEpoch.generatedSerializer(),
+    )

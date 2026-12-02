@@ -19,13 +19,21 @@ object BlueCatbirdLabyrinthBatchDefs {
     /**
      * Sender-encrypted messages for one conversation, stored once per conversation in the sender's repo inside the conversation space ([CB-15], [CB-20]). rkey = '<16-hex-first-seq>-<tid>' so listRecords(reverse=true) sorts strictly by MLS seq.
      */
-    @Serializable
+    @OptIn(ExperimentalSerializationApi::class)
+    @KeepGeneratedSerializer
+    @Serializable(with = BlueCatbirdLabyrinthBatchSerializer::class)
     data class BlueCatbirdLabyrinthBatch(
 /** Conversation id. */        @SerialName("threadId")
         val threadId: String,        @SerialName("items")
         val items: List<BlueCatbirdLabyrinthDefsSealedMessage>,        @SerialName("createdAt")
         val createdAt: ATProtocolDate    ) {
         companion object {
-            const val TYPE_IDENTIFIER = ""
+            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.batch"
         }
     }
+
+    @OptIn(ExperimentalSerializationApi::class)
+    object BlueCatbirdLabyrinthBatchSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthBatch>(
+        BlueCatbirdLabyrinthBatch.TYPE_IDENTIFIER,
+        BlueCatbirdLabyrinthBatch.generatedSerializer(),
+    )

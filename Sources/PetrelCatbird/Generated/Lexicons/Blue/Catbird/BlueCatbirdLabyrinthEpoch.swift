@@ -5,7 +5,7 @@ import Petrel
 // lexicon: 1, id: blue.catbird.labyrinth.epoch
 
 /// One mailbox epoch (SPEC §5). rkey = epochNumber zero-padded to 12 digits; creating an existing rkey fails with RecordAlreadyExists, which is the race guard between devices ([CB-9]). Immutable once written.
-public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue {
+public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.epoch"
 
@@ -49,74 +49,91 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue {
     }
 
     public init(from decoder: Decoder) throws {
-        let container = try decoder.container(keyedBy: CodingKeys.self)
         let strict = decoder.isATProtoStrictDecoding
+        if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+            self = try .init(
+                _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: true
+            )
+        } else {
+            self = try .init(
+                _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                strict: strict,
+                hidingTypeTag: false
+            )
+        }
+    }
+
+    public init(
+        _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+        strict: Bool,
+        hidingTypeTag _: Bool
+    ) throws {
         var malformedFields: Swift.Set<String> = []
-        self.`public` = try container.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self, forKey: .`public`)
+        self.`public` = try container.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self, forKey: "public")
         do {
-            self.encryptedPreviousEpochNumber = try container.decodeIfPresent(Bytes.self, forKey: .encryptedPreviousEpochNumber, rejectingNull: strict)
+            self.encryptedPreviousEpochNumber = try container.decodeIfPresent(Bytes.self, forKey: "encryptedPreviousEpochNumber", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'encryptedPreviousEpochNumber' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryptedPreviousEpochNumber", error)
             self.encryptedPreviousEpochNumber = nil
             malformedFields.insert("encryptedPreviousEpochNumber")
         }
         do {
-            self.encryptedPreviousEpochRootKey = try container.decodeIfPresent(Bytes.self, forKey: .encryptedPreviousEpochRootKey, rejectingNull: strict)
+            self.encryptedPreviousEpochRootKey = try container.decodeIfPresent(Bytes.self, forKey: "encryptedPreviousEpochRootKey", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'encryptedPreviousEpochRootKey' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryptedPreviousEpochRootKey", error)
             self.encryptedPreviousEpochRootKey = nil
             malformedFields.insert("encryptedPreviousEpochRootKey")
         }
-        self.openedBy = try container.decode(Bytes.self, forKey: .openedBy)
+        self.openedBy = try container.decode(Bytes.self, forKey: "openedBy")
         do {
-            self.revocations = try container.decodeIfPresent([Bytes].self, forKey: .revocations, rejectingNull: strict)
+            self.revocations = try container.decodeIfPresent([Bytes].self, forKey: "revocations", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'revocations' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("revocations", error)
             self.revocations = nil
             malformedFields.insert("revocations")
         }
         do {
-            self.revocationsSig = try container.decodeIfPresent(Bytes.self, forKey: .revocationsSig, rejectingNull: strict)
+            self.revocationsSig = try container.decodeIfPresent(Bytes.self, forKey: "revocationsSig", rejectingNull: strict)
         } catch {
-            // Invalid data is invalid as a whole (Lexicon specification); strict decoders
-            // fail here. The default keeps reading what the network actually serves and
-            // reads only the malformed optional field as nil. Its raw value is kept in
-            // the extra fields, so writing this value back does not lose it.
             guard !strict else { throw error }
-            LogManager.logWarning("Decoding error for optional property 'revocationsSig' — degrading to nil: \(error)")
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("revocationsSig", error)
             self.revocationsSig = nil
             malformedFields.insert("revocationsSig")
         }
-        self.createdAt = try container.decode(ATProtocolDate.self, forKey: .createdAt)
-        self.extraFields = try ATProtocolValueContainer.decodeExtraFields(from: decoder, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
+        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
+        try _encode(to: encoder, withTypeTag: nil)
+    }
+
+    public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.`public`, forKey: .`public`)
-        try container.encodeIfPresent(self.encryptedPreviousEpochNumber, forKey: .encryptedPreviousEpochNumber)
-        try container.encodeIfPresent(self.encryptedPreviousEpochRootKey, forKey: .encryptedPreviousEpochRootKey)
+        if let value = self.encryptedPreviousEpochNumber {
+            try container.encode(value, forKey: .encryptedPreviousEpochNumber)
+        }
+        if let value = self.encryptedPreviousEpochRootKey {
+            try container.encode(value, forKey: .encryptedPreviousEpochRootKey)
+        }
         try container.encode(self.openedBy, forKey: .openedBy)
-        try container.encodeIfPresent(self.revocations, forKey: .revocations)
-        try container.encodeIfPresent(self.revocationsSig, forKey: .revocationsSig)
+        if let value = self.revocations {
+            try container.encode(value, forKey: .revocations)
+        }
+        if let value = self.revocationsSig {
+            try container.encode(value, forKey: .revocationsSig)
+        }
         try container.encode(self.createdAt, forKey: .createdAt)
-        try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        if !extraFields.isEmpty {
+            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -148,59 +165,62 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue {
 
     public func isEqual(to other: any ATProtocolValue) -> Bool {
         guard let other = other as? Self else { return false }
-        if self.`public` != other.`public` {
-            return false
-        }
-        if self.encryptedPreviousEpochNumber != other.encryptedPreviousEpochNumber {
-            return false
-        }
-        if self.encryptedPreviousEpochRootKey != other.encryptedPreviousEpochRootKey {
-            return false
-        }
-        if self.openedBy != other.openedBy {
-            return false
-        }
-        if self.revocations != other.revocations {
-            return false
-        }
-        if self.revocationsSig != other.revocationsSig {
-            return false
-        }
-        if self.createdAt != other.createdAt {
-            return false
-        }
-        return self.extraFields == other.extraFields
+        return self == other
     }
 
     public static func == (lhs: Self, rhs: Self) -> Bool {
-        return lhs.isEqual(to: rhs)
+        if lhs.`public` != rhs.`public` {
+            return false
+        }
+        if lhs.encryptedPreviousEpochNumber != rhs.encryptedPreviousEpochNumber {
+            return false
+        }
+        if lhs.encryptedPreviousEpochRootKey != rhs.encryptedPreviousEpochRootKey {
+            return false
+        }
+        if lhs.openedBy != rhs.openedBy {
+            return false
+        }
+        if lhs.revocations != rhs.revocations {
+            return false
+        }
+        if lhs.revocationsSig != rhs.revocationsSig {
+            return false
+        }
+        if lhs.createdAt != rhs.createdAt {
+            return false
+        }
+        return lhs.extraFields == rhs.extraFields
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap()
-        map = map.adding(key: "$type", value: Self.typeIdentifier)
+        var map = OrderedCBORMap(minimumCapacity: 8)
+        map.append(key: "$type", value: Self.typeIdentifier)
         let publicValue = try self.`public`.toCBORValue()
-        map = map.adding(key: "public", value: publicValue)
+        map.append(key: "public", value: publicValue)
         if let value = self.encryptedPreviousEpochNumber {
             let encryptedPreviousEpochNumberValue = try value.toCBORValue()
-            map = map.adding(key: "encryptedPreviousEpochNumber", value: encryptedPreviousEpochNumberValue)
+            map.append(key: "encryptedPreviousEpochNumber", value: encryptedPreviousEpochNumberValue)
         }
         if let value = self.encryptedPreviousEpochRootKey {
             let encryptedPreviousEpochRootKeyValue = try value.toCBORValue()
-            map = map.adding(key: "encryptedPreviousEpochRootKey", value: encryptedPreviousEpochRootKeyValue)
+            map.append(key: "encryptedPreviousEpochRootKey", value: encryptedPreviousEpochRootKeyValue)
         }
         let openedByValue = try self.openedBy.toCBORValue()
-        map = map.adding(key: "openedBy", value: openedByValue)
+        map.append(key: "openedBy", value: openedByValue)
         if let value = self.revocations {
             let revocationsValue = try value.toCBORValue()
-            map = map.adding(key: "revocations", value: revocationsValue)
+            map.append(key: "revocations", value: revocationsValue)
         }
         if let value = self.revocationsSig {
             let revocationsSigValue = try value.toCBORValue()
-            map = map.adding(key: "revocationsSig", value: revocationsSigValue)
+            map.append(key: "revocationsSig", value: revocationsSigValue)
         }
         let createdAtValue = try self.createdAt.toCBORValue()
-        map = map.adding(key: "createdAt", value: createdAtValue)
+        map.append(key: "createdAt", value: createdAtValue)
+        if extraFields.isEmpty {
+            return map
+        }
         return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 

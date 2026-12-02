@@ -73,26 +73,24 @@ hostOverride: String? = null,
             is blue.catbird.petrel.runtime.subscription.CborFrame.Error ->
                 BlueCatbirdChatDefsSubscriptionMessageError(frame.name, frame.message)
             is blue.catbird.petrel.runtime.subscription.CborFrame.Message -> {
-                val json = kotlinx.serialization.json.Json {
-                    ignoreUnknownKeys = true
-                    isLenient = true
-                }
                 try {
                     when (frame.header.t) {
                         "#eventEnvelope" -> BlueCatbirdChatDefsSubscriptionMessage.EventEnvelope(
-                            json.decodeFromJsonElement(
+                            blue.catbird.petrel.network.DEFAULT_JSON.decodeFromJsonElement(
                                 blue.catbird.petrel.generated.BlueCatbirdChatDefsEventEnvelope.serializer(),
                                 frame.payload
                             )
                         )
                         "#typingEvent" -> BlueCatbirdChatDefsSubscriptionMessage.TypingEvent(
-                            json.decodeFromJsonElement(
+                            blue.catbird.petrel.network.DEFAULT_JSON.decodeFromJsonElement(
                                 blue.catbird.petrel.generated.BlueCatbirdChatDefsTypingEvent.serializer(),
                                 frame.payload
                             )
                         )
                         else -> BlueCatbirdChatDefsSubscriptionMessageUnexpected(frame.header.t, frame.payload)
                     }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
                 } catch (e: Throwable) {
                     BlueCatbirdChatDefsSubscriptionMessageUnexpected(frame.header.t, frame.payload)
                 }

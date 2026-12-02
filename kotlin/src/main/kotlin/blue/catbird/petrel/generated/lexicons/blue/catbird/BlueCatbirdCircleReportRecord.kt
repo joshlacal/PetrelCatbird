@@ -71,7 +71,7 @@ object BlueCatbirdCircleReportRecordInputReasonSerializer : kotlinx.serializatio
         val key: Bytes,        @SerialName("iv")
         val iv: Bytes    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "#blueCatbirdCircleReportRecordDisclosedMedia"
+            const val TYPE_IDENTIFIER = "blue.catbird.circle.reportRecord#disclosedMedia"
         }
     }
 

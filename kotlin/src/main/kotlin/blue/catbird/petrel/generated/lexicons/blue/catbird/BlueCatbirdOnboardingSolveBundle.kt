@@ -39,7 +39,7 @@ object BlueCatbirdOnboardingSolveBundleDefs {
         val starterPacks: List<BlueCatbirdOnboardingDefsRecommendedStarterPack>,        @SerialName("harmoniousNeighbors")
         val harmoniousNeighbors: List<BlueCatbirdIntelDefsCommunitySummary>,// Alternate accounts per selected community, in order, for the client to use in place of a follow it cannot make, such as a blocked or muted account. Each entry names its community.        @SerialName("bench")
         val bench: List<BlueCatbirdOnboardingDefsRecommendedFollow>? = null,// How many accounts in the selected communities the viewer already follows. Those accounts are left out of follows.        @SerialName("alreadyFollowingInScenes")
-        val alreadyFollowingInScenes: Int? = null    )
+        val alreadyFollowingInScenes: Long? = null    )
 
 sealed class BlueCatbirdOnboardingSolveBundleError(val name: String, val description: String?) {
         object AuthRequired: BlueCatbirdOnboardingSolveBundleError("AuthRequired", null)
