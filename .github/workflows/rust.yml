@@ -14,7 +14,7 @@ concurrency:
 
 env:
   # The Petrel commit the overlay is generated against and builds with.
-  PETREL_REF: 0e6e0af40d13d0e5961434b94b120fba45bb3251
+  PETREL_REF: ade9a61fe6704132dc98c7b8536df966da60894f
 
 jobs:
   rust:
