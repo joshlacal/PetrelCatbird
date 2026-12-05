@@ -7665,7 +7665,9 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
     data class BlueCatbirdChatDefsConversationInventoryState(
         @SerialName("state")
         val state: BlueCatbirdChatDefsConversationState,        @SerialName("directRequest")
-        val directRequest: BlueCatbirdChatDefsDirectRequestState? = null    ) {
+        val directRequest: BlueCatbirdChatDefsDirectRequestState? = null,/** Optional hint: the latest entry seq the sequencing DS had allocated for this conversation when the page was served (read in the same statement as pendingLeafRecoveryCount, at or after the inventory snapshot). A client may skip getEntries for this conversation only when lastSeq and pendingLeafRecoveryCount are both present, lastSeq is at or below its local high-water seq, and pendingLeafRecoveryCount is 0. Absent means unknown: fetch as before. Never evidence of absence or removal. */        @SerialName("lastSeq")
+        val lastSeq: Long? = null,/** Optional hint, present exactly when lastSeq is: the number of open, unexpired leaf-recovery requests in this conversation when the page was served. Nonzero means recovery work may be pending, so a client must not skip getEntries on lastSeq alone. */        @SerialName("pendingLeafRecoveryCount")
+        val pendingLeafRecoveryCount: Long? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationInventoryState"
         }

@@ -21187,6 +21187,10 @@ public struct BlueCatbirdChatDefs {
 
         public let state: ConversationState
         public let directRequest: DirectRequestState?
+        /// Optional hint: the latest entry seq the sequencing DS had allocated for this conversation when the page was served (read in the same statement as pendingLeafRecoveryCount, at or after the inventory snapshot). A client may skip getEntries for this conversation only when lastSeq and pendingLeafRecoveryCount are both present, lastSeq is at or below its local high-water seq, and pendingLeafRecoveryCount is 0. Absent means unknown: fetch as before. Never evidence of absence or removal.
+        public let lastSeq: Int?
+        /// Optional hint, present exactly when lastSeq is: the number of open, unexpired leaf-recovery requests in this conversation when the page was served. Nonzero means recovery work may be pending, so a client must not skip getEntries on lastSeq alone.
+        public let pendingLeafRecoveryCount: Int?
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtocolValueContainer]
@@ -21195,10 +21199,14 @@ public struct BlueCatbirdChatDefs {
         public init(
             state: ConversationState,
             directRequest: DirectRequestState? = nil,
+            lastSeq: Int? = nil,
+            pendingLeafRecoveryCount: Int? = nil,
             extraFields: [String: ATProtocolValueContainer] = [:]
         ) {
             self.state = state
             self.directRequest = directRequest
+            self.lastSeq = lastSeq
+            self.pendingLeafRecoveryCount = pendingLeafRecoveryCount
             self.extraFields = extraFields
             wireTypeTag = nil
         }
@@ -21235,6 +21243,22 @@ public struct BlueCatbirdChatDefs {
                 self.directRequest = nil
                 malformedFields.insert("directRequest")
             }
+            do {
+                self.lastSeq = try container.decodeIfPresent(Int.self, forKey: "lastSeq", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("lastSeq", error)
+                self.lastSeq = nil
+                malformedFields.insert("lastSeq")
+            }
+            do {
+                self.pendingLeafRecoveryCount = try container.decodeIfPresent(Int.self, forKey: "pendingLeafRecoveryCount", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("pendingLeafRecoveryCount", error)
+                self.pendingLeafRecoveryCount = nil
+                malformedFields.insert("pendingLeafRecoveryCount")
+            }
             self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
             wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
@@ -21249,6 +21273,12 @@ public struct BlueCatbirdChatDefs {
             if let value = self.directRequest {
                 try container.encode(value, forKey: .directRequest)
             }
+            if let value = self.lastSeq {
+                try container.encode(value, forKey: .lastSeq)
+            }
+            if let value = self.pendingLeafRecoveryCount {
+                try container.encode(value, forKey: .pendingLeafRecoveryCount)
+            }
             if !extraFields.isEmpty {
                 try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
             }
@@ -21260,6 +21290,16 @@ public struct BlueCatbirdChatDefs {
         public func hash(into hasher: inout Hasher) {
             hasher.combine(self.state)
             if let value = self.directRequest {
+                hasher.combine(value)
+            } else {
+                hasher.combine(nil as Int?)
+            }
+            if let value = self.lastSeq {
+                hasher.combine(value)
+            } else {
+                hasher.combine(nil as Int?)
+            }
+            if let value = self.pendingLeafRecoveryCount {
                 hasher.combine(value)
             } else {
                 hasher.combine(nil as Int?)
@@ -21279,16 +21319,30 @@ public struct BlueCatbirdChatDefs {
             if lhs.directRequest != rhs.directRequest {
                 return false
             }
+            if lhs.lastSeq != rhs.lastSeq {
+                return false
+            }
+            if lhs.pendingLeafRecoveryCount != rhs.pendingLeafRecoveryCount {
+                return false
+            }
             return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 2)
+            var map = OrderedCBORMap(minimumCapacity: 4)
             let stateValue = try self.state.toCBORValue()
             map.append(key: "state", value: stateValue)
             if let value = self.directRequest {
                 let directRequestValue = try value.toCBORValue()
                 map.append(key: "directRequest", value: directRequestValue)
+            }
+            if let value = self.lastSeq {
+                let lastSeqValue = try value.toCBORValue()
+                map.append(key: "lastSeq", value: lastSeqValue)
+            }
+            if let value = self.pendingLeafRecoveryCount {
+                let pendingLeafRecoveryCountValue = try value.toCBORValue()
+                map.append(key: "pendingLeafRecoveryCount", value: pendingLeafRecoveryCountValue)
             }
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
@@ -21296,7 +21350,7 @@ public struct BlueCatbirdChatDefs {
             return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
-        private static let knownFieldKeys: Swift.Set<String> = ["$type", "state", "directRequest"]
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "state", "directRequest", "lastSeq", "pendingLeafRecoveryCount"]
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
@@ -21304,6 +21358,8 @@ public struct BlueCatbirdChatDefs {
             switch name {
             case "state": return true
             case "directRequest": return self.directRequest != nil
+            case "lastSeq": return self.lastSeq != nil
+            case "pendingLeafRecoveryCount": return self.pendingLeafRecoveryCount != nil
             default: return false
             }
         }
@@ -21312,6 +21368,8 @@ public struct BlueCatbirdChatDefs {
             case typeIdentifier = "$type"
             case state
             case directRequest
+            case lastSeq
+            case pendingLeafRecoveryCount
         }
     }
     /// Inline conversation state snapshot matching blue.catbird.chat.getConversationState output, returned by getEntries when includeState is true.
