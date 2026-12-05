@@ -366,6 +366,7 @@ impl petrel_core::XrpcRequest for Deliver {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct WakePayload {
+    /// deviceAdded wakes the account's other devices when a new device enrolls and waits for approval. conversationId then carries the new device's id, with generation 0, seq 1 and epoch 0.
     pub wake_kind: WakePayloadWakeKind,
     pub conversation_id: String,
     pub generation: i64,
@@ -674,6 +675,7 @@ pub enum WakePayloadWakeKind {
     Welcome,
     GroupJoinFulfillmentNeeded,
     GroupJoinRequestPending,
+    DeviceAdded,
     /// A value this build does not know (a newer peer added it), kept
     /// verbatim so it is written back unchanged.
     Unknown(String),
@@ -688,6 +690,7 @@ impl WakePayloadWakeKind {
             Self::Welcome => "welcome",
             Self::GroupJoinFulfillmentNeeded => "group_join_fulfillment_needed",
             Self::GroupJoinRequestPending => "group_join_request_pending",
+            Self::DeviceAdded => "deviceAdded",
             Self::Unknown(value) => value.as_str(),
         }
     }
@@ -709,6 +712,7 @@ impl core::str::FromStr for WakePayloadWakeKind {
             "welcome" => Self::Welcome,
             "group_join_fulfillment_needed" => Self::GroupJoinFulfillmentNeeded,
             "group_join_request_pending" => Self::GroupJoinRequestPending,
+            "deviceAdded" => Self::DeviceAdded,
             other => Self::Unknown(other.to_owned()),
         })
     }
@@ -736,6 +740,7 @@ impl petrel_core::FromValue for WakePayloadWakeKind {
             "welcome" => Self::Welcome,
             "group_join_fulfillment_needed" => Self::GroupJoinFulfillmentNeeded,
             "group_join_request_pending" => Self::GroupJoinRequestPending,
+            "deviceAdded" => Self::DeviceAdded,
             _ => Self::Unknown(raw),
         })
     }
@@ -749,6 +754,7 @@ impl petrel_core::FromValue for WakePayloadWakeKind {
             "welcome" => Ok(Self::Welcome),
             "group_join_fulfillment_needed" => Ok(Self::GroupJoinFulfillmentNeeded),
             "group_join_request_pending" => Ok(Self::GroupJoinRequestPending),
+            "deviceAdded" => Ok(Self::DeviceAdded),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for WakePayloadWakeKind"))),
         }
     }
@@ -762,6 +768,7 @@ impl petrel_core::FromValue for WakePayloadWakeKind {
             "welcome" => Self::Welcome,
             "group_join_fulfillment_needed" => Self::GroupJoinFulfillmentNeeded,
             "group_join_request_pending" => Self::GroupJoinRequestPending,
+            "deviceAdded" => Self::DeviceAdded,
             _ => Self::Unknown(raw),
         })
     }
@@ -797,6 +804,7 @@ impl petrel_core::xrpc::FromQueryValue for WakePayloadWakeKind {
             "welcome" => Ok(Self::Welcome),
             "group_join_fulfillment_needed" => Ok(Self::GroupJoinFulfillmentNeeded),
             "group_join_request_pending" => Ok(Self::GroupJoinRequestPending),
+            "deviceAdded" => Ok(Self::DeviceAdded),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for WakePayloadWakeKind"))),
         }
     }
