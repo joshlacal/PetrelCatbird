@@ -30,6 +30,7 @@ sealed class BlueCatbirdPushDeliverWakePayloadWakeKind(val value: String) {
     object value_welcome : BlueCatbirdPushDeliverWakePayloadWakeKind("welcome")
     object value_group_u5f_join_u5f_fulfillment_u5f_needed : BlueCatbirdPushDeliverWakePayloadWakeKind("group_join_fulfillment_needed")
     object value_group_u5f_join_u5f_request_u5f_pending : BlueCatbirdPushDeliverWakePayloadWakeKind("group_join_request_pending")
+    object value_deviceAdded : BlueCatbirdPushDeliverWakePayloadWakeKind("deviceAdded")
     /** A value this build does not know (a newer peer added it), kept verbatim. */
     class Unknown(value: String) : BlueCatbirdPushDeliverWakePayloadWakeKind(value)
 
@@ -42,7 +43,7 @@ sealed class BlueCatbirdPushDeliverWakePayloadWakeKind(val value: String) {
     companion object {
         /** The values this build knows, in Lexicon order. */
         val knownValues: List<BlueCatbirdPushDeliverWakePayloadWakeKind> by lazy {
-            listOf(value_applicationMessage, value_controlTransition, value_directRequest, value_welcome, value_group_u5f_join_u5f_fulfillment_u5f_needed, value_group_u5f_join_u5f_request_u5f_pending)
+            listOf(value_applicationMessage, value_controlTransition, value_directRequest, value_welcome, value_group_u5f_join_u5f_fulfillment_u5f_needed, value_group_u5f_join_u5f_request_u5f_pending, value_deviceAdded)
         }
 
         /** The value for a wire string; one this build does not know is [Unknown]. */
@@ -53,6 +54,7 @@ sealed class BlueCatbirdPushDeliverWakePayloadWakeKind(val value: String) {
             "welcome" -> value_welcome
             "group_join_fulfillment_needed" -> value_group_u5f_join_u5f_fulfillment_u5f_needed
             "group_join_request_pending" -> value_group_u5f_join_u5f_request_u5f_pending
+            "deviceAdded" -> value_deviceAdded
             else -> Unknown(value)
         }
     }

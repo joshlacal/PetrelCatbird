@@ -21,7 +21,8 @@
             "directRequest",
             "welcome",
             "group_join_fulfillment_needed",
-            "group_join_request_pending"
+            "group_join_request_pending",
+            "deviceAdded"
           ]
         },
         "conversationId": {

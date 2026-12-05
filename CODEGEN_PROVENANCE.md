@@ -1,5 +1,22 @@
 # Private contract generation
 
+## `deviceAdded` push wake (2026-12-05)
+
+`blue.catbird.push.deliver#wakePayload.wakeKind` gains `deviceAdded` (no schema
+description, which would push rustfmt past its line limit in the generated Rust),
+which the
+chat DS sends to an account's other devices when a new device enrolls and waits
+for approval, so the owner can deny it within the one-hour window. It is
+additive. `blue.catbird.push.deliver.json` is now SHA-256
+`036a76c7768bebe4a215411d930d48d6b3f83058966180348607bd65b0d97c4c`.
+Regeneration with Petrel `main` (`5ad521cc`) changed only
+`BlueCatbirdPushDeliver.kt` and `rust/petrel-catbird/src/generated/blue/catbird/push/deliver.rs`;
+regenerating with the lexicon unchanged reproduced the committed Rust and Kotlin
+byte for byte. The Swift projection was not regenerated, because SwiftFormat was
+not available where this ran. Its `WakePayloadWakeKind` already decodes an
+unlisted value as `.unknown`, and no Swift consumer reads this type, so the next
+Swift regeneration picks the case up.
+
 ## getConversations `lastSeq` hint (2026-12-05)
 
 `blue.catbird.chat.defs#conversationInventoryState` gains optional integers
