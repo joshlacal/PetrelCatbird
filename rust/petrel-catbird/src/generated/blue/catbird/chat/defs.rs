@@ -38963,17 +38963,23 @@ impl<'de> serde::Deserialize<'de> for ConversationState {
 pub struct ConversationInventoryState {
     pub state: Box<ConversationState>,
     pub direct_request: Option<Box<DirectRequestState>>,
+    /// Optional hint: the latest entry seq the sequencing DS had allocated for this conversation when the page was served (read in the same statement as pendingLeafRecoveryCount, at or after the inventory snapshot). A client may skip getEntries for this conversation only when lastSeq and pendingLeafRecoveryCount are both present, lastSeq is at or below its local high-water seq, and pendingLeafRecoveryCount is 0. Absent means unknown: fetch as before. Never evidence of absence or removal.
+    pub last_seq: Option<i64>,
+    /// Optional hint, present exactly when lastSeq is: the number of open, unexpired leaf-recovery requests in this conversation when the page was served. Nonzero means recovery work may be pending, so a client must not skip getEntries on lastSeq alone.
+    pub pending_leaf_recovery_count: Option<i64>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl ConversationInventoryState {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationInventoryState";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["state", "directRequest"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["state", "directRequest", "lastSeq", "pendingLeafRecoveryCount"];
 
     pub fn new(state: Box<ConversationState>) -> Self {
         Self {
             state,
             direct_request: None,
+            last_seq: None,
+            pending_leaf_recovery_count: None,
             extra_data: None,
         }
     }
@@ -38994,12 +39000,28 @@ impl ConversationInventoryState {
         petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "directRequest");
     }
 
+    /// Clears `last_seq` and removes any degraded raw `"lastSeq"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_last_seq(&mut self) {
+        self.last_seq = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastSeq");
+    }
+
+    /// Clears `pending_leaf_recovery_count` and removes any degraded raw `"pendingLeafRecoveryCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_pending_leaf_recovery_count(&mut self) {
+        self.pending_leaf_recovery_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "pendingLeafRecoveryCount");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("state", &self.state)?;
         writer.optional("directRequest", &self.direct_request)?;
+        writer.optional("lastSeq", &self.last_seq)?;
+        writer.optional("pendingLeafRecoveryCount", &self.pending_leaf_recovery_count)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -39010,6 +39032,8 @@ impl petrel_core::ToValue for ConversationInventoryState {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("state", &self.state)?;
         writer.optional("directRequest", &self.direct_request)?;
+        writer.optional("lastSeq", &self.last_seq)?;
+        writer.optional("pendingLeafRecoveryCount", &self.pending_leaf_recovery_count)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -39021,7 +39045,7 @@ impl petrel_core::ToValue for ConversationInventoryState {
                 serializer,
             );
         }
-        let len = 1usize + usize::from(self.direct_request.is_some());
+        let len = 1usize + usize::from(self.direct_request.is_some()) + usize::from(self.last_seq.is_some()) + usize::from(self.pending_leaf_recovery_count.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -39042,7 +39066,7 @@ impl petrel_core::ToValue for ConversationInventoryState {
                 serializer,
             );
         }
-        let len = 2 + usize::from(self.direct_request.is_some());
+        let len = 2 + usize::from(self.direct_request.is_some()) + usize::from(self.last_seq.is_some()) + usize::from(self.pending_leaf_recovery_count.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -39059,6 +39083,8 @@ impl ConversationInventoryState {
             map.serialize_entry("$type", tag)?;
         }
         petrel_core::serde_bridge::ser_optional(map, "directRequest", &self.direct_request)?;
+        petrel_core::serde_bridge::ser_optional(map, "lastSeq", &self.last_seq)?;
+        petrel_core::serde_bridge::ser_optional(map, "pendingLeafRecoveryCount", &self.pending_leaf_recovery_count)?;
         petrel_core::serde_bridge::ser_field(map, "state", &self.state)?;
         Ok(())
     }
@@ -39069,6 +39095,8 @@ impl ConversationInventoryState {
         Ok(Self {
             state: reader.required("state")?,
             direct_request: reader.optional("directRequest")?,
+            last_seq: reader.optional("lastSeq")?,
+            pending_leaf_recovery_count: reader.optional("pendingLeafRecoveryCount")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -39086,6 +39114,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationInventoryState 
         let mut seen_mask: u64 = 0;
         let mut f_0 = None;
         let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -39104,6 +39134,20 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationInventoryState 
                     seen_mask |= 1_u64 << 1;
                     f_1 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "directRequest", 1, &mut state)?;
                 }
+                "lastSeq" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "lastSeq", 2, &mut state)?;
+                }
+                "pendingLeafRecoveryCount" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "pendingLeafRecoveryCount", 3, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -39117,11 +39161,15 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationInventoryState 
             let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
             petrel_core::serde_bridge::recover_field(&mut map, "state", f_0.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "directRequest", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "lastSeq", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "pendingLeafRecoveryCount", f_3.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
             state: f_0.ok_or_else(|| serde::de::Error::missing_field("state"))?,
             direct_request: f_1,
+            last_seq: f_2,
+            pending_leaf_recovery_count: f_3,
             extra_data: state.finish_extra(),
         }))
     }

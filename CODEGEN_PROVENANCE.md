@@ -1,5 +1,19 @@
 # Private contract generation
 
+## getConversations `lastSeq` hint (2026-12-05)
+
+`blue.catbird.chat.defs#conversationInventoryState` gains optional integers
+`lastSeq` and `pendingLeafRecoveryCount` (decision D-perf-3 in the chat-latency v1 plan,
+`docs/plans/2026-12-05-chat-latency-v1.md`, lane F3): the latest entry seq the
+sequencing DS had allocated when a `getConversations` page was served. It is
+additive; absent means "fetch entries as before". `blue.catbird.chat.defs.json`
+is now SHA-256
+`d9d8e34bb94854b495c81360c982d0dc1735a4b71c3d6a32314d72b3186b632b`.
+Regeneration with Petrel `main` and SwiftFormat 0.64.0 (0.61.1 was not
+installed locally; the formatted output differs from the committed tree only in
+the three files below) changed only `BlueCatbirdChatDefs.swift`,
+`BlueCatbirdChatDefs.kt` and `rust/petrel-catbird/src/generated/blue/catbird/chat/defs.rs`.
+
 ## Rust projection pin (2026-11-27)
 
 The Rust projection's Petrel pin (`PETREL_REF` in `.github/workflows/rust.yml`)
