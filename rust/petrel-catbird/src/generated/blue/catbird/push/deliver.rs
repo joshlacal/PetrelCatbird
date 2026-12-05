@@ -366,7 +366,6 @@ impl petrel_core::XrpcRequest for Deliver {
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct WakePayload {
-    /// deviceAdded wakes the account's other devices when a new device enrolls and waits for approval. conversationId then carries the new device's id, with generation 0, seq 1 and epoch 0.
     pub wake_kind: WakePayloadWakeKind,
     pub conversation_id: String,
     pub generation: i64,

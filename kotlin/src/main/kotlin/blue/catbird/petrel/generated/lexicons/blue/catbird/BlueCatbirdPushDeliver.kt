@@ -74,7 +74,7 @@ object BlueCatbirdPushDeliverWakePayloadWakeKindSerializer : kotlinx.serializati
 
     @Serializable
     data class BlueCatbirdPushDeliverWakePayload(
-/** deviceAdded wakes the account's other devices when a new device enrolls and waits for approval. conversationId then carries the new device's id, with generation 0, seq 1 and epoch 0. */        @SerialName("wakeKind")
+        @SerialName("wakeKind")
         val wakeKind: BlueCatbirdPushDeliverWakePayloadWakeKind,        @SerialName("conversationId")
         val conversationId: String,        @SerialName("generation")
         val generation: Long,        @SerialName("seq")
