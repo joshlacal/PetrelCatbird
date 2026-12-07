@@ -80,6 +80,110 @@ public struct BlueCatbirdCircleListNotifications {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case notifications
+            case cursor
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .notifications: "notifications"
+                case .cursor: "cursor"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "notifications": .notifications
+                case "cursor": .cursor
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_notifications: [BlueCatbirdCircleDefs.Notification]?
+                var _nc_cursor: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .notifications:
+                        _nc_notifications = try valueDecoder.decode([BlueCatbirdCircleDefs.Notification].self)
+                    case .cursor:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'cursor' must not be null"
+                                )
+                            }
+                            _nc_cursor = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(val):
+                                _nc_cursor = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("cursor", err)
+                                _nc_cursor = nil
+                            }
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_notifications else {
+                    throw CodingError.keyNotFound(
+                        "notifications",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    notifications: _nc_notifications,
+                    cursor: _nc_cursor
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.notifications, value: self.notifications)
+                if let value = self.cursor {
+                    try d.encode(field: _NewCodableFields.cursor, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let notificationsValue = try self.notifications.toCBORValue()
@@ -153,7 +257,14 @@ extension ATProtoClient.Blue.Catbird.Circle {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdCircleListNotifications.Output.self, from: responseData)
+            let decodedData: BlueCatbirdCircleListNotifications.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdCircleListNotifications.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdCircleListNotifications.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -169,3 +280,6 @@ extension BlueCatbirdCircleListNotifications.Parameters: XRPCCursorPaginatedPara
 }
 
 extension BlueCatbirdCircleListNotifications.Output: XRPCCursorPaginatedOutput {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdCircleListNotifications.Output: _LexiconObjectNewCodable {}

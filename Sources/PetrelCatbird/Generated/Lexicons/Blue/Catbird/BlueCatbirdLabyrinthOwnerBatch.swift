@@ -18,13 +18,13 @@ public struct BlueCatbirdLabyrinthOwnerBatch: ATProtocolCodable, ATProtocolValue
     public let createdAt: ATProtocolDate
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         threadId: String,
         items: [BlueCatbirdLabyrinthDefs.OwnerMessage],
         createdAt: ATProtocolDate,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.threadId = threadId
         self.items = items
@@ -57,7 +57,7 @@ public struct BlueCatbirdLabyrinthOwnerBatch: ATProtocolCodable, ATProtocolValue
         self.threadId = try container.decode(String.self, forKey: "threadId")
         self.items = try container.decode([BlueCatbirdLabyrinthDefs.OwnerMessage].self, forKey: "items")
         self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -71,7 +71,115 @@ public struct BlueCatbirdLabyrinthOwnerBatch: ATProtocolCodable, ATProtocolValue
         try container.encode(self.items, forKey: .items)
         try container.encode(self.createdAt, forKey: .createdAt)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder)
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case threadId
+        case items
+        case createdAt
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .threadId: "threadId"
+            case .items: "items"
+            case .createdAt: "createdAt"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "threadId": .threadId
+            case "items": .items
+            case "createdAt": .createdAt
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_threadId: String?
+            var _nc_items: [BlueCatbirdLabyrinthDefs.OwnerMessage]?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .threadId:
+                    _nc_threadId = try valueDecoder.decode(String.self)
+                case .items:
+                    _nc_items = try valueDecoder.decode([BlueCatbirdLabyrinthDefs.OwnerMessage].self)
+                case .createdAt:
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_threadId else {
+                throw CodingError.keyNotFound(
+                    "threadId",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_items else {
+                throw CodingError.keyNotFound(
+                    "items",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_createdAt else {
+                throw CodingError.keyNotFound(
+                    "createdAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                threadId: _nc_threadId,
+                items: _nc_items,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.threadId, value: self.threadId)
+            try d.encode(field: _NewCodableFields.items, value: self.items)
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -112,7 +220,7 @@ public struct BlueCatbirdLabyrinthOwnerBatch: ATProtocolCodable, ATProtocolValue
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+        return try ATProtoData.addingExtraFields(extraFields, to: map)
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "threadId", "items", "createdAt"]
@@ -125,3 +233,6 @@ public struct BlueCatbirdLabyrinthOwnerBatch: ATProtocolCodable, ATProtocolValue
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthOwnerBatch: _LexiconObjectNewCodable {}

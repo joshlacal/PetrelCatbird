@@ -93,6 +93,138 @@ public struct BlueCatbirdChatGetOwnDevices {
             try container.encode(self.snapshotExpiresAt, forKey: .snapshotExpiresAt)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case items
+            case nextPageCursor
+            case hasMore
+            case snapshotExpiresAt
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .items: "items"
+                case .nextPageCursor: "nextPageCursor"
+                case .hasMore: "hasMore"
+                case .snapshotExpiresAt: "snapshotExpiresAt"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "items": .items
+                case "nextPageCursor": .nextPageCursor
+                case "hasMore": .hasMore
+                case "snapshotExpiresAt": .snapshotExpiresAt
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_items: [BlueCatbirdChatDefs.OwnDeviceView]?
+                var _nc_nextPageCursor: String?
+                var _nc_hasMore: Bool?
+                var _nc_snapshotExpiresAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .items:
+                        _nc_items = try valueDecoder.decode([BlueCatbirdChatDefs.OwnDeviceView].self)
+                    case .nextPageCursor:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'nextPageCursor' must not be null"
+                                )
+                            }
+                            _nc_nextPageCursor = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(val):
+                                _nc_nextPageCursor = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("nextPageCursor", err)
+                                _nc_nextPageCursor = nil
+                            }
+                        }
+                    case .hasMore:
+                        _nc_hasMore = try valueDecoder.decode(Bool.self)
+                    case .snapshotExpiresAt:
+                        _nc_snapshotExpiresAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_items else {
+                    throw CodingError.keyNotFound(
+                        "items",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_hasMore else {
+                    throw CodingError.keyNotFound(
+                        "hasMore",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_snapshotExpiresAt else {
+                    throw CodingError.keyNotFound(
+                        "snapshotExpiresAt",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    items: _nc_items,
+                    nextPageCursor: _nc_nextPageCursor,
+                    hasMore: _nc_hasMore,
+                    snapshotExpiresAt: _nc_snapshotExpiresAt
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.items, value: self.items)
+                if let value = self.nextPageCursor {
+                    try d.encode(field: _NewCodableFields.nextPageCursor, value: value)
+                }
+                try d.encode(field: _NewCodableFields.hasMore, value: self.hasMore)
+                try d.encode(field: _NewCodableFields.snapshotExpiresAt, value: self.snapshotExpiresAt)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let itemsValue = try self.items.toCBORValue()
@@ -179,7 +311,14 @@ extension ATProtoClient.Blue.Catbird.Chat {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdChatGetOwnDevices.Output.self, from: responseData)
+            let decodedData: BlueCatbirdChatGetOwnDevices.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdChatGetOwnDevices.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdChatGetOwnDevices.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -187,3 +326,6 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatGetOwnDevices.Output: _LexiconObjectNewCodable {}

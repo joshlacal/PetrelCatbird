@@ -72,6 +72,122 @@ public struct BlueCatbirdMlsDSHealthCheck {
             try container.encode(self.federationCapabilities, forKey: .federationCapabilities)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case did
+            case version
+            case uptime
+            case federationCapabilities
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .did: "did"
+                case .version: "version"
+                case .uptime: "uptime"
+                case .federationCapabilities: "federationCapabilities"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "did": .did
+                case "version": .version
+                case "uptime": .uptime
+                case "federationCapabilities": .federationCapabilities
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_did: String?
+                var _nc_version: String?
+                var _nc_uptime: Int?
+                var _nc_federationCapabilities: [String]?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .did:
+                        _nc_did = try valueDecoder.decode(String.self)
+                    case .version:
+                        _nc_version = try valueDecoder.decode(String.self)
+                    case .uptime:
+                        _nc_uptime = try valueDecoder.decode(Int.self)
+                    case .federationCapabilities:
+                        _nc_federationCapabilities = try valueDecoder.decode([String].self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_did else {
+                    throw CodingError.keyNotFound(
+                        "did",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_version else {
+                    throw CodingError.keyNotFound(
+                        "version",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_uptime else {
+                    throw CodingError.keyNotFound(
+                        "uptime",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_federationCapabilities else {
+                    throw CodingError.keyNotFound(
+                        "federationCapabilities",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    did: _nc_did,
+                    version: _nc_version,
+                    uptime: _nc_uptime,
+                    federationCapabilities: _nc_federationCapabilities
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.did, value: self.did)
+                try d.encode(field: _NewCodableFields.version, value: self.version)
+                try d.encode(field: _NewCodableFields.uptime, value: self.uptime)
+                try d.encode(field: _NewCodableFields.federationCapabilities, value: self.federationCapabilities)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let didValue = try self.did.toCBORValue()
@@ -133,7 +249,14 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSHealthCheck.Output.self, from: responseData)
+            let decodedData: BlueCatbirdMlsDSHealthCheck.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdMlsDSHealthCheck.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSHealthCheck.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -141,3 +264,6 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSHealthCheck.Output: _LexiconObjectNewCodable {}

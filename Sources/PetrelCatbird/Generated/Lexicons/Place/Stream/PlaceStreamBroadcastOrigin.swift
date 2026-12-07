@@ -26,7 +26,7 @@ public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue, _L
     public let websocketURL: URI?
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         streamer: DID,
@@ -35,7 +35,7 @@ public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue, _L
         updatedAt: ATProtocolDate,
         irohTicket: String? = nil,
         websocketURL: URI? = nil,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.streamer = streamer
         self.server = server
@@ -96,7 +96,7 @@ public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue, _L
             self.websocketURL = nil
             malformedFields.insert("websocketURL")
         }
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -119,7 +119,228 @@ public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue, _L
             try container.encode(value, forKey: .websocketURL)
         }
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case streamer
+        case server
+        case broadcaster
+        case updatedAt
+        case irohTicket
+        case websocketURL
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .streamer: "streamer"
+            case .server: "server"
+            case .broadcaster: "broadcaster"
+            case .updatedAt: "updatedAt"
+            case .irohTicket: "irohTicket"
+            case .websocketURL: "websocketURL"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "streamer": .streamer
+            case "server": .server
+            case "broadcaster": .broadcaster
+            case "updatedAt": .updatedAt
+            case "irohTicket": .irohTicket
+            case "websocketURL": .websocketURL
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_streamer: DID?
+            var _nc_server: DID?
+            var _nc_broadcaster: DID?
+            var _nc_updatedAt: ATProtocolDate?
+            var _nc_irohTicket: String?
+            var _nc_websocketURL: URI?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .streamer:
+                    _nc_streamer = try valueDecoder.decode(DID.self)
+                case .server:
+                    _nc_server = try valueDecoder.decode(DID.self)
+                case .broadcaster:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'broadcaster' must not be null"
+                            )
+                        }
+                        _nc_broadcaster = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(DID.self)
+                        }) {
+                        case let .success(val):
+                            _nc_broadcaster = val
+                            _ncExtraFields.removeValue(forKey: "broadcaster")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("broadcaster", err)
+                            _nc_broadcaster = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["broadcaster"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .updatedAt:
+                    _nc_updatedAt = try valueDecoder.decode(ATProtocolDate.self)
+                case .irohTicket:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'irohTicket' must not be null"
+                            )
+                        }
+                        _nc_irohTicket = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(String.self)
+                        }) {
+                        case let .success(val):
+                            _nc_irohTicket = val
+                            _ncExtraFields.removeValue(forKey: "irohTicket")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("irohTicket", err)
+                            _nc_irohTicket = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["irohTicket"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .websocketURL:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'websocketURL' must not be null"
+                            )
+                        }
+                        _nc_websocketURL = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(URI.self)
+                        }) {
+                        case let .success(val):
+                            _nc_websocketURL = val
+                            _ncExtraFields.removeValue(forKey: "websocketURL")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("websocketURL", err)
+                            _nc_websocketURL = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["websocketURL"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_streamer else {
+                throw CodingError.keyNotFound(
+                    "streamer",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_server else {
+                throw CodingError.keyNotFound(
+                    "server",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_updatedAt else {
+                throw CodingError.keyNotFound(
+                    "updatedAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                streamer: _nc_streamer,
+                server: _nc_server,
+                broadcaster: _nc_broadcaster,
+                updatedAt: _nc_updatedAt,
+                irohTicket: _nc_irohTicket,
+                websocketURL: _nc_websocketURL,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.streamer, value: self.streamer)
+            try d.encode(field: _NewCodableFields.server, value: self.server)
+            if let value = self.broadcaster {
+                try d.encode(field: _NewCodableFields.broadcaster, value: value)
+            }
+            try d.encode(field: _NewCodableFields.updatedAt, value: self.updatedAt)
+            if let value = self.irohTicket {
+                try d.encode(field: _NewCodableFields.irohTicket, value: value)
+            }
+            if let value = self.websocketURL {
+                try d.encode(field: _NewCodableFields.websocketURL, value: value)
+            }
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -196,14 +417,15 @@ public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue, _L
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+        return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "streamer", "server", "broadcaster", "updatedAt", "irohTicket", "websocketURL"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    private func hasValue(forField name: String) -> Bool {
+    @usableFromInline
+    internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
         case "streamer": return true
@@ -227,3 +449,6 @@ public struct PlaceStreamBroadcastOrigin: ATProtocolCodable, ATProtocolValue, _L
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamBroadcastOrigin: _LexiconObjectNewCodable {}

@@ -12,12 +12,12 @@ public struct BlueCatbirdLabyrinthCreateEpoch {
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// A blue.catbird.labyrinth.epoch record.
-        public let epoch: ATProtocolValueContainer
-        public let members: [ATProtocolValueContainer]
+        public let epoch: ATProtocolUnknown
+        public let members: [ATProtocolUnknown]
 
         public init(
-            epoch: ATProtocolValueContainer,
-            members: [ATProtocolValueContainer]
+            epoch: ATProtocolUnknown,
+            members: [ATProtocolUnknown]
         ) {
             self.epoch = epoch
             self.members = members
@@ -45,8 +45,8 @@ public struct BlueCatbirdLabyrinthCreateEpoch {
             strict _: Bool,
             hidingTypeTag _: Bool
         ) throws {
-            self.epoch = try container.decode(ATProtocolValueContainer.self, forKey: "epoch")
-            self.members = try container.decode([ATProtocolValueContainer].self, forKey: "members")
+            self.epoch = try container.decode(ATProtocolUnknown.self, forKey: "epoch")
+            self.members = try container.decode([ATProtocolUnknown].self, forKey: "members")
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -57,6 +57,94 @@ public struct BlueCatbirdLabyrinthCreateEpoch {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.epoch, forKey: .epoch)
             try container.encode(self.members, forKey: .members)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case epoch
+            case members
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .epoch: "epoch"
+                case .members: "members"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "epoch": .epoch
+                case "members": .members
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_epoch: ATProtocolUnknown?
+                var _nc_members: [ATProtocolUnknown]?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .epoch:
+                        _nc_epoch = try valueDecoder.decode(ATProtocolUnknown.self)
+                    case .members:
+                        _nc_members = try valueDecoder.decode([ATProtocolUnknown].self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_epoch else {
+                    throw CodingError.keyNotFound(
+                        "epoch",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_members else {
+                    throw CodingError.keyNotFound(
+                        "members",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    epoch: _nc_epoch,
+                    members: _nc_members
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.epoch, value: self.epoch)
+                try d.encode(field: _NewCodableFields.members, value: self.members)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
         }
 
         public func toCBORValue() throws -> Any {
@@ -125,6 +213,94 @@ public struct BlueCatbirdLabyrinthCreateEpoch {
             try container.encode(self.epochNumber, forKey: .epochNumber)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case epochId
+            case epochNumber
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .epochId: "epochId"
+                case .epochNumber: "epochNumber"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "epochId": .epochId
+                case "epochNumber": .epochNumber
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_epochId: String?
+                var _nc_epochNumber: Int?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .epochId:
+                        _nc_epochId = try valueDecoder.decode(String.self)
+                    case .epochNumber:
+                        _nc_epochNumber = try valueDecoder.decode(Int.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_epochId else {
+                    throw CodingError.keyNotFound(
+                        "epochId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_epochNumber else {
+                    throw CodingError.keyNotFound(
+                        "epochNumber",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    epochId: _nc_epochId,
+                    epochNumber: _nc_epochNumber
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.epochId, value: self.epochId)
+                try d.encode(field: _NewCodableFields.epochNumber, value: self.epochNumber)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let epochIdValue = try self.epochId.toCBORValue()
@@ -179,7 +355,15 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -210,7 +394,14 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthCreateEpoch.Output.self, from: responseData)
+            let decodedData: BlueCatbirdLabyrinthCreateEpoch.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdLabyrinthCreateEpoch.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthCreateEpoch.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -218,3 +409,9 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthCreateEpoch.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthCreateEpoch.Output: _LexiconObjectNewCodable {}

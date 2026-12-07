@@ -76,6 +76,135 @@ public struct BlueCatbirdMlsDSUpsertFederationPeer {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case dsDid
+            case status
+            case maxRequestsPerMinute
+            case note
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .dsDid: "dsDid"
+                case .status: "status"
+                case .maxRequestsPerMinute: "maxRequestsPerMinute"
+                case .note: "note"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "dsDid": .dsDid
+                case "status": .status
+                case "maxRequestsPerMinute": .maxRequestsPerMinute
+                case "note": .note
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_dsDid: String?
+                var _nc_status: String?
+                var _nc_maxRequestsPerMinute: Int?
+                var _nc_note: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .dsDid:
+                        _nc_dsDid = try valueDecoder.decode(String.self)
+                    case .status:
+                        _nc_status = try valueDecoder.decode(String.self)
+                    case .maxRequestsPerMinute:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'maxRequestsPerMinute' must not be null"
+                                )
+                            }
+                            _nc_maxRequestsPerMinute = nil
+                        } else {
+                            _nc_maxRequestsPerMinute = try valueDecoder.decode(Int.self)
+                        }
+                    case .note:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'note' must not be null"
+                                )
+                            }
+                            _nc_note = nil
+                        } else {
+                            _nc_note = try valueDecoder.decode(String.self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_dsDid else {
+                    throw CodingError.keyNotFound(
+                        "dsDid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_status else {
+                    throw CodingError.keyNotFound(
+                        "status",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    dsDid: _nc_dsDid,
+                    status: _nc_status,
+                    maxRequestsPerMinute: _nc_maxRequestsPerMinute,
+                    note: _nc_note
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.dsDid, value: self.dsDid)
+                try d.encode(field: _NewCodableFields.status, value: self.status)
+                if let value = self.maxRequestsPerMinute {
+                    try d.encode(field: _NewCodableFields.maxRequestsPerMinute, value: value)
+                }
+                if let value = self.note {
+                    try d.encode(field: _NewCodableFields.note, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let dsDidValue = try self.dsDid.toCBORValue()
@@ -151,6 +280,94 @@ public struct BlueCatbirdMlsDSUpsertFederationPeer {
             try container.encode(self.peer, forKey: .peer)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case updated
+            case peer
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .updated: "updated"
+                case .peer: "peer"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "updated": .updated
+                case "peer": .peer
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_updated: Bool?
+                var _nc_peer: BlueCatbirdMlsDSGetFederationPeers.PeerRecord?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .updated:
+                        _nc_updated = try valueDecoder.decode(Bool.self)
+                    case .peer:
+                        _nc_peer = try valueDecoder.decode(BlueCatbirdMlsDSGetFederationPeers.PeerRecord.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_updated else {
+                    throw CodingError.keyNotFound(
+                        "updated",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_peer else {
+                    throw CodingError.keyNotFound(
+                        "peer",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    updated: _nc_updated,
+                    peer: _nc_peer
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.updated, value: self.updated)
+                try d.encode(field: _NewCodableFields.peer, value: self.peer)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let updatedValue = try self.updated.toCBORValue()
@@ -189,7 +406,15 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -220,7 +445,14 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSUpsertFederationPeer.Output.self, from: responseData)
+            let decodedData: BlueCatbirdMlsDSUpsertFederationPeer.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdMlsDSUpsertFederationPeer.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSUpsertFederationPeer.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -228,3 +460,9 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSUpsertFederationPeer.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSUpsertFederationPeer.Output: _LexiconObjectNewCodable {}

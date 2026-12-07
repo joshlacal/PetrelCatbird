@@ -53,6 +53,80 @@ public struct BlueCatbirdChatCancelLeave {
             try container.encode(self.signedRequest, forKey: .signedRequest)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case signedRequest
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .signedRequest: "signedRequest"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "signedRequest": .signedRequest
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_signedRequest: BlueCatbirdChatDefs.SignedLeaveCancellation?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .signedRequest:
+                        _nc_signedRequest = try valueDecoder.decode(BlueCatbirdChatDefs.SignedLeaveCancellation.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_signedRequest else {
+                    throw CodingError.keyNotFound(
+                        "signedRequest",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    signedRequest: _nc_signedRequest
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.signedRequest, value: self.signedRequest)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 1)
             let signedRequestValue = try self.signedRequest.toCBORValue()
@@ -112,6 +186,94 @@ public struct BlueCatbirdChatCancelLeave {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(self.leaveRequest, forKey: .leaveRequest)
             try container.encode(self.entry, forKey: .entry)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case leaveRequest
+            case entry
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .leaveRequest: "leaveRequest"
+                case .entry: "entry"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "leaveRequest": .leaveRequest
+                case "entry": .entry
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_leaveRequest: BlueCatbirdChatDefs.LeaveRequestView?
+                var _nc_entry: BlueCatbirdChatDefs.LeaveCancellationEntry?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .leaveRequest:
+                        _nc_leaveRequest = try valueDecoder.decode(BlueCatbirdChatDefs.LeaveRequestView.self)
+                    case .entry:
+                        _nc_entry = try valueDecoder.decode(BlueCatbirdChatDefs.LeaveCancellationEntry.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_leaveRequest else {
+                    throw CodingError.keyNotFound(
+                        "leaveRequest",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_entry else {
+                    throw CodingError.keyNotFound(
+                        "entry",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    leaveRequest: _nc_leaveRequest,
+                    entry: _nc_entry
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.leaveRequest, value: self.leaveRequest)
+                try d.encode(field: _NewCodableFields.entry, value: self.entry)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
         }
 
         public func toCBORValue() throws -> Any {
@@ -178,7 +340,15 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -209,7 +379,14 @@ extension ATProtoClient.Blue.Catbird.Chat {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdChatCancelLeave.Output.self, from: responseData)
+            let decodedData: BlueCatbirdChatCancelLeave.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdChatCancelLeave.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdChatCancelLeave.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -217,3 +394,9 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatCancelLeave.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatCancelLeave.Output: _LexiconObjectNewCodable {}

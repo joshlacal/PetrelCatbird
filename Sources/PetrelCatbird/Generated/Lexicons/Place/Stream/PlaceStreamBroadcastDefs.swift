@@ -14,18 +14,18 @@ public struct PlaceStreamBroadcastDefs {
         public let uri: ATProtocolURI
         public let cid: CIDString
         public let author: AppBskyActorDefs.ProfileViewBasic
-        public let record: ATProtocolValueContainer
+        public let record: ATProtocolUnknown
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
-        public let extraFields: [String: ATProtocolValueContainer]
-        private let wireTypeTag: String?
+        public let extraFields: [String: ATProtoData]
+        @usableFromInline internal let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
             cid: CIDString,
             author: AppBskyActorDefs.ProfileViewBasic,
-            record: ATProtocolValueContainer,
-            extraFields: [String: ATProtocolValueContainer] = [:]
+            record: ATProtocolUnknown,
+            extraFields: [String: ATProtoData] = [:]
         ) {
             self.uri = uri
             self.cid = cid
@@ -33,6 +33,23 @@ public struct PlaceStreamBroadcastDefs {
             self.record = record
             self.extraFields = extraFields
             wireTypeTag = nil
+        }
+
+        @usableFromInline
+        internal init(
+            uri: ATProtocolURI,
+            cid: CIDString,
+            author: AppBskyActorDefs.ProfileViewBasic,
+            record: ATProtocolUnknown,
+            extraFields: [String: ATProtoData],
+            _wireTypeTag: String?
+        ) {
+            self.uri = uri
+            self.cid = cid
+            self.author = author
+            self.record = record
+            self.extraFields = extraFields
+            wireTypeTag = _wireTypeTag
         }
 
         public init(from decoder: Decoder) throws {
@@ -60,9 +77,9 @@ public struct PlaceStreamBroadcastDefs {
             self.uri = try container.decode(ATProtocolURI.self, forKey: "uri")
             self.cid = try container.decode(CIDString.self, forKey: "cid")
             self.author = try container.decode(AppBskyActorDefs.ProfileViewBasic.self, forKey: "author")
-            self.record = try container.decode(ATProtocolValueContainer.self, forKey: "record")
-            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+            self.record = try container.decode(ATProtocolUnknown.self, forKey: "record")
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -76,10 +93,145 @@ public struct PlaceStreamBroadcastDefs {
             try container.encode(self.author, forKey: .author)
             try container.encode(self.record, forKey: .record)
             if !extraFields.isEmpty {
-                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder)
             }
             if let tag = typeTag ?? wireTypeTag {
                 try container.encode(tag, forKey: .typeIdentifier)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case uri
+            case cid
+            case author
+            case record
+            case _petrelDollarType
+            case _petrelUnknown(String)
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .uri: "uri"
+                case .cid: "cid"
+                case .author: "author"
+                case .record: "record"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "uri": .uri
+                case "cid": .cid
+                case "author": .author
+                case "record": .record
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown(String(copying: key))
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_uri: ATProtocolURI?
+                var _nc_cid: CIDString?
+                var _nc_author: AppBskyActorDefs.ProfileViewBasic?
+                var _nc_record: ATProtocolUnknown?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .uri:
+                        _nc_uri = try valueDecoder.decode(ATProtocolURI.self)
+                    case .cid:
+                        _nc_cid = try valueDecoder.decode(CIDString.self)
+                    case .author:
+                        _nc_author = try valueDecoder.decode(AppBskyActorDefs.ProfileViewBasic.self)
+                    case .record:
+                        _nc_record = try valueDecoder.decode(ATProtocolUnknown.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(tag):
+                                _ncWireTypeTag = tag
+                            case .failure:
+                                _PetrelPureDecodeScope.markImpure()
+                            }
+                        }
+                    case let ._petrelUnknown(key):
+                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+                guard let _nc_uri else {
+                    throw CodingError.keyNotFound(
+                        "uri",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_cid else {
+                    throw CodingError.keyNotFound(
+                        "cid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_author else {
+                    throw CodingError.keyNotFound(
+                        "author",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_record else {
+                    throw CodingError.keyNotFound(
+                        "record",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    uri: _nc_uri,
+                    cid: _nc_cid,
+                    author: _nc_author,
+                    record: _nc_record,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.uri, value: self.uri)
+                try d.encode(field: _NewCodableFields.cid, value: self.cid)
+                try d.encode(field: _NewCodableFields.author, value: self.author)
+                try d.encode(field: _NewCodableFields.record, value: self.record)
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
             }
         }
 
@@ -125,7 +277,7 @@ public struct PlaceStreamBroadcastDefs {
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
-            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "uri", "cid", "author", "record"]
@@ -140,3 +292,6 @@ public struct PlaceStreamBroadcastDefs {
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamBroadcastDefs.BroadcastOriginView: _LexiconObjectNewCodable {}

@@ -33,7 +33,7 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
     public let createdAt: ATProtocolDate
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         deviceKeyPubkey: Bytes,
@@ -46,7 +46,7 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
         revokedAt: ATProtocolDate? = nil,
         revocation: BlueCatbirdLabyrinthDefs.DeviceRevocation? = nil,
         createdAt: ATProtocolDate,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.deviceKeyPubkey = deviceKeyPubkey
         self.epochStorageKeyPubkey = epochStorageKeyPubkey
@@ -129,7 +129,7 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
             malformedFields.insert("revocation")
         }
         self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -160,7 +160,330 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
         }
         try container.encode(self.createdAt, forKey: .createdAt)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case deviceKeyPubkey
+        case epochStorageKeyPubkey
+        case epochStorageKeySig
+        case epochStorageAuthKeyPubkey
+        case epochStorageAuthKeySig
+        case virtual
+        case chatBinding
+        case revokedAt
+        case revocation
+        case createdAt
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .deviceKeyPubkey: "deviceKeyPubkey"
+            case .epochStorageKeyPubkey: "epochStorageKeyPubkey"
+            case .epochStorageKeySig: "epochStorageKeySig"
+            case .epochStorageAuthKeyPubkey: "epochStorageAuthKeyPubkey"
+            case .epochStorageAuthKeySig: "epochStorageAuthKeySig"
+            case .virtual: "virtual"
+            case .chatBinding: "chatBinding"
+            case .revokedAt: "revokedAt"
+            case .revocation: "revocation"
+            case .createdAt: "createdAt"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "deviceKeyPubkey": .deviceKeyPubkey
+            case "epochStorageKeyPubkey": .epochStorageKeyPubkey
+            case "epochStorageKeySig": .epochStorageKeySig
+            case "epochStorageAuthKeyPubkey": .epochStorageAuthKeyPubkey
+            case "epochStorageAuthKeySig": .epochStorageAuthKeySig
+            case "virtual": .virtual
+            case "chatBinding": .chatBinding
+            case "revokedAt": .revokedAt
+            case "revocation": .revocation
+            case "createdAt": .createdAt
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_deviceKeyPubkey: Bytes?
+            var _nc_epochStorageKeyPubkey: Bytes?
+            var _nc_epochStorageKeySig: Bytes?
+            var _nc_epochStorageAuthKeyPubkey: Bytes?
+            var _nc_epochStorageAuthKeySig: Bytes?
+            var _nc_virtual: Bool?
+            var _nc_chatBinding: BlueCatbirdLabyrinthDefs.TransportAttestation?
+            var _nc_revokedAt: ATProtocolDate?
+            var _nc_revocation: BlueCatbirdLabyrinthDefs.DeviceRevocation?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .deviceKeyPubkey:
+                    _nc_deviceKeyPubkey = try valueDecoder.decode(Bytes.self)
+                case .epochStorageKeyPubkey:
+                    _nc_epochStorageKeyPubkey = try valueDecoder.decode(Bytes.self)
+                case .epochStorageKeySig:
+                    _nc_epochStorageKeySig = try valueDecoder.decode(Bytes.self)
+                case .epochStorageAuthKeyPubkey:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'epochStorageAuthKeyPubkey' must not be null"
+                            )
+                        }
+                        _nc_epochStorageAuthKeyPubkey = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(Bytes.self)
+                        }) {
+                        case let .success(val):
+                            _nc_epochStorageAuthKeyPubkey = val
+                            _ncExtraFields.removeValue(forKey: "epochStorageAuthKeyPubkey")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("epochStorageAuthKeyPubkey", err)
+                            _nc_epochStorageAuthKeyPubkey = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["epochStorageAuthKeyPubkey"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .epochStorageAuthKeySig:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'epochStorageAuthKeySig' must not be null"
+                            )
+                        }
+                        _nc_epochStorageAuthKeySig = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(Bytes.self)
+                        }) {
+                        case let .success(val):
+                            _nc_epochStorageAuthKeySig = val
+                            _ncExtraFields.removeValue(forKey: "epochStorageAuthKeySig")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("epochStorageAuthKeySig", err)
+                            _nc_epochStorageAuthKeySig = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["epochStorageAuthKeySig"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .virtual:
+                    _nc_virtual = try valueDecoder.decode(Bool.self)
+                case .chatBinding:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'chatBinding' must not be null"
+                            )
+                        }
+                        _nc_chatBinding = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(BlueCatbirdLabyrinthDefs.TransportAttestation.self)
+                        }) {
+                        case let .success(val):
+                            _nc_chatBinding = val
+                            _ncExtraFields.removeValue(forKey: "chatBinding")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("chatBinding", err)
+                            _nc_chatBinding = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["chatBinding"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .revokedAt:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'revokedAt' must not be null"
+                            )
+                        }
+                        _nc_revokedAt = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(ATProtocolDate.self)
+                        }) {
+                        case let .success(val):
+                            _nc_revokedAt = val
+                            _ncExtraFields.removeValue(forKey: "revokedAt")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("revokedAt", err)
+                            _nc_revokedAt = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["revokedAt"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .revocation:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'revocation' must not be null"
+                            )
+                        }
+                        _nc_revocation = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(BlueCatbirdLabyrinthDefs.DeviceRevocation.self)
+                        }) {
+                        case let .success(val):
+                            _nc_revocation = val
+                            _ncExtraFields.removeValue(forKey: "revocation")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("revocation", err)
+                            _nc_revocation = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["revocation"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .createdAt:
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_deviceKeyPubkey else {
+                throw CodingError.keyNotFound(
+                    "deviceKeyPubkey",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_epochStorageKeyPubkey else {
+                throw CodingError.keyNotFound(
+                    "epochStorageKeyPubkey",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_epochStorageKeySig else {
+                throw CodingError.keyNotFound(
+                    "epochStorageKeySig",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_virtual else {
+                throw CodingError.keyNotFound(
+                    "virtual",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_createdAt else {
+                throw CodingError.keyNotFound(
+                    "createdAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                deviceKeyPubkey: _nc_deviceKeyPubkey,
+                epochStorageKeyPubkey: _nc_epochStorageKeyPubkey,
+                epochStorageKeySig: _nc_epochStorageKeySig,
+                epochStorageAuthKeyPubkey: _nc_epochStorageAuthKeyPubkey,
+                epochStorageAuthKeySig: _nc_epochStorageAuthKeySig,
+                virtual: _nc_virtual,
+                chatBinding: _nc_chatBinding,
+                revokedAt: _nc_revokedAt,
+                revocation: _nc_revocation,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.deviceKeyPubkey, value: self.deviceKeyPubkey)
+            try d.encode(field: _NewCodableFields.epochStorageKeyPubkey, value: self.epochStorageKeyPubkey)
+            try d.encode(field: _NewCodableFields.epochStorageKeySig, value: self.epochStorageKeySig)
+            if let value = self.epochStorageAuthKeyPubkey {
+                try d.encode(field: _NewCodableFields.epochStorageAuthKeyPubkey, value: value)
+            }
+            if let value = self.epochStorageAuthKeySig {
+                try d.encode(field: _NewCodableFields.epochStorageAuthKeySig, value: value)
+            }
+            try d.encode(field: _NewCodableFields.virtual, value: self.virtual)
+            if let value = self.chatBinding {
+                try d.encode(field: _NewCodableFields.chatBinding, value: value)
+            }
+            if let value = self.revokedAt {
+                try d.encode(field: _NewCodableFields.revokedAt, value: value)
+            }
+            if let value = self.revocation {
+                try d.encode(field: _NewCodableFields.revocation, value: value)
+            }
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -273,14 +596,15 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+        return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "deviceKeyPubkey", "epochStorageKeyPubkey", "epochStorageKeySig", "epochStorageAuthKeyPubkey", "epochStorageAuthKeySig", "virtual", "chatBinding", "revokedAt", "revocation", "createdAt"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    private func hasValue(forField name: String) -> Bool {
+    @usableFromInline
+    internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
         case "deviceKeyPubkey": return true
@@ -312,3 +636,6 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthDevice: _LexiconObjectNewCodable {}

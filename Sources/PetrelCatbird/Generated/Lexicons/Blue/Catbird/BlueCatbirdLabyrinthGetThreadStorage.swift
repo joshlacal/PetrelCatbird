@@ -87,6 +87,124 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case placement
+            case generation
+            case space
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .placement: "placement"
+                case .generation: "generation"
+                case .space: "space"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "placement": .placement
+                case "generation": .generation
+                case "space": .space
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_placement: String?
+                var _nc_generation: String?
+                var _nc_space: SpaceRef?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .placement:
+                        _nc_placement = try valueDecoder.decode(String.self)
+                    case .generation:
+                        _nc_generation = try valueDecoder.decode(String.self)
+                    case .space:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'space' must not be null"
+                                )
+                            }
+                            _nc_space = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(SpaceRef.self)
+                            }) {
+                            case let .success(val):
+                                _nc_space = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("space", err)
+                                _nc_space = nil
+                            }
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_placement else {
+                    throw CodingError.keyNotFound(
+                        "placement",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_generation else {
+                    throw CodingError.keyNotFound(
+                        "generation",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    placement: _nc_placement,
+                    generation: _nc_generation,
+                    space: _nc_space
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.placement, value: self.placement)
+                try d.encode(field: _NewCodableFields.generation, value: self.generation)
+                if let value = self.space {
+                    try d.encode(field: _NewCodableFields.space, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 3)
             let placementValue = try self.placement.toCBORValue()
@@ -162,7 +280,14 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthGetThreadStorage.Output.self, from: responseData)
+            let decodedData: BlueCatbirdLabyrinthGetThreadStorage.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdLabyrinthGetThreadStorage.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthGetThreadStorage.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -170,3 +295,6 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthGetThreadStorage.Output: _LexiconObjectNewCodable {}

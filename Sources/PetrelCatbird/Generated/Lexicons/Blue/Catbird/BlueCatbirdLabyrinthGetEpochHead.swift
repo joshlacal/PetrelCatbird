@@ -101,6 +101,153 @@ public struct BlueCatbirdLabyrinthGetEpochHead {
             try container.encode(self.receivedAt, forKey: .receivedAt)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case epoch
+            case chain
+            case floorSeq
+            case receivedAt
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .epoch: "epoch"
+                case .chain: "chain"
+                case .floorSeq: "floorSeq"
+                case .receivedAt: "receivedAt"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "epoch": .epoch
+                case "chain": .chain
+                case "floorSeq": .floorSeq
+                case "receivedAt": .receivedAt
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_epoch: BlueCatbirdLabyrinthDefs.EpochPublic?
+                var _nc_chain: [BlueCatbirdLabyrinthDefs.EpochPublic]?
+                var _nc_floorSeq: Int?
+                var _nc_receivedAt: ATProtocolDate?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .epoch:
+                        _nc_epoch = try valueDecoder.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self)
+                    case .chain:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'chain' must not be null"
+                                )
+                            }
+                            _nc_chain = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode([BlueCatbirdLabyrinthDefs.EpochPublic].self)
+                            }) {
+                            case let .success(val):
+                                _nc_chain = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("chain", err)
+                                _nc_chain = nil
+                            }
+                        }
+                    case .floorSeq:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'floorSeq' must not be null"
+                                )
+                            }
+                            _nc_floorSeq = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_floorSeq = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("floorSeq", err)
+                                _nc_floorSeq = nil
+                            }
+                        }
+                    case .receivedAt:
+                        _nc_receivedAt = try valueDecoder.decode(ATProtocolDate.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_epoch else {
+                    throw CodingError.keyNotFound(
+                        "epoch",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_receivedAt else {
+                    throw CodingError.keyNotFound(
+                        "receivedAt",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    epoch: _nc_epoch,
+                    chain: _nc_chain,
+                    floorSeq: _nc_floorSeq,
+                    receivedAt: _nc_receivedAt
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.epoch, value: self.epoch)
+                if let value = self.chain {
+                    try d.encode(field: _NewCodableFields.chain, value: value)
+                }
+                if let value = self.floorSeq {
+                    try d.encode(field: _NewCodableFields.floorSeq, value: value)
+                }
+                try d.encode(field: _NewCodableFields.receivedAt, value: self.receivedAt)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let epochValue = try self.epoch.toCBORValue()
@@ -178,7 +325,14 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthGetEpochHead.Output.self, from: responseData)
+            let decodedData: BlueCatbirdLabyrinthGetEpochHead.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdLabyrinthGetEpochHead.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthGetEpochHead.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -186,3 +340,6 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthGetEpochHead.Output: _LexiconObjectNewCodable {}

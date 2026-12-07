@@ -74,6 +74,124 @@ public struct BlueCatbirdMlsDSGetFederationMode {
             try container.encode(self.envMode, forKey: .envMode)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case effectiveMode
+            case overrideMode
+            case envMode
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .effectiveMode: "effectiveMode"
+                case .overrideMode: "overrideMode"
+                case .envMode: "envMode"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "effectiveMode": .effectiveMode
+                case "overrideMode": .overrideMode
+                case "envMode": .envMode
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_effectiveMode: String?
+                var _nc_overrideMode: String?
+                var _nc_envMode: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .effectiveMode:
+                        _nc_effectiveMode = try valueDecoder.decode(String.self)
+                    case .overrideMode:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'overrideMode' must not be null"
+                                )
+                            }
+                            _nc_overrideMode = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(val):
+                                _nc_overrideMode = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("overrideMode", err)
+                                _nc_overrideMode = nil
+                            }
+                        }
+                    case .envMode:
+                        _nc_envMode = try valueDecoder.decode(String.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_effectiveMode else {
+                    throw CodingError.keyNotFound(
+                        "effectiveMode",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_envMode else {
+                    throw CodingError.keyNotFound(
+                        "envMode",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    effectiveMode: _nc_effectiveMode,
+                    overrideMode: _nc_overrideMode,
+                    envMode: _nc_envMode
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.effectiveMode, value: self.effectiveMode)
+                if let value = self.overrideMode {
+                    try d.encode(field: _NewCodableFields.overrideMode, value: value)
+                }
+                try d.encode(field: _NewCodableFields.envMode, value: self.envMode)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 3)
             let effectiveModeValue = try self.effectiveMode.toCBORValue()
@@ -134,7 +252,14 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSGetFederationMode.Output.self, from: responseData)
+            let decodedData: BlueCatbirdMlsDSGetFederationMode.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdMlsDSGetFederationMode.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSGetFederationMode.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -142,3 +267,6 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSGetFederationMode.Output: _LexiconObjectNewCodable {}

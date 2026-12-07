@@ -31,8 +31,8 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
         public let updatedAt: ATProtocolDate?
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
-        public let extraFields: [String: ATProtocolValueContainer]
-        private let wireTypeTag: String?
+        public let extraFields: [String: ATProtoData]
+        @usableFromInline internal let wireTypeTag: String?
 
         public init(
             dsDid: String,
@@ -46,7 +46,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             lastSeenAt: ATProtocolDate? = nil,
             createdAt: ATProtocolDate? = nil,
             updatedAt: ATProtocolDate? = nil,
-            extraFields: [String: ATProtocolValueContainer] = [:]
+            extraFields: [String: ATProtoData] = [:]
         ) {
             self.dsDid = dsDid
             self.status = status
@@ -61,6 +61,37 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             self.updatedAt = updatedAt
             self.extraFields = extraFields
             wireTypeTag = nil
+        }
+
+        @usableFromInline
+        internal init(
+            dsDid: String,
+            status: String,
+            trustScore: Int?,
+            maxRequestsPerMinute: Int?,
+            note: String?,
+            invalidTokenCount: Int?,
+            rejectedRequestCount: Int?,
+            successfulRequestCount: Int?,
+            lastSeenAt: ATProtocolDate?,
+            createdAt: ATProtocolDate?,
+            updatedAt: ATProtocolDate?,
+            extraFields: [String: ATProtoData],
+            _wireTypeTag: String?
+        ) {
+            self.dsDid = dsDid
+            self.status = status
+            self.trustScore = trustScore
+            self.maxRequestsPerMinute = maxRequestsPerMinute
+            self.note = note
+            self.invalidTokenCount = invalidTokenCount
+            self.rejectedRequestCount = rejectedRequestCount
+            self.successfulRequestCount = successfulRequestCount
+            self.lastSeenAt = lastSeenAt
+            self.createdAt = createdAt
+            self.updatedAt = updatedAt
+            self.extraFields = extraFields
+            wireTypeTag = _wireTypeTag
         }
 
         public init(from decoder: Decoder) throws {
@@ -160,8 +191,8 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                 self.updatedAt = nil
                 malformedFields.insert("updatedAt")
             }
-            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
-            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -200,10 +231,452 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                 try container.encode(value, forKey: .updatedAt)
             }
             if !extraFields.isEmpty {
-                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
             }
             if let tag = typeTag ?? wireTypeTag {
                 try container.encode(tag, forKey: .typeIdentifier)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case dsDid
+            case status
+            case trustScore
+            case maxRequestsPerMinute
+            case note
+            case invalidTokenCount
+            case rejectedRequestCount
+            case successfulRequestCount
+            case lastSeenAt
+            case createdAt
+            case updatedAt
+            case _petrelDollarType
+            case _petrelUnknown(String)
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .dsDid: "dsDid"
+                case .status: "status"
+                case .trustScore: "trustScore"
+                case .maxRequestsPerMinute: "maxRequestsPerMinute"
+                case .note: "note"
+                case .invalidTokenCount: "invalidTokenCount"
+                case .rejectedRequestCount: "rejectedRequestCount"
+                case .successfulRequestCount: "successfulRequestCount"
+                case .lastSeenAt: "lastSeenAt"
+                case .createdAt: "createdAt"
+                case .updatedAt: "updatedAt"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "dsDid": .dsDid
+                case "status": .status
+                case "trustScore": .trustScore
+                case "maxRequestsPerMinute": .maxRequestsPerMinute
+                case "note": .note
+                case "invalidTokenCount": .invalidTokenCount
+                case "rejectedRequestCount": .rejectedRequestCount
+                case "successfulRequestCount": .successfulRequestCount
+                case "lastSeenAt": .lastSeenAt
+                case "createdAt": .createdAt
+                case "updatedAt": .updatedAt
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown(String(copying: key))
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_dsDid: String?
+                var _nc_status: String?
+                var _nc_trustScore: Int?
+                var _nc_maxRequestsPerMinute: Int?
+                var _nc_note: String?
+                var _nc_invalidTokenCount: Int?
+                var _nc_rejectedRequestCount: Int?
+                var _nc_successfulRequestCount: Int?
+                var _nc_lastSeenAt: ATProtocolDate?
+                var _nc_createdAt: ATProtocolDate?
+                var _nc_updatedAt: ATProtocolDate?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .dsDid:
+                        _nc_dsDid = try valueDecoder.decode(String.self)
+                    case .status:
+                        _nc_status = try valueDecoder.decode(String.self)
+                    case .trustScore:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'trustScore' must not be null"
+                                )
+                            }
+                            _nc_trustScore = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_trustScore = val
+                                _ncExtraFields.removeValue(forKey: "trustScore")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("trustScore", err)
+                                _nc_trustScore = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["trustScore"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case .maxRequestsPerMinute:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'maxRequestsPerMinute' must not be null"
+                                )
+                            }
+                            _nc_maxRequestsPerMinute = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_maxRequestsPerMinute = val
+                                _ncExtraFields.removeValue(forKey: "maxRequestsPerMinute")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("maxRequestsPerMinute", err)
+                                _nc_maxRequestsPerMinute = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["maxRequestsPerMinute"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case .note:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'note' must not be null"
+                                )
+                            }
+                            _nc_note = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(val):
+                                _nc_note = val
+                                _ncExtraFields.removeValue(forKey: "note")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("note", err)
+                                _nc_note = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["note"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case .invalidTokenCount:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'invalidTokenCount' must not be null"
+                                )
+                            }
+                            _nc_invalidTokenCount = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_invalidTokenCount = val
+                                _ncExtraFields.removeValue(forKey: "invalidTokenCount")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("invalidTokenCount", err)
+                                _nc_invalidTokenCount = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["invalidTokenCount"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case .rejectedRequestCount:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'rejectedRequestCount' must not be null"
+                                )
+                            }
+                            _nc_rejectedRequestCount = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_rejectedRequestCount = val
+                                _ncExtraFields.removeValue(forKey: "rejectedRequestCount")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("rejectedRequestCount", err)
+                                _nc_rejectedRequestCount = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["rejectedRequestCount"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case .successfulRequestCount:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'successfulRequestCount' must not be null"
+                                )
+                            }
+                            _nc_successfulRequestCount = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_successfulRequestCount = val
+                                _ncExtraFields.removeValue(forKey: "successfulRequestCount")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("successfulRequestCount", err)
+                                _nc_successfulRequestCount = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["successfulRequestCount"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case .lastSeenAt:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'lastSeenAt' must not be null"
+                                )
+                            }
+                            _nc_lastSeenAt = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(ATProtocolDate.self)
+                            }) {
+                            case let .success(val):
+                                _nc_lastSeenAt = val
+                                _ncExtraFields.removeValue(forKey: "lastSeenAt")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("lastSeenAt", err)
+                                _nc_lastSeenAt = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["lastSeenAt"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case .createdAt:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'createdAt' must not be null"
+                                )
+                            }
+                            _nc_createdAt = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(ATProtocolDate.self)
+                            }) {
+                            case let .success(val):
+                                _nc_createdAt = val
+                                _ncExtraFields.removeValue(forKey: "createdAt")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("createdAt", err)
+                                _nc_createdAt = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["createdAt"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case .updatedAt:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'updatedAt' must not be null"
+                                )
+                            }
+                            _nc_updatedAt = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(ATProtocolDate.self)
+                            }) {
+                            case let .success(val):
+                                _nc_updatedAt = val
+                                _ncExtraFields.removeValue(forKey: "updatedAt")
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("updatedAt", err)
+                                _nc_updatedAt = nil
+                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                    try ATProtoData.decode(from: &d)
+                                }) {
+                                    _ncExtraFields["updatedAt"] = raw
+                                } else {
+                                    _ = try? valueDecoder.decodeJSONPrimitive()
+                                }
+                            }
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(tag):
+                                _ncWireTypeTag = tag
+                            case .failure:
+                                _PetrelPureDecodeScope.markImpure()
+                            }
+                        }
+                    case let ._petrelUnknown(key):
+                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+                guard let _nc_dsDid else {
+                    throw CodingError.keyNotFound(
+                        "dsDid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_status else {
+                    throw CodingError.keyNotFound(
+                        "status",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    dsDid: _nc_dsDid,
+                    status: _nc_status,
+                    trustScore: _nc_trustScore,
+                    maxRequestsPerMinute: _nc_maxRequestsPerMinute,
+                    note: _nc_note,
+                    invalidTokenCount: _nc_invalidTokenCount,
+                    rejectedRequestCount: _nc_rejectedRequestCount,
+                    successfulRequestCount: _nc_successfulRequestCount,
+                    lastSeenAt: _nc_lastSeenAt,
+                    createdAt: _nc_createdAt,
+                    updatedAt: _nc_updatedAt,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.dsDid, value: self.dsDid)
+                try d.encode(field: _NewCodableFields.status, value: self.status)
+                if let value = self.trustScore {
+                    try d.encode(field: _NewCodableFields.trustScore, value: value)
+                }
+                if let value = self.maxRequestsPerMinute {
+                    try d.encode(field: _NewCodableFields.maxRequestsPerMinute, value: value)
+                }
+                if let value = self.note {
+                    try d.encode(field: _NewCodableFields.note, value: value)
+                }
+                if let value = self.invalidTokenCount {
+                    try d.encode(field: _NewCodableFields.invalidTokenCount, value: value)
+                }
+                if let value = self.rejectedRequestCount {
+                    try d.encode(field: _NewCodableFields.rejectedRequestCount, value: value)
+                }
+                if let value = self.successfulRequestCount {
+                    try d.encode(field: _NewCodableFields.successfulRequestCount, value: value)
+                }
+                if let value = self.lastSeenAt {
+                    try d.encode(field: _NewCodableFields.lastSeenAt, value: value)
+                }
+                if let value = self.createdAt {
+                    try d.encode(field: _NewCodableFields.createdAt, value: value)
+                }
+                if let value = self.updatedAt {
+                    try d.encode(field: _NewCodableFields.updatedAt, value: value)
+                }
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        if hasValue(forField: key) { continue }
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
             }
         }
 
@@ -345,14 +818,15 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
-            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "dsDid", "status", "trustScore", "maxRequestsPerMinute", "note", "invalidTokenCount", "rejectedRequestCount", "successfulRequestCount", "lastSeenAt", "createdAt", "updatedAt"]
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
-        private func hasValue(forField name: String) -> Bool {
+        @usableFromInline
+        internal func hasValue(forField name: String) -> Bool {
             switch name {
             case "dsDid": return true
             case "status": return true
@@ -443,6 +917,80 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             try container.encode(self.peers, forKey: .peers)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case peers
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .peers: "peers"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "peers": .peers
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_peers: [PeerRecord]?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .peers:
+                        _nc_peers = try valueDecoder.decode([PeerRecord].self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_peers else {
+                    throw CodingError.keyNotFound(
+                        "peers",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    peers: _nc_peers
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.peers, value: self.peers)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 1)
             let peersValue = try self.peers.toCBORValue()
@@ -496,7 +1044,14 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSGetFederationPeers.Output.self, from: responseData)
+            let decodedData: BlueCatbirdMlsDSGetFederationPeers.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdMlsDSGetFederationPeers.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSGetFederationPeers.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -504,3 +1059,9 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSGetFederationPeers.Output: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSGetFederationPeers.PeerRecord: _LexiconObjectNewCodable {}

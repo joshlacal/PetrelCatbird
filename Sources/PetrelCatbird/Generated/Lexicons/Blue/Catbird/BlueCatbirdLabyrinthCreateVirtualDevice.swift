@@ -18,18 +18,31 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
         public let evolveToken: Bytes
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
-        public let extraFields: [String: ATProtocolValueContainer]
-        private let wireTypeTag: String?
+        public let extraFields: [String: ATProtoData]
+        @usableFromInline internal let wireTypeTag: String?
 
         public init(
             deviceKeyPubkey: Bytes,
             evolveToken: Bytes,
-            extraFields: [String: ATProtocolValueContainer] = [:]
+            extraFields: [String: ATProtoData] = [:]
         ) {
             self.deviceKeyPubkey = deviceKeyPubkey
             self.evolveToken = evolveToken
             self.extraFields = extraFields
             wireTypeTag = nil
+        }
+
+        @usableFromInline
+        internal init(
+            deviceKeyPubkey: Bytes,
+            evolveToken: Bytes,
+            extraFields: [String: ATProtoData],
+            _wireTypeTag: String?
+        ) {
+            self.deviceKeyPubkey = deviceKeyPubkey
+            self.evolveToken = evolveToken
+            self.extraFields = extraFields
+            wireTypeTag = _wireTypeTag
         }
 
         public init(from decoder: Decoder) throws {
@@ -56,8 +69,8 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
         ) throws {
             self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: "deviceKeyPubkey")
             self.evolveToken = try container.decode(Bytes.self, forKey: "evolveToken")
-            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -69,10 +82,117 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             try container.encode(self.deviceKeyPubkey, forKey: .deviceKeyPubkey)
             try container.encode(self.evolveToken, forKey: .evolveToken)
             if !extraFields.isEmpty {
-                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder)
             }
             if let tag = typeTag ?? wireTypeTag {
                 try container.encode(tag, forKey: .typeIdentifier)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case deviceKeyPubkey
+            case evolveToken
+            case _petrelDollarType
+            case _petrelUnknown(String)
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .deviceKeyPubkey: "deviceKeyPubkey"
+                case .evolveToken: "evolveToken"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "deviceKeyPubkey": .deviceKeyPubkey
+                case "evolveToken": .evolveToken
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown(String(copying: key))
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_deviceKeyPubkey: Bytes?
+                var _nc_evolveToken: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .deviceKeyPubkey:
+                        _nc_deviceKeyPubkey = try valueDecoder.decode(Bytes.self)
+                    case .evolveToken:
+                        _nc_evolveToken = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(tag):
+                                _ncWireTypeTag = tag
+                            case .failure:
+                                _PetrelPureDecodeScope.markImpure()
+                            }
+                        }
+                    case let ._petrelUnknown(key):
+                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+                guard let _nc_deviceKeyPubkey else {
+                    throw CodingError.keyNotFound(
+                        "deviceKeyPubkey",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_evolveToken else {
+                    throw CodingError.keyNotFound(
+                        "evolveToken",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    deviceKeyPubkey: _nc_deviceKeyPubkey,
+                    evolveToken: _nc_evolveToken,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.deviceKeyPubkey, value: self.deviceKeyPubkey)
+                try d.encode(field: _NewCodableFields.evolveToken, value: self.evolveToken)
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
             }
         }
 
@@ -106,7 +226,7 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
-            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "deviceKeyPubkey", "evolveToken"]
@@ -121,14 +241,14 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         /// A blue.catbird.labyrinth.virtualDevice record.
-        public let record: ATProtocolValueContainer
+        public let record: ATProtocolUnknown
         /// A blue.catbird.labyrinth.epochMember record.
-        public let member: ATProtocolValueContainer?
+        public let member: ATProtocolUnknown?
         public let orf: OrfParent?
 
         public init(
-            record: ATProtocolValueContainer,
-            member: ATProtocolValueContainer? = nil,
+            record: ATProtocolUnknown,
+            member: ATProtocolUnknown? = nil,
             orf: OrfParent? = nil
         ) {
             self.record = record
@@ -158,8 +278,8 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             strict: Bool,
             hidingTypeTag _: Bool
         ) throws {
-            self.record = try container.decode(ATProtocolValueContainer.self, forKey: "record")
-            self.member = try container.decodeIfPresent(ATProtocolValueContainer.self, forKey: "member", rejectingNull: strict)
+            self.record = try container.decode(ATProtocolUnknown.self, forKey: "record")
+            self.member = try container.decodeIfPresent(ATProtocolUnknown.self, forKey: "member", rejectingNull: strict)
             self.orf = try container.decodeIfPresent(OrfParent.self, forKey: "orf", rejectingNull: strict)
         }
 
@@ -175,6 +295,121 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             }
             if let value = self.orf {
                 try container.encode(value, forKey: .orf)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case record
+            case member
+            case orf
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .record: "record"
+                case .member: "member"
+                case .orf: "orf"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "record": .record
+                case "member": .member
+                case "orf": .orf
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_record: ATProtocolUnknown?
+                var _nc_member: ATProtocolUnknown?
+                var _nc_orf: OrfParent?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .record:
+                        _nc_record = try valueDecoder.decode(ATProtocolUnknown.self)
+                    case .member:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'member' must not be null"
+                                )
+                            }
+                            _nc_member = nil
+                        } else {
+                            _nc_member = try valueDecoder.decode(ATProtocolUnknown.self)
+                        }
+                    case .orf:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'orf' must not be null"
+                                )
+                            }
+                            _nc_orf = nil
+                        } else {
+                            _nc_orf = try valueDecoder.decode(OrfParent.self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_record else {
+                    throw CodingError.keyNotFound(
+                        "record",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    record: _nc_record,
+                    member: _nc_member,
+                    orf: _nc_orf
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.record, value: self.record)
+                if let value = self.member {
+                    try d.encode(field: _NewCodableFields.member, value: value)
+                }
+                if let value = self.orf {
+                    try d.encode(field: _NewCodableFields.orf, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
             }
         }
 
@@ -243,6 +478,66 @@ public struct BlueCatbirdLabyrinthCreateVirtualDevice {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                return Self(
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             let map = OrderedCBORMap()
             return map
@@ -288,7 +583,15 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -319,7 +622,14 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthCreateVirtualDevice.Output.self, from: responseData)
+            let decodedData: BlueCatbirdLabyrinthCreateVirtualDevice.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdLabyrinthCreateVirtualDevice.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthCreateVirtualDevice.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -327,3 +637,12 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthCreateVirtualDevice.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthCreateVirtualDevice.Output: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthCreateVirtualDevice.OrfParent: _LexiconObjectNewCodable {}

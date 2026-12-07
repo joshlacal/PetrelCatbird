@@ -16,18 +16,31 @@ public struct BlueCatbirdChatRelaySpaceCredential {
         public let token: String
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
-        public let extraFields: [String: ATProtocolValueContainer]
-        private let wireTypeTag: String?
+        public let extraFields: [String: ATProtoData]
+        @usableFromInline internal let wireTypeTag: String?
 
         public init(
             endpoint: URI,
             token: String,
-            extraFields: [String: ATProtocolValueContainer] = [:]
+            extraFields: [String: ATProtoData] = [:]
         ) {
             self.endpoint = endpoint
             self.token = token
             self.extraFields = extraFields
             wireTypeTag = nil
+        }
+
+        @usableFromInline
+        internal init(
+            endpoint: URI,
+            token: String,
+            extraFields: [String: ATProtoData],
+            _wireTypeTag: String?
+        ) {
+            self.endpoint = endpoint
+            self.token = token
+            self.extraFields = extraFields
+            wireTypeTag = _wireTypeTag
         }
 
         public init(from decoder: Decoder) throws {
@@ -54,8 +67,8 @@ public struct BlueCatbirdChatRelaySpaceCredential {
         ) throws {
             self.endpoint = try container.decode(URI.self, forKey: "endpoint")
             self.token = try container.decode(String.self, forKey: "token")
-            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -67,10 +80,117 @@ public struct BlueCatbirdChatRelaySpaceCredential {
             try container.encode(self.endpoint, forKey: .endpoint)
             try container.encode(self.token, forKey: .token)
             if !extraFields.isEmpty {
-                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder)
             }
             if let tag = typeTag ?? wireTypeTag {
                 try container.encode(tag, forKey: .typeIdentifier)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case endpoint
+            case token
+            case _petrelDollarType
+            case _petrelUnknown(String)
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .endpoint: "endpoint"
+                case .token: "token"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "endpoint": .endpoint
+                case "token": .token
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown(String(copying: key))
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_endpoint: URI?
+                var _nc_token: String?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .endpoint:
+                        _nc_endpoint = try valueDecoder.decode(URI.self)
+                    case .token:
+                        _nc_token = try valueDecoder.decode(String.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(tag):
+                                _ncWireTypeTag = tag
+                            case .failure:
+                                _PetrelPureDecodeScope.markImpure()
+                            }
+                        }
+                    case let ._petrelUnknown(key):
+                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+                guard let _nc_endpoint else {
+                    throw CodingError.keyNotFound(
+                        "endpoint",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_token else {
+                    throw CodingError.keyNotFound(
+                        "token",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    endpoint: _nc_endpoint,
+                    token: _nc_token,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.endpoint, value: self.endpoint)
+                try d.encode(field: _NewCodableFields.token, value: self.token)
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
             }
         }
 
@@ -104,7 +224,7 @@ public struct BlueCatbirdChatRelaySpaceCredential {
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
-            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "endpoint", "token"]
@@ -204,6 +324,197 @@ public struct BlueCatbirdChatRelaySpaceCredential {
             }
             if let value = self.spaceRev {
                 try container.encode(value, forKey: .spaceRev)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case actorDeviceId
+            case authorityDid
+            case space
+            case delegationToken
+            case cnfKey
+            case clientAttestation
+            case notify
+            case spaceRev
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .actorDeviceId: "actorDeviceId"
+                case .authorityDid: "authorityDid"
+                case .space: "space"
+                case .delegationToken: "delegationToken"
+                case .cnfKey: "cnfKey"
+                case .clientAttestation: "clientAttestation"
+                case .notify: "notify"
+                case .spaceRev: "spaceRev"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "actorDeviceId": .actorDeviceId
+                case "authorityDid": .authorityDid
+                case "space": .space
+                case "delegationToken": .delegationToken
+                case "cnfKey": .cnfKey
+                case "clientAttestation": .clientAttestation
+                case "notify": .notify
+                case "spaceRev": .spaceRev
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_actorDeviceId: BlueCatbirdChatDefs.DeviceId?
+                var _nc_authorityDid: DID?
+                var _nc_space: SpaceRef?
+                var _nc_delegationToken: String?
+                var _nc_cnfKey: String?
+                var _nc_clientAttestation: String?
+                var _nc_notify: NotifyTarget?
+                var _nc_spaceRev: TID?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .actorDeviceId:
+                        _nc_actorDeviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
+                    case .authorityDid:
+                        _nc_authorityDid = try valueDecoder.decode(DID.self)
+                    case .space:
+                        _nc_space = try valueDecoder.decode(SpaceRef.self)
+                    case .delegationToken:
+                        _nc_delegationToken = try valueDecoder.decode(String.self)
+                    case .cnfKey:
+                        _nc_cnfKey = try valueDecoder.decode(String.self)
+                    case .clientAttestation:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'clientAttestation' must not be null"
+                                )
+                            }
+                            _nc_clientAttestation = nil
+                        } else {
+                            _nc_clientAttestation = try valueDecoder.decode(String.self)
+                        }
+                    case .notify:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'notify' must not be null"
+                                )
+                            }
+                            _nc_notify = nil
+                        } else {
+                            _nc_notify = try valueDecoder.decode(NotifyTarget.self)
+                        }
+                    case .spaceRev:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'spaceRev' must not be null"
+                                )
+                            }
+                            _nc_spaceRev = nil
+                        } else {
+                            _nc_spaceRev = try valueDecoder.decode(TID.self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_actorDeviceId else {
+                    throw CodingError.keyNotFound(
+                        "actorDeviceId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_authorityDid else {
+                    throw CodingError.keyNotFound(
+                        "authorityDid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_space else {
+                    throw CodingError.keyNotFound(
+                        "space",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_delegationToken else {
+                    throw CodingError.keyNotFound(
+                        "delegationToken",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_cnfKey else {
+                    throw CodingError.keyNotFound(
+                        "cnfKey",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    actorDeviceId: _nc_actorDeviceId,
+                    authorityDid: _nc_authorityDid,
+                    space: _nc_space,
+                    delegationToken: _nc_delegationToken,
+                    cnfKey: _nc_cnfKey,
+                    clientAttestation: _nc_clientAttestation,
+                    notify: _nc_notify,
+                    spaceRev: _nc_spaceRev
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.actorDeviceId, value: self.actorDeviceId)
+                try d.encode(field: _NewCodableFields.authorityDid, value: self.authorityDid)
+                try d.encode(field: _NewCodableFields.space, value: self.space)
+                try d.encode(field: _NewCodableFields.delegationToken, value: self.delegationToken)
+                try d.encode(field: _NewCodableFields.cnfKey, value: self.cnfKey)
+                if let value = self.clientAttestation {
+                    try d.encode(field: _NewCodableFields.clientAttestation, value: value)
+                }
+                if let value = self.notify {
+                    try d.encode(field: _NewCodableFields.notify, value: value)
+                }
+                if let value = self.spaceRev {
+                    try d.encode(field: _NewCodableFields.spaceRev, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
             }
         }
 
@@ -308,6 +619,124 @@ public struct BlueCatbirdChatRelaySpaceCredential {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case credential
+            case expiresAt
+            case spaceRev
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .credential: "credential"
+                case .expiresAt: "expiresAt"
+                case .spaceRev: "spaceRev"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "credential": .credential
+                case "expiresAt": .expiresAt
+                case "spaceRev": .spaceRev
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_credential: String?
+                var _nc_expiresAt: ATProtocolDate?
+                var _nc_spaceRev: TID?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .credential:
+                        _nc_credential = try valueDecoder.decode(String.self)
+                    case .expiresAt:
+                        _nc_expiresAt = try valueDecoder.decode(ATProtocolDate.self)
+                    case .spaceRev:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'spaceRev' must not be null"
+                                )
+                            }
+                            _nc_spaceRev = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(TID.self)
+                            }) {
+                            case let .success(val):
+                                _nc_spaceRev = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("spaceRev", err)
+                                _nc_spaceRev = nil
+                            }
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_credential else {
+                    throw CodingError.keyNotFound(
+                        "credential",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_expiresAt else {
+                    throw CodingError.keyNotFound(
+                        "expiresAt",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    credential: _nc_credential,
+                    expiresAt: _nc_expiresAt,
+                    spaceRev: _nc_spaceRev
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.credential, value: self.credential)
+                try d.encode(field: _NewCodableFields.expiresAt, value: self.expiresAt)
+                if let value = self.spaceRev {
+                    try d.encode(field: _NewCodableFields.spaceRev, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 3)
             let credentialValue = try self.credential.toCBORValue()
@@ -373,7 +802,15 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -404,7 +841,14 @@ extension ATProtoClient.Blue.Catbird.Chat {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdChatRelaySpaceCredential.Output.self, from: responseData)
+            let decodedData: BlueCatbirdChatRelaySpaceCredential.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdChatRelaySpaceCredential.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdChatRelaySpaceCredential.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -412,3 +856,12 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatRelaySpaceCredential.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatRelaySpaceCredential.Output: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatRelaySpaceCredential.NotifyTarget: _LexiconObjectNewCodable {}

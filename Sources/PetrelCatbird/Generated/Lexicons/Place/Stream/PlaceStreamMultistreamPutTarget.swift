@@ -61,6 +61,101 @@ public struct PlaceStreamMultistreamPutTarget {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case multistreamTarget
+            case rkey
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .multistreamTarget: "multistreamTarget"
+                case .rkey: "rkey"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "multistreamTarget": .multistreamTarget
+                case "rkey": .rkey
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_multistreamTarget: PlaceStreamMultistreamTarget?
+                var _nc_rkey: RecordKey?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .multistreamTarget:
+                        _nc_multistreamTarget = try valueDecoder.decode(PlaceStreamMultistreamTarget.self)
+                    case .rkey:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'rkey' must not be null"
+                                )
+                            }
+                            _nc_rkey = nil
+                        } else {
+                            _nc_rkey = try valueDecoder.decode(RecordKey.self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_multistreamTarget else {
+                    throw CodingError.keyNotFound(
+                        "multistreamTarget",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    multistreamTarget: _nc_multistreamTarget,
+                    rkey: _nc_rkey
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.multistreamTarget, value: self.multistreamTarget)
+                if let value = self.rkey {
+                    try d.encode(field: _NewCodableFields.rkey, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let multistreamTargetValue = try self.multistreamTarget.toCBORValue()
@@ -115,7 +210,15 @@ extension ATProtoClient.Place.Stream.Multistream {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -146,7 +249,14 @@ extension ATProtoClient.Place.Stream.Multistream {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(PlaceStreamMultistreamPutTarget.Output.self, from: responseData)
+            let decodedData: PlaceStreamMultistreamPutTarget.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(PlaceStreamMultistreamPutTarget.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(PlaceStreamMultistreamPutTarget.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -154,3 +264,6 @@ extension ATProtoClient.Place.Stream.Multistream {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamMultistreamPutTarget.Input: _LexiconObjectNewCodable {}

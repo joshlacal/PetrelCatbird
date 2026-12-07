@@ -22,14 +22,14 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
     public let expirationTime: ATProtocolDate?
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         moderator: DID,
         permissions: [PlaceStreamModerationPermissionPermissions],
         createdAt: ATProtocolDate,
         expirationTime: ATProtocolDate? = nil,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.moderator = moderator
         self.permissions = permissions
@@ -72,7 +72,7 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
             self.expirationTime = nil
             malformedFields.insert("expirationTime")
         }
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -89,7 +89,154 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
             try container.encode(value, forKey: .expirationTime)
         }
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case moderator
+        case permissions
+        case createdAt
+        case expirationTime
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .moderator: "moderator"
+            case .permissions: "permissions"
+            case .createdAt: "createdAt"
+            case .expirationTime: "expirationTime"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "moderator": .moderator
+            case "permissions": .permissions
+            case "createdAt": .createdAt
+            case "expirationTime": .expirationTime
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_moderator: DID?
+            var _nc_permissions: [PlaceStreamModerationPermissionPermissions]?
+            var _nc_createdAt: ATProtocolDate?
+            var _nc_expirationTime: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .moderator:
+                    _nc_moderator = try valueDecoder.decode(DID.self)
+                case .permissions:
+                    _nc_permissions = try valueDecoder.decode([PlaceStreamModerationPermissionPermissions].self)
+                case .createdAt:
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case .expirationTime:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'expirationTime' must not be null"
+                            )
+                        }
+                        _nc_expirationTime = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(ATProtocolDate.self)
+                        }) {
+                        case let .success(val):
+                            _nc_expirationTime = val
+                            _ncExtraFields.removeValue(forKey: "expirationTime")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("expirationTime", err)
+                            _nc_expirationTime = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["expirationTime"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_moderator else {
+                throw CodingError.keyNotFound(
+                    "moderator",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_permissions else {
+                throw CodingError.keyNotFound(
+                    "permissions",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_createdAt else {
+                throw CodingError.keyNotFound(
+                    "createdAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                moderator: _nc_moderator,
+                permissions: _nc_permissions,
+                createdAt: _nc_createdAt,
+                expirationTime: _nc_expirationTime,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.moderator, value: self.moderator)
+            try d.encode(field: _NewCodableFields.permissions, value: self.permissions)
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if let value = self.expirationTime {
+                try d.encode(field: _NewCodableFields.expirationTime, value: value)
+            }
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -142,14 +289,15 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+        return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "moderator", "permissions", "createdAt", "expirationTime"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    private func hasValue(forField name: String) -> Bool {
+    @usableFromInline
+    internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
         case "moderator": return true
@@ -195,7 +343,8 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
             }
         }
 
-        private static func parse(_ value: String) -> Self {
+        @usableFromInline
+        internal static func parse(_ value: String) -> Self {
             switch value {
             case "ban": return .value_ban
             case "hide": return .value_hide
@@ -213,6 +362,18 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
         public func encode(to encoder: Encoder) throws {
             var container = encoder.singleValueContainer()
             try container.encode(rawValue)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> PlaceStreamModerationPermissionPermissions {
+            Self.parse(try decoder.decode(String.self))
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeString(rawValue)
         }
 
         /// Values are equal when their wire strings are, so `.unknown` holding a known
@@ -236,3 +397,9 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamModerationPermission.PlaceStreamModerationPermissionPermissions: PetrelJSONCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamModerationPermission: _LexiconObjectNewCodable {}

@@ -71,6 +71,129 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case actorDeviceId
+            case inventorySessionId
+            case eventCursor
+            case supportedProtocolVersions
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .actorDeviceId: "actorDeviceId"
+                case .inventorySessionId: "inventorySessionId"
+                case .eventCursor: "eventCursor"
+                case .supportedProtocolVersions: "supportedProtocolVersions"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "actorDeviceId": .actorDeviceId
+                case "inventorySessionId": .inventorySessionId
+                case "eventCursor": .eventCursor
+                case "supportedProtocolVersions": .supportedProtocolVersions
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_actorDeviceId: String?
+                var _nc_inventorySessionId: String?
+                var _nc_eventCursor: String?
+                var _nc_supportedProtocolVersions: [InputSupportedProtocolVersions]?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .actorDeviceId:
+                        _nc_actorDeviceId = try valueDecoder.decode(String.self)
+                    case .inventorySessionId:
+                        _nc_inventorySessionId = try valueDecoder.decode(String.self)
+                    case .eventCursor:
+                        _nc_eventCursor = try valueDecoder.decode(String.self)
+                    case .supportedProtocolVersions:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'supportedProtocolVersions' must not be null"
+                                )
+                            }
+                            _nc_supportedProtocolVersions = nil
+                        } else {
+                            _nc_supportedProtocolVersions = try valueDecoder.decode([InputSupportedProtocolVersions].self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_actorDeviceId else {
+                    throw CodingError.keyNotFound(
+                        "actorDeviceId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_inventorySessionId else {
+                    throw CodingError.keyNotFound(
+                        "inventorySessionId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_eventCursor else {
+                    throw CodingError.keyNotFound(
+                        "eventCursor",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    actorDeviceId: _nc_actorDeviceId,
+                    inventorySessionId: _nc_inventorySessionId,
+                    eventCursor: _nc_eventCursor,
+                    supportedProtocolVersions: _nc_supportedProtocolVersions
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.actorDeviceId, value: self.actorDeviceId)
+                try d.encode(field: _NewCodableFields.inventorySessionId, value: self.inventorySessionId)
+                try d.encode(field: _NewCodableFields.eventCursor, value: self.eventCursor)
+                if let value = self.supportedProtocolVersions {
+                    try d.encode(field: _NewCodableFields.supportedProtocolVersions, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let actorDeviceIdValue = try self.actorDeviceId.toCBORValue()
@@ -161,6 +284,138 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case ticket
+            case endpoint
+            case expiresAt
+            case inventoryScope
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .ticket: "ticket"
+                case .endpoint: "endpoint"
+                case .expiresAt: "expiresAt"
+                case .inventoryScope: "inventoryScope"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "ticket": .ticket
+                case "endpoint": .endpoint
+                case "expiresAt": .expiresAt
+                case "inventoryScope": .inventoryScope
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_ticket: String?
+                var _nc_endpoint: URI?
+                var _nc_expiresAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_inventoryScope: BlueCatbirdChatDefs.DirectRequestInventoryScope?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .ticket:
+                        _nc_ticket = try valueDecoder.decode(String.self)
+                    case .endpoint:
+                        _nc_endpoint = try valueDecoder.decode(URI.self)
+                    case .expiresAt:
+                        _nc_expiresAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                    case .inventoryScope:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'inventoryScope' must not be null"
+                                )
+                            }
+                            _nc_inventoryScope = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(BlueCatbirdChatDefs.DirectRequestInventoryScope.self)
+                            }) {
+                            case let .success(val):
+                                _nc_inventoryScope = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("inventoryScope", err)
+                                _nc_inventoryScope = nil
+                            }
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_ticket else {
+                    throw CodingError.keyNotFound(
+                        "ticket",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_endpoint else {
+                    throw CodingError.keyNotFound(
+                        "endpoint",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_expiresAt else {
+                    throw CodingError.keyNotFound(
+                        "expiresAt",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    ticket: _nc_ticket,
+                    endpoint: _nc_endpoint,
+                    expiresAt: _nc_expiresAt,
+                    inventoryScope: _nc_inventoryScope
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.ticket, value: self.ticket)
+                try d.encode(field: _NewCodableFields.endpoint, value: self.endpoint)
+                try d.encode(field: _NewCodableFields.expiresAt, value: self.expiresAt)
+                if let value = self.inventoryScope {
+                    try d.encode(field: _NewCodableFields.inventoryScope, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let ticketValue = try self.ticket.toCBORValue()
@@ -232,7 +487,8 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
             }
         }
 
-        private static func parse(_ value: String) -> Self {
+        @usableFromInline
+        internal static func parse(_ value: String) -> Self {
             switch value {
             case "1": return .value_1
             case "2": return .value_2
@@ -248,6 +504,18 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
         public func encode(to encoder: Encoder) throws {
             var container = encoder.singleValueContainer()
             try container.encode(rawValue)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> InputSupportedProtocolVersions {
+            Self.parse(try decoder.decode(String.self))
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeString(rawValue)
         }
 
         /// Values are equal when their wire strings are, so `.unknown` holding a known
@@ -293,7 +561,15 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -324,7 +600,14 @@ extension ATProtoClient.Blue.Catbird.Chat {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdChatGetSubscriptionTicket.Output.self, from: responseData)
+            let decodedData: BlueCatbirdChatGetSubscriptionTicket.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdChatGetSubscriptionTicket.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdChatGetSubscriptionTicket.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -332,3 +615,12 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatGetSubscriptionTicket.InputSupportedProtocolVersions: PetrelJSONCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatGetSubscriptionTicket.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatGetSubscriptionTicket.Output: _LexiconObjectNewCodable {}

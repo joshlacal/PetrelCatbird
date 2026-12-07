@@ -22,14 +22,14 @@ public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue, _L
     public let createdAt: ATProtocolDate
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         allowIncoming: String,
         deliveryService: DID,
         protocolVersion: String,
         createdAt: ATProtocolDate,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.allowIncoming = allowIncoming
         self.deliveryService = deliveryService
@@ -64,7 +64,7 @@ public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue, _L
         self.deliveryService = try container.decode(DID.self, forKey: "deliveryService")
         self.protocolVersion = try container.decode(String.self, forKey: "protocolVersion")
         self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -79,7 +79,129 @@ public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue, _L
         try container.encode(self.protocolVersion, forKey: .protocolVersion)
         try container.encode(self.createdAt, forKey: .createdAt)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder)
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case allowIncoming
+        case deliveryService
+        case protocolVersion
+        case createdAt
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .allowIncoming: "allowIncoming"
+            case .deliveryService: "deliveryService"
+            case .protocolVersion: "protocolVersion"
+            case .createdAt: "createdAt"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "allowIncoming": .allowIncoming
+            case "deliveryService": .deliveryService
+            case "protocolVersion": .protocolVersion
+            case "createdAt": .createdAt
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_allowIncoming: String?
+            var _nc_deliveryService: DID?
+            var _nc_protocolVersion: String?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .allowIncoming:
+                    _nc_allowIncoming = try valueDecoder.decode(String.self)
+                case .deliveryService:
+                    _nc_deliveryService = try valueDecoder.decode(DID.self)
+                case .protocolVersion:
+                    _nc_protocolVersion = try valueDecoder.decode(String.self)
+                case .createdAt:
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_allowIncoming else {
+                throw CodingError.keyNotFound(
+                    "allowIncoming",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_deliveryService else {
+                throw CodingError.keyNotFound(
+                    "deliveryService",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_protocolVersion else {
+                throw CodingError.keyNotFound(
+                    "protocolVersion",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_createdAt else {
+                throw CodingError.keyNotFound(
+                    "createdAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                allowIncoming: _nc_allowIncoming,
+                deliveryService: _nc_deliveryService,
+                protocolVersion: _nc_protocolVersion,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.allowIncoming, value: self.allowIncoming)
+            try d.encode(field: _NewCodableFields.deliveryService, value: self.deliveryService)
+            try d.encode(field: _NewCodableFields.protocolVersion, value: self.protocolVersion)
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -126,7 +248,7 @@ public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue, _L
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+        return try ATProtoData.addingExtraFields(extraFields, to: map)
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "allowIncoming", "deliveryService", "protocolVersion", "createdAt"]
@@ -140,3 +262,6 @@ public struct BlueCatbirdChatDeclaration: ATProtocolCodable, ATProtocolValue, _L
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatDeclaration: _LexiconObjectNewCodable {}

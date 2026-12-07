@@ -16,11 +16,11 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
     public let hiddenMessage: ATProtocolURI
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         hiddenMessage: ATProtocolURI,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.hiddenMessage = hiddenMessage
         self.extraFields = extraFields
@@ -49,7 +49,7 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
         hidingTypeTag _: Bool
     ) throws {
         self.hiddenMessage = try container.decode(ATProtocolURI.self, forKey: "hiddenMessage")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -61,7 +61,87 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
         try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
         try container.encode(self.hiddenMessage, forKey: .hiddenMessage)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder)
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case hiddenMessage
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .hiddenMessage: "hiddenMessage"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "hiddenMessage": .hiddenMessage
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_hiddenMessage: ATProtocolURI?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .hiddenMessage:
+                    _nc_hiddenMessage = try valueDecoder.decode(ATProtocolURI.self)
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_hiddenMessage else {
+                throw CodingError.keyNotFound(
+                    "hiddenMessage",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                hiddenMessage: _nc_hiddenMessage,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.hiddenMessage, value: self.hiddenMessage)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -90,7 +170,7 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+        return try ATProtoData.addingExtraFields(extraFields, to: map)
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "hiddenMessage"]
@@ -101,3 +181,6 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamChatGate: _LexiconObjectNewCodable {}

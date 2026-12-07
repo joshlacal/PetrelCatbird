@@ -20,13 +20,13 @@ public struct BlueCatbirdLabyrinthReadState: ATProtocolCodable, ATProtocolValue,
     public let updatedAt: ATProtocolDate
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         ciphertext: Bytes,
         epoch: Int,
         updatedAt: ATProtocolDate,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.ciphertext = ciphertext
         self.epoch = epoch
@@ -59,7 +59,7 @@ public struct BlueCatbirdLabyrinthReadState: ATProtocolCodable, ATProtocolValue,
         self.ciphertext = try container.decode(Bytes.self, forKey: "ciphertext")
         self.epoch = try container.decode(Int.self, forKey: "epoch")
         self.updatedAt = try container.decode(ATProtocolDate.self, forKey: "updatedAt")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -73,7 +73,115 @@ public struct BlueCatbirdLabyrinthReadState: ATProtocolCodable, ATProtocolValue,
         try container.encode(self.epoch, forKey: .epoch)
         try container.encode(self.updatedAt, forKey: .updatedAt)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder)
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case ciphertext
+        case epoch
+        case updatedAt
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .ciphertext: "ciphertext"
+            case .epoch: "epoch"
+            case .updatedAt: "updatedAt"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "ciphertext": .ciphertext
+            case "epoch": .epoch
+            case "updatedAt": .updatedAt
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_ciphertext: Bytes?
+            var _nc_epoch: Int?
+            var _nc_updatedAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .ciphertext:
+                    _nc_ciphertext = try valueDecoder.decode(Bytes.self)
+                case .epoch:
+                    _nc_epoch = try valueDecoder.decode(Int.self)
+                case .updatedAt:
+                    _nc_updatedAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_ciphertext else {
+                throw CodingError.keyNotFound(
+                    "ciphertext",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_epoch else {
+                throw CodingError.keyNotFound(
+                    "epoch",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_updatedAt else {
+                throw CodingError.keyNotFound(
+                    "updatedAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                ciphertext: _nc_ciphertext,
+                epoch: _nc_epoch,
+                updatedAt: _nc_updatedAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.ciphertext, value: self.ciphertext)
+            try d.encode(field: _NewCodableFields.epoch, value: self.epoch)
+            try d.encode(field: _NewCodableFields.updatedAt, value: self.updatedAt)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -114,7 +222,7 @@ public struct BlueCatbirdLabyrinthReadState: ATProtocolCodable, ATProtocolValue,
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+        return try ATProtoData.addingExtraFields(extraFields, to: map)
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "ciphertext", "epoch", "updatedAt"]
@@ -127,3 +235,6 @@ public struct BlueCatbirdLabyrinthReadState: ATProtocolCodable, ATProtocolValue,
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthReadState: _LexiconObjectNewCodable {}

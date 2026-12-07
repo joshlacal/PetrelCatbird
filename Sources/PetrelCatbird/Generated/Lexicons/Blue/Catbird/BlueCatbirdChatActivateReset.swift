@@ -53,6 +53,80 @@ public struct BlueCatbirdChatActivateReset {
             try container.encode(self.signedRequest, forKey: .signedRequest)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case signedRequest
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .signedRequest: "signedRequest"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "signedRequest": .signedRequest
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_signedRequest: BlueCatbirdChatDefs.SignedResetActivation?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .signedRequest:
+                        _nc_signedRequest = try valueDecoder.decode(BlueCatbirdChatDefs.SignedResetActivation.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_signedRequest else {
+                    throw CodingError.keyNotFound(
+                        "signedRequest",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    signedRequest: _nc_signedRequest
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.signedRequest, value: self.signedRequest)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 1)
             let signedRequestValue = try self.signedRequest.toCBORValue()
@@ -117,6 +191,108 @@ public struct BlueCatbirdChatActivateReset {
             try container.encode(self.retiredCoordinates, forKey: .retiredCoordinates)
             try container.encode(self.successorCoordinates, forKey: .successorCoordinates)
             try container.encode(self.entry, forKey: .entry)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case retiredCoordinates
+            case successorCoordinates
+            case entry
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .retiredCoordinates: "retiredCoordinates"
+                case .successorCoordinates: "successorCoordinates"
+                case .entry: "entry"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "retiredCoordinates": .retiredCoordinates
+                case "successorCoordinates": .successorCoordinates
+                case "entry": .entry
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_retiredCoordinates: BlueCatbirdChatDefs.ConversationCoordinates?
+                var _nc_successorCoordinates: BlueCatbirdChatDefs.ConversationCoordinates?
+                var _nc_entry: BlueCatbirdChatDefs.ResetActivationEntry?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .retiredCoordinates:
+                        _nc_retiredCoordinates = try valueDecoder.decode(BlueCatbirdChatDefs.ConversationCoordinates.self)
+                    case .successorCoordinates:
+                        _nc_successorCoordinates = try valueDecoder.decode(BlueCatbirdChatDefs.ConversationCoordinates.self)
+                    case .entry:
+                        _nc_entry = try valueDecoder.decode(BlueCatbirdChatDefs.ResetActivationEntry.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_retiredCoordinates else {
+                    throw CodingError.keyNotFound(
+                        "retiredCoordinates",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_successorCoordinates else {
+                    throw CodingError.keyNotFound(
+                        "successorCoordinates",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_entry else {
+                    throw CodingError.keyNotFound(
+                        "entry",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    retiredCoordinates: _nc_retiredCoordinates,
+                    successorCoordinates: _nc_successorCoordinates,
+                    entry: _nc_entry
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.retiredCoordinates, value: self.retiredCoordinates)
+                try d.encode(field: _NewCodableFields.successorCoordinates, value: self.successorCoordinates)
+                try d.encode(field: _NewCodableFields.entry, value: self.entry)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
         }
 
         public func toCBORValue() throws -> Any {
@@ -196,7 +372,15 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -227,7 +411,14 @@ extension ATProtoClient.Blue.Catbird.Chat {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdChatActivateReset.Output.self, from: responseData)
+            let decodedData: BlueCatbirdChatActivateReset.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdChatActivateReset.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdChatActivateReset.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -235,3 +426,9 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatActivateReset.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatActivateReset.Output: _LexiconObjectNewCodable {}

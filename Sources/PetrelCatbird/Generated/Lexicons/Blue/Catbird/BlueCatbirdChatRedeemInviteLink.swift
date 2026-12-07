@@ -61,6 +61,101 @@ public struct BlueCatbirdChatRedeemInviteLink {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case signedRequest
+            case keyPackage
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .signedRequest: "signedRequest"
+                case .keyPackage: "keyPackage"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "signedRequest": .signedRequest
+                case "keyPackage": .keyPackage
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_signedRequest: BlueCatbirdChatDefs.SignedInviteLinkRedemption?
+                var _nc_keyPackage: BlueCatbirdChatDefs.KeyPackageArtifact?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .signedRequest:
+                        _nc_signedRequest = try valueDecoder.decode(BlueCatbirdChatDefs.SignedInviteLinkRedemption.self)
+                    case .keyPackage:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'keyPackage' must not be null"
+                                )
+                            }
+                            _nc_keyPackage = nil
+                        } else {
+                            _nc_keyPackage = try valueDecoder.decode(BlueCatbirdChatDefs.KeyPackageArtifact.self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_signedRequest else {
+                    throw CodingError.keyNotFound(
+                        "signedRequest",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    signedRequest: _nc_signedRequest,
+                    keyPackage: _nc_keyPackage
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.signedRequest, value: self.signedRequest)
+                if let value = self.keyPackage {
+                    try d.encode(field: _NewCodableFields.keyPackage, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let signedRequestValue = try self.signedRequest.toCBORValue()
@@ -183,6 +278,211 @@ public struct BlueCatbirdChatRedeemInviteLink {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case outcome
+            case conversationId
+            case coordinates
+            case entry
+            case recovery
+            case joinRequest
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .outcome: "outcome"
+                case .conversationId: "conversationId"
+                case .coordinates: "coordinates"
+                case .entry: "entry"
+                case .recovery: "recovery"
+                case .joinRequest: "joinRequest"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "outcome": .outcome
+                case "conversationId": .conversationId
+                case "coordinates": .coordinates
+                case "entry": .entry
+                case "recovery": .recovery
+                case "joinRequest": .joinRequest
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_outcome: BlueCatbirdChatDefs.DefsRedeemInviteLinkOutcome?
+                var _nc_conversationId: BlueCatbirdChatDefs.OperationId?
+                var _nc_coordinates: BlueCatbirdChatDefs.ConversationCoordinates?
+                var _nc_entry: BlueCatbirdChatDefs.InviteLinkRedemptionEntry?
+                var _nc_recovery: BlueCatbirdChatDefs.LeafRecoveryView?
+                var _nc_joinRequest: BlueCatbirdChatDefs.JoinRequestView?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .outcome:
+                        _nc_outcome = try valueDecoder.decode(BlueCatbirdChatDefs.DefsRedeemInviteLinkOutcome.self)
+                    case .conversationId:
+                        _nc_conversationId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .coordinates:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'coordinates' must not be null"
+                                )
+                            }
+                            _nc_coordinates = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(BlueCatbirdChatDefs.ConversationCoordinates.self)
+                            }) {
+                            case let .success(val):
+                                _nc_coordinates = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("coordinates", err)
+                                _nc_coordinates = nil
+                            }
+                        }
+                    case .entry:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'entry' must not be null"
+                                )
+                            }
+                            _nc_entry = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(BlueCatbirdChatDefs.InviteLinkRedemptionEntry.self)
+                            }) {
+                            case let .success(val):
+                                _nc_entry = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("entry", err)
+                                _nc_entry = nil
+                            }
+                        }
+                    case .recovery:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'recovery' must not be null"
+                                )
+                            }
+                            _nc_recovery = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(BlueCatbirdChatDefs.LeafRecoveryView.self)
+                            }) {
+                            case let .success(val):
+                                _nc_recovery = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("recovery", err)
+                                _nc_recovery = nil
+                            }
+                        }
+                    case .joinRequest:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'joinRequest' must not be null"
+                                )
+                            }
+                            _nc_joinRequest = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(BlueCatbirdChatDefs.JoinRequestView.self)
+                            }) {
+                            case let .success(val):
+                                _nc_joinRequest = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("joinRequest", err)
+                                _nc_joinRequest = nil
+                            }
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_outcome else {
+                    throw CodingError.keyNotFound(
+                        "outcome",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_conversationId else {
+                    throw CodingError.keyNotFound(
+                        "conversationId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    outcome: _nc_outcome,
+                    conversationId: _nc_conversationId,
+                    coordinates: _nc_coordinates,
+                    entry: _nc_entry,
+                    recovery: _nc_recovery,
+                    joinRequest: _nc_joinRequest
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.outcome, value: self.outcome)
+                try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
+                if let value = self.coordinates {
+                    try d.encode(field: _NewCodableFields.coordinates, value: value)
+                }
+                if let value = self.entry {
+                    try d.encode(field: _NewCodableFields.entry, value: value)
+                }
+                if let value = self.recovery {
+                    try d.encode(field: _NewCodableFields.recovery, value: value)
+                }
+                if let value = self.joinRequest {
+                    try d.encode(field: _NewCodableFields.joinRequest, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 6)
             let outcomeValue = try self.outcome.toCBORValue()
@@ -283,7 +583,15 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -314,7 +622,14 @@ extension ATProtoClient.Blue.Catbird.Chat {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdChatRedeemInviteLink.Output.self, from: responseData)
+            let decodedData: BlueCatbirdChatRedeemInviteLink.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdChatRedeemInviteLink.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdChatRedeemInviteLink.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -322,3 +637,9 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatRedeemInviteLink.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatRedeemInviteLink.Output: _LexiconObjectNewCodable {}

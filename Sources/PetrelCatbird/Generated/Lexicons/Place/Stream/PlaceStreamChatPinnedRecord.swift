@@ -22,14 +22,14 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
     public let expiresAt: ATProtocolDate?
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         pinnedMessage: ATProtocolURI,
         pinnedBy: DID? = nil,
         createdAt: ATProtocolDate,
         expiresAt: ATProtocolDate? = nil,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.pinnedMessage = pinnedMessage
         self.pinnedBy = pinnedBy
@@ -79,7 +79,7 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
             self.expiresAt = nil
             malformedFields.insert("expiresAt")
         }
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -98,7 +98,177 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
             try container.encode(value, forKey: .expiresAt)
         }
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case pinnedMessage
+        case pinnedBy
+        case createdAt
+        case expiresAt
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .pinnedMessage: "pinnedMessage"
+            case .pinnedBy: "pinnedBy"
+            case .createdAt: "createdAt"
+            case .expiresAt: "expiresAt"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "pinnedMessage": .pinnedMessage
+            case "pinnedBy": .pinnedBy
+            case "createdAt": .createdAt
+            case "expiresAt": .expiresAt
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_pinnedMessage: ATProtocolURI?
+            var _nc_pinnedBy: DID?
+            var _nc_createdAt: ATProtocolDate?
+            var _nc_expiresAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .pinnedMessage:
+                    _nc_pinnedMessage = try valueDecoder.decode(ATProtocolURI.self)
+                case .pinnedBy:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'pinnedBy' must not be null"
+                            )
+                        }
+                        _nc_pinnedBy = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(DID.self)
+                        }) {
+                        case let .success(val):
+                            _nc_pinnedBy = val
+                            _ncExtraFields.removeValue(forKey: "pinnedBy")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("pinnedBy", err)
+                            _nc_pinnedBy = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["pinnedBy"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .createdAt:
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case .expiresAt:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'expiresAt' must not be null"
+                            )
+                        }
+                        _nc_expiresAt = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(ATProtocolDate.self)
+                        }) {
+                        case let .success(val):
+                            _nc_expiresAt = val
+                            _ncExtraFields.removeValue(forKey: "expiresAt")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("expiresAt", err)
+                            _nc_expiresAt = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["expiresAt"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_pinnedMessage else {
+                throw CodingError.keyNotFound(
+                    "pinnedMessage",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_createdAt else {
+                throw CodingError.keyNotFound(
+                    "createdAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                pinnedMessage: _nc_pinnedMessage,
+                pinnedBy: _nc_pinnedBy,
+                createdAt: _nc_createdAt,
+                expiresAt: _nc_expiresAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.pinnedMessage, value: self.pinnedMessage)
+            if let value = self.pinnedBy {
+                try d.encode(field: _NewCodableFields.pinnedBy, value: value)
+            }
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if let value = self.expiresAt {
+                try d.encode(field: _NewCodableFields.expiresAt, value: value)
+            }
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -157,14 +327,15 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+        return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "pinnedMessage", "pinnedBy", "createdAt", "expiresAt"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    private func hasValue(forField name: String) -> Bool {
+    @usableFromInline
+    internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
         case "pinnedMessage": return true
@@ -184,3 +355,6 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamChatPinnedRecord: _LexiconObjectNewCodable {}

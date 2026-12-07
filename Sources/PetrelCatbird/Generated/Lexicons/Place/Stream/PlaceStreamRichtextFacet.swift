@@ -13,18 +13,31 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
     public let features: [PlaceStreamRichtextFacetFeaturesUnion]
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
-    private let wireTypeTag: String?
+    public let extraFields: [String: ATProtoData]
+    @usableFromInline internal let wireTypeTag: String?
 
     public init(
         index: AppBskyRichtextFacet.ByteSlice,
         features: [PlaceStreamRichtextFacetFeaturesUnion],
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.index = index
         self.features = features
         self.extraFields = extraFields
         wireTypeTag = nil
+    }
+
+    @usableFromInline
+    internal init(
+        index: AppBskyRichtextFacet.ByteSlice,
+        features: [PlaceStreamRichtextFacetFeaturesUnion],
+        extraFields: [String: ATProtoData],
+        _wireTypeTag: String?
+    ) {
+        self.index = index
+        self.features = features
+        self.extraFields = extraFields
+        wireTypeTag = _wireTypeTag
     }
 
     public init(from decoder: Decoder) throws {
@@ -51,8 +64,8 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
     ) throws {
         self.index = try container.decode(AppBskyRichtextFacet.ByteSlice.self, forKey: "index")
         self.features = try container.decode([PlaceStreamRichtextFacetFeaturesUnion].self, forKey: "features")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
-        wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -64,10 +77,117 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
         try container.encode(self.index, forKey: .index)
         try container.encode(self.features, forKey: .features)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder)
         }
         if let tag = typeTag ?? wireTypeTag {
             try container.encode(tag, forKey: .typeIdentifier)
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case index
+        case features
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .index: "index"
+            case .features: "features"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "index": .index
+            case "features": .features
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_index: AppBskyRichtextFacet.ByteSlice?
+            var _nc_features: [PlaceStreamRichtextFacetFeaturesUnion]?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncWireTypeTag: String?
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .index:
+                    _nc_index = try valueDecoder.decode(AppBskyRichtextFacet.ByteSlice.self)
+                case .features:
+                    _nc_features = try valueDecoder.decode([PlaceStreamRichtextFacetFeaturesUnion].self)
+                case ._petrelDollarType:
+                    if !hidingTypeTag {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(String.self)
+                        }) {
+                        case let .success(tag):
+                            _ncWireTypeTag = tag
+                        case .failure:
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_index else {
+                throw CodingError.keyNotFound(
+                    "index",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_features else {
+                throw CodingError.keyNotFound(
+                    "features",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                index: _nc_index,
+                features: _nc_features,
+                extraFields: _ncExtraFields,
+                _wireTypeTag: _ncWireTypeTag
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag typeTag: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields.index, value: self.index)
+            try d.encode(field: _NewCodableFields.features, value: self.features)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+            }
         }
     }
 
@@ -101,7 +221,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
         if extraFields.isEmpty, wireTypeTag == nil {
             return map
         }
-        return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
+        return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "index", "features"]
@@ -117,7 +237,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
         case appBskyRichtextFacetLink(AppBskyRichtextFacet.Link)
         /// A value whose `$type` this union does not declare. Open unions accept and
         /// re-encode such values unchanged.
-        case unexpected(ATProtocolValueContainer)
+        case unexpected(ATProtocolUnknown)
         public init(_ value: AppBskyRichtextFacet.Mention) {
             self = .appBskyRichtextFacetMention(value)
         }
@@ -137,7 +257,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
                 let value = try _LexiconUnionCoding.decodeMember(AppBskyRichtextFacet.Link.self, from: container, decoder: decoder)
                 self = .appBskyRichtextFacetLink(value)
             default:
-                let unknownValue = try ATProtocolValueContainer(from: decoder)
+                let unknownValue = try ATProtocolUnknown(from: decoder)
                 self = .unexpected(unknownValue)
             }
         }
@@ -150,6 +270,69 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
                 try _LexiconUnionCoding.encodeMember(value, typeTag: "app.bsky.richtext.facet#link", to: encoder)
             case .unexpected(let container):
                 try container.encode(to: encoder)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableTypeTag {
+            case appBskyRichtextFacetMention
+            case appBskyRichtextFacetLink
+            case _petrelUnknown(String)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal struct _NewCodableTypeTagVisitor: DecodingStringVisitor {
+            @usableFromInline typealias DecodedValue = _NewCodableTypeTag
+            @inlinable init() {}
+
+            @inlinable
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
+                switch DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
+                case "app.bsky.richtext.facet#mention": .appBskyRichtextFacetMention
+                case "app.bsky.richtext.facet#link": .appBskyRichtextFacetLink
+                default: ._petrelUnknown(String(copying: buffer))
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> PlaceStreamRichtextFacetFeaturesUnion {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
+                    try d.decodeString(_NewCodableTypeTagVisitor())
+                }) else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "PlaceStreamRichtextFacetFeaturesUnion: missing '$type'")
+                }
+                return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                    switch tag {
+                    case .appBskyRichtextFacetMention:
+                        return .appBskyRichtextFacetMention(
+                            try _LexiconUnionNewCoding.decodeMember(AppBskyRichtextFacet.Mention.self, from: &d)
+                        )
+                    case .appBskyRichtextFacetLink:
+                        return .appBskyRichtextFacetLink(
+                            try _LexiconUnionNewCoding.decodeMember(AppBskyRichtextFacet.Link.self, from: &d)
+                        )
+                    case ._petrelUnknown:
+                        return .unexpected(try ATProtocolUnknown.decode(from: &d))
+                    }
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            switch self {
+            case .appBskyRichtextFacetMention(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "app.bsky.richtext.facet#mention", to: &encoder)
+            case .appBskyRichtextFacetLink(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "app.bsky.richtext.facet#link", to: &encoder)
+            case .unexpected(let container):
+                try container.encode(to: &encoder)
             }
         }
 
@@ -208,3 +391,9 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamRichtextFacet.PlaceStreamRichtextFacetFeaturesUnion: PetrelJSONCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamRichtextFacet: _LexiconObjectNewCodable {}

@@ -87,6 +87,136 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
             try container.encode(self.chatSeq, forKey: .chatSeq)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case space
+            case generation
+            case user
+            case chatGeneration
+            case chatSeq
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .space: "space"
+                case .generation: "generation"
+                case .user: "user"
+                case .chatGeneration: "chatGeneration"
+                case .chatSeq: "chatSeq"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "space": .space
+                case "generation": .generation
+                case "user": .user
+                case "chatGeneration": .chatGeneration
+                case "chatSeq": .chatSeq
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_space: SpaceRef?
+                var _nc_generation: String?
+                var _nc_user: DID?
+                var _nc_chatGeneration: Int?
+                var _nc_chatSeq: Int?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .space:
+                        _nc_space = try valueDecoder.decode(SpaceRef.self)
+                    case .generation:
+                        _nc_generation = try valueDecoder.decode(String.self)
+                    case .user:
+                        _nc_user = try valueDecoder.decode(DID.self)
+                    case .chatGeneration:
+                        _nc_chatGeneration = try valueDecoder.decode(Int.self)
+                    case .chatSeq:
+                        _nc_chatSeq = try valueDecoder.decode(Int.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_space else {
+                    throw CodingError.keyNotFound(
+                        "space",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_generation else {
+                    throw CodingError.keyNotFound(
+                        "generation",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_user else {
+                    throw CodingError.keyNotFound(
+                        "user",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_chatGeneration else {
+                    throw CodingError.keyNotFound(
+                        "chatGeneration",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_chatSeq else {
+                    throw CodingError.keyNotFound(
+                        "chatSeq",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    space: _nc_space,
+                    generation: _nc_generation,
+                    user: _nc_user,
+                    chatGeneration: _nc_chatGeneration,
+                    chatSeq: _nc_chatSeq
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.space, value: self.space)
+                try d.encode(field: _NewCodableFields.generation, value: self.generation)
+                try d.encode(field: _NewCodableFields.user, value: self.user)
+                try d.encode(field: _NewCodableFields.chatGeneration, value: self.chatGeneration)
+                try d.encode(field: _NewCodableFields.chatSeq, value: self.chatSeq)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 5)
             let spaceValue = try self.space.toCBORValue()
@@ -166,7 +296,14 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthGetSpaceMembership.Output.self, from: responseData)
+            let decodedData: BlueCatbirdLabyrinthGetSpaceMembership.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdLabyrinthGetSpaceMembership.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthGetSpaceMembership.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -174,3 +311,6 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthGetSpaceMembership.Output: _LexiconObjectNewCodable {}

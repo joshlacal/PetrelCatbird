@@ -112,6 +112,195 @@ public struct BlueCatbirdIntelGetCommunity {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case catalogVersion
+            case community
+            case members
+            case samplePosts
+            case neighborCommunities
+            case defaultLineupCount
+            case boostedLineupCount
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .catalogVersion: "catalogVersion"
+                case .community: "community"
+                case .members: "members"
+                case .samplePosts: "samplePosts"
+                case .neighborCommunities: "neighborCommunities"
+                case .defaultLineupCount: "defaultLineupCount"
+                case .boostedLineupCount: "boostedLineupCount"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "catalogVersion": .catalogVersion
+                case "community": .community
+                case "members": .members
+                case "samplePosts": .samplePosts
+                case "neighborCommunities": .neighborCommunities
+                case "defaultLineupCount": .defaultLineupCount
+                case "boostedLineupCount": .boostedLineupCount
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_catalogVersion: String?
+                var _nc_community: BlueCatbirdIntelDefs.CommunitySummary?
+                var _nc_members: [BlueCatbirdIntelDefs.CommunityMemberRef]?
+                var _nc_samplePosts: [BlueCatbirdIntelDefs.PostSkeletonItem]?
+                var _nc_neighborCommunities: [BlueCatbirdIntelDefs.CommunitySummary]?
+                var _nc_defaultLineupCount: Int?
+                var _nc_boostedLineupCount: Int?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .catalogVersion:
+                        _nc_catalogVersion = try valueDecoder.decode(String.self)
+                    case .community:
+                        _nc_community = try valueDecoder.decode(BlueCatbirdIntelDefs.CommunitySummary.self)
+                    case .members:
+                        _nc_members = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunityMemberRef].self)
+                    case .samplePosts:
+                        _nc_samplePosts = try valueDecoder.decode([BlueCatbirdIntelDefs.PostSkeletonItem].self)
+                    case .neighborCommunities:
+                        _nc_neighborCommunities = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunitySummary].self)
+                    case .defaultLineupCount:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'defaultLineupCount' must not be null"
+                                )
+                            }
+                            _nc_defaultLineupCount = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_defaultLineupCount = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("defaultLineupCount", err)
+                                _nc_defaultLineupCount = nil
+                            }
+                        }
+                    case .boostedLineupCount:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'boostedLineupCount' must not be null"
+                                )
+                            }
+                            _nc_boostedLineupCount = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_boostedLineupCount = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("boostedLineupCount", err)
+                                _nc_boostedLineupCount = nil
+                            }
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_catalogVersion else {
+                    throw CodingError.keyNotFound(
+                        "catalogVersion",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_community else {
+                    throw CodingError.keyNotFound(
+                        "community",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_members else {
+                    throw CodingError.keyNotFound(
+                        "members",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_samplePosts else {
+                    throw CodingError.keyNotFound(
+                        "samplePosts",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_neighborCommunities else {
+                    throw CodingError.keyNotFound(
+                        "neighborCommunities",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    catalogVersion: _nc_catalogVersion,
+                    community: _nc_community,
+                    members: _nc_members,
+                    samplePosts: _nc_samplePosts,
+                    neighborCommunities: _nc_neighborCommunities,
+                    defaultLineupCount: _nc_defaultLineupCount,
+                    boostedLineupCount: _nc_boostedLineupCount
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.catalogVersion, value: self.catalogVersion)
+                try d.encode(field: _NewCodableFields.community, value: self.community)
+                try d.encode(field: _NewCodableFields.members, value: self.members)
+                try d.encode(field: _NewCodableFields.samplePosts, value: self.samplePosts)
+                try d.encode(field: _NewCodableFields.neighborCommunities, value: self.neighborCommunities)
+                if let value = self.defaultLineupCount {
+                    try d.encode(field: _NewCodableFields.defaultLineupCount, value: value)
+                }
+                if let value = self.boostedLineupCount {
+                    try d.encode(field: _NewCodableFields.boostedLineupCount, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 7)
             let catalogVersionValue = try self.catalogVersion.toCBORValue()
@@ -200,7 +389,14 @@ extension ATProtoClient.Blue.Catbird.Intel {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdIntelGetCommunity.Output.self, from: responseData)
+            let decodedData: BlueCatbirdIntelGetCommunity.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdIntelGetCommunity.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdIntelGetCommunity.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -208,3 +404,6 @@ extension ATProtoClient.Blue.Catbird.Intel {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdIntelGetCommunity.Output: _LexiconObjectNewCodable {}

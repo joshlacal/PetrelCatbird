@@ -24,7 +24,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
     public let createdAt: ATProtocolDate
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         threadId: String,
@@ -33,7 +33,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
         sender: BlueCatbirdLabyrinthMekSenderUnion,
         recipients: [BlueCatbirdLabyrinthDefs.MekRecipient],
         createdAt: ATProtocolDate,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.threadId = threadId
         self.mekId = mekId
@@ -72,7 +72,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
         self.sender = try container.decode(BlueCatbirdLabyrinthMekSenderUnion.self, forKey: "sender")
         self.recipients = try container.decode([BlueCatbirdLabyrinthDefs.MekRecipient].self, forKey: "recipients")
         self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -89,7 +89,157 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
         try container.encode(self.recipients, forKey: .recipients)
         try container.encode(self.createdAt, forKey: .createdAt)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder)
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case threadId
+        case mekId
+        case rosterHash
+        case sender
+        case recipients
+        case createdAt
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .threadId: "threadId"
+            case .mekId: "mekId"
+            case .rosterHash: "rosterHash"
+            case .sender: "sender"
+            case .recipients: "recipients"
+            case .createdAt: "createdAt"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "threadId": .threadId
+            case "mekId": .mekId
+            case "rosterHash": .rosterHash
+            case "sender": .sender
+            case "recipients": .recipients
+            case "createdAt": .createdAt
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_threadId: String?
+            var _nc_mekId: Bytes?
+            var _nc_rosterHash: Bytes?
+            var _nc_sender: BlueCatbirdLabyrinthMekSenderUnion?
+            var _nc_recipients: [BlueCatbirdLabyrinthDefs.MekRecipient]?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .threadId:
+                    _nc_threadId = try valueDecoder.decode(String.self)
+                case .mekId:
+                    _nc_mekId = try valueDecoder.decode(Bytes.self)
+                case .rosterHash:
+                    _nc_rosterHash = try valueDecoder.decode(Bytes.self)
+                case .sender:
+                    _nc_sender = try valueDecoder.decode(BlueCatbirdLabyrinthMekSenderUnion.self)
+                case .recipients:
+                    _nc_recipients = try valueDecoder.decode([BlueCatbirdLabyrinthDefs.MekRecipient].self)
+                case .createdAt:
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_threadId else {
+                throw CodingError.keyNotFound(
+                    "threadId",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_mekId else {
+                throw CodingError.keyNotFound(
+                    "mekId",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_rosterHash else {
+                throw CodingError.keyNotFound(
+                    "rosterHash",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_sender else {
+                throw CodingError.keyNotFound(
+                    "sender",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_recipients else {
+                throw CodingError.keyNotFound(
+                    "recipients",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_createdAt else {
+                throw CodingError.keyNotFound(
+                    "createdAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                threadId: _nc_threadId,
+                mekId: _nc_mekId,
+                rosterHash: _nc_rosterHash,
+                sender: _nc_sender,
+                recipients: _nc_recipients,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.threadId, value: self.threadId)
+            try d.encode(field: _NewCodableFields.mekId, value: self.mekId)
+            try d.encode(field: _NewCodableFields.rosterHash, value: self.rosterHash)
+            try d.encode(field: _NewCodableFields.sender, value: self.sender)
+            try d.encode(field: _NewCodableFields.recipients, value: self.recipients)
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -148,7 +298,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map)
+        return try ATProtoData.addingExtraFields(extraFields, to: map)
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "threadId", "mekId", "rosterHash", "sender", "recipients", "createdAt"]
@@ -175,20 +325,35 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
         public let senderEpoch: BlueCatbirdLabyrinthDefs.EpochPublic
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
-        public let extraFields: [String: ATProtocolValueContainer]
-        private let wireTypeTag: String?
+        public let extraFields: [String: ATProtoData]
+        @usableFromInline internal let wireTypeTag: String?
 
         public init(
             did: DID,
             senderEpochHead: Bytes,
             senderEpoch: BlueCatbirdLabyrinthDefs.EpochPublic,
-            extraFields: [String: ATProtocolValueContainer] = [:]
+            extraFields: [String: ATProtoData] = [:]
         ) {
             self.did = did
             self.senderEpochHead = senderEpochHead
             self.senderEpoch = senderEpoch
             self.extraFields = extraFields
             wireTypeTag = nil
+        }
+
+        @usableFromInline
+        internal init(
+            did: DID,
+            senderEpochHead: Bytes,
+            senderEpoch: BlueCatbirdLabyrinthDefs.EpochPublic,
+            extraFields: [String: ATProtoData],
+            _wireTypeTag: String?
+        ) {
+            self.did = did
+            self.senderEpochHead = senderEpochHead
+            self.senderEpoch = senderEpoch
+            self.extraFields = extraFields
+            wireTypeTag = _wireTypeTag
         }
 
         public init(from decoder: Decoder) throws {
@@ -216,8 +381,8 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
             self.did = try container.decode(DID.self, forKey: "did")
             self.senderEpochHead = try container.decode(Bytes.self, forKey: "senderEpochHead")
             self.senderEpoch = try container.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self, forKey: "senderEpoch")
-            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -230,10 +395,131 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
             try container.encode(self.senderEpochHead, forKey: .senderEpochHead)
             try container.encode(self.senderEpoch, forKey: .senderEpoch)
             if !extraFields.isEmpty {
-                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder)
             }
             if let tag = typeTag ?? wireTypeTag {
                 try container.encode(tag, forKey: .typeIdentifier)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case did
+            case senderEpochHead
+            case senderEpoch
+            case _petrelDollarType
+            case _petrelUnknown(String)
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .did: "did"
+                case .senderEpochHead: "senderEpochHead"
+                case .senderEpoch: "senderEpoch"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "did": .did
+                case "senderEpochHead": .senderEpochHead
+                case "senderEpoch": .senderEpoch
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown(String(copying: key))
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_did: DID?
+                var _nc_senderEpochHead: Bytes?
+                var _nc_senderEpoch: BlueCatbirdLabyrinthDefs.EpochPublic?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .did:
+                        _nc_did = try valueDecoder.decode(DID.self)
+                    case .senderEpochHead:
+                        _nc_senderEpochHead = try valueDecoder.decode(Bytes.self)
+                    case .senderEpoch:
+                        _nc_senderEpoch = try valueDecoder.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(tag):
+                                _ncWireTypeTag = tag
+                            case .failure:
+                                _PetrelPureDecodeScope.markImpure()
+                            }
+                        }
+                    case let ._petrelUnknown(key):
+                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+                guard let _nc_did else {
+                    throw CodingError.keyNotFound(
+                        "did",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_senderEpochHead else {
+                    throw CodingError.keyNotFound(
+                        "senderEpochHead",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_senderEpoch else {
+                    throw CodingError.keyNotFound(
+                        "senderEpoch",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    did: _nc_did,
+                    senderEpochHead: _nc_senderEpochHead,
+                    senderEpoch: _nc_senderEpoch,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.did, value: self.did)
+                try d.encode(field: _NewCodableFields.senderEpochHead, value: self.senderEpochHead)
+                try d.encode(field: _NewCodableFields.senderEpoch, value: self.senderEpoch)
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
             }
         }
 
@@ -273,7 +559,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
-            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "did", "senderEpochHead", "senderEpoch"]
@@ -297,20 +583,35 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
         public let sig: Bytes
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
-        public let extraFields: [String: ATProtocolValueContainer]
-        private let wireTypeTag: String?
+        public let extraFields: [String: ATProtoData]
+        @usableFromInline internal let wireTypeTag: String?
 
         public init(
             transportPubkey: Bytes,
             ephemeralAuthPubkey: Bytes,
             sig: Bytes,
-            extraFields: [String: ATProtocolValueContainer] = [:]
+            extraFields: [String: ATProtoData] = [:]
         ) {
             self.transportPubkey = transportPubkey
             self.ephemeralAuthPubkey = ephemeralAuthPubkey
             self.sig = sig
             self.extraFields = extraFields
             wireTypeTag = nil
+        }
+
+        @usableFromInline
+        internal init(
+            transportPubkey: Bytes,
+            ephemeralAuthPubkey: Bytes,
+            sig: Bytes,
+            extraFields: [String: ATProtoData],
+            _wireTypeTag: String?
+        ) {
+            self.transportPubkey = transportPubkey
+            self.ephemeralAuthPubkey = ephemeralAuthPubkey
+            self.sig = sig
+            self.extraFields = extraFields
+            wireTypeTag = _wireTypeTag
         }
 
         public init(from decoder: Decoder) throws {
@@ -338,8 +639,8 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
             self.transportPubkey = try container.decode(Bytes.self, forKey: "transportPubkey")
             self.ephemeralAuthPubkey = try container.decode(Bytes.self, forKey: "ephemeralAuthPubkey")
             self.sig = try container.decode(Bytes.self, forKey: "sig")
-            self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
-            wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -352,10 +653,131 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
             try container.encode(self.ephemeralAuthPubkey, forKey: .ephemeralAuthPubkey)
             try container.encode(self.sig, forKey: .sig)
             if !extraFields.isEmpty {
-                try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder)
             }
             if let tag = typeTag ?? wireTypeTag {
                 try container.encode(tag, forKey: .typeIdentifier)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case transportPubkey
+            case ephemeralAuthPubkey
+            case sig
+            case _petrelDollarType
+            case _petrelUnknown(String)
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .transportPubkey: "transportPubkey"
+                case .ephemeralAuthPubkey: "ephemeralAuthPubkey"
+                case .sig: "sig"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "transportPubkey": .transportPubkey
+                case "ephemeralAuthPubkey": .ephemeralAuthPubkey
+                case "sig": .sig
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown(String(copying: key))
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_transportPubkey: Bytes?
+                var _nc_ephemeralAuthPubkey: Bytes?
+                var _nc_sig: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .transportPubkey:
+                        _nc_transportPubkey = try valueDecoder.decode(Bytes.self)
+                    case .ephemeralAuthPubkey:
+                        _nc_ephemeralAuthPubkey = try valueDecoder.decode(Bytes.self)
+                    case .sig:
+                        _nc_sig = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(String.self)
+                            }) {
+                            case let .success(tag):
+                                _ncWireTypeTag = tag
+                            case .failure:
+                                _PetrelPureDecodeScope.markImpure()
+                            }
+                        }
+                    case let ._petrelUnknown(key):
+                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+                guard let _nc_transportPubkey else {
+                    throw CodingError.keyNotFound(
+                        "transportPubkey",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_ephemeralAuthPubkey else {
+                    throw CodingError.keyNotFound(
+                        "ephemeralAuthPubkey",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_sig else {
+                    throw CodingError.keyNotFound(
+                        "sig",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    transportPubkey: _nc_transportPubkey,
+                    ephemeralAuthPubkey: _nc_ephemeralAuthPubkey,
+                    sig: _nc_sig,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.transportPubkey, value: self.transportPubkey)
+                try d.encode(field: _NewCodableFields.ephemeralAuthPubkey, value: self.ephemeralAuthPubkey)
+                try d.encode(field: _NewCodableFields.sig, value: self.sig)
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
             }
         }
 
@@ -395,7 +817,7 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
-            return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
         }
 
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "transportPubkey", "ephemeralAuthPubkey", "sig"]
@@ -447,6 +869,70 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableTypeTag {
+            case blueCatbirdLabyrinthMekLabyrinthSender
+            case blueCatbirdLabyrinthMekTransportSender
+            case _petrelUnknown(String)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal struct _NewCodableTypeTagVisitor: DecodingStringVisitor {
+            @usableFromInline typealias DecodedValue = _NewCodableTypeTag
+            @inlinable init() {}
+
+            @inlinable
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
+                switch DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
+                case "blue.catbird.labyrinth.mek#labyrinthSender": .blueCatbirdLabyrinthMekLabyrinthSender
+                case "blue.catbird.labyrinth.mek#transportSender": .blueCatbirdLabyrinthMekTransportSender
+                default: ._petrelUnknown(String(copying: buffer))
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> BlueCatbirdLabyrinthMekSenderUnion {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
+                    try d.decodeString(_NewCodableTypeTagVisitor())
+                }) else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "BlueCatbirdLabyrinthMekSenderUnion: missing '$type'")
+                }
+                return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                    switch tag {
+                    case .blueCatbirdLabyrinthMekLabyrinthSender:
+                        return .blueCatbirdLabyrinthMekLabyrinthSender(
+                            try _LexiconUnionNewCoding.decodeMember(BlueCatbirdLabyrinthMek.LabyrinthSender.self, from: &d)
+                        )
+                    case .blueCatbirdLabyrinthMekTransportSender:
+                        return .blueCatbirdLabyrinthMekTransportSender(
+                            try _LexiconUnionNewCoding.decodeMember(BlueCatbirdLabyrinthMek.TransportSender.self, from: &d)
+                        )
+                    case let ._petrelUnknown(typeValue):
+                        throw CodingError.dataCorrupted(
+                            at: d.codingPath,
+                            debugDescription: "'\(typeValue)' is not a member of this closed union"
+                        )
+                    }
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            switch self {
+            case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "blue.catbird.labyrinth.mek#labyrinthSender", to: &encoder)
+            case .blueCatbirdLabyrinthMekTransportSender(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "blue.catbird.labyrinth.mek#transportSender", to: &encoder)
+            }
+        }
+
         public func hash(into hasher: inout Hasher) {
             switch self {
             case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
@@ -495,3 +981,15 @@ public struct BlueCatbirdLabyrinthMek: ATProtocolCodable, ATProtocolValue, _Lexi
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthMek.BlueCatbirdLabyrinthMekSenderUnion: PetrelJSONCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthMek: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthMek.LabyrinthSender: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthMek.TransportSender: _LexiconObjectNewCodable {}

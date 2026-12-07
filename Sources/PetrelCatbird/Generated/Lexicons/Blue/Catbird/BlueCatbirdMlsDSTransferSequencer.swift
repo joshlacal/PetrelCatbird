@@ -68,6 +68,115 @@ public struct BlueCatbirdMlsDSTransferSequencer {
             try container.encode(self.newSequencerTerm, forKey: .newSequencerTerm)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case convoId
+            case currentEpoch
+            case newSequencerTerm
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .convoId: "convoId"
+                case .currentEpoch: "currentEpoch"
+                case .newSequencerTerm: "newSequencerTerm"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "convoId": .convoId
+                case "currentEpoch": .currentEpoch
+                case "newSequencerTerm": .newSequencerTerm
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_convoId: String?
+                var _nc_currentEpoch: Int?
+                var _nc_newSequencerTerm: Int?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .convoId:
+                        _nc_convoId = try valueDecoder.decode(String.self)
+                    case .currentEpoch:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'currentEpoch' must not be null"
+                                )
+                            }
+                            _nc_currentEpoch = nil
+                        } else {
+                            _nc_currentEpoch = try valueDecoder.decode(Int.self)
+                        }
+                    case .newSequencerTerm:
+                        _nc_newSequencerTerm = try valueDecoder.decode(Int.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_convoId else {
+                    throw CodingError.keyNotFound(
+                        "convoId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_newSequencerTerm else {
+                    throw CodingError.keyNotFound(
+                        "newSequencerTerm",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    convoId: _nc_convoId,
+                    currentEpoch: _nc_currentEpoch,
+                    newSequencerTerm: _nc_newSequencerTerm
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.convoId, value: self.convoId)
+                if let value = self.currentEpoch {
+                    try d.encode(field: _NewCodableFields.currentEpoch, value: value)
+                }
+                try d.encode(field: _NewCodableFields.newSequencerTerm, value: self.newSequencerTerm)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 3)
             let convoIdValue = try self.convoId.toCBORValue()
@@ -139,6 +248,94 @@ public struct BlueCatbirdMlsDSTransferSequencer {
             try container.encode(self.newSequencerTerm, forKey: .newSequencerTerm)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case accepted
+            case newSequencerTerm
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .accepted: "accepted"
+                case .newSequencerTerm: "newSequencerTerm"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "accepted": .accepted
+                case "newSequencerTerm": .newSequencerTerm
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_accepted: Bool?
+                var _nc_newSequencerTerm: Int?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .accepted:
+                        _nc_accepted = try valueDecoder.decode(Bool.self)
+                    case .newSequencerTerm:
+                        _nc_newSequencerTerm = try valueDecoder.decode(Int.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_accepted else {
+                    throw CodingError.keyNotFound(
+                        "accepted",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_newSequencerTerm else {
+                    throw CodingError.keyNotFound(
+                        "newSequencerTerm",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    accepted: _nc_accepted,
+                    newSequencerTerm: _nc_newSequencerTerm
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.accepted, value: self.accepted)
+                try d.encode(field: _NewCodableFields.newSequencerTerm, value: self.newSequencerTerm)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let acceptedValue = try self.accepted.toCBORValue()
@@ -191,7 +388,15 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -222,7 +427,14 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSTransferSequencer.Output.self, from: responseData)
+            let decodedData: BlueCatbirdMlsDSTransferSequencer.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdMlsDSTransferSequencer.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSTransferSequencer.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -230,3 +442,9 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSTransferSequencer.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSTransferSequencer.Output: _LexiconObjectNewCodable {}

@@ -88,6 +88,122 @@ public struct BlueCatbirdChatGetDeviceKey {
             try container.encode(self.signaturePublicKey, forKey: .signaturePublicKey)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case ownerDid
+            case deviceId
+            case keyId
+            case signaturePublicKey
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .ownerDid: "ownerDid"
+                case .deviceId: "deviceId"
+                case .keyId: "keyId"
+                case .signaturePublicKey: "signaturePublicKey"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "ownerDid": .ownerDid
+                case "deviceId": .deviceId
+                case "keyId": .keyId
+                case "signaturePublicKey": .signaturePublicKey
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_ownerDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_deviceId: BlueCatbirdChatDefs.DeviceId?
+                var _nc_keyId: BlueCatbirdChatDefs.KeyId?
+                var _nc_signaturePublicKey: Bytes?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .ownerDid:
+                        _nc_ownerDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
+                    case .deviceId:
+                        _nc_deviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
+                    case .keyId:
+                        _nc_keyId = try valueDecoder.decode(BlueCatbirdChatDefs.KeyId.self)
+                    case .signaturePublicKey:
+                        _nc_signaturePublicKey = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_ownerDid else {
+                    throw CodingError.keyNotFound(
+                        "ownerDid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_deviceId else {
+                    throw CodingError.keyNotFound(
+                        "deviceId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_keyId else {
+                    throw CodingError.keyNotFound(
+                        "keyId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_signaturePublicKey else {
+                    throw CodingError.keyNotFound(
+                        "signaturePublicKey",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    ownerDid: _nc_ownerDid,
+                    deviceId: _nc_deviceId,
+                    keyId: _nc_keyId,
+                    signaturePublicKey: _nc_signaturePublicKey
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.ownerDid, value: self.ownerDid)
+                try d.encode(field: _NewCodableFields.deviceId, value: self.deviceId)
+                try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
+                try d.encode(field: _NewCodableFields.signaturePublicKey, value: self.signaturePublicKey)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let ownerDidValue = try self.ownerDid.toCBORValue()
@@ -172,7 +288,14 @@ extension ATProtoClient.Blue.Catbird.Chat {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdChatGetDeviceKey.Output.self, from: responseData)
+            let decodedData: BlueCatbirdChatGetDeviceKey.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdChatGetDeviceKey.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdChatGetDeviceKey.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -180,3 +303,6 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatGetDeviceKey.Output: _LexiconObjectNewCodable {}

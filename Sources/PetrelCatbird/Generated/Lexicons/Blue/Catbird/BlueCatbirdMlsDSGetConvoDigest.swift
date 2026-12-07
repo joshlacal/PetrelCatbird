@@ -107,6 +107,178 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
             try container.encode(self.generatedAt, forKey: .generatedAt)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case convoId
+            case sequencerDsDid
+            case sequencerTerm
+            case epoch
+            case lastSeq
+            case eventCount
+            case digestSha256
+            case generatedAt
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .convoId: "convoId"
+                case .sequencerDsDid: "sequencerDsDid"
+                case .sequencerTerm: "sequencerTerm"
+                case .epoch: "epoch"
+                case .lastSeq: "lastSeq"
+                case .eventCount: "eventCount"
+                case .digestSha256: "digestSha256"
+                case .generatedAt: "generatedAt"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "convoId": .convoId
+                case "sequencerDsDid": .sequencerDsDid
+                case "sequencerTerm": .sequencerTerm
+                case "epoch": .epoch
+                case "lastSeq": .lastSeq
+                case "eventCount": .eventCount
+                case "digestSha256": .digestSha256
+                case "generatedAt": .generatedAt
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_convoId: String?
+                var _nc_sequencerDsDid: String?
+                var _nc_sequencerTerm: Int?
+                var _nc_epoch: Int?
+                var _nc_lastSeq: Int?
+                var _nc_eventCount: Int?
+                var _nc_digestSha256: String?
+                var _nc_generatedAt: ATProtocolDate?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .convoId:
+                        _nc_convoId = try valueDecoder.decode(String.self)
+                    case .sequencerDsDid:
+                        _nc_sequencerDsDid = try valueDecoder.decode(String.self)
+                    case .sequencerTerm:
+                        _nc_sequencerTerm = try valueDecoder.decode(Int.self)
+                    case .epoch:
+                        _nc_epoch = try valueDecoder.decode(Int.self)
+                    case .lastSeq:
+                        _nc_lastSeq = try valueDecoder.decode(Int.self)
+                    case .eventCount:
+                        _nc_eventCount = try valueDecoder.decode(Int.self)
+                    case .digestSha256:
+                        _nc_digestSha256 = try valueDecoder.decode(String.self)
+                    case .generatedAt:
+                        _nc_generatedAt = try valueDecoder.decode(ATProtocolDate.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_convoId else {
+                    throw CodingError.keyNotFound(
+                        "convoId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_sequencerDsDid else {
+                    throw CodingError.keyNotFound(
+                        "sequencerDsDid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_sequencerTerm else {
+                    throw CodingError.keyNotFound(
+                        "sequencerTerm",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_epoch else {
+                    throw CodingError.keyNotFound(
+                        "epoch",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_lastSeq else {
+                    throw CodingError.keyNotFound(
+                        "lastSeq",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_eventCount else {
+                    throw CodingError.keyNotFound(
+                        "eventCount",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_digestSha256 else {
+                    throw CodingError.keyNotFound(
+                        "digestSha256",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_generatedAt else {
+                    throw CodingError.keyNotFound(
+                        "generatedAt",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    convoId: _nc_convoId,
+                    sequencerDsDid: _nc_sequencerDsDid,
+                    sequencerTerm: _nc_sequencerTerm,
+                    epoch: _nc_epoch,
+                    lastSeq: _nc_lastSeq,
+                    eventCount: _nc_eventCount,
+                    digestSha256: _nc_digestSha256,
+                    generatedAt: _nc_generatedAt
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.convoId, value: self.convoId)
+                try d.encode(field: _NewCodableFields.sequencerDsDid, value: self.sequencerDsDid)
+                try d.encode(field: _NewCodableFields.sequencerTerm, value: self.sequencerTerm)
+                try d.encode(field: _NewCodableFields.epoch, value: self.epoch)
+                try d.encode(field: _NewCodableFields.lastSeq, value: self.lastSeq)
+                try d.encode(field: _NewCodableFields.eventCount, value: self.eventCount)
+                try d.encode(field: _NewCodableFields.digestSha256, value: self.digestSha256)
+                try d.encode(field: _NewCodableFields.generatedAt, value: self.generatedAt)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 8)
             let convoIdValue = try self.convoId.toCBORValue()
@@ -193,7 +365,14 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSGetConvoDigest.Output.self, from: responseData)
+            let decodedData: BlueCatbirdMlsDSGetConvoDigest.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdMlsDSGetConvoDigest.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSGetConvoDigest.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -201,3 +380,6 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSGetConvoDigest.Output: _LexiconObjectNewCodable {}

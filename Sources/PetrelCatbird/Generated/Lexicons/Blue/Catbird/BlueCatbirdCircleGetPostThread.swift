@@ -81,6 +81,94 @@ public struct BlueCatbirdCircleGetPostThread {
             try container.encode(self.circle, forKey: .circle)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case thread
+            case circle
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .thread: "thread"
+                case .circle: "circle"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "thread": .thread
+                case "circle": .circle
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_thread: AppBskyFeedDefs.ThreadViewPost?
+                var _nc_circle: BlueCatbirdCircleDefs.CircleSummary?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .thread:
+                        _nc_thread = try valueDecoder.decode(AppBskyFeedDefs.ThreadViewPost.self)
+                    case .circle:
+                        _nc_circle = try valueDecoder.decode(BlueCatbirdCircleDefs.CircleSummary.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_thread else {
+                    throw CodingError.keyNotFound(
+                        "thread",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_circle else {
+                    throw CodingError.keyNotFound(
+                        "circle",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    thread: _nc_thread,
+                    circle: _nc_circle
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.thread, value: self.thread)
+                try d.encode(field: _NewCodableFields.circle, value: self.circle)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let threadValue = try self.thread.toCBORValue()
@@ -152,7 +240,14 @@ extension ATProtoClient.Blue.Catbird.Circle {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdCircleGetPostThread.Output.self, from: responseData)
+            let decodedData: BlueCatbirdCircleGetPostThread.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdCircleGetPostThread.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdCircleGetPostThread.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -160,3 +255,6 @@ extension ATProtoClient.Blue.Catbird.Circle {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdCircleGetPostThread.Output: _LexiconObjectNewCodable {}

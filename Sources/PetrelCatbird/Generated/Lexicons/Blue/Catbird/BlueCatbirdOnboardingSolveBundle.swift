@@ -98,6 +98,201 @@ public struct BlueCatbirdOnboardingSolveBundle {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case selections
+            case swipes
+            case controls
+            case targetSize
+            case pinnedDids
+            case excludedDids
+            case seedFollowDids
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .selections: "selections"
+                case .swipes: "swipes"
+                case .controls: "controls"
+                case .targetSize: "targetSize"
+                case .pinnedDids: "pinnedDids"
+                case .excludedDids: "excludedDids"
+                case .seedFollowDids: "seedFollowDids"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "selections": .selections
+                case "swipes": .swipes
+                case "controls": .controls
+                case "targetSize": .targetSize
+                case "pinnedDids": .pinnedDids
+                case "excludedDids": .excludedDids
+                case "seedFollowDids": .seedFollowDids
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_selections: [BlueCatbirdOnboardingDefs.CommunitySelection]?
+                var _nc_swipes: [BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer]?
+                var _nc_controls: BlueCatbirdOnboardingDefs.BundleControls?
+                var _nc_targetSize: Int?
+                var _nc_pinnedDids: [DID]?
+                var _nc_excludedDids: [DID]?
+                var _nc_seedFollowDids: [DID]?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .selections:
+                        _nc_selections = try valueDecoder.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self)
+                    case .swipes:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'swipes' must not be null"
+                                )
+                            }
+                            _nc_swipes = nil
+                        } else {
+                            _nc_swipes = try valueDecoder.decode([BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer].self)
+                        }
+                    case .controls:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'controls' must not be null"
+                                )
+                            }
+                            _nc_controls = nil
+                        } else {
+                            _nc_controls = try valueDecoder.decode(BlueCatbirdOnboardingDefs.BundleControls.self)
+                        }
+                    case .targetSize:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'targetSize' must not be null"
+                                )
+                            }
+                            _nc_targetSize = nil
+                        } else {
+                            _nc_targetSize = try valueDecoder.decode(Int.self)
+                        }
+                    case .pinnedDids:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'pinnedDids' must not be null"
+                                )
+                            }
+                            _nc_pinnedDids = nil
+                        } else {
+                            _nc_pinnedDids = try valueDecoder.decode([DID].self)
+                        }
+                    case .excludedDids:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'excludedDids' must not be null"
+                                )
+                            }
+                            _nc_excludedDids = nil
+                        } else {
+                            _nc_excludedDids = try valueDecoder.decode([DID].self)
+                        }
+                    case .seedFollowDids:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'seedFollowDids' must not be null"
+                                )
+                            }
+                            _nc_seedFollowDids = nil
+                        } else {
+                            _nc_seedFollowDids = try valueDecoder.decode([DID].self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_selections else {
+                    throw CodingError.keyNotFound(
+                        "selections",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    selections: _nc_selections,
+                    swipes: _nc_swipes,
+                    controls: _nc_controls,
+                    targetSize: _nc_targetSize,
+                    pinnedDids: _nc_pinnedDids,
+                    excludedDids: _nc_excludedDids,
+                    seedFollowDids: _nc_seedFollowDids
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.selections, value: self.selections)
+                if let value = self.swipes {
+                    try d.encode(field: _NewCodableFields.swipes, value: value)
+                }
+                if let value = self.controls {
+                    try d.encode(field: _NewCodableFields.controls, value: value)
+                }
+                if let value = self.targetSize {
+                    try d.encode(field: _NewCodableFields.targetSize, value: value)
+                }
+                if let value = self.pinnedDids {
+                    try d.encode(field: _NewCodableFields.pinnedDids, value: value)
+                }
+                if let value = self.excludedDids {
+                    try d.encode(field: _NewCodableFields.excludedDids, value: value)
+                }
+                if let value = self.seedFollowDids {
+                    try d.encode(field: _NewCodableFields.seedFollowDids, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 7)
             let selectionsValue = try self.selections.toCBORValue()
@@ -247,6 +442,237 @@ public struct BlueCatbirdOnboardingSolveBundle {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case sessionId
+            case catalogVersion
+            case solveMs
+            case summary
+            case follows
+            case feeds
+            case starterPacks
+            case harmoniousNeighbors
+            case bench
+            case alreadyFollowingInScenes
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .sessionId: "sessionId"
+                case .catalogVersion: "catalogVersion"
+                case .solveMs: "solveMs"
+                case .summary: "summary"
+                case .follows: "follows"
+                case .feeds: "feeds"
+                case .starterPacks: "starterPacks"
+                case .harmoniousNeighbors: "harmoniousNeighbors"
+                case .bench: "bench"
+                case .alreadyFollowingInScenes: "alreadyFollowingInScenes"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "sessionId": .sessionId
+                case "catalogVersion": .catalogVersion
+                case "solveMs": .solveMs
+                case "summary": .summary
+                case "follows": .follows
+                case "feeds": .feeds
+                case "starterPacks": .starterPacks
+                case "harmoniousNeighbors": .harmoniousNeighbors
+                case "bench": .bench
+                case "alreadyFollowingInScenes": .alreadyFollowingInScenes
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_sessionId: String?
+                var _nc_catalogVersion: String?
+                var _nc_solveMs: Int?
+                var _nc_summary: BlueCatbirdOnboardingDefs.BundleSummary?
+                var _nc_follows: [BlueCatbirdOnboardingDefs.RecommendedFollow]?
+                var _nc_feeds: [BlueCatbirdOnboardingDefs.RecommendedFeed]?
+                var _nc_starterPacks: [BlueCatbirdOnboardingDefs.RecommendedStarterPack]?
+                var _nc_harmoniousNeighbors: [BlueCatbirdIntelDefs.CommunitySummary]?
+                var _nc_bench: [BlueCatbirdOnboardingDefs.RecommendedFollow]?
+                var _nc_alreadyFollowingInScenes: Int?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .sessionId:
+                        _nc_sessionId = try valueDecoder.decode(String.self)
+                    case .catalogVersion:
+                        _nc_catalogVersion = try valueDecoder.decode(String.self)
+                    case .solveMs:
+                        _nc_solveMs = try valueDecoder.decode(Int.self)
+                    case .summary:
+                        _nc_summary = try valueDecoder.decode(BlueCatbirdOnboardingDefs.BundleSummary.self)
+                    case .follows:
+                        _nc_follows = try valueDecoder.decode([BlueCatbirdOnboardingDefs.RecommendedFollow].self)
+                    case .feeds:
+                        _nc_feeds = try valueDecoder.decode([BlueCatbirdOnboardingDefs.RecommendedFeed].self)
+                    case .starterPacks:
+                        _nc_starterPacks = try valueDecoder.decode([BlueCatbirdOnboardingDefs.RecommendedStarterPack].self)
+                    case .harmoniousNeighbors:
+                        _nc_harmoniousNeighbors = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunitySummary].self)
+                    case .bench:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'bench' must not be null"
+                                )
+                            }
+                            _nc_bench = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode([BlueCatbirdOnboardingDefs.RecommendedFollow].self)
+                            }) {
+                            case let .success(val):
+                                _nc_bench = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("bench", err)
+                                _nc_bench = nil
+                            }
+                        }
+                    case .alreadyFollowingInScenes:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'alreadyFollowingInScenes' must not be null"
+                                )
+                            }
+                            _nc_alreadyFollowingInScenes = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(Int.self)
+                            }) {
+                            case let .success(val):
+                                _nc_alreadyFollowingInScenes = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("alreadyFollowingInScenes", err)
+                                _nc_alreadyFollowingInScenes = nil
+                            }
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_sessionId else {
+                    throw CodingError.keyNotFound(
+                        "sessionId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_catalogVersion else {
+                    throw CodingError.keyNotFound(
+                        "catalogVersion",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_solveMs else {
+                    throw CodingError.keyNotFound(
+                        "solveMs",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_summary else {
+                    throw CodingError.keyNotFound(
+                        "summary",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_follows else {
+                    throw CodingError.keyNotFound(
+                        "follows",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_feeds else {
+                    throw CodingError.keyNotFound(
+                        "feeds",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_starterPacks else {
+                    throw CodingError.keyNotFound(
+                        "starterPacks",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_harmoniousNeighbors else {
+                    throw CodingError.keyNotFound(
+                        "harmoniousNeighbors",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    sessionId: _nc_sessionId,
+                    catalogVersion: _nc_catalogVersion,
+                    solveMs: _nc_solveMs,
+                    summary: _nc_summary,
+                    follows: _nc_follows,
+                    feeds: _nc_feeds,
+                    starterPacks: _nc_starterPacks,
+                    harmoniousNeighbors: _nc_harmoniousNeighbors,
+                    bench: _nc_bench,
+                    alreadyFollowingInScenes: _nc_alreadyFollowingInScenes
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.sessionId, value: self.sessionId)
+                try d.encode(field: _NewCodableFields.catalogVersion, value: self.catalogVersion)
+                try d.encode(field: _NewCodableFields.solveMs, value: self.solveMs)
+                try d.encode(field: _NewCodableFields.summary, value: self.summary)
+                try d.encode(field: _NewCodableFields.follows, value: self.follows)
+                try d.encode(field: _NewCodableFields.feeds, value: self.feeds)
+                try d.encode(field: _NewCodableFields.starterPacks, value: self.starterPacks)
+                try d.encode(field: _NewCodableFields.harmoniousNeighbors, value: self.harmoniousNeighbors)
+                if let value = self.bench {
+                    try d.encode(field: _NewCodableFields.bench, value: value)
+                }
+                if let value = self.alreadyFollowingInScenes {
+                    try d.encode(field: _NewCodableFields.alreadyFollowingInScenes, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 10)
             let sessionIdValue = try self.sessionId.toCBORValue()
@@ -326,7 +752,15 @@ extension ATProtoClient.Blue.Catbird.Onboarding {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -357,7 +791,14 @@ extension ATProtoClient.Blue.Catbird.Onboarding {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdOnboardingSolveBundle.Output.self, from: responseData)
+            let decodedData: BlueCatbirdOnboardingSolveBundle.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdOnboardingSolveBundle.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdOnboardingSolveBundle.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -365,3 +806,9 @@ extension ATProtoClient.Blue.Catbird.Onboarding {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdOnboardingSolveBundle.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdOnboardingSolveBundle.Output: _LexiconObjectNewCodable {}

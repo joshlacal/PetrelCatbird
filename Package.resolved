@@ -1,14 +1,6 @@
 {
-  "originHash" : "bfe3ec83a8a8f1896ddb05099ce571dfa58c5e96ba9fe931a0de3a405cc5085b",
+  "originHash" : "5aea342a3b92f0d312f96b436808c9908fe9654ab0086f1bd748b3ec184da269",
   "pins" : [
-    {
-      "identity" : "petrel",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/joshlacal/Petrel.git",
-      "state" : {
-        "revision" : "a9b6f98a3c3174e7c511e05d1354f99025e46503"
-      }
-    },
     {
       "identity" : "swift-asn1",
       "kind" : "remoteSourceControl",
@@ -25,6 +17,15 @@
       "state" : {
         "revision" : "5320c7bb1caed6f37563c298ed913dccd219eba5",
         "version" : "0.8.1"
+      }
+    },
+    {
+      "identity" : "swift-collections",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-collections",
+      "state" : {
+        "revision" : "1fafba0208bc3daf47ecd707fc41d2f40c4337e7",
+        "version" : "1.7.7"
       }
     },
     {
@@ -52,6 +53,23 @@
       "state" : {
         "revision" : "ba04e9db3567bf345af7334b8e9be5727a73cc42",
         "version" : "0.25.1"
+      }
+    },
+    {
+      "identity" : "swift-serialization",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/joshlacal/swift-serialization.git",
+      "state" : {
+        "revision" : "52034238c1069db870d49274d25a6391b34ee7a2"
+      }
+    },
+    {
+      "identity" : "swift-syntax",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/swiftlang/swift-syntax",
+      "state" : {
+        "revision" : "050f1a346fbbac0ca2cfb15a95274f7bd1cf0ccf",
+        "version" : "604.0.0"
       }
     },
     {

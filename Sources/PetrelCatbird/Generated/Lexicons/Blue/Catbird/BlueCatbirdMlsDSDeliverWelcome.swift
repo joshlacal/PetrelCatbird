@@ -121,6 +121,262 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
             try container.encode(self.treeSummarySha256, forKey: .treeSummarySha256)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case header
+            case recipientDid
+            case recipientDeviceId
+            case welcomeId
+            case recoveryRequestId
+            case keyPackageRef
+            case welcomeBytes
+            case welcomeSha256
+            case entryBytes
+            case signedRequestBytes
+            case entryLocator
+            case coordinates
+            case publicSnapshotSha256
+            case treeSummarySha256
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .header: "header"
+                case .recipientDid: "recipientDid"
+                case .recipientDeviceId: "recipientDeviceId"
+                case .welcomeId: "welcomeId"
+                case .recoveryRequestId: "recoveryRequestId"
+                case .keyPackageRef: "keyPackageRef"
+                case .welcomeBytes: "welcomeBytes"
+                case .welcomeSha256: "welcomeSha256"
+                case .entryBytes: "entryBytes"
+                case .signedRequestBytes: "signedRequestBytes"
+                case .entryLocator: "entryLocator"
+                case .coordinates: "coordinates"
+                case .publicSnapshotSha256: "publicSnapshotSha256"
+                case .treeSummarySha256: "treeSummarySha256"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "header": .header
+                case "recipientDid": .recipientDid
+                case "recipientDeviceId": .recipientDeviceId
+                case "welcomeId": .welcomeId
+                case "recoveryRequestId": .recoveryRequestId
+                case "keyPackageRef": .keyPackageRef
+                case "welcomeBytes": .welcomeBytes
+                case "welcomeSha256": .welcomeSha256
+                case "entryBytes": .entryBytes
+                case "signedRequestBytes": .signedRequestBytes
+                case "entryLocator": .entryLocator
+                case "coordinates": .coordinates
+                case "publicSnapshotSha256": .publicSnapshotSha256
+                case "treeSummarySha256": .treeSummarySha256
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_header: BlueCatbirdMlsDSDefs.EnvelopeHeaderV1?
+                var _nc_recipientDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_recipientDeviceId: BlueCatbirdChatDefs.DeviceId?
+                var _nc_welcomeId: BlueCatbirdChatDefs.OperationId?
+                var _nc_recoveryRequestId: BlueCatbirdChatDefs.OperationId?
+                var _nc_keyPackageRef: Bytes?
+                var _nc_welcomeBytes: Bytes?
+                var _nc_welcomeSha256: Bytes?
+                var _nc_entryBytes: Bytes?
+                var _nc_signedRequestBytes: Bytes?
+                var _nc_entryLocator: BlueCatbirdMlsDSDefs.EntryLocatorV1?
+                var _nc_coordinates: BlueCatbirdChatDefs.ConversationCoordinates?
+                var _nc_publicSnapshotSha256: Bytes?
+                var _nc_treeSummarySha256: Bytes?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .header:
+                        _nc_header = try valueDecoder.decode(BlueCatbirdMlsDSDefs.EnvelopeHeaderV1.self)
+                    case .recipientDid:
+                        _nc_recipientDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
+                    case .recipientDeviceId:
+                        _nc_recipientDeviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
+                    case .welcomeId:
+                        _nc_welcomeId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .recoveryRequestId:
+                        _nc_recoveryRequestId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .keyPackageRef:
+                        _nc_keyPackageRef = try valueDecoder.decode(Bytes.self)
+                    case .welcomeBytes:
+                        _nc_welcomeBytes = try valueDecoder.decode(Bytes.self)
+                    case .welcomeSha256:
+                        _nc_welcomeSha256 = try valueDecoder.decode(Bytes.self)
+                    case .entryBytes:
+                        _nc_entryBytes = try valueDecoder.decode(Bytes.self)
+                    case .signedRequestBytes:
+                        _nc_signedRequestBytes = try valueDecoder.decode(Bytes.self)
+                    case .entryLocator:
+                        _nc_entryLocator = try valueDecoder.decode(BlueCatbirdMlsDSDefs.EntryLocatorV1.self)
+                    case .coordinates:
+                        _nc_coordinates = try valueDecoder.decode(BlueCatbirdChatDefs.ConversationCoordinates.self)
+                    case .publicSnapshotSha256:
+                        _nc_publicSnapshotSha256 = try valueDecoder.decode(Bytes.self)
+                    case .treeSummarySha256:
+                        _nc_treeSummarySha256 = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_header else {
+                    throw CodingError.keyNotFound(
+                        "header",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_recipientDid else {
+                    throw CodingError.keyNotFound(
+                        "recipientDid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_recipientDeviceId else {
+                    throw CodingError.keyNotFound(
+                        "recipientDeviceId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_welcomeId else {
+                    throw CodingError.keyNotFound(
+                        "welcomeId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_recoveryRequestId else {
+                    throw CodingError.keyNotFound(
+                        "recoveryRequestId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_keyPackageRef else {
+                    throw CodingError.keyNotFound(
+                        "keyPackageRef",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_welcomeBytes else {
+                    throw CodingError.keyNotFound(
+                        "welcomeBytes",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_welcomeSha256 else {
+                    throw CodingError.keyNotFound(
+                        "welcomeSha256",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_entryBytes else {
+                    throw CodingError.keyNotFound(
+                        "entryBytes",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_signedRequestBytes else {
+                    throw CodingError.keyNotFound(
+                        "signedRequestBytes",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_entryLocator else {
+                    throw CodingError.keyNotFound(
+                        "entryLocator",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_coordinates else {
+                    throw CodingError.keyNotFound(
+                        "coordinates",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_publicSnapshotSha256 else {
+                    throw CodingError.keyNotFound(
+                        "publicSnapshotSha256",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_treeSummarySha256 else {
+                    throw CodingError.keyNotFound(
+                        "treeSummarySha256",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    header: _nc_header,
+                    recipientDid: _nc_recipientDid,
+                    recipientDeviceId: _nc_recipientDeviceId,
+                    welcomeId: _nc_welcomeId,
+                    recoveryRequestId: _nc_recoveryRequestId,
+                    keyPackageRef: _nc_keyPackageRef,
+                    welcomeBytes: _nc_welcomeBytes,
+                    welcomeSha256: _nc_welcomeSha256,
+                    entryBytes: _nc_entryBytes,
+                    signedRequestBytes: _nc_signedRequestBytes,
+                    entryLocator: _nc_entryLocator,
+                    coordinates: _nc_coordinates,
+                    publicSnapshotSha256: _nc_publicSnapshotSha256,
+                    treeSummarySha256: _nc_treeSummarySha256
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.header, value: self.header)
+                try d.encode(field: _NewCodableFields.recipientDid, value: self.recipientDid)
+                try d.encode(field: _NewCodableFields.recipientDeviceId, value: self.recipientDeviceId)
+                try d.encode(field: _NewCodableFields.welcomeId, value: self.welcomeId)
+                try d.encode(field: _NewCodableFields.recoveryRequestId, value: self.recoveryRequestId)
+                try d.encode(field: _NewCodableFields.keyPackageRef, value: self.keyPackageRef)
+                try d.encode(field: _NewCodableFields.welcomeBytes, value: self.welcomeBytes)
+                try d.encode(field: _NewCodableFields.welcomeSha256, value: self.welcomeSha256)
+                try d.encode(field: _NewCodableFields.entryBytes, value: self.entryBytes)
+                try d.encode(field: _NewCodableFields.signedRequestBytes, value: self.signedRequestBytes)
+                try d.encode(field: _NewCodableFields.entryLocator, value: self.entryLocator)
+                try d.encode(field: _NewCodableFields.coordinates, value: self.coordinates)
+                try d.encode(field: _NewCodableFields.publicSnapshotSha256, value: self.publicSnapshotSha256)
+                try d.encode(field: _NewCodableFields.treeSummarySha256, value: self.treeSummarySha256)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 14)
             let headerValue = try self.header.toCBORValue()
@@ -222,6 +478,94 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
             try container.encode(self.receipt, forKey: .receipt)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case accepted
+            case receipt
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .accepted: "accepted"
+                case .receipt: "receipt"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "accepted": .accepted
+                case "receipt": .receipt
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_accepted: Bool?
+                var _nc_receipt: BlueCatbirdMlsDSDefs.FederationReceiptV1?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .accepted:
+                        _nc_accepted = try valueDecoder.decode(Bool.self)
+                    case .receipt:
+                        _nc_receipt = try valueDecoder.decode(BlueCatbirdMlsDSDefs.FederationReceiptV1.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_accepted else {
+                    throw CodingError.keyNotFound(
+                        "accepted",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_receipt else {
+                    throw CodingError.keyNotFound(
+                        "receipt",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    accepted: _nc_accepted,
+                    receipt: _nc_receipt
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.accepted, value: self.accepted)
+                try d.encode(field: _NewCodableFields.receipt, value: self.receipt)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let acceptedValue = try self.accepted.toCBORValue()
@@ -276,7 +620,15 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -307,7 +659,14 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSDeliverWelcome.Output.self, from: responseData)
+            let decodedData: BlueCatbirdMlsDSDeliverWelcome.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdMlsDSDeliverWelcome.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdMlsDSDeliverWelcome.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -315,3 +674,9 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSDeliverWelcome.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdMlsDSDeliverWelcome.Output: _LexiconObjectNewCodable {}

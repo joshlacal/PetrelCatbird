@@ -90,6 +90,169 @@ public struct PlaceStreamBrandingUpdateBlob {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case key
+            case broadcaster
+            case data
+            case mimeType
+            case width
+            case height
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .key: "key"
+                case .broadcaster: "broadcaster"
+                case .data: "data"
+                case .mimeType: "mimeType"
+                case .width: "width"
+                case .height: "height"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "key": .key
+                case "broadcaster": .broadcaster
+                case "data": .data
+                case "mimeType": .mimeType
+                case "width": .width
+                case "height": .height
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_key: String?
+                var _nc_broadcaster: DID?
+                var _nc_data: String?
+                var _nc_mimeType: String?
+                var _nc_width: Int?
+                var _nc_height: Int?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .key:
+                        _nc_key = try valueDecoder.decode(String.self)
+                    case .broadcaster:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'broadcaster' must not be null"
+                                )
+                            }
+                            _nc_broadcaster = nil
+                        } else {
+                            _nc_broadcaster = try valueDecoder.decode(DID.self)
+                        }
+                    case .data:
+                        _nc_data = try valueDecoder.decode(String.self)
+                    case .mimeType:
+                        _nc_mimeType = try valueDecoder.decode(String.self)
+                    case .width:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'width' must not be null"
+                                )
+                            }
+                            _nc_width = nil
+                        } else {
+                            _nc_width = try valueDecoder.decode(Int.self)
+                        }
+                    case .height:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'height' must not be null"
+                                )
+                            }
+                            _nc_height = nil
+                        } else {
+                            _nc_height = try valueDecoder.decode(Int.self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_key else {
+                    throw CodingError.keyNotFound(
+                        "key",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_data else {
+                    throw CodingError.keyNotFound(
+                        "data",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_mimeType else {
+                    throw CodingError.keyNotFound(
+                        "mimeType",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    key: _nc_key,
+                    broadcaster: _nc_broadcaster,
+                    data: _nc_data,
+                    mimeType: _nc_mimeType,
+                    width: _nc_width,
+                    height: _nc_height
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.key, value: self.key)
+                if let value = self.broadcaster {
+                    try d.encode(field: _NewCodableFields.broadcaster, value: value)
+                }
+                try d.encode(field: _NewCodableFields.data, value: self.data)
+                try d.encode(field: _NewCodableFields.mimeType, value: self.mimeType)
+                if let value = self.width {
+                    try d.encode(field: _NewCodableFields.width, value: value)
+                }
+                if let value = self.height {
+                    try d.encode(field: _NewCodableFields.height, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 6)
             let keyValue = try self.key.toCBORValue()
@@ -167,6 +330,80 @@ public struct PlaceStreamBrandingUpdateBlob {
             try container.encode(self.success, forKey: .success)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case success
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .success: "success"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "success": .success
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_success: Bool?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .success:
+                        _nc_success = try valueDecoder.decode(Bool.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_success else {
+                    throw CodingError.keyNotFound(
+                        "success",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    success: _nc_success
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.success, value: self.success)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 1)
             let successValue = try self.success.toCBORValue()
@@ -216,7 +453,15 @@ extension ATProtoClient.Place.Stream.Branding {
 
         headers["Accept"] = "application/json"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -247,7 +492,14 @@ extension ATProtoClient.Place.Stream.Branding {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(PlaceStreamBrandingUpdateBlob.Output.self, from: responseData)
+            let decodedData: PlaceStreamBrandingUpdateBlob.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(PlaceStreamBrandingUpdateBlob.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(PlaceStreamBrandingUpdateBlob.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -255,3 +507,9 @@ extension ATProtoClient.Place.Stream.Branding {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamBrandingUpdateBlob.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamBrandingUpdateBlob.Output: _LexiconObjectNewCodable {}

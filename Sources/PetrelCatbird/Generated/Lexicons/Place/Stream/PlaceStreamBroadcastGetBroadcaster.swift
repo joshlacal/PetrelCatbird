@@ -90,6 +90,139 @@ public struct PlaceStreamBroadcastGetBroadcaster {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case broadcaster
+            case server
+            case admins
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .broadcaster: "broadcaster"
+                case .server: "server"
+                case .admins: "admins"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "broadcaster": .broadcaster
+                case "server": .server
+                case "admins": .admins
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_broadcaster: DID?
+                var _nc_server: DID?
+                var _nc_admins: [DID]?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .broadcaster:
+                        _nc_broadcaster = try valueDecoder.decode(DID.self)
+                    case .server:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'server' must not be null"
+                                )
+                            }
+                            _nc_server = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode(DID.self)
+                            }) {
+                            case let .success(val):
+                                _nc_server = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("server", err)
+                                _nc_server = nil
+                            }
+                        }
+                    case .admins:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'admins' must not be null"
+                                )
+                            }
+                            _nc_admins = nil
+                        } else {
+                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try d.decode([DID].self)
+                            }) {
+                            case let .success(val):
+                                _nc_admins = val
+                            case let .failure(err):
+                                if strict { throw err }
+                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("admins", err)
+                                _nc_admins = nil
+                            }
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_broadcaster else {
+                    throw CodingError.keyNotFound(
+                        "broadcaster",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    broadcaster: _nc_broadcaster,
+                    server: _nc_server,
+                    admins: _nc_admins
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.broadcaster, value: self.broadcaster)
+                if let value = self.server {
+                    try d.encode(field: _NewCodableFields.server, value: value)
+                }
+                if let value = self.admins {
+                    try d.encode(field: _NewCodableFields.admins, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 3)
             let broadcasterValue = try self.broadcaster.toCBORValue()
@@ -153,7 +286,14 @@ extension ATProtoClient.Place.Stream.Broadcast {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(PlaceStreamBroadcastGetBroadcaster.Output.self, from: responseData)
+            let decodedData: PlaceStreamBroadcastGetBroadcaster.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(PlaceStreamBroadcastGetBroadcaster.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(PlaceStreamBroadcastGetBroadcaster.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -161,3 +301,6 @@ extension ATProtoClient.Place.Stream.Broadcast {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamBroadcastGetBroadcaster.Output: _LexiconObjectNewCodable {}

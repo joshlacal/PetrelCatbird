@@ -113,6 +113,225 @@ public struct BlueCatbirdChatRelaySpaceRead {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case actorDeviceId
+            case targetDid
+            case nsid
+            case query
+            case credential
+            case spaceAudience
+            case wantMac
+            case signatureInput
+            case signature
+            case acceptSignature
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .actorDeviceId: "actorDeviceId"
+                case .targetDid: "targetDid"
+                case .nsid: "nsid"
+                case .query: "query"
+                case .credential: "credential"
+                case .spaceAudience: "spaceAudience"
+                case .wantMac: "wantMac"
+                case .signatureInput: "signatureInput"
+                case .signature: "signature"
+                case .acceptSignature: "acceptSignature"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "actorDeviceId": .actorDeviceId
+                case "targetDid": .targetDid
+                case "nsid": .nsid
+                case "query": .query
+                case "credential": .credential
+                case "spaceAudience": .spaceAudience
+                case "wantMac": .wantMac
+                case "signatureInput": .signatureInput
+                case "signature": .signature
+                case "acceptSignature": .acceptSignature
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_actorDeviceId: BlueCatbirdChatDefs.DeviceId?
+                var _nc_targetDid: DID?
+                var _nc_nsid: String?
+                var _nc_query: String?
+                var _nc_credential: String?
+                var _nc_spaceAudience: String?
+                var _nc_wantMac: String?
+                var _nc_signatureInput: String?
+                var _nc_signature: String?
+                var _nc_acceptSignature: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .actorDeviceId:
+                        _nc_actorDeviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
+                    case .targetDid:
+                        _nc_targetDid = try valueDecoder.decode(DID.self)
+                    case .nsid:
+                        _nc_nsid = try valueDecoder.decode(String.self)
+                    case .query:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'query' must not be null"
+                                )
+                            }
+                            _nc_query = nil
+                        } else {
+                            _nc_query = try valueDecoder.decode(String.self)
+                        }
+                    case .credential:
+                        _nc_credential = try valueDecoder.decode(String.self)
+                    case .spaceAudience:
+                        _nc_spaceAudience = try valueDecoder.decode(String.self)
+                    case .wantMac:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'wantMac' must not be null"
+                                )
+                            }
+                            _nc_wantMac = nil
+                        } else {
+                            _nc_wantMac = try valueDecoder.decode(String.self)
+                        }
+                    case .signatureInput:
+                        _nc_signatureInput = try valueDecoder.decode(String.self)
+                    case .signature:
+                        _nc_signature = try valueDecoder.decode(String.self)
+                    case .acceptSignature:
+                        if try valueDecoder.decodeNil() {
+                            if strict {
+                                throw CodingError.dataCorrupted(
+                                    at: valueDecoder.codingPath,
+                                    debugDescription: "Property 'acceptSignature' must not be null"
+                                )
+                            }
+                            _nc_acceptSignature = nil
+                        } else {
+                            _nc_acceptSignature = try valueDecoder.decode(String.self)
+                        }
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_actorDeviceId else {
+                    throw CodingError.keyNotFound(
+                        "actorDeviceId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_targetDid else {
+                    throw CodingError.keyNotFound(
+                        "targetDid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_nsid else {
+                    throw CodingError.keyNotFound(
+                        "nsid",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_credential else {
+                    throw CodingError.keyNotFound(
+                        "credential",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_spaceAudience else {
+                    throw CodingError.keyNotFound(
+                        "spaceAudience",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_signatureInput else {
+                    throw CodingError.keyNotFound(
+                        "signatureInput",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_signature else {
+                    throw CodingError.keyNotFound(
+                        "signature",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    actorDeviceId: _nc_actorDeviceId,
+                    targetDid: _nc_targetDid,
+                    nsid: _nc_nsid,
+                    query: _nc_query,
+                    credential: _nc_credential,
+                    spaceAudience: _nc_spaceAudience,
+                    wantMac: _nc_wantMac,
+                    signatureInput: _nc_signatureInput,
+                    signature: _nc_signature,
+                    acceptSignature: _nc_acceptSignature
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.actorDeviceId, value: self.actorDeviceId)
+                try d.encode(field: _NewCodableFields.targetDid, value: self.targetDid)
+                try d.encode(field: _NewCodableFields.nsid, value: self.nsid)
+                if let value = self.query {
+                    try d.encode(field: _NewCodableFields.query, value: value)
+                }
+                try d.encode(field: _NewCodableFields.credential, value: self.credential)
+                try d.encode(field: _NewCodableFields.spaceAudience, value: self.spaceAudience)
+                if let value = self.wantMac {
+                    try d.encode(field: _NewCodableFields.wantMac, value: value)
+                }
+                try d.encode(field: _NewCodableFields.signatureInput, value: self.signatureInput)
+                try d.encode(field: _NewCodableFields.signature, value: self.signature)
+                if let value = self.acceptSignature {
+                    try d.encode(field: _NewCodableFields.acceptSignature, value: value)
+                }
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 10)
             let actorDeviceIdValue = try self.actorDeviceId.toCBORValue()
@@ -175,6 +394,65 @@ public struct BlueCatbirdChatRelaySpaceRead {
             try container.encode(data, forKey: .data)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case data
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .data: "data"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "data": .data
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Output {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var decodedData: Data?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .data:
+                        let b64 = try valueDecoder.decode(String.self)
+                        guard let raw = Data(base64Encoded: b64) else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Invalid base64 data")
+                        }
+                        decodedData = raw
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let decodedData else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "Missing required property 'data'")
+                }
+                return Output(data: decodedData)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.data, value: data.base64EncodedString())
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             return data
         }
@@ -229,7 +507,15 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
         headers["Accept"] = "application/octet-stream"
 
-        let requestData: Data? = try JSONEncoder().encode(input)
+        let requestData: Data?
+
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+           _PetrelSerializationBackendControl.shouldUseNewCodable
+        {
+            requestData = try PetrelJSON.encodeNewCodable(input)
+        } else {
+            requestData = try JSONEncoder().encode(input)
+        }
 
         let queryItems: [URLQueryItem]? = nil
 
@@ -263,3 +549,9 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatRelaySpaceRead.Input: _LexiconObjectNewCodable {}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatRelaySpaceRead.Output: PetrelJSONCodable {}

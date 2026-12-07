@@ -12,16 +12,27 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
     public let warnings: [String]?
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
-    private let wireTypeTag: String?
+    public let extraFields: [String: ATProtoData]
+    @usableFromInline internal let wireTypeTag: String?
 
     public init(
         warnings: [String]? = nil,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.warnings = warnings
         self.extraFields = extraFields
         wireTypeTag = nil
+    }
+
+    @usableFromInline
+    internal init(
+        warnings: [String]?,
+        extraFields: [String: ATProtoData],
+        _wireTypeTag: String?
+    ) {
+        self.warnings = warnings
+        self.extraFields = extraFields
+        wireTypeTag = _wireTypeTag
     }
 
     public init(from decoder: Decoder) throws {
@@ -47,8 +58,8 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
         hidingTypeTag: Bool
     ) throws {
         self.warnings = try container.decodeIfPresent(_LexiconStringArray.self, forKey: "warnings", rejectingNull: strict)?.values
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
-        wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -61,10 +72,110 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
             try container.encode(value, forKey: .warnings)
         }
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder)
         }
         if let tag = typeTag ?? wireTypeTag {
             try container.encode(tag, forKey: .typeIdentifier)
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case warnings
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .warnings: "warnings"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "warnings": .warnings
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_warnings: [String]?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncWireTypeTag: String?
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .warnings:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'warnings' must not be null"
+                            )
+                        }
+                        _nc_warnings = nil
+                    } else {
+                        _nc_warnings = try valueDecoder.decode([String].self)
+                    }
+                case ._petrelDollarType:
+                    if !hidingTypeTag {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(String.self)
+                        }) {
+                        case let .success(tag):
+                            _ncWireTypeTag = tag
+                        case .failure:
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            return Self(
+                warnings: _nc_warnings,
+                extraFields: _ncExtraFields,
+                _wireTypeTag: _ncWireTypeTag
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag typeTag: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            if let value = self.warnings {
+                try d.encode(field: _NewCodableFields.warnings, value: value)
+            }
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+            }
         }
     }
 
@@ -98,7 +209,7 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
         if extraFields.isEmpty, wireTypeTag == nil {
             return map
         }
-        return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
+        return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "warnings"]
@@ -139,3 +250,6 @@ public struct PlaceStreamMetadataContentWarnings: ATProtocolCodable, ATProtocolV
     public static let violence = "place.stream.metadata.contentWarnings#violence"
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamMetadataContentWarnings: _LexiconObjectNewCodable {}

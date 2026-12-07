@@ -23,7 +23,7 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
     public let createdAt: ATProtocolDate
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         blob: Blob,
@@ -31,7 +31,7 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
         ciphertextSize: Int,
         mimeTypeHint: String? = nil,
         createdAt: ATProtocolDate,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.blob = blob
         self.sha256 = sha256
@@ -76,7 +76,7 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
             malformedFields.insert("mimeTypeHint")
         }
         self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -94,7 +94,168 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
         }
         try container.encode(self.createdAt, forKey: .createdAt)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case blob
+        case sha256
+        case ciphertextSize
+        case mimeTypeHint
+        case createdAt
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .blob: "blob"
+            case .sha256: "sha256"
+            case .ciphertextSize: "ciphertextSize"
+            case .mimeTypeHint: "mimeTypeHint"
+            case .createdAt: "createdAt"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "blob": .blob
+            case "sha256": .sha256
+            case "ciphertextSize": .ciphertextSize
+            case "mimeTypeHint": .mimeTypeHint
+            case "createdAt": .createdAt
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_blob: Blob?
+            var _nc_sha256: Bytes?
+            var _nc_ciphertextSize: Int?
+            var _nc_mimeTypeHint: String?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .blob:
+                    _nc_blob = try valueDecoder.decode(Blob.self)
+                case .sha256:
+                    _nc_sha256 = try valueDecoder.decode(Bytes.self)
+                case .ciphertextSize:
+                    _nc_ciphertextSize = try valueDecoder.decode(Int.self)
+                case .mimeTypeHint:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'mimeTypeHint' must not be null"
+                            )
+                        }
+                        _nc_mimeTypeHint = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(String.self)
+                        }) {
+                        case let .success(val):
+                            _nc_mimeTypeHint = val
+                            _ncExtraFields.removeValue(forKey: "mimeTypeHint")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("mimeTypeHint", err)
+                            _nc_mimeTypeHint = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["mimeTypeHint"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .createdAt:
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_blob else {
+                throw CodingError.keyNotFound(
+                    "blob",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_sha256 else {
+                throw CodingError.keyNotFound(
+                    "sha256",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_ciphertextSize else {
+                throw CodingError.keyNotFound(
+                    "ciphertextSize",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_createdAt else {
+                throw CodingError.keyNotFound(
+                    "createdAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                blob: _nc_blob,
+                sha256: _nc_sha256,
+                ciphertextSize: _nc_ciphertextSize,
+                mimeTypeHint: _nc_mimeTypeHint,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.blob, value: self.blob)
+            try d.encode(field: _NewCodableFields.sha256, value: self.sha256)
+            try d.encode(field: _NewCodableFields.ciphertextSize, value: self.ciphertextSize)
+            if let value = self.mimeTypeHint {
+                try d.encode(field: _NewCodableFields.mimeTypeHint, value: value)
+            }
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -153,14 +314,15 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+        return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "blob", "sha256", "ciphertextSize", "mimeTypeHint", "createdAt"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    private func hasValue(forField name: String) -> Bool {
+    @usableFromInline
+    internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
         case "blob": return true
@@ -182,3 +344,6 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthAttachmentManifest: _LexiconObjectNewCodable {}

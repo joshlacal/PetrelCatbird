@@ -28,7 +28,7 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
     public let createdAt: ATProtocolDate
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         targetDeviceId: String,
@@ -38,7 +38,7 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
         algorithm: String? = nil,
         reason: String? = nil,
         createdAt: ATProtocolDate,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.targetDeviceId = targetDeviceId
         self.actorDeviceId = actorDeviceId
@@ -94,7 +94,7 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
             malformedFields.insert("reason")
         }
         self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -116,7 +116,219 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
         }
         try container.encode(self.createdAt, forKey: .createdAt)
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case targetDeviceId
+        case actorDeviceId
+        case signerPublicKey
+        case signature
+        case algorithm
+        case reason
+        case createdAt
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .targetDeviceId: "targetDeviceId"
+            case .actorDeviceId: "actorDeviceId"
+            case .signerPublicKey: "signerPublicKey"
+            case .signature: "signature"
+            case .algorithm: "algorithm"
+            case .reason: "reason"
+            case .createdAt: "createdAt"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "targetDeviceId": .targetDeviceId
+            case "actorDeviceId": .actorDeviceId
+            case "signerPublicKey": .signerPublicKey
+            case "signature": .signature
+            case "algorithm": .algorithm
+            case "reason": .reason
+            case "createdAt": .createdAt
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_targetDeviceId: String?
+            var _nc_actorDeviceId: String?
+            var _nc_signerPublicKey: Bytes?
+            var _nc_signature: Bytes?
+            var _nc_algorithm: String?
+            var _nc_reason: String?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .targetDeviceId:
+                    _nc_targetDeviceId = try valueDecoder.decode(String.self)
+                case .actorDeviceId:
+                    _nc_actorDeviceId = try valueDecoder.decode(String.self)
+                case .signerPublicKey:
+                    _nc_signerPublicKey = try valueDecoder.decode(Bytes.self)
+                case .signature:
+                    _nc_signature = try valueDecoder.decode(Bytes.self)
+                case .algorithm:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'algorithm' must not be null"
+                            )
+                        }
+                        _nc_algorithm = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(String.self)
+                        }) {
+                        case let .success(val):
+                            _nc_algorithm = val
+                            _ncExtraFields.removeValue(forKey: "algorithm")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("algorithm", err)
+                            _nc_algorithm = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["algorithm"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .reason:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'reason' must not be null"
+                            )
+                        }
+                        _nc_reason = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(String.self)
+                        }) {
+                        case let .success(val):
+                            _nc_reason = val
+                            _ncExtraFields.removeValue(forKey: "reason")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("reason", err)
+                            _nc_reason = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["reason"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .createdAt:
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_targetDeviceId else {
+                throw CodingError.keyNotFound(
+                    "targetDeviceId",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_actorDeviceId else {
+                throw CodingError.keyNotFound(
+                    "actorDeviceId",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_signerPublicKey else {
+                throw CodingError.keyNotFound(
+                    "signerPublicKey",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_signature else {
+                throw CodingError.keyNotFound(
+                    "signature",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_createdAt else {
+                throw CodingError.keyNotFound(
+                    "createdAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                targetDeviceId: _nc_targetDeviceId,
+                actorDeviceId: _nc_actorDeviceId,
+                signerPublicKey: _nc_signerPublicKey,
+                signature: _nc_signature,
+                algorithm: _nc_algorithm,
+                reason: _nc_reason,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.targetDeviceId, value: self.targetDeviceId)
+            try d.encode(field: _NewCodableFields.actorDeviceId, value: self.actorDeviceId)
+            try d.encode(field: _NewCodableFields.signerPublicKey, value: self.signerPublicKey)
+            try d.encode(field: _NewCodableFields.signature, value: self.signature)
+            if let value = self.algorithm {
+                try d.encode(field: _NewCodableFields.algorithm, value: value)
+            }
+            if let value = self.reason {
+                try d.encode(field: _NewCodableFields.reason, value: value)
+            }
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -193,14 +405,15 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+        return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "targetDeviceId", "actorDeviceId", "signerPublicKey", "signature", "algorithm", "reason", "createdAt"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    private func hasValue(forField name: String) -> Bool {
+    @usableFromInline
+    internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
         case "targetDeviceId": return true
@@ -226,3 +439,6 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatDeviceRevocation: _LexiconObjectNewCodable {}

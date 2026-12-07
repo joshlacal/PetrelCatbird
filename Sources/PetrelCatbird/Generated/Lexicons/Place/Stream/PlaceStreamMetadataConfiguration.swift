@@ -17,13 +17,13 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
     public let distributionPolicy: PlaceStreamMetadataDistributionPolicy?
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         contentWarnings: PlaceStreamMetadataContentWarnings? = nil,
         contentRights: PlaceStreamMetadataContentRights? = nil,
         distributionPolicy: PlaceStreamMetadataDistributionPolicy? = nil,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.contentWarnings = contentWarnings
         self.contentRights = contentRights
@@ -78,7 +78,7 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
             self.distributionPolicy = nil
             malformedFields.insert("distributionPolicy")
         }
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -98,7 +98,186 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
             try container.encode(value, forKey: .distributionPolicy)
         }
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case contentWarnings
+        case contentRights
+        case distributionPolicy
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .contentWarnings: "contentWarnings"
+            case .contentRights: "contentRights"
+            case .distributionPolicy: "distributionPolicy"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "contentWarnings": .contentWarnings
+            case "contentRights": .contentRights
+            case "distributionPolicy": .distributionPolicy
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_contentWarnings: PlaceStreamMetadataContentWarnings?
+            var _nc_contentRights: PlaceStreamMetadataContentRights?
+            var _nc_distributionPolicy: PlaceStreamMetadataDistributionPolicy?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .contentWarnings:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'contentWarnings' must not be null"
+                            )
+                        }
+                        _nc_contentWarnings = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(PlaceStreamMetadataContentWarnings.self)
+                        }) {
+                        case let .success(val):
+                            _nc_contentWarnings = val
+                            _ncExtraFields.removeValue(forKey: "contentWarnings")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("contentWarnings", err)
+                            _nc_contentWarnings = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["contentWarnings"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .contentRights:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'contentRights' must not be null"
+                            )
+                        }
+                        _nc_contentRights = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(PlaceStreamMetadataContentRights.self)
+                        }) {
+                        case let .success(val):
+                            _nc_contentRights = val
+                            _ncExtraFields.removeValue(forKey: "contentRights")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("contentRights", err)
+                            _nc_contentRights = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["contentRights"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case .distributionPolicy:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'distributionPolicy' must not be null"
+                            )
+                        }
+                        _nc_distributionPolicy = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(PlaceStreamMetadataDistributionPolicy.self)
+                        }) {
+                        case let .success(val):
+                            _nc_distributionPolicy = val
+                            _ncExtraFields.removeValue(forKey: "distributionPolicy")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("distributionPolicy", err)
+                            _nc_distributionPolicy = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["distributionPolicy"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            return Self(
+                contentWarnings: _nc_contentWarnings,
+                contentRights: _nc_contentRights,
+                distributionPolicy: _nc_distributionPolicy,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            if let value = self.contentWarnings {
+                try d.encode(field: _NewCodableFields.contentWarnings, value: value)
+            }
+            if let value = self.contentRights {
+                try d.encode(field: _NewCodableFields.contentRights, value: value)
+            }
+            if let value = self.distributionPolicy {
+                try d.encode(field: _NewCodableFields.distributionPolicy, value: value)
+            }
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -157,14 +336,15 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+        return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "contentWarnings", "contentRights", "distributionPolicy"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    private func hasValue(forField name: String) -> Bool {
+    @usableFromInline
+    internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
         case "contentWarnings": return self.contentWarnings != nil
@@ -182,3 +362,6 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamMetadataConfiguration: _LexiconObjectNewCodable {}

@@ -78,6 +78,122 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
             try container.encode(self.keyId, forKey: .keyId)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @usableFromInline
+        internal enum _NewCodableFields: JSONOptimizedCodingField {
+            case supported
+            case version
+            case hpkeSuite
+            case keyId
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            @usableFromInline
+            var staticString: StaticString {
+                switch self {
+                case .supported: "supported"
+                case .version: "version"
+                case .hpkeSuite: "hpkeSuite"
+                case .keyId: "keyId"
+                case ._petrelDollarType: "$type"
+                case ._petrelUnknown: fatalError()
+                }
+            }
+
+            @inlinable
+            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+                switch UTF8SpanComparator(key) {
+                case "supported": .supported
+                case "version": .version
+                case "hpkeSuite": .hpkeSuite
+                case "keyId": .keyId
+                case "$type": ._petrelDollarType
+                default: ._petrelUnknown
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_supported: Bool?
+                var _nc_version: Int?
+                var _nc_hpkeSuite: String?
+                var _nc_keyId: String?
+                var _field: _NewCodableFields?
+                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field! {
+                    case .supported:
+                        _nc_supported = try valueDecoder.decode(Bool.self)
+                    case .version:
+                        _nc_version = try valueDecoder.decode(Int.self)
+                    case .hpkeSuite:
+                        _nc_hpkeSuite = try valueDecoder.decode(String.self)
+                    case .keyId:
+                        _nc_keyId = try valueDecoder.decode(String.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_supported else {
+                    throw CodingError.keyNotFound(
+                        "supported",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_version else {
+                    throw CodingError.keyNotFound(
+                        "version",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_hpkeSuite else {
+                    throw CodingError.keyNotFound(
+                        "hpkeSuite",
+                        at: structDecoder.codingPath
+                    )
+                }
+                guard let _nc_keyId else {
+                    throw CodingError.keyNotFound(
+                        "keyId",
+                        at: structDecoder.codingPath
+                    )
+                }
+                return Self(
+                    supported: _nc_supported,
+                    version: _nc_version,
+                    hpkeSuite: _nc_hpkeSuite,
+                    keyId: _nc_keyId
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inlinable
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.supported, value: self.supported)
+                try d.encode(field: _NewCodableFields.version, value: self.version)
+                try d.encode(field: _NewCodableFields.hpkeSuite, value: self.hpkeSuite)
+                try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
+                if let typeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                }
+            }
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let supportedValue = try self.supported.toCBORValue()
@@ -140,7 +256,14 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
         }
 
         do {
-            let decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output.self, from: responseData)
+            let decodedData: BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output
+            if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *),
+               _PetrelSerializationBackendControl.shouldUseNewCodable
+            {
+                decodedData = try PetrelJSON.decodeNewCodable(BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output.self, from: responseData)
+            } else {
+                decodedData = try JSONDecoder().decode(BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output.self, from: responseData)
+            }
             return (responseCode, decodedData)
         } catch {
             throw XRPCResponseDecodingError(endpoint: endpoint, statusCode: responseCode, underlying: error)
@@ -148,3 +271,6 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 
     }
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output: _LexiconObjectNewCodable {}

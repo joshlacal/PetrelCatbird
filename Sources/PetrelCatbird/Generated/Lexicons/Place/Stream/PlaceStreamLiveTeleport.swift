@@ -20,13 +20,13 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
     public let durationSeconds: Int?
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
+    public let extraFields: [String: ATProtoData]
 
     public init(
         streamer: DID,
         startsAt: ATProtocolDate,
         durationSeconds: Int? = nil,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.streamer = streamer
         self.startsAt = startsAt
@@ -67,7 +67,7 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
             self.durationSeconds = nil
             malformedFields.insert("durationSeconds")
         }
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -83,7 +83,140 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
             try container.encode(value, forKey: .durationSeconds)
         }
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case streamer
+        case startsAt
+        case durationSeconds
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .streamer: "streamer"
+            case .startsAt: "startsAt"
+            case .durationSeconds: "durationSeconds"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "streamer": .streamer
+            case "startsAt": .startsAt
+            case "durationSeconds": .durationSeconds
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_streamer: DID?
+            var _nc_startsAt: ATProtocolDate?
+            var _nc_durationSeconds: Int?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .streamer:
+                    _nc_streamer = try valueDecoder.decode(DID.self)
+                case .startsAt:
+                    _nc_startsAt = try valueDecoder.decode(ATProtocolDate.self)
+                case .durationSeconds:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'durationSeconds' must not be null"
+                            )
+                        }
+                        _nc_durationSeconds = nil
+                    } else {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(Int.self)
+                        }) {
+                        case let .success(val):
+                            _nc_durationSeconds = val
+                            _ncExtraFields.removeValue(forKey: "durationSeconds")
+                        case let .failure(err):
+                            if strict { throw err }
+                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("durationSeconds", err)
+                            _nc_durationSeconds = nil
+                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                                try ATProtoData.decode(from: &d)
+                            }) {
+                                _ncExtraFields["durationSeconds"] = raw
+                            } else {
+                                _ = try? valueDecoder.decodeJSONPrimitive()
+                            }
+                        }
+                    }
+                case ._petrelDollarType:
+                    break
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            guard let _nc_streamer else {
+                throw CodingError.keyNotFound(
+                    "streamer",
+                    at: structDecoder.codingPath
+                )
+            }
+            guard let _nc_startsAt else {
+                throw CodingError.keyNotFound(
+                    "startsAt",
+                    at: structDecoder.codingPath
+                )
+            }
+            return Self(
+                streamer: _nc_streamer,
+                startsAt: _nc_startsAt,
+                durationSeconds: _nc_durationSeconds,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.streamer, value: self.streamer)
+            try d.encode(field: _NewCodableFields.startsAt, value: self.startsAt)
+            if let value = self.durationSeconds {
+                try d.encode(field: _NewCodableFields.durationSeconds, value: value)
+            }
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
         }
     }
 
@@ -130,14 +263,15 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
         if extraFields.isEmpty {
             return map
         }
-        return try ATProtocolValueContainer.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
+        return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "streamer", "startsAt", "durationSeconds"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    private func hasValue(forField name: String) -> Bool {
+    @usableFromInline
+    internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
         case "streamer": return true
@@ -155,3 +289,6 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
     }
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamLiveTeleport: _LexiconObjectNewCodable {}

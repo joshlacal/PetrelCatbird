@@ -21,8 +21,8 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
     public let creditLine: String?
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
     /// written back on encode, so re-serializing data never drops them.
-    public let extraFields: [String: ATProtocolValueContainer]
-    private let wireTypeTag: String?
+    public let extraFields: [String: ATProtoData]
+    @usableFromInline internal let wireTypeTag: String?
 
     public init(
         creator: String? = nil,
@@ -30,7 +30,7 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
         copyrightYear: Int? = nil,
         license: String? = nil,
         creditLine: String? = nil,
-        extraFields: [String: ATProtocolValueContainer] = [:]
+        extraFields: [String: ATProtoData] = [:]
     ) {
         self.creator = creator
         self.copyrightNotice = copyrightNotice
@@ -39,6 +39,25 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
         self.creditLine = creditLine
         self.extraFields = extraFields
         wireTypeTag = nil
+    }
+
+    @usableFromInline
+    internal init(
+        creator: String?,
+        copyrightNotice: String?,
+        copyrightYear: Int?,
+        license: String?,
+        creditLine: String?,
+        extraFields: [String: ATProtoData],
+        _wireTypeTag: String?
+    ) {
+        self.creator = creator
+        self.copyrightNotice = copyrightNotice
+        self.copyrightYear = copyrightYear
+        self.license = license
+        self.creditLine = creditLine
+        self.extraFields = extraFields
+        wireTypeTag = _wireTypeTag
     }
 
     public init(from decoder: Decoder) throws {
@@ -68,8 +87,8 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
         self.copyrightYear = try container.decodeIfPresent(Int.self, forKey: "copyrightYear", rejectingNull: strict)
         self.license = try container.decodeIfPresent(String.self, forKey: "license", rejectingNull: strict)
         self.creditLine = try container.decodeIfPresent(String.self, forKey: "creditLine", rejectingNull: strict)
-        self.extraFields = try ATProtocolValueContainer._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
-        wireTypeTag = ATProtocolValueContainer._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+        self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+        wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
     }
 
     public func encode(to encoder: Encoder) throws {
@@ -94,10 +113,190 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
             try container.encode(value, forKey: .creditLine)
         }
         if !extraFields.isEmpty {
-            try ATProtocolValueContainer.encodeExtraFields(extraFields, to: encoder)
+            try ATProtoData.encodeExtraFields(extraFields, to: encoder)
         }
         if let tag = typeTag ?? wireTypeTag {
             try container.encode(tag, forKey: .typeIdentifier)
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @usableFromInline
+    internal enum _NewCodableFields: JSONOptimizedCodingField {
+        case creator
+        case copyrightNotice
+        case copyrightYear
+        case license
+        case creditLine
+        case _petrelDollarType
+        case _petrelUnknown(String)
+
+        @_transparent
+        @usableFromInline
+        var staticString: StaticString {
+            switch self {
+            case .creator: "creator"
+            case .copyrightNotice: "copyrightNotice"
+            case .copyrightYear: "copyrightYear"
+            case .license: "license"
+            case .creditLine: "creditLine"
+            case ._petrelDollarType: "$type"
+            case ._petrelUnknown: fatalError()
+            }
+        }
+
+        @inlinable
+        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
+            switch UTF8SpanComparator(key) {
+            case "creator": .creator
+            case "copyrightNotice": .copyrightNotice
+            case "copyrightYear": .copyrightYear
+            case "license": .license
+            case "creditLine": .creditLine
+            case "$type": ._petrelDollarType
+            default: ._petrelUnknown(String(copying: key))
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_creator: String?
+            var _nc_copyrightNotice: String?
+            var _nc_copyrightYear: Int?
+            var _nc_license: String?
+            var _nc_creditLine: String?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncWireTypeTag: String?
+            var _field: _NewCodableFields?
+            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field! {
+                case .creator:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'creator' must not be null"
+                            )
+                        }
+                        _nc_creator = nil
+                    } else {
+                        _nc_creator = try valueDecoder.decode(String.self)
+                    }
+                case .copyrightNotice:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'copyrightNotice' must not be null"
+                            )
+                        }
+                        _nc_copyrightNotice = nil
+                    } else {
+                        _nc_copyrightNotice = try valueDecoder.decode(String.self)
+                    }
+                case .copyrightYear:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'copyrightYear' must not be null"
+                            )
+                        }
+                        _nc_copyrightYear = nil
+                    } else {
+                        _nc_copyrightYear = try valueDecoder.decode(Int.self)
+                    }
+                case .license:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'license' must not be null"
+                            )
+                        }
+                        _nc_license = nil
+                    } else {
+                        _nc_license = try valueDecoder.decode(String.self)
+                    }
+                case .creditLine:
+                    if try valueDecoder.decodeNil() {
+                        if strict {
+                            throw CodingError.dataCorrupted(
+                                at: valueDecoder.codingPath,
+                                debugDescription: "Property 'creditLine' must not be null"
+                            )
+                        }
+                        _nc_creditLine = nil
+                    } else {
+                        _nc_creditLine = try valueDecoder.decode(String.self)
+                    }
+                case ._petrelDollarType:
+                    if !hidingTypeTag {
+                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
+                            try d.decode(String.self)
+                        }) {
+                        case let .success(tag):
+                            _ncWireTypeTag = tag
+                        case .failure:
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                case let ._petrelUnknown(key):
+                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
+                    _PetrelPureDecodeScope.markImpure()
+                }
+            }
+            return Self(
+                creator: _nc_creator,
+                copyrightNotice: _nc_copyrightNotice,
+                copyrightYear: _nc_copyrightYear,
+                license: _nc_license,
+                creditLine: _nc_creditLine,
+                extraFields: _ncExtraFields,
+                _wireTypeTag: _ncWireTypeTag
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inlinable
+    public func _encodeNewCodable(
+        to encoder: inout JSONDirectEncoder,
+        withTypeTag typeTag: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            if let value = self.creator {
+                try d.encode(field: _NewCodableFields.creator, value: value)
+            }
+            if let value = self.copyrightNotice {
+                try d.encode(field: _NewCodableFields.copyrightNotice, value: value)
+            }
+            if let value = self.copyrightYear {
+                try d.encode(field: _NewCodableFields.copyrightYear, value: value)
+            }
+            if let value = self.license {
+                try d.encode(field: _NewCodableFields.license, value: value)
+            }
+            if let value = self.creditLine {
+                try d.encode(field: _NewCodableFields.creditLine, value: value)
+            }
+            if !extraFields.isEmpty {
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+            }
         }
     }
 
@@ -179,7 +378,7 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
         if extraFields.isEmpty, wireTypeTag == nil {
             return map
         }
-        return try ATProtocolValueContainer.addingTypeTag(wireTypeTag, to: ATProtocolValueContainer.addingExtraFields(extraFields, to: map))
+        return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
     }
 
     private static let knownFieldKeys: Swift.Set<String> = ["$type", "creator", "copyrightNotice", "copyrightYear", "license", "creditLine"]
@@ -218,3 +417,6 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
     public static let ccByNcNd_4__0 = "place.stream.metadata.contentRights#cc-by-nc-nd_4__0"
 
 }
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension PlaceStreamMetadataContentRights: _LexiconObjectNewCodable {}
