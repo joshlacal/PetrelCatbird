@@ -22,7 +22,7 @@ public struct PlaceStreamModerationDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             uri: ATProtocolURI,
@@ -39,7 +39,6 @@ public struct PlaceStreamModerationDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             uri: ATProtocolURI,
             cid: CIDString,
@@ -105,17 +104,15 @@ public struct PlaceStreamModerationDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case uri
             case cid
             case author
             case record
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .uri: "uri"
@@ -123,25 +120,39 @@ public struct PlaceStreamModerationDefs {
                 case .author: "author"
                 case .record: "record"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "uri": .uri
-                case "cid": .cid
-                case "author": .author
-                case "record": .record
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 3:
+                    switch cmp {
+                    case "uri": return .uri
+                    case "cid": return .cid
+                    default: return ._petrelUnknown
+                    }
+                case 5:
+                    switch cmp {
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 6:
+                    switch cmp {
+                    case "author": return .author
+                    case "record": return .record
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -153,33 +164,46 @@ public struct PlaceStreamModerationDefs {
                 var _nc_record: ATProtocolUnknown?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .uri:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_uri = try valueDecoder.decode(ATProtocolURI.self)
                     case .cid:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_cid = try valueDecoder.decode(CIDString.self)
                     case .author:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_author = try valueDecoder.decode(AppBskyActorDefs.ProfileViewBasic.self)
                     case .record:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_record = try valueDecoder.decode(ATProtocolUnknown.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 4)) != 0 { return }
+                            _ncSeen |= 1 << 4
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_uri else {
@@ -218,7 +242,6 @@ public struct PlaceStreamModerationDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -299,3 +322,19 @@ public struct PlaceStreamModerationDefs {
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension PlaceStreamModerationDefs.PermissionView: _LexiconObjectNewCodable {}
+
+extension PlaceStreamModerationDefs.PermissionView: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

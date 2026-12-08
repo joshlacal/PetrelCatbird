@@ -89,8 +89,7 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case conversationId
             case generation
             case actorDeviceId
@@ -103,7 +102,6 @@ public struct BlueCatbirdChatAcknowledgeEntries {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .conversationId: "conversationId"
@@ -115,29 +113,59 @@ public struct BlueCatbirdChatAcknowledgeEntries {
                 case .signedAt: "signedAt"
                 case .signature: "signature"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "conversationId": .conversationId
-                case "generation": .generation
-                case "actorDeviceId": .actorDeviceId
-                case "keyId": .keyId
-                case "authGeneration": .authGeneration
-                case "upToSeq": .upToSeq
-                case "signedAt": .signedAt
-                case "signature": .signature
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "keyId": return .keyId
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 7:
+                    switch cmp {
+                    case "upToSeq": return .upToSeq
+                    default: return ._petrelUnknown
+                    }
+                case 8:
+                    switch cmp {
+                    case "signedAt": return .signedAt
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "signature": return .signature
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "generation": return .generation
+                    default: return ._petrelUnknown
+                    }
+                case 13:
+                    switch cmp {
+                    case "actorDeviceId": return .actorDeviceId
+                    default: return ._petrelUnknown
+                    }
+                case 14:
+                    switch cmp {
+                    case "conversationId": return .conversationId
+                    case "authGeneration": return .authGeneration
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -151,26 +179,43 @@ public struct BlueCatbirdChatAcknowledgeEntries {
                 var _nc_upToSeq: Int?
                 var _nc_signedAt: BlueCatbirdChatDefs.CanonicalDatetime?
                 var _nc_signature: Bytes?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .conversationId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_conversationId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
                     case .generation:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_generation = try valueDecoder.decode(Int.self)
                     case .actorDeviceId:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_actorDeviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
                     case .keyId:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_keyId = try valueDecoder.decode(BlueCatbirdChatDefs.KeyId.self)
                     case .authGeneration:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_authGeneration = try valueDecoder.decode(Int.self)
                     case .upToSeq:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
                         _nc_upToSeq = try valueDecoder.decode(Int.self)
                     case .signedAt:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
                         _nc_signedAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
                     case .signature:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
                         _nc_signature = try valueDecoder.decode(Bytes.self)
                     case ._petrelDollarType:
                         break
@@ -240,7 +285,6 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -343,25 +387,24 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case acknowledgedSeq
             case prunedCount
             case _petrelDollarType
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .acknowledgedSeq: "acknowledgedSeq"
                 case .prunedCount: "prunedCount"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "acknowledgedSeq": .acknowledgedSeq
@@ -373,7 +416,6 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -381,14 +423,19 @@ public struct BlueCatbirdChatAcknowledgeEntries {
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var _nc_acknowledgedSeq: Int?
                 var _nc_prunedCount: Int?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .acknowledgedSeq:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_acknowledgedSeq = try valueDecoder.decode(Int.self)
                     case .prunedCount:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_prunedCount = try valueDecoder.decode(Int.self)
                     case ._petrelDollarType:
                         break
@@ -416,7 +463,6 @@ public struct BlueCatbirdChatAcknowledgeEntries {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -549,5 +595,37 @@ extension ATProtoClient.Blue.Catbird.Chat {
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatAcknowledgeEntries.Input: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdChatAcknowledgeEntries.Input: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatAcknowledgeEntries.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdChatAcknowledgeEntries.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

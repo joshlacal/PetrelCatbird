@@ -34,7 +34,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             epochNumber: Int,
@@ -63,7 +63,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             epochNumber: Int,
             authPubkey: Bytes,
@@ -172,8 +171,7 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case epochNumber
             case authPubkey
             case encryptionPubkey
@@ -185,10 +183,9 @@ public struct BlueCatbirdLabyrinthDefs {
             case prevSig
             case attestation
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .epochNumber: "epochNumber"
@@ -202,31 +199,65 @@ public struct BlueCatbirdLabyrinthDefs {
                 case .prevSig: "prevSig"
                 case .attestation: "attestation"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "epochNumber": .epochNumber
-                case "authPubkey": .authPubkey
-                case "encryptionPubkey": .encryptionPubkey
-                case "signingPubkey": .signingPubkey
-                case "membersHash": .membersHash
-                case "previousEpochHead": .previousEpochHead
-                case "epochHead": .epochHead
-                case "selfSig": .selfSig
-                case "prevSig": .prevSig
-                case "attestation": .attestation
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 7:
+                    switch cmp {
+                    case "selfSig": return .selfSig
+                    case "prevSig": return .prevSig
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "epochHead": return .epochHead
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "authPubkey": return .authPubkey
+                    default: return ._petrelUnknown
+                    }
+                case 11:
+                    switch cmp {
+                    case "epochNumber": return .epochNumber
+                    case "membersHash": return .membersHash
+                    case "attestation": return .attestation
+                    default: return ._petrelUnknown
+                    }
+                case 13:
+                    switch cmp {
+                    case "signingPubkey": return .signingPubkey
+                    default: return ._petrelUnknown
+                    }
+                case 16:
+                    switch cmp {
+                    case "encryptionPubkey": return .encryptionPubkey
+                    default: return ._petrelUnknown
+                    }
+                case 17:
+                    switch cmp {
+                    case "previousEpochHead": return .previousEpochHead
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -245,99 +276,70 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_attestation: TransportAttestation?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .epochNumber:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_epochNumber = try valueDecoder.decode(Int.self)
                     case .authPubkey:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_authPubkey = try valueDecoder.decode(Bytes.self)
                     case .encryptionPubkey:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_encryptionPubkey = try valueDecoder.decode(Bytes.self)
                     case .signingPubkey:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_signingPubkey = try valueDecoder.decode(Bytes.self)
                     case .membersHash:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_membersHash = try valueDecoder.decode(Bytes.self)
                     case .previousEpochHead:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'previousEpochHead' must not be null"
-                                )
-                            }
-                            _nc_previousEpochHead = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Bytes.self)
-                            }) {
-                            case let .success(val):
-                                _nc_previousEpochHead = val
-                                _ncExtraFields.removeValue(forKey: "previousEpochHead")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("previousEpochHead", err)
-                                _nc_previousEpochHead = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["previousEpochHead"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_previousEpochHead = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "previousEpochHead", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .epochHead:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
                         _nc_epochHead = try valueDecoder.decode(Bytes.self)
                     case .selfSig:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
                         _nc_selfSig = try valueDecoder.decode(Bytes.self)
                     case .prevSig:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'prevSig' must not be null"
-                                )
-                            }
-                            _nc_prevSig = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Bytes.self)
-                            }) {
-                            case let .success(val):
-                                _nc_prevSig = val
-                                _ncExtraFields.removeValue(forKey: "prevSig")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("prevSig", err)
-                                _nc_prevSig = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["prevSig"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
+                        _nc_prevSig = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "prevSig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .attestation:
+                        if (_ncSeen & (1 << 9)) != 0 { return }
+                        _ncSeen |= 1 << 9
                         _nc_attestation = try valueDecoder.decode(TransportAttestation.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 10)) != 0 { return }
+                            _ncSeen |= 1 << 10
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_epochNumber else {
@@ -406,7 +408,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -535,7 +536,6 @@ public struct BlueCatbirdLabyrinthDefs {
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
-        @usableFromInline
         internal func hasValue(forField name: String) -> Bool {
             switch name {
             case "epochNumber": return true
@@ -577,7 +577,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             transportPubkey: Bytes,
@@ -590,7 +590,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             transportPubkey: Bytes,
             sig: Bytes,
@@ -648,37 +647,35 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case transportPubkey
             case sig
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .transportPubkey: "transportPubkey"
                 case .sig: "sig"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "transportPubkey": .transportPubkey
                 case "sig": .sig
                 case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                default: ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -688,29 +685,38 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_sig: Bytes?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .transportPubkey:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_transportPubkey = try valueDecoder.decode(Bytes.self)
                     case .sig:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_sig = try valueDecoder.decode(Bytes.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 2)) != 0 { return }
+                            _ncSeen |= 1 << 2
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_transportPubkey else {
@@ -735,7 +741,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -806,7 +811,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             revokedBy: Bytes,
@@ -819,7 +824,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             revokedBy: Bytes,
             sig: Bytes,
@@ -877,37 +881,35 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case revokedBy
             case sig
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .revokedBy: "revokedBy"
                 case .sig: "sig"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "revokedBy": .revokedBy
                 case "sig": .sig
                 case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                default: ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -917,29 +919,38 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_sig: Bytes?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .revokedBy:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_revokedBy = try valueDecoder.decode(Bytes.self)
                     case .sig:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_sig = try valueDecoder.decode(Bytes.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 2)) != 0 { return }
+                            _ncSeen |= 1 << 2
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_revokedBy else {
@@ -964,7 +975,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -1035,7 +1045,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             senderDid: DID,
@@ -1052,7 +1062,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             senderDid: DID,
             senderDeviceId: String,
@@ -1118,17 +1127,15 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case senderDid
             case senderDeviceId
             case senderTransportPubkey
             case signature
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .senderDid: "senderDid"
@@ -1136,25 +1143,43 @@ public struct BlueCatbirdLabyrinthDefs {
                 case .senderTransportPubkey: "senderTransportPubkey"
                 case .signature: "signature"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "senderDid": .senderDid
-                case "senderDeviceId": .senderDeviceId
-                case "senderTransportPubkey": .senderTransportPubkey
-                case "signature": .signature
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "senderDid": return .senderDid
+                    case "signature": return .signature
+                    default: return ._petrelUnknown
+                    }
+                case 14:
+                    switch cmp {
+                    case "senderDeviceId": return .senderDeviceId
+                    default: return ._petrelUnknown
+                    }
+                case 21:
+                    switch cmp {
+                    case "senderTransportPubkey": return .senderTransportPubkey
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1166,33 +1191,46 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_signature: Bytes?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .senderDid:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_senderDid = try valueDecoder.decode(DID.self)
                     case .senderDeviceId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_senderDeviceId = try valueDecoder.decode(String.self)
                     case .senderTransportPubkey:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_senderTransportPubkey = try valueDecoder.decode(Bytes.self)
                     case .signature:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_signature = try valueDecoder.decode(Bytes.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 4)) != 0 { return }
+                            _ncSeen |= 1 << 4
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_senderDid else {
@@ -1231,7 +1269,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -1328,7 +1365,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             conversationId: String,
@@ -1365,7 +1402,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             conversationId: String,
             generation: Int,
@@ -1471,8 +1507,7 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case conversationId
             case generation
             case groupId
@@ -1488,10 +1523,9 @@ public struct BlueCatbirdLabyrinthDefs {
             case signature
             case originalSenderAttestation
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .conversationId: "conversationId"
@@ -1509,35 +1543,73 @@ public struct BlueCatbirdLabyrinthDefs {
                 case .signature: "signature"
                 case .originalSenderAttestation: "originalSenderAttestation"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "conversationId": .conversationId
-                case "generation": .generation
-                case "groupId": .groupId
-                case "epoch": .epoch
-                case "entryId": .entryId
-                case "seq": .seq
-                case "senderDid": .senderDid
-                case "senderDeviceId": .senderDeviceId
-                case "archiveCommitment": .archiveCommitment
-                case "issuedAtMs": .issuedAtMs
-                case "sequencerDid": .sequencerDid
-                case "kid": .kid
-                case "signature": .signature
-                case "originalSenderAttestation": .originalSenderAttestation
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 3:
+                    switch cmp {
+                    case "seq": return .seq
+                    case "kid": return .kid
+                    default: return ._petrelUnknown
+                    }
+                case 5:
+                    switch cmp {
+                    case "epoch": return .epoch
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 7:
+                    switch cmp {
+                    case "groupId": return .groupId
+                    case "entryId": return .entryId
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "senderDid": return .senderDid
+                    case "signature": return .signature
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "generation": return .generation
+                    case "issuedAtMs": return .issuedAtMs
+                    default: return ._petrelUnknown
+                    }
+                case 12:
+                    switch cmp {
+                    case "sequencerDid": return .sequencerDid
+                    default: return ._petrelUnknown
+                    }
+                case 14:
+                    switch cmp {
+                    case "conversationId": return .conversationId
+                    case "senderDeviceId": return .senderDeviceId
+                    default: return ._petrelUnknown
+                    }
+                case 17:
+                    switch cmp {
+                    case "archiveCommitment": return .archiveCommitment
+                    default: return ._petrelUnknown
+                    }
+                case 25:
+                    switch cmp {
+                    case "originalSenderAttestation": return .originalSenderAttestation
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1559,53 +1631,86 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_originalSenderAttestation: OriginalSenderArchiveAttestation?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .conversationId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_conversationId = try valueDecoder.decode(String.self)
                     case .generation:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_generation = try valueDecoder.decode(Int.self)
                     case .groupId:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_groupId = try valueDecoder.decode(Bytes.self)
                     case .epoch:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_epoch = try valueDecoder.decode(Int.self)
                     case .entryId:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_entryId = try valueDecoder.decode(String.self)
                     case .seq:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
                         _nc_seq = try valueDecoder.decode(Int.self)
                     case .senderDid:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
                         _nc_senderDid = try valueDecoder.decode(DID.self)
                     case .senderDeviceId:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
                         _nc_senderDeviceId = try valueDecoder.decode(String.self)
                     case .archiveCommitment:
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
                         _nc_archiveCommitment = try valueDecoder.decode(Bytes.self)
                     case .issuedAtMs:
+                        if (_ncSeen & (1 << 9)) != 0 { return }
+                        _ncSeen |= 1 << 9
                         _nc_issuedAtMs = try valueDecoder.decode(Int.self)
                     case .sequencerDid:
+                        if (_ncSeen & (1 << 10)) != 0 { return }
+                        _ncSeen |= 1 << 10
                         _nc_sequencerDid = try valueDecoder.decode(DID.self)
                     case .kid:
+                        if (_ncSeen & (1 << 11)) != 0 { return }
+                        _ncSeen |= 1 << 11
                         _nc_kid = try valueDecoder.decode(String.self)
                     case .signature:
+                        if (_ncSeen & (1 << 12)) != 0 { return }
+                        _ncSeen |= 1 << 12
                         _nc_signature = try valueDecoder.decode(Bytes.self)
                     case .originalSenderAttestation:
+                        if (_ncSeen & (1 << 13)) != 0 { return }
+                        _ncSeen |= 1 << 13
                         _nc_originalSenderAttestation = try valueDecoder.decode(OriginalSenderArchiveAttestation.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 14)) != 0 { return }
+                            _ncSeen |= 1 << 14
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_conversationId else {
@@ -1714,7 +1819,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -1886,13 +1990,16 @@ public struct BlueCatbirdLabyrinthDefs {
         public let senderTransportPubkey: Bytes
         /// Ed25519 sig(64) || suite-tagged AEAD ciphertext of the padded (frameNonce || canonicalPayloadBytes) frame; empty once redacted.
         public let signedEncMessage: Bytes
-        public let sequencerReceipt: SequencerReceipt?
+        internal let _sequencerReceipt: IndirectBox<SequencerReceipt>?
+        public var sequencerReceipt: SequencerReceipt? {
+            _sequencerReceipt?.value
+        }
         /// Present when the author unsent the message ([CB-38]).
         public let redaction: Redaction?
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             messageId: String,
@@ -1911,13 +2018,12 @@ public struct BlueCatbirdLabyrinthDefs {
             self.mekId = mekId
             self.senderTransportPubkey = senderTransportPubkey
             self.signedEncMessage = signedEncMessage
-            self.sequencerReceipt = sequencerReceipt
+            self._sequencerReceipt = (sequencerReceipt).map { IndirectBox($0) }
             self.redaction = redaction
             self.extraFields = extraFields
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             messageId: String,
             seq: Int?,
@@ -1925,7 +2031,7 @@ public struct BlueCatbirdLabyrinthDefs {
             mekId: Bytes,
             senderTransportPubkey: Bytes,
             signedEncMessage: Bytes,
-            sequencerReceipt: SequencerReceipt?,
+            sequencerReceipt: IndirectBox<SequencerReceipt>?,
             redaction: Redaction?,
             extraFields: [String: ATProtoData],
             _wireTypeTag: String?
@@ -1936,7 +2042,7 @@ public struct BlueCatbirdLabyrinthDefs {
             self.mekId = mekId
             self.senderTransportPubkey = senderTransportPubkey
             self.signedEncMessage = signedEncMessage
-            self.sequencerReceipt = sequencerReceipt
+            self._sequencerReceipt = sequencerReceipt
             self.redaction = redaction
             self.extraFields = extraFields
             wireTypeTag = _wireTypeTag
@@ -1979,11 +2085,11 @@ public struct BlueCatbirdLabyrinthDefs {
             self.senderTransportPubkey = try container.decode(Bytes.self, forKey: "senderTransportPubkey")
             self.signedEncMessage = try container.decode(Bytes.self, forKey: "signedEncMessage")
             do {
-                self.sequencerReceipt = try container.decodeIfPresent(SequencerReceipt.self, forKey: "sequencerReceipt", rejectingNull: strict)
+                self._sequencerReceipt = (try container.decodeIfPresent(SequencerReceipt.self, forKey: "sequencerReceipt", rejectingNull: strict)).map { IndirectBox($0) }
             } catch {
                 guard !strict else { throw error }
                 _LexiconDecodeDiagnostics.optionalPropertyDegraded("sequencerReceipt", error)
-                self.sequencerReceipt = nil
+                self._sequencerReceipt = nil
                 malformedFields.insert("sequencerReceipt")
             }
             do {
@@ -2012,7 +2118,7 @@ public struct BlueCatbirdLabyrinthDefs {
             try container.encode(self.mekId, forKey: .mekId)
             try container.encode(self.senderTransportPubkey, forKey: .senderTransportPubkey)
             try container.encode(self.signedEncMessage, forKey: .signedEncMessage)
-            if let value = self.sequencerReceipt {
+            if let value = self._sequencerReceipt?.value {
                 try container.encode(value, forKey: .sequencerReceipt)
             }
             if let value = self.redaction {
@@ -2027,8 +2133,7 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case messageId
             case seq
             case timestamp
@@ -2038,10 +2143,9 @@ public struct BlueCatbirdLabyrinthDefs {
             case sequencerReceipt
             case redaction
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .messageId: "messageId"
@@ -2053,29 +2157,51 @@ public struct BlueCatbirdLabyrinthDefs {
                 case .sequencerReceipt: "sequencerReceipt"
                 case .redaction: "redaction"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "messageId": .messageId
-                case "seq": .seq
-                case "timestamp": .timestamp
-                case "mekId": .mekId
-                case "senderTransportPubkey": .senderTransportPubkey
-                case "signedEncMessage": .signedEncMessage
-                case "sequencerReceipt": .sequencerReceipt
-                case "redaction": .redaction
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 3:
+                    switch cmp {
+                    case "seq": return .seq
+                    default: return ._petrelUnknown
+                    }
+                case 5:
+                    switch cmp {
+                    case "mekId": return .mekId
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "messageId": return .messageId
+                    case "timestamp": return .timestamp
+                    case "redaction": return .redaction
+                    default: return ._petrelUnknown
+                    }
+                case 16:
+                    switch cmp {
+                    case "signedEncMessage": return .signedEncMessage
+                    case "sequencerReceipt": return .sequencerReceipt
+                    default: return ._petrelUnknown
+                    }
+                case 21:
+                    switch cmp {
+                    case "senderTransportPubkey": return .senderTransportPubkey
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -2088,126 +2214,66 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_mekId: Bytes?
                 var _nc_senderTransportPubkey: Bytes?
                 var _nc_signedEncMessage: Bytes?
-                var _nc_sequencerReceipt: SequencerReceipt?
+                var _nc_sequencerReceipt: IndirectBox<SequencerReceipt>?
                 var _nc_redaction: Redaction?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .messageId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_messageId = try valueDecoder.decode(String.self)
                     case .seq:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'seq' must not be null"
-                                )
-                            }
-                            _nc_seq = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Int.self)
-                            }) {
-                            case let .success(val):
-                                _nc_seq = val
-                                _ncExtraFields.removeValue(forKey: "seq")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("seq", err)
-                                _nc_seq = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["seq"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_seq = try _LexiconNewCodableHelpers.decodeOptionalLenient(Int.self, name: "seq", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .timestamp:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_timestamp = try valueDecoder.decode(Int.self)
                     case .mekId:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_mekId = try valueDecoder.decode(Bytes.self)
                     case .senderTransportPubkey:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_senderTransportPubkey = try valueDecoder.decode(Bytes.self)
                     case .signedEncMessage:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
                         _nc_signedEncMessage = try valueDecoder.decode(Bytes.self)
                     case .sequencerReceipt:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'sequencerReceipt' must not be null"
-                                )
-                            }
-                            _nc_sequencerReceipt = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(SequencerReceipt.self)
-                            }) {
-                            case let .success(val):
-                                _nc_sequencerReceipt = val
-                                _ncExtraFields.removeValue(forKey: "sequencerReceipt")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("sequencerReceipt", err)
-                                _nc_sequencerReceipt = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["sequencerReceipt"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_sequencerReceipt = try _LexiconNewCodableHelpers.decodeOptionalLenient(SequencerReceipt.self, name: "sequencerReceipt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields).map(IndirectBox.init)
                     case .redaction:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'redaction' must not be null"
-                                )
-                            }
-                            _nc_redaction = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Redaction.self)
-                            }) {
-                            case let .success(val):
-                                _nc_redaction = val
-                                _ncExtraFields.removeValue(forKey: "redaction")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("redaction", err)
-                                _nc_redaction = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["redaction"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_redaction = try _LexiconNewCodableHelpers.decodeOptionalLenient(Redaction.self, name: "redaction", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 8)) != 0 { return }
+                            _ncSeen |= 1 << 8
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_messageId else {
@@ -2256,7 +2322,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -2270,7 +2335,7 @@ public struct BlueCatbirdLabyrinthDefs {
                 try d.encode(field: _NewCodableFields.mekId, value: self.mekId)
                 try d.encode(field: _NewCodableFields.senderTransportPubkey, value: self.senderTransportPubkey)
                 try d.encode(field: _NewCodableFields.signedEncMessage, value: self.signedEncMessage)
-                if let value = self.sequencerReceipt {
+                if let value = self._sequencerReceipt?.value {
                     try d.encode(field: _NewCodableFields.sequencerReceipt, value: value)
                 }
                 if let value = self.redaction {
@@ -2299,7 +2364,7 @@ public struct BlueCatbirdLabyrinthDefs {
             hasher.combine(self.mekId)
             hasher.combine(self.senderTransportPubkey)
             hasher.combine(self.signedEncMessage)
-            if let value = self.sequencerReceipt {
+            if let value = self._sequencerReceipt?.value {
                 hasher.combine(value)
             } else {
                 hasher.combine(nil as Int?)
@@ -2336,7 +2401,7 @@ public struct BlueCatbirdLabyrinthDefs {
             if lhs.signedEncMessage != rhs.signedEncMessage {
                 return false
             }
-            if lhs.sequencerReceipt != rhs.sequencerReceipt {
+            if lhs._sequencerReceipt?.value != rhs._sequencerReceipt?.value {
                 return false
             }
             if lhs.redaction != rhs.redaction {
@@ -2361,7 +2426,7 @@ public struct BlueCatbirdLabyrinthDefs {
             map.append(key: "senderTransportPubkey", value: senderTransportPubkeyValue)
             let signedEncMessageValue = try self.signedEncMessage.toCBORValue()
             map.append(key: "signedEncMessage", value: signedEncMessageValue)
-            if let value = self.sequencerReceipt {
+            if let value = self._sequencerReceipt?.value {
                 let sequencerReceiptValue = try value.toCBORValue()
                 map.append(key: "sequencerReceipt", value: sequencerReceiptValue)
             }
@@ -2379,7 +2444,6 @@ public struct BlueCatbirdLabyrinthDefs {
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
-        @usableFromInline
         internal func hasValue(forField name: String) -> Bool {
             switch name {
             case "messageId": return true
@@ -2388,7 +2452,7 @@ public struct BlueCatbirdLabyrinthDefs {
             case "mekId": return true
             case "senderTransportPubkey": return true
             case "signedEncMessage": return true
-            case "sequencerReceipt": return self.sequencerReceipt != nil
+            case "sequencerReceipt": return self._sequencerReceipt?.value != nil
             case "redaction": return self.redaction != nil
             default: return false
             }
@@ -2424,11 +2488,14 @@ public struct BlueCatbirdLabyrinthDefs {
         public let version: Int
         /// Suite-tagged AEAD ciphertext of the padded frame (carrying frameNonce inside ciphertext when sequencerReceipt is present).
         public let encrypted: Bytes
-        public let sequencerReceipt: SequencerReceipt?
+        internal let _sequencerReceipt: IndirectBox<SequencerReceipt>?
+        public var sequencerReceipt: SequencerReceipt? {
+            _sequencerReceipt?.value
+        }
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             threadId: String,
@@ -2448,12 +2515,11 @@ public struct BlueCatbirdLabyrinthDefs {
             self.epochNumber = epochNumber
             self.version = version
             self.encrypted = encrypted
-            self.sequencerReceipt = sequencerReceipt
+            self._sequencerReceipt = (sequencerReceipt).map { IndirectBox($0) }
             self.extraFields = extraFields
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             threadId: String,
             messageId: String,
@@ -2462,7 +2528,7 @@ public struct BlueCatbirdLabyrinthDefs {
             epochNumber: Int,
             version: Int,
             encrypted: Bytes,
-            sequencerReceipt: SequencerReceipt?,
+            sequencerReceipt: IndirectBox<SequencerReceipt>?,
             extraFields: [String: ATProtoData],
             _wireTypeTag: String?
         ) {
@@ -2473,7 +2539,7 @@ public struct BlueCatbirdLabyrinthDefs {
             self.epochNumber = epochNumber
             self.version = version
             self.encrypted = encrypted
-            self.sequencerReceipt = sequencerReceipt
+            self._sequencerReceipt = sequencerReceipt
             self.extraFields = extraFields
             wireTypeTag = _wireTypeTag
         }
@@ -2516,11 +2582,11 @@ public struct BlueCatbirdLabyrinthDefs {
             self.version = try container.decode(Int.self, forKey: "version")
             self.encrypted = try container.decode(Bytes.self, forKey: "encrypted")
             do {
-                self.sequencerReceipt = try container.decodeIfPresent(SequencerReceipt.self, forKey: "sequencerReceipt", rejectingNull: strict)
+                self._sequencerReceipt = (try container.decodeIfPresent(SequencerReceipt.self, forKey: "sequencerReceipt", rejectingNull: strict)).map { IndirectBox($0) }
             } catch {
                 guard !strict else { throw error }
                 _LexiconDecodeDiagnostics.optionalPropertyDegraded("sequencerReceipt", error)
-                self.sequencerReceipt = nil
+                self._sequencerReceipt = nil
                 malformedFields.insert("sequencerReceipt")
             }
             self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
@@ -2542,7 +2608,7 @@ public struct BlueCatbirdLabyrinthDefs {
             try container.encode(self.epochNumber, forKey: .epochNumber)
             try container.encode(self.version, forKey: .version)
             try container.encode(self.encrypted, forKey: .encrypted)
-            if let value = self.sequencerReceipt {
+            if let value = self._sequencerReceipt?.value {
                 try container.encode(value, forKey: .sequencerReceipt)
             }
             if !extraFields.isEmpty {
@@ -2554,8 +2620,7 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case threadId
             case messageId
             case seq
@@ -2565,10 +2630,9 @@ public struct BlueCatbirdLabyrinthDefs {
             case encrypted
             case sequencerReceipt
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .threadId: "threadId"
@@ -2580,29 +2644,59 @@ public struct BlueCatbirdLabyrinthDefs {
                 case .encrypted: "encrypted"
                 case .sequencerReceipt: "sequencerReceipt"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "threadId": .threadId
-                case "messageId": .messageId
-                case "seq": .seq
-                case "timestamp": .timestamp
-                case "epochNumber": .epochNumber
-                case "version": .version
-                case "encrypted": .encrypted
-                case "sequencerReceipt": .sequencerReceipt
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 3:
+                    switch cmp {
+                    case "seq": return .seq
+                    default: return ._petrelUnknown
+                    }
+                case 5:
+                    switch cmp {
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 7:
+                    switch cmp {
+                    case "version": return .version
+                    default: return ._petrelUnknown
+                    }
+                case 8:
+                    switch cmp {
+                    case "threadId": return .threadId
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "messageId": return .messageId
+                    case "timestamp": return .timestamp
+                    case "encrypted": return .encrypted
+                    default: return ._petrelUnknown
+                    }
+                case 11:
+                    switch cmp {
+                    case "epochNumber": return .epochNumber
+                    default: return ._petrelUnknown
+                    }
+                case 16:
+                    switch cmp {
+                    case "sequencerReceipt": return .sequencerReceipt
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -2616,98 +2710,65 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_epochNumber: Int?
                 var _nc_version: Int?
                 var _nc_encrypted: Bytes?
-                var _nc_sequencerReceipt: SequencerReceipt?
+                var _nc_sequencerReceipt: IndirectBox<SequencerReceipt>?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .threadId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_threadId = try valueDecoder.decode(String.self)
                     case .messageId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_messageId = try valueDecoder.decode(String.self)
                     case .seq:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'seq' must not be null"
-                                )
-                            }
-                            _nc_seq = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Int.self)
-                            }) {
-                            case let .success(val):
-                                _nc_seq = val
-                                _ncExtraFields.removeValue(forKey: "seq")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("seq", err)
-                                _nc_seq = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["seq"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_seq = try _LexiconNewCodableHelpers.decodeOptionalLenient(Int.self, name: "seq", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .timestamp:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_timestamp = try valueDecoder.decode(Int.self)
                     case .epochNumber:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_epochNumber = try valueDecoder.decode(Int.self)
                     case .version:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
                         _nc_version = try valueDecoder.decode(Int.self)
                     case .encrypted:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
                         _nc_encrypted = try valueDecoder.decode(Bytes.self)
                     case .sequencerReceipt:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'sequencerReceipt' must not be null"
-                                )
-                            }
-                            _nc_sequencerReceipt = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(SequencerReceipt.self)
-                            }) {
-                            case let .success(val):
-                                _nc_sequencerReceipt = val
-                                _ncExtraFields.removeValue(forKey: "sequencerReceipt")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("sequencerReceipt", err)
-                                _nc_sequencerReceipt = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["sequencerReceipt"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_sequencerReceipt = try _LexiconNewCodableHelpers.decodeOptionalLenient(SequencerReceipt.self, name: "sequencerReceipt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields).map(IndirectBox.init)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 8)) != 0 { return }
+                            _ncSeen |= 1 << 8
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_threadId else {
@@ -2762,7 +2823,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -2777,7 +2837,7 @@ public struct BlueCatbirdLabyrinthDefs {
                 try d.encode(field: _NewCodableFields.epochNumber, value: self.epochNumber)
                 try d.encode(field: _NewCodableFields.version, value: self.version)
                 try d.encode(field: _NewCodableFields.encrypted, value: self.encrypted)
-                if let value = self.sequencerReceipt {
+                if let value = self._sequencerReceipt?.value {
                     try d.encode(field: _NewCodableFields.sequencerReceipt, value: value)
                 }
                 if !extraFields.isEmpty {
@@ -2804,7 +2864,7 @@ public struct BlueCatbirdLabyrinthDefs {
             hasher.combine(self.epochNumber)
             hasher.combine(self.version)
             hasher.combine(self.encrypted)
-            if let value = self.sequencerReceipt {
+            if let value = self._sequencerReceipt?.value {
                 hasher.combine(value)
             } else {
                 hasher.combine(nil as Int?)
@@ -2839,7 +2899,7 @@ public struct BlueCatbirdLabyrinthDefs {
             if lhs.encrypted != rhs.encrypted {
                 return false
             }
-            if lhs.sequencerReceipt != rhs.sequencerReceipt {
+            if lhs._sequencerReceipt?.value != rhs._sequencerReceipt?.value {
                 return false
             }
             return lhs.extraFields == rhs.extraFields
@@ -2863,7 +2923,7 @@ public struct BlueCatbirdLabyrinthDefs {
             map.append(key: "version", value: versionValue)
             let encryptedValue = try self.encrypted.toCBORValue()
             map.append(key: "encrypted", value: encryptedValue)
-            if let value = self.sequencerReceipt {
+            if let value = self._sequencerReceipt?.value {
                 let sequencerReceiptValue = try value.toCBORValue()
                 map.append(key: "sequencerReceipt", value: sequencerReceiptValue)
             }
@@ -2877,7 +2937,6 @@ public struct BlueCatbirdLabyrinthDefs {
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
-        @usableFromInline
         internal func hasValue(forField name: String) -> Bool {
             switch name {
             case "threadId": return true
@@ -2887,7 +2946,7 @@ public struct BlueCatbirdLabyrinthDefs {
             case "epochNumber": return true
             case "version": return true
             case "encrypted": return true
-            case "sequencerReceipt": return self.sequencerReceipt != nil
+            case "sequencerReceipt": return self._sequencerReceipt?.value != nil
             default: return false
             }
         }
@@ -2916,7 +2975,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             did: DID,
@@ -2931,7 +2990,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             did: DID,
             recipientEpochHead: Bytes,
@@ -2993,40 +3051,38 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case did
             case recipientEpochHead
             case ciphertext
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .did: "did"
                 case .recipientEpochHead: "recipientEpochHead"
                 case .ciphertext: "ciphertext"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "did": .did
                 case "recipientEpochHead": .recipientEpochHead
                 case "ciphertext": .ciphertext
                 case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                default: ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -3037,31 +3093,42 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_ciphertext: Bytes?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .did:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_did = try valueDecoder.decode(DID.self)
                     case .recipientEpochHead:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_recipientEpochHead = try valueDecoder.decode(Bytes.self)
                     case .ciphertext:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_ciphertext = try valueDecoder.decode(Bytes.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 3)) != 0 { return }
+                            _ncSeen |= 1 << 3
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_did else {
@@ -3093,7 +3160,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -3174,7 +3240,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             seq: Int,
@@ -3189,7 +3255,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             seq: Int,
             chatSeq: Int?,
@@ -3261,40 +3326,38 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case seq
             case chatSeq
             case receivedAt
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .seq: "seq"
                 case .chatSeq: "chatSeq"
                 case .receivedAt: "receivedAt"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "seq": .seq
                 case "chatSeq": .chatSeq
                 case "receivedAt": .receivedAt
                 case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                default: ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -3306,58 +3369,42 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_receivedAt: ATProtocolDate?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .seq:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_seq = try valueDecoder.decode(Int.self)
                     case .chatSeq:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'chatSeq' must not be null"
-                                )
-                            }
-                            _nc_chatSeq = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Int.self)
-                            }) {
-                            case let .success(val):
-                                _nc_chatSeq = val
-                                _ncExtraFields.removeValue(forKey: "chatSeq")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("chatSeq", err)
-                                _nc_chatSeq = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["chatSeq"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_chatSeq = try _LexiconNewCodableHelpers.decodeOptionalLenient(Int.self, name: "chatSeq", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .receivedAt:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_receivedAt = try valueDecoder.decode(ATProtocolDate.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 3)) != 0 { return }
+                            _ncSeen |= 1 << 3
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_seq else {
@@ -3383,7 +3430,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -3455,7 +3501,6 @@ public struct BlueCatbirdLabyrinthDefs {
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
-        @usableFromInline
         internal func hasValue(forField name: String) -> Bool {
             switch name {
             case "seq": return true
@@ -3489,7 +3534,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             transportPubkey: Bytes? = nil,
@@ -3508,7 +3553,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             transportPubkey: Bytes?,
             sig: Bytes?,
@@ -3624,18 +3668,16 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case transportPubkey
             case sig
             case redactedAt
             case by
             case reason
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .transportPubkey: "transportPubkey"
@@ -3644,26 +3686,52 @@ public struct BlueCatbirdLabyrinthDefs {
                 case .by: "by"
                 case .reason: "reason"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "transportPubkey": .transportPubkey
-                case "sig": .sig
-                case "redactedAt": .redactedAt
-                case "by": .by
-                case "reason": .reason
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 2:
+                    switch cmp {
+                    case "by": return .by
+                    default: return ._petrelUnknown
+                    }
+                case 3:
+                    switch cmp {
+                    case "sig": return .sig
+                    default: return ._petrelUnknown
+                    }
+                case 5:
+                    switch cmp {
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 6:
+                    switch cmp {
+                    case "reason": return .reason
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "redactedAt": return .redactedAt
+                    default: return ._petrelUnknown
+                    }
+                case 15:
+                    switch cmp {
+                    case "transportPubkey": return .transportPubkey
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -3677,170 +3745,50 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_reason: String?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .transportPubkey:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'transportPubkey' must not be null"
-                                )
-                            }
-                            _nc_transportPubkey = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Bytes.self)
-                            }) {
-                            case let .success(val):
-                                _nc_transportPubkey = val
-                                _ncExtraFields.removeValue(forKey: "transportPubkey")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("transportPubkey", err)
-                                _nc_transportPubkey = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["transportPubkey"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_transportPubkey = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "transportPubkey", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .sig:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'sig' must not be null"
-                                )
-                            }
-                            _nc_sig = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Bytes.self)
-                            }) {
-                            case let .success(val):
-                                _nc_sig = val
-                                _ncExtraFields.removeValue(forKey: "sig")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("sig", err)
-                                _nc_sig = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["sig"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_sig = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "sig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .redactedAt:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'redactedAt' must not be null"
-                                )
-                            }
-                            _nc_redactedAt = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(ATProtocolDate.self)
-                            }) {
-                            case let .success(val):
-                                _nc_redactedAt = val
-                                _ncExtraFields.removeValue(forKey: "redactedAt")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("redactedAt", err)
-                                _nc_redactedAt = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["redactedAt"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_redactedAt = try _LexiconNewCodableHelpers.decodeOptionalLenient(ATProtocolDate.self, name: "redactedAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .by:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'by' must not be null"
-                                )
-                            }
-                            _nc_by = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(DID.self)
-                            }) {
-                            case let .success(val):
-                                _nc_by = val
-                                _ncExtraFields.removeValue(forKey: "by")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("by", err)
-                                _nc_by = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["by"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_by = try _LexiconNewCodableHelpers.decodeOptionalLenient(DID.self, name: "by", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case .reason:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'reason' must not be null"
-                                )
-                            }
-                            _nc_reason = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(val):
-                                _nc_reason = val
-                                _ncExtraFields.removeValue(forKey: "reason")
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("reason", err)
-                                _nc_reason = nil
-                                if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                    try ATProtoData.decode(from: &d)
-                                }) {
-                                    _ncExtraFields["reason"] = raw
-                                } else {
-                                    _ = try? valueDecoder.decodeJSONPrimitive()
-                                }
-                            }
-                        }
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_reason = try _LexiconNewCodableHelpers.decodeOptionalLenient(String.self, name: "reason", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 5)) != 0 { return }
+                            _ncSeen |= 1 << 5
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 return Self(
@@ -3856,7 +3804,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -3974,7 +3921,6 @@ public struct BlueCatbirdLabyrinthDefs {
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
-        @usableFromInline
         internal func hasValue(forField name: String) -> Bool {
             switch name {
             case "transportPubkey": return self.transportPubkey != nil
@@ -4005,7 +3951,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             messageId: String,
@@ -4020,7 +3966,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             messageId: String,
             timestamp: Int,
@@ -4082,40 +4027,38 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case messageId
             case timestamp
             case redaction
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .messageId: "messageId"
                 case .timestamp: "timestamp"
                 case .redaction: "redaction"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "messageId": .messageId
                 case "timestamp": .timestamp
                 case "redaction": .redaction
                 case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                default: ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -4126,31 +4069,42 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_redaction: BlueCatbirdLabyrinthDefs.Redaction?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .messageId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_messageId = try valueDecoder.decode(String.self)
                     case .timestamp:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_timestamp = try valueDecoder.decode(Int.self)
                     case .redaction:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_redaction = try valueDecoder.decode(BlueCatbirdLabyrinthDefs.Redaction.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 3)) != 0 { return }
+                            _ncSeen |= 1 << 3
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_messageId else {
@@ -4182,7 +4136,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -4268,7 +4221,7 @@ public struct BlueCatbirdLabyrinthDefs {
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
-        @usableFromInline internal let wireTypeTag: String?
+        internal let wireTypeTag: String?
 
         public init(
             author: DID,
@@ -4293,7 +4246,6 @@ public struct BlueCatbirdLabyrinthDefs {
             wireTypeTag = nil
         }
 
-        @usableFromInline
         internal init(
             author: DID,
             rkey: RecordKey,
@@ -4375,8 +4327,7 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case author
             case rkey
             case space
@@ -4386,10 +4337,9 @@ public struct BlueCatbirdLabyrinthDefs {
             case redactions
             case itemCount
             case _petrelDollarType
-            case _petrelUnknown(String)
+            case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .author: "author"
@@ -4401,29 +4351,55 @@ public struct BlueCatbirdLabyrinthDefs {
                 case .redactions: "redactions"
                 case .itemCount: "itemCount"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "author": .author
-                case "rkey": .rkey
-                case "space": .space
-                case "generation": .generation
-                case "cid": .cid
-                case "order": .order
-                case "redactions": .redactions
-                case "itemCount": .itemCount
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown(String(copying: key))
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 3:
+                    switch cmp {
+                    case "cid": return .cid
+                    default: return ._petrelUnknown
+                    }
+                case 4:
+                    switch cmp {
+                    case "rkey": return .rkey
+                    default: return ._petrelUnknown
+                    }
+                case 5:
+                    switch cmp {
+                    case "space": return .space
+                    case "order": return .order
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 6:
+                    switch cmp {
+                    case "author": return .author
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "itemCount": return .itemCount
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "generation": return .generation
+                    case "redactions": return .redactions
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -4439,41 +4415,62 @@ public struct BlueCatbirdLabyrinthDefs {
                 var _nc_itemCount: Int?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .author:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_author = try valueDecoder.decode(DID.self)
                     case .rkey:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_rkey = try valueDecoder.decode(RecordKey.self)
                     case .space:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_space = try valueDecoder.decode(SpaceRef.self)
                     case .generation:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_generation = try valueDecoder.decode(String.self)
                     case .cid:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_cid = try valueDecoder.decode(CIDString.self)
                     case .order:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
                         _nc_order = try valueDecoder.decode(BlueCatbirdLabyrinthDefs.ServerOrder.self)
                     case .redactions:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
                         _nc_redactions = try valueDecoder.decode([BlueCatbirdLabyrinthDefs.SpaceBatchRedaction].self)
                     case .itemCount:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
                         _nc_itemCount = try valueDecoder.decode(Int.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(tag):
-                                _ncWireTypeTag = tag
-                            case .failure:
-                                _PetrelPureDecodeScope.markImpure()
-                            }
+                            if (_ncSeen & (1 << 8)) != 0 { return }
+                            _ncSeen |= 1 << 8
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
-                    case let ._petrelUnknown(key):
-                        _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                        _PetrelPureDecodeScope.markImpure()
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _PetrelPureDecodeScope.markImpure()
+                        }
                     }
                 }
                 guard let _nc_author else {
@@ -4540,7 +4537,6 @@ public struct BlueCatbirdLabyrinthDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -4654,35 +4650,227 @@ public struct BlueCatbirdLabyrinthDefs {
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.EpochPublic: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdLabyrinthDefs.EpochPublic: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.TransportAttestation: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdLabyrinthDefs.TransportAttestation: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.DeviceRevocation: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdLabyrinthDefs.DeviceRevocation: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.OriginalSenderArchiveAttestation: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdLabyrinthDefs.OriginalSenderArchiveAttestation: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.SequencerReceipt: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdLabyrinthDefs.SequencerReceipt: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.SealedMessage: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdLabyrinthDefs.SealedMessage: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.OwnerMessage: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdLabyrinthDefs.OwnerMessage: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.MekRecipient: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdLabyrinthDefs.MekRecipient: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.ServerOrder: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdLabyrinthDefs.ServerOrder: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.Redaction: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdLabyrinthDefs.Redaction: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.SpaceBatchRedaction: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdLabyrinthDefs.SpaceBatchRedaction: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthDefs.SpaceBatchView: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdLabyrinthDefs.SpaceBatchView: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

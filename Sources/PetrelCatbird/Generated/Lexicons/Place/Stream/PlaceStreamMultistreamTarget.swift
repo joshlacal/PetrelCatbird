@@ -94,17 +94,15 @@ public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue, 
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @usableFromInline
-    internal enum _NewCodableFields: JSONOptimizedCodingField {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
         case url
         case active
         case createdAt
         case name
         case _petrelDollarType
-        case _petrelUnknown(String)
+        case _petrelUnknown
 
         @_transparent
-        @usableFromInline
         var staticString: StaticString {
             switch self {
             case .url: "url"
@@ -112,25 +110,47 @@ public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue, 
             case .createdAt: "createdAt"
             case .name: "name"
             case ._petrelDollarType: "$type"
-            case ._petrelUnknown: fatalError()
+            // Decode-only classification: decode reads raw keys, and generated encoders never
+            // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+            case ._petrelUnknown: "$petrelUnknownField"
             }
         }
 
-        @inlinable
         static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "url": .url
-            case "active": .active
-            case "createdAt": .createdAt
-            case "name": .name
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown(String(copying: key))
+            let cmp = UTF8SpanComparator(key)
+            switch key.count {
+            case 3:
+                switch cmp {
+                case "url": return .url
+                default: return ._petrelUnknown
+                }
+            case 4:
+                switch cmp {
+                case "name": return .name
+                default: return ._petrelUnknown
+                }
+            case 5:
+                switch cmp {
+                case "$type": return ._petrelDollarType
+                default: return ._petrelUnknown
+                }
+            case 6:
+                switch cmp {
+                case "active": return .active
+                default: return ._petrelUnknown
+                }
+            case 9:
+                switch cmp {
+                case "createdAt": return .createdAt
+                default: return ._petrelUnknown
+                }
+            default:
+                return ._petrelUnknown
             }
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inlinable
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -142,51 +162,42 @@ public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue, 
             var _nc_createdAt: ATProtocolDate?
             var _nc_name: String?
             var _ncExtraFields: [String: ATProtoData] = [:]
-            var _field: _NewCodableFields?
+            var _ncSeen: UInt32 = 0
+            var _field: _NewCodableFields = ._petrelUnknown
+            var _ncUnknownKey: String?
             try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
+                if _field == ._petrelUnknown {
+                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                }
             } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field! {
+                switch _field {
                 case .url:
+                    if (_ncSeen & (1 << 0)) != 0 { return }
+                    _ncSeen |= 1 << 0
                     _nc_url = try valueDecoder.decode(URI.self)
                 case .active:
+                    if (_ncSeen & (1 << 1)) != 0 { return }
+                    _ncSeen |= 1 << 1
                     _nc_active = try valueDecoder.decode(Bool.self)
                 case .createdAt:
+                    if (_ncSeen & (1 << 2)) != 0 { return }
+                    _ncSeen |= 1 << 2
                     _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
                 case .name:
-                    if try valueDecoder.decodeNil() {
-                        if strict {
-                            throw CodingError.dataCorrupted(
-                                at: valueDecoder.codingPath,
-                                debugDescription: "Property 'name' must not be null"
-                            )
-                        }
-                        _nc_name = nil
-                    } else {
-                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                            try d.decode(String.self)
-                        }) {
-                        case let .success(val):
-                            _nc_name = val
-                            _ncExtraFields.removeValue(forKey: "name")
-                        case let .failure(err):
-                            if strict { throw err }
-                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("name", err)
-                            _nc_name = nil
-                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try ATProtoData.decode(from: &d)
-                            }) {
-                                _ncExtraFields["name"] = raw
-                            } else {
-                                _ = try? valueDecoder.decodeJSONPrimitive()
-                            }
-                        }
-                    }
+                    if (_ncSeen & (1 << 3)) != 0 { return }
+                    _ncSeen |= 1 << 3
+                    _nc_name = try _LexiconNewCodableHelpers.decodeOptionalLenient(String.self, name: "name", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                 case ._petrelDollarType:
                     break
-                case let ._petrelUnknown(key):
-                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                    _PetrelPureDecodeScope.markImpure()
+                case ._petrelUnknown:
+                    guard let _ncKey = _ncUnknownKey else {
+                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                    }
+                    if _ncExtraFields.index(forKey: _ncKey) == nil {
+                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
                 }
             }
             guard let _nc_url else {
@@ -218,7 +229,6 @@ public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue, 
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inlinable
     public func _encodeNewCodable(
         to encoder: inout JSONDirectEncoder,
         withTypeTag _: String?
@@ -296,7 +306,6 @@ public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue, 
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    @usableFromInline
     internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
@@ -320,3 +329,19 @@ public struct PlaceStreamMultistreamTarget: ATProtocolCodable, ATProtocolValue, 
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension PlaceStreamMultistreamTarget: _LexiconObjectNewCodable {}
+
+extension PlaceStreamMultistreamTarget: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

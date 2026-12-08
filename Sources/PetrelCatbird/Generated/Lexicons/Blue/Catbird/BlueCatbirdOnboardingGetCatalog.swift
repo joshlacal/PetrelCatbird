@@ -94,8 +94,7 @@ public struct BlueCatbirdOnboardingGetCatalog {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case catalogVersion
             case totalCommunities
             case scenes
@@ -105,7 +104,6 @@ public struct BlueCatbirdOnboardingGetCatalog {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .catalogVersion: "catalogVersion"
@@ -114,26 +112,52 @@ public struct BlueCatbirdOnboardingGetCatalog {
                 case .featuredCommunities: "featuredCommunities"
                 case .warmStartCommunities: "warmStartCommunities"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "catalogVersion": .catalogVersion
-                case "totalCommunities": .totalCommunities
-                case "scenes": .scenes
-                case "featuredCommunities": .featuredCommunities
-                case "warmStartCommunities": .warmStartCommunities
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 6:
+                    switch cmp {
+                    case "scenes": return .scenes
+                    default: return ._petrelUnknown
+                    }
+                case 14:
+                    switch cmp {
+                    case "catalogVersion": return .catalogVersion
+                    default: return ._petrelUnknown
+                    }
+                case 16:
+                    switch cmp {
+                    case "totalCommunities": return .totalCommunities
+                    default: return ._petrelUnknown
+                    }
+                case 19:
+                    switch cmp {
+                    case "featuredCommunities": return .featuredCommunities
+                    default: return ._petrelUnknown
+                    }
+                case 20:
+                    switch cmp {
+                    case "warmStartCommunities": return .warmStartCommunities
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -144,20 +168,31 @@ public struct BlueCatbirdOnboardingGetCatalog {
                 var _nc_scenes: [BlueCatbirdIntelDefs.SceneGroup]?
                 var _nc_featuredCommunities: [BlueCatbirdIntelDefs.CommunitySummary]?
                 var _nc_warmStartCommunities: [BlueCatbirdIntelDefs.CommunitySummary]?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .catalogVersion:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_catalogVersion = try valueDecoder.decode(String.self)
                     case .totalCommunities:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_totalCommunities = try valueDecoder.decode(Int.self)
                     case .scenes:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_scenes = try valueDecoder.decode([BlueCatbirdIntelDefs.SceneGroup].self)
                     case .featuredCommunities:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_featuredCommunities = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunitySummary].self)
                     case .warmStartCommunities:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_warmStartCommunities = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunitySummary].self)
                     case ._petrelDollarType:
                         break
@@ -206,7 +241,6 @@ public struct BlueCatbirdOnboardingGetCatalog {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -319,3 +353,19 @@ extension ATProtoClient.Blue.Catbird.Onboarding {
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdOnboardingGetCatalog.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdOnboardingGetCatalog.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

@@ -129,8 +129,7 @@ public struct BlueCatbirdChatGetConversationState {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case state
             case pendingResetRequests
             case pendingLeaveRequests
@@ -142,7 +141,6 @@ public struct BlueCatbirdChatGetConversationState {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .state: "state"
@@ -153,28 +151,54 @@ public struct BlueCatbirdChatGetConversationState {
                 case .deletionsCursor: "deletionsCursor"
                 case .pendingJoinRequestCount: "pendingJoinRequestCount"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "state": .state
-                case "pendingResetRequests": .pendingResetRequests
-                case "pendingLeaveRequests": .pendingLeaveRequests
-                case "accountDeletions": .accountDeletions
-                case "pendingLeafRecoveryRequests": .pendingLeafRecoveryRequests
-                case "deletionsCursor": .deletionsCursor
-                case "pendingJoinRequestCount": .pendingJoinRequestCount
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "state": return .state
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 15:
+                    switch cmp {
+                    case "deletionsCursor": return .deletionsCursor
+                    default: return ._petrelUnknown
+                    }
+                case 16:
+                    switch cmp {
+                    case "accountDeletions": return .accountDeletions
+                    default: return ._petrelUnknown
+                    }
+                case 20:
+                    switch cmp {
+                    case "pendingResetRequests": return .pendingResetRequests
+                    case "pendingLeaveRequests": return .pendingLeaveRequests
+                    default: return ._petrelUnknown
+                    }
+                case 23:
+                    switch cmp {
+                    case "pendingJoinRequestCount": return .pendingJoinRequestCount
+                    default: return ._petrelUnknown
+                    }
+                case 27:
+                    switch cmp {
+                    case "pendingLeafRecoveryRequests": return .pendingLeafRecoveryRequests
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -188,82 +212,40 @@ public struct BlueCatbirdChatGetConversationState {
                 var _nc_pendingLeafRecoveryRequests: [BlueCatbirdChatDefs.LeafRecoveryView]?
                 var _nc_deletionsCursor: Int?
                 var _nc_pendingJoinRequestCount: Int?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .state:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_state = try valueDecoder.decode(BlueCatbirdChatDefs.ConversationState.self)
                     case .pendingResetRequests:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_pendingResetRequests = try valueDecoder.decode([BlueCatbirdChatDefs.ResetRequestView].self)
                     case .pendingLeaveRequests:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_pendingLeaveRequests = try valueDecoder.decode([BlueCatbirdChatDefs.LeaveRequestView].self)
                     case .accountDeletions:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_accountDeletions = try valueDecoder.decode([BlueCatbirdChatDefs.AccountDeletedEntry].self)
                     case .pendingLeafRecoveryRequests:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'pendingLeafRecoveryRequests' must not be null"
-                                )
-                            }
-                            _nc_pendingLeafRecoveryRequests = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode([BlueCatbirdChatDefs.LeafRecoveryView].self)
-                            }) {
-                            case let .success(val):
-                                _nc_pendingLeafRecoveryRequests = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("pendingLeafRecoveryRequests", err)
-                                _nc_pendingLeafRecoveryRequests = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_pendingLeafRecoveryRequests = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra([BlueCatbirdChatDefs.LeafRecoveryView].self, name: "pendingLeafRecoveryRequests", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .deletionsCursor:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'deletionsCursor' must not be null"
-                                )
-                            }
-                            _nc_deletionsCursor = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Int.self)
-                            }) {
-                            case let .success(val):
-                                _nc_deletionsCursor = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("deletionsCursor", err)
-                                _nc_deletionsCursor = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_deletionsCursor = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Int.self, name: "deletionsCursor", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .pendingJoinRequestCount:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'pendingJoinRequestCount' must not be null"
-                                )
-                            }
-                            _nc_pendingJoinRequestCount = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Int.self)
-                            }) {
-                            case let .success(val):
-                                _nc_pendingJoinRequestCount = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("pendingJoinRequestCount", err)
-                                _nc_pendingJoinRequestCount = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_pendingJoinRequestCount = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Int.self, name: "pendingJoinRequestCount", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case ._petrelDollarType:
                         break
                     case ._petrelUnknown:
@@ -307,7 +289,6 @@ public struct BlueCatbirdChatGetConversationState {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -451,3 +432,19 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatGetConversationState.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdChatGetConversationState.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

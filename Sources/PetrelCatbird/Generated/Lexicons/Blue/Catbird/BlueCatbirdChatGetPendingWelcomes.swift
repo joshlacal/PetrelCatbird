@@ -123,8 +123,7 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case items
             case inventorySessionId
             case snapshotEventCursor
@@ -136,7 +135,6 @@ public struct BlueCatbirdChatGetPendingWelcomes {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .items: "items"
@@ -147,28 +145,54 @@ public struct BlueCatbirdChatGetPendingWelcomes {
                 case .snapshotExpiresAt: "snapshotExpiresAt"
                 case .inventoryScope: "inventoryScope"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "items": .items
-                case "inventorySessionId": .inventorySessionId
-                case "snapshotEventCursor": .snapshotEventCursor
-                case "nextPageCursor": .nextPageCursor
-                case "hasMore": .hasMore
-                case "snapshotExpiresAt": .snapshotExpiresAt
-                case "inventoryScope": .inventoryScope
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "items": return .items
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 7:
+                    switch cmp {
+                    case "hasMore": return .hasMore
+                    default: return ._petrelUnknown
+                    }
+                case 14:
+                    switch cmp {
+                    case "nextPageCursor": return .nextPageCursor
+                    case "inventoryScope": return .inventoryScope
+                    default: return ._petrelUnknown
+                    }
+                case 17:
+                    switch cmp {
+                    case "snapshotExpiresAt": return .snapshotExpiresAt
+                    default: return ._petrelUnknown
+                    }
+                case 18:
+                    switch cmp {
+                    case "inventorySessionId": return .inventorySessionId
+                    default: return ._petrelUnknown
+                    }
+                case 19:
+                    switch cmp {
+                    case "snapshotEventCursor": return .snapshotEventCursor
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -182,63 +206,40 @@ public struct BlueCatbirdChatGetPendingWelcomes {
                 var _nc_hasMore: Bool?
                 var _nc_snapshotExpiresAt: BlueCatbirdChatDefs.CanonicalDatetime?
                 var _nc_inventoryScope: BlueCatbirdChatDefs.DirectRequestInventoryScope?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .items:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_items = try valueDecoder.decode([OutputItemsUnion].self)
                     case .inventorySessionId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_inventorySessionId = try valueDecoder.decode(String.self)
                     case .snapshotEventCursor:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_snapshotEventCursor = try valueDecoder.decode(String.self)
                     case .nextPageCursor:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'nextPageCursor' must not be null"
-                                )
-                            }
-                            _nc_nextPageCursor = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(String.self)
-                            }) {
-                            case let .success(val):
-                                _nc_nextPageCursor = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("nextPageCursor", err)
-                                _nc_nextPageCursor = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_nextPageCursor = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(String.self, name: "nextPageCursor", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .hasMore:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_hasMore = try valueDecoder.decode(Bool.self)
                     case .snapshotExpiresAt:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
                         _nc_snapshotExpiresAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
                     case .inventoryScope:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'inventoryScope' must not be null"
-                                )
-                            }
-                            _nc_inventoryScope = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(BlueCatbirdChatDefs.DirectRequestInventoryScope.self)
-                            }) {
-                            case let .success(val):
-                                _nc_inventoryScope = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("inventoryScope", err)
-                                _nc_inventoryScope = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_inventoryScope = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.DirectRequestInventoryScope.self, name: "inventoryScope", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case ._petrelDollarType:
                         break
                     case ._petrelUnknown:
@@ -288,7 +289,6 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -392,7 +392,6 @@ public struct BlueCatbirdChatGetPendingWelcomes {
             }
         }
 
-        @usableFromInline
         internal static func parse(_ value: String) -> Self {
             switch value {
             case "1": return .value_1
@@ -412,13 +411,11 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> ParametersSupportedProtocolVersions {
             Self.parse(try decoder.decode(String.self))
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
             try encoder.encodeString(rawValue)
         }
@@ -483,7 +480,6 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
         internal enum _NewCodableTypeTag {
             case blueCatbirdChatDefsWelcomeView
             case blueCatbirdChatDefsDirectRequestWelcomeView
@@ -491,12 +487,10 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
         internal struct _NewCodableTypeTagVisitor: DecodingStringVisitor {
-            @usableFromInline typealias DecodedValue = _NewCodableTypeTag
-            @inlinable init() {}
+            typealias DecodedValue = _NewCodableTypeTag
+            init() {}
 
-            @inlinable
             internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
                 switch DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
                 case "blue.catbird.chat.defs#welcomeView": .blueCatbirdChatDefsWelcomeView
@@ -507,7 +501,6 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> OutputItemsUnion {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
@@ -536,7 +529,6 @@ public struct BlueCatbirdChatGetPendingWelcomes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
             switch self {
             case .blueCatbirdChatDefsWelcomeView(let value):
@@ -653,8 +645,56 @@ extension ATProtoClient.Blue.Catbird.Chat {
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatGetPendingWelcomes.ParametersSupportedProtocolVersions: PetrelJSONCodable {}
 
+extension BlueCatbirdChatGetPendingWelcomes.ParametersSupportedProtocolVersions: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatGetPendingWelcomes.OutputItemsUnion: PetrelJSONCodable {}
 
+extension BlueCatbirdChatGetPendingWelcomes.OutputItemsUnion: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatGetPendingWelcomes.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdChatGetPendingWelcomes.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

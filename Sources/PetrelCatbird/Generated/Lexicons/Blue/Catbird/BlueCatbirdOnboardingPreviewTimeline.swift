@@ -75,8 +75,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case selections
             case swipes
             case controls
@@ -85,7 +84,6 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .selections: "selections"
@@ -93,25 +91,43 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                 case .controls: "controls"
                 case .limit: "limit"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "selections": .selections
-                case "swipes": .swipes
-                case "controls": .controls
-                case "limit": .limit
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "limit": return .limit
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 6:
+                    switch cmp {
+                    case "swipes": return .swipes
+                    default: return ._petrelUnknown
+                    }
+                case 8:
+                    switch cmp {
+                    case "controls": return .controls
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "selections": return .selections
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -122,49 +138,28 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                 var _nc_swipes: [BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer]?
                 var _nc_controls: BlueCatbirdOnboardingDefs.BundleControls?
                 var _nc_limit: Int?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .selections:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_selections = try valueDecoder.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self)
                     case .swipes:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'swipes' must not be null"
-                                )
-                            }
-                            _nc_swipes = nil
-                        } else {
-                            _nc_swipes = try valueDecoder.decode([BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer].self)
-                        }
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_swipes = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([BlueCatbirdOnboardingDefs.CalibrationSwipeAnswer].self, name: "swipes", from: &valueDecoder, strict: strict)
                     case .controls:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'controls' must not be null"
-                                )
-                            }
-                            _nc_controls = nil
-                        } else {
-                            _nc_controls = try valueDecoder.decode(BlueCatbirdOnboardingDefs.BundleControls.self)
-                        }
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_controls = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(BlueCatbirdOnboardingDefs.BundleControls.self, name: "controls", from: &valueDecoder, strict: strict)
                     case .limit:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'limit' must not be null"
-                                )
-                            }
-                            _nc_limit = nil
-                        } else {
-                            _nc_limit = try valueDecoder.decode(Int.self)
-                        }
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_limit = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Int.self, name: "limit", from: &valueDecoder, strict: strict)
                     case ._petrelDollarType:
                         break
                     case ._petrelUnknown:
@@ -187,7 +182,6 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -291,8 +285,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case catalogVersion
             case items
             case estimatedDailyPosts
@@ -300,18 +293,18 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .catalogVersion: "catalogVersion"
                 case .items: "items"
                 case .estimatedDailyPosts: "estimatedDailyPosts"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "catalogVersion": .catalogVersion
@@ -324,7 +317,6 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -333,16 +325,23 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                 var _nc_catalogVersion: String?
                 var _nc_items: [BlueCatbirdIntelDefs.PostSkeletonItem]?
                 var _nc_estimatedDailyPosts: Int?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .catalogVersion:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_catalogVersion = try valueDecoder.decode(String.self)
                     case .items:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_items = try valueDecoder.decode([BlueCatbirdIntelDefs.PostSkeletonItem].self)
                     case .estimatedDailyPosts:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_estimatedDailyPosts = try valueDecoder.decode(Int.self)
                     case ._petrelDollarType:
                         break
@@ -377,7 +376,6 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -504,5 +502,37 @@ extension ATProtoClient.Blue.Catbird.Onboarding {
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdOnboardingPreviewTimeline.Input: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdOnboardingPreviewTimeline.Input: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdOnboardingPreviewTimeline.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdOnboardingPreviewTimeline.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

@@ -98,8 +98,7 @@ public struct BlueCatbirdChatRegisterPushGateway {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case deviceId
             case keyId
             case authGeneration
@@ -113,7 +112,6 @@ public struct BlueCatbirdChatRegisterPushGateway {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .deviceId: "deviceId"
@@ -126,30 +124,56 @@ public struct BlueCatbirdChatRegisterPushGateway {
                 case .signedAt: "signedAt"
                 case .signature: "signature"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "deviceId": .deviceId
-                case "keyId": .keyId
-                case "authGeneration": .authGeneration
-                case "gatewayUrl": .gatewayUrl
-                case "appId": .appId
-                case "pushKey": .pushKey
-                case "enabled": .enabled
-                case "signedAt": .signedAt
-                case "signature": .signature
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "keyId": return .keyId
+                    case "appId": return .appId
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 7:
+                    switch cmp {
+                    case "pushKey": return .pushKey
+                    case "enabled": return .enabled
+                    default: return ._petrelUnknown
+                    }
+                case 8:
+                    switch cmp {
+                    case "deviceId": return .deviceId
+                    case "signedAt": return .signedAt
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "signature": return .signature
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "gatewayUrl": return .gatewayUrl
+                    default: return ._petrelUnknown
+                    }
+                case 14:
+                    switch cmp {
+                    case "authGeneration": return .authGeneration
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -165,38 +189,47 @@ public struct BlueCatbirdChatRegisterPushGateway {
                 var _nc_enabled: Bool?
                 var _nc_signedAt: BlueCatbirdChatDefs.CanonicalDatetime?
                 var _nc_signature: Bytes?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .deviceId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_deviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
                     case .keyId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_keyId = try valueDecoder.decode(BlueCatbirdChatDefs.KeyId.self)
                     case .authGeneration:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_authGeneration = try valueDecoder.decode(Int.self)
                     case .gatewayUrl:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_gatewayUrl = try valueDecoder.decode(URI.self)
                     case .appId:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_appId = try valueDecoder.decode(String.self)
                     case .pushKey:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
                         _nc_pushKey = try valueDecoder.decode(String.self)
                     case .enabled:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'enabled' must not be null"
-                                )
-                            }
-                            _nc_enabled = nil
-                        } else {
-                            _nc_enabled = try valueDecoder.decode(Bool.self)
-                        }
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_enabled = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Bool.self, name: "enabled", from: &valueDecoder, strict: strict)
                     case .signedAt:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
                         _nc_signedAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
                     case .signature:
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
                         _nc_signature = try valueDecoder.decode(Bytes.self)
                     case ._petrelDollarType:
                         break
@@ -267,7 +300,6 @@ public struct BlueCatbirdChatRegisterPushGateway {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -373,23 +405,22 @@ public struct BlueCatbirdChatRegisterPushGateway {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case registeredAt
             case _petrelDollarType
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .registeredAt: "registeredAt"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "registeredAt": .registeredAt
@@ -400,19 +431,21 @@ public struct BlueCatbirdChatRegisterPushGateway {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var _nc_registeredAt: BlueCatbirdChatDefs.CanonicalDatetime?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .registeredAt:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_registeredAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
                     case ._petrelDollarType:
                         break
@@ -433,7 +466,6 @@ public struct BlueCatbirdChatRegisterPushGateway {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -561,5 +593,37 @@ extension ATProtoClient.Blue.Catbird.Chat {
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatRegisterPushGateway.Input: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdChatRegisterPushGateway.Input: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatRegisterPushGateway.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdChatRegisterPushGateway.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

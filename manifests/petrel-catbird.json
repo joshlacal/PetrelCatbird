@@ -11,7 +11,9 @@
     "exclude_namespaces": ["tools.ozone"]
   },
   "swift": {
-    "output": "../PetrelCatbird/Sources/PetrelCatbird/Generated"
+    "output": "../PetrelCatbird/Sources/PetrelCatbird/Generated",
+    "$comment_inlinable_new_codable": "Matches Petrel core (V4a): generated NewCodable bodies are not @inlinable; the concrete JSONParserDecoder dispatch in Petrel covers the hot path. The generator default (tiered) already emits none for blue.catbird.* and place.stream.*, so this only pins the behaviour.",
+    "inlinable_new_codable": "none"
   },
   "kotlin": {
     "output": "../PetrelCatbird/kotlin/src/main/kotlin/blue/catbird/petrel/generated"

@@ -122,8 +122,7 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case header
             case recipientDid
             case recipientDeviceId
@@ -142,7 +141,6 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .header: "header"
@@ -160,35 +158,77 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
                 case .publicSnapshotSha256: "publicSnapshotSha256"
                 case .treeSummarySha256: "treeSummarySha256"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "header": .header
-                case "recipientDid": .recipientDid
-                case "recipientDeviceId": .recipientDeviceId
-                case "welcomeId": .welcomeId
-                case "recoveryRequestId": .recoveryRequestId
-                case "keyPackageRef": .keyPackageRef
-                case "welcomeBytes": .welcomeBytes
-                case "welcomeSha256": .welcomeSha256
-                case "entryBytes": .entryBytes
-                case "signedRequestBytes": .signedRequestBytes
-                case "entryLocator": .entryLocator
-                case "coordinates": .coordinates
-                case "publicSnapshotSha256": .publicSnapshotSha256
-                case "treeSummarySha256": .treeSummarySha256
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 5:
+                    switch cmp {
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 6:
+                    switch cmp {
+                    case "header": return .header
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "welcomeId": return .welcomeId
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "entryBytes": return .entryBytes
+                    default: return ._petrelUnknown
+                    }
+                case 11:
+                    switch cmp {
+                    case "coordinates": return .coordinates
+                    default: return ._petrelUnknown
+                    }
+                case 12:
+                    switch cmp {
+                    case "recipientDid": return .recipientDid
+                    case "welcomeBytes": return .welcomeBytes
+                    case "entryLocator": return .entryLocator
+                    default: return ._petrelUnknown
+                    }
+                case 13:
+                    switch cmp {
+                    case "keyPackageRef": return .keyPackageRef
+                    case "welcomeSha256": return .welcomeSha256
+                    default: return ._petrelUnknown
+                    }
+                case 17:
+                    switch cmp {
+                    case "recipientDeviceId": return .recipientDeviceId
+                    case "recoveryRequestId": return .recoveryRequestId
+                    case "treeSummarySha256": return .treeSummarySha256
+                    default: return ._petrelUnknown
+                    }
+                case 18:
+                    switch cmp {
+                    case "signedRequestBytes": return .signedRequestBytes
+                    default: return ._petrelUnknown
+                    }
+                case 20:
+                    switch cmp {
+                    case "publicSnapshotSha256": return .publicSnapshotSha256
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -208,38 +248,67 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
                 var _nc_coordinates: BlueCatbirdChatDefs.ConversationCoordinates?
                 var _nc_publicSnapshotSha256: Bytes?
                 var _nc_treeSummarySha256: Bytes?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .header:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_header = try valueDecoder.decode(BlueCatbirdMlsDSDefs.EnvelopeHeaderV1.self)
                     case .recipientDid:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_recipientDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
                     case .recipientDeviceId:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
                         _nc_recipientDeviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
                     case .welcomeId:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
                         _nc_welcomeId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
                     case .recoveryRequestId:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
                         _nc_recoveryRequestId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
                     case .keyPackageRef:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
                         _nc_keyPackageRef = try valueDecoder.decode(Bytes.self)
                     case .welcomeBytes:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
                         _nc_welcomeBytes = try valueDecoder.decode(Bytes.self)
                     case .welcomeSha256:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
                         _nc_welcomeSha256 = try valueDecoder.decode(Bytes.self)
                     case .entryBytes:
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
                         _nc_entryBytes = try valueDecoder.decode(Bytes.self)
                     case .signedRequestBytes:
+                        if (_ncSeen & (1 << 9)) != 0 { return }
+                        _ncSeen |= 1 << 9
                         _nc_signedRequestBytes = try valueDecoder.decode(Bytes.self)
                     case .entryLocator:
+                        if (_ncSeen & (1 << 10)) != 0 { return }
+                        _ncSeen |= 1 << 10
                         _nc_entryLocator = try valueDecoder.decode(BlueCatbirdMlsDSDefs.EntryLocatorV1.self)
                     case .coordinates:
+                        if (_ncSeen & (1 << 11)) != 0 { return }
+                        _ncSeen |= 1 << 11
                         _nc_coordinates = try valueDecoder.decode(BlueCatbirdChatDefs.ConversationCoordinates.self)
                     case .publicSnapshotSha256:
+                        if (_ncSeen & (1 << 12)) != 0 { return }
+                        _ncSeen |= 1 << 12
                         _nc_publicSnapshotSha256 = try valueDecoder.decode(Bytes.self)
                     case .treeSummarySha256:
+                        if (_ncSeen & (1 << 13)) != 0 { return }
+                        _ncSeen |= 1 << 13
                         _nc_treeSummarySha256 = try valueDecoder.decode(Bytes.self)
                     case ._petrelDollarType:
                         break
@@ -351,7 +420,6 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -479,25 +547,24 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case accepted
             case receipt
             case _petrelDollarType
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .accepted: "accepted"
                 case .receipt: "receipt"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "accepted": .accepted
@@ -509,7 +576,6 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -517,14 +583,19 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var _nc_accepted: Bool?
                 var _nc_receipt: BlueCatbirdMlsDSDefs.FederationReceiptV1?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .accepted:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_accepted = try valueDecoder.decode(Bool.self)
                     case .receipt:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_receipt = try valueDecoder.decode(BlueCatbirdMlsDSDefs.FederationReceiptV1.self)
                     case ._petrelDollarType:
                         break
@@ -552,7 +623,6 @@ public struct BlueCatbirdMlsDSDeliverWelcome {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -678,5 +748,37 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdMlsDSDeliverWelcome.Input: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdMlsDSDeliverWelcome.Input: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdMlsDSDeliverWelcome.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdMlsDSDeliverWelcome.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

@@ -137,8 +137,7 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @usableFromInline
-    internal enum _NewCodableFields: JSONOptimizedCodingField {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
         case `public`
         case encryptedPreviousEpochNumber
         case encryptedPreviousEpochRootKey
@@ -147,10 +146,9 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
         case revocationsSig
         case createdAt
         case _petrelDollarType
-        case _petrelUnknown(String)
+        case _petrelUnknown
 
         @_transparent
-        @usableFromInline
         var staticString: StaticString {
             switch self {
             case .`public`: "public"
@@ -161,28 +159,62 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
             case .revocationsSig: "revocationsSig"
             case .createdAt: "createdAt"
             case ._petrelDollarType: "$type"
-            case ._petrelUnknown: fatalError()
+            // Decode-only classification: decode reads raw keys, and generated encoders never
+            // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+            case ._petrelUnknown: "$petrelUnknownField"
             }
         }
 
-        @inlinable
         static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "public": .`public`
-            case "encryptedPreviousEpochNumber": .encryptedPreviousEpochNumber
-            case "encryptedPreviousEpochRootKey": .encryptedPreviousEpochRootKey
-            case "openedBy": .openedBy
-            case "revocations": .revocations
-            case "revocationsSig": .revocationsSig
-            case "createdAt": .createdAt
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown(String(copying: key))
+            let cmp = UTF8SpanComparator(key)
+            switch key.count {
+            case 5:
+                switch cmp {
+                case "$type": return ._petrelDollarType
+                default: return ._petrelUnknown
+                }
+            case 6:
+                switch cmp {
+                case "public": return .`public`
+                default: return ._petrelUnknown
+                }
+            case 8:
+                switch cmp {
+                case "openedBy": return .openedBy
+                default: return ._petrelUnknown
+                }
+            case 9:
+                switch cmp {
+                case "createdAt": return .createdAt
+                default: return ._petrelUnknown
+                }
+            case 11:
+                switch cmp {
+                case "revocations": return .revocations
+                default: return ._petrelUnknown
+                }
+            case 14:
+                switch cmp {
+                case "revocationsSig": return .revocationsSig
+                default: return ._petrelUnknown
+                }
+            case 28:
+                switch cmp {
+                case "encryptedPreviousEpochNumber": return .encryptedPreviousEpochNumber
+                default: return ._petrelUnknown
+                }
+            case 29:
+                switch cmp {
+                case "encryptedPreviousEpochRootKey": return .encryptedPreviousEpochRootKey
+                default: return ._petrelUnknown
+                }
+            default:
+                return ._petrelUnknown
             }
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inlinable
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -197,138 +229,54 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
             var _nc_revocationsSig: Bytes?
             var _nc_createdAt: ATProtocolDate?
             var _ncExtraFields: [String: ATProtoData] = [:]
-            var _field: _NewCodableFields?
+            var _ncSeen: UInt32 = 0
+            var _field: _NewCodableFields = ._petrelUnknown
+            var _ncUnknownKey: String?
             try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
+                if _field == ._petrelUnknown {
+                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                }
             } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field! {
+                switch _field {
                 case .`public`:
+                    if (_ncSeen & (1 << 0)) != 0 { return }
+                    _ncSeen |= 1 << 0
                     _nc_public = try valueDecoder.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self)
                 case .encryptedPreviousEpochNumber:
-                    if try valueDecoder.decodeNil() {
-                        if strict {
-                            throw CodingError.dataCorrupted(
-                                at: valueDecoder.codingPath,
-                                debugDescription: "Property 'encryptedPreviousEpochNumber' must not be null"
-                            )
-                        }
-                        _nc_encryptedPreviousEpochNumber = nil
-                    } else {
-                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                            try d.decode(Bytes.self)
-                        }) {
-                        case let .success(val):
-                            _nc_encryptedPreviousEpochNumber = val
-                            _ncExtraFields.removeValue(forKey: "encryptedPreviousEpochNumber")
-                        case let .failure(err):
-                            if strict { throw err }
-                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryptedPreviousEpochNumber", err)
-                            _nc_encryptedPreviousEpochNumber = nil
-                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try ATProtoData.decode(from: &d)
-                            }) {
-                                _ncExtraFields["encryptedPreviousEpochNumber"] = raw
-                            } else {
-                                _ = try? valueDecoder.decodeJSONPrimitive()
-                            }
-                        }
-                    }
+                    if (_ncSeen & (1 << 1)) != 0 { return }
+                    _ncSeen |= 1 << 1
+                    _nc_encryptedPreviousEpochNumber = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "encryptedPreviousEpochNumber", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                 case .encryptedPreviousEpochRootKey:
-                    if try valueDecoder.decodeNil() {
-                        if strict {
-                            throw CodingError.dataCorrupted(
-                                at: valueDecoder.codingPath,
-                                debugDescription: "Property 'encryptedPreviousEpochRootKey' must not be null"
-                            )
-                        }
-                        _nc_encryptedPreviousEpochRootKey = nil
-                    } else {
-                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                            try d.decode(Bytes.self)
-                        }) {
-                        case let .success(val):
-                            _nc_encryptedPreviousEpochRootKey = val
-                            _ncExtraFields.removeValue(forKey: "encryptedPreviousEpochRootKey")
-                        case let .failure(err):
-                            if strict { throw err }
-                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryptedPreviousEpochRootKey", err)
-                            _nc_encryptedPreviousEpochRootKey = nil
-                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try ATProtoData.decode(from: &d)
-                            }) {
-                                _ncExtraFields["encryptedPreviousEpochRootKey"] = raw
-                            } else {
-                                _ = try? valueDecoder.decodeJSONPrimitive()
-                            }
-                        }
-                    }
+                    if (_ncSeen & (1 << 2)) != 0 { return }
+                    _ncSeen |= 1 << 2
+                    _nc_encryptedPreviousEpochRootKey = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "encryptedPreviousEpochRootKey", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                 case .openedBy:
+                    if (_ncSeen & (1 << 3)) != 0 { return }
+                    _ncSeen |= 1 << 3
                     _nc_openedBy = try valueDecoder.decode(Bytes.self)
                 case .revocations:
-                    if try valueDecoder.decodeNil() {
-                        if strict {
-                            throw CodingError.dataCorrupted(
-                                at: valueDecoder.codingPath,
-                                debugDescription: "Property 'revocations' must not be null"
-                            )
-                        }
-                        _nc_revocations = nil
-                    } else {
-                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                            try d.decode([Bytes].self)
-                        }) {
-                        case let .success(val):
-                            _nc_revocations = val
-                            _ncExtraFields.removeValue(forKey: "revocations")
-                        case let .failure(err):
-                            if strict { throw err }
-                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("revocations", err)
-                            _nc_revocations = nil
-                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try ATProtoData.decode(from: &d)
-                            }) {
-                                _ncExtraFields["revocations"] = raw
-                            } else {
-                                _ = try? valueDecoder.decodeJSONPrimitive()
-                            }
-                        }
-                    }
+                    if (_ncSeen & (1 << 4)) != 0 { return }
+                    _ncSeen |= 1 << 4
+                    _nc_revocations = try _LexiconNewCodableHelpers.decodeOptionalLenient([Bytes].self, name: "revocations", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                 case .revocationsSig:
-                    if try valueDecoder.decodeNil() {
-                        if strict {
-                            throw CodingError.dataCorrupted(
-                                at: valueDecoder.codingPath,
-                                debugDescription: "Property 'revocationsSig' must not be null"
-                            )
-                        }
-                        _nc_revocationsSig = nil
-                    } else {
-                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                            try d.decode(Bytes.self)
-                        }) {
-                        case let .success(val):
-                            _nc_revocationsSig = val
-                            _ncExtraFields.removeValue(forKey: "revocationsSig")
-                        case let .failure(err):
-                            if strict { throw err }
-                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("revocationsSig", err)
-                            _nc_revocationsSig = nil
-                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try ATProtoData.decode(from: &d)
-                            }) {
-                                _ncExtraFields["revocationsSig"] = raw
-                            } else {
-                                _ = try? valueDecoder.decodeJSONPrimitive()
-                            }
-                        }
-                    }
+                    if (_ncSeen & (1 << 5)) != 0 { return }
+                    _ncSeen |= 1 << 5
+                    _nc_revocationsSig = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "revocationsSig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                 case .createdAt:
+                    if (_ncSeen & (1 << 6)) != 0 { return }
+                    _ncSeen |= 1 << 6
                     _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
                 case ._petrelDollarType:
                     break
-                case let ._petrelUnknown(key):
-                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                    _PetrelPureDecodeScope.markImpure()
+                case ._petrelUnknown:
+                    guard let _ncKey = _ncUnknownKey else {
+                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                    }
+                    if _ncExtraFields.index(forKey: _ncKey) == nil {
+                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
                 }
             }
             guard let _nc_public else {
@@ -363,7 +311,6 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inlinable
     public func _encodeNewCodable(
         to encoder: inout JSONDirectEncoder,
         withTypeTag _: String?
@@ -486,7 +433,6 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    @usableFromInline
     internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
@@ -516,3 +462,19 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthEpoch: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdLabyrinthEpoch: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

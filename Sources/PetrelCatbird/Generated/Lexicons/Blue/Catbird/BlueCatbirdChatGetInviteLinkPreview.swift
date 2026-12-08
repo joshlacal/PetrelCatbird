@@ -171,8 +171,7 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case inviteLinkId
             case active
             case mode
@@ -186,7 +185,6 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .inviteLinkId: "inviteLinkId"
@@ -199,30 +197,68 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
                 case .restrictedByAllowlist: "restrictedByAllowlist"
                 case .inactiveReason: "inactiveReason"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "inviteLinkId": .inviteLinkId
-                case "active": .active
-                case "mode": .mode
-                case "encryptedPreview": .encryptedPreview
-                case "previewNonce": .previewNonce
-                case "memberCount": .memberCount
-                case "expiresAt": .expiresAt
-                case "restrictedByAllowlist": .restrictedByAllowlist
-                case "inactiveReason": .inactiveReason
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 4:
+                    switch cmp {
+                    case "mode": return .mode
+                    default: return ._petrelUnknown
+                    }
+                case 5:
+                    switch cmp {
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 6:
+                    switch cmp {
+                    case "active": return .active
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "expiresAt": return .expiresAt
+                    default: return ._petrelUnknown
+                    }
+                case 11:
+                    switch cmp {
+                    case "memberCount": return .memberCount
+                    default: return ._petrelUnknown
+                    }
+                case 12:
+                    switch cmp {
+                    case "inviteLinkId": return .inviteLinkId
+                    case "previewNonce": return .previewNonce
+                    default: return ._petrelUnknown
+                    }
+                case 14:
+                    switch cmp {
+                    case "inactiveReason": return .inactiveReason
+                    default: return ._petrelUnknown
+                    }
+                case 16:
+                    switch cmp {
+                    case "encryptedPreview": return .encryptedPreview
+                    default: return ._petrelUnknown
+                    }
+                case 21:
+                    switch cmp {
+                    case "restrictedByAllowlist": return .restrictedByAllowlist
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -238,162 +274,48 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
                 var _nc_expiresAt: BlueCatbirdChatDefs.CanonicalDatetime?
                 var _nc_restrictedByAllowlist: Bool?
                 var _nc_inactiveReason: BlueCatbirdChatDefs.DefsInviteLinkInactiveReason?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .inviteLinkId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_inviteLinkId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
                     case .active:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_active = try valueDecoder.decode(Bool.self)
                     case .mode:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'mode' must not be null"
-                                )
-                            }
-                            _nc_mode = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(BlueCatbirdChatDefs.DefsInviteLinkMode.self)
-                            }) {
-                            case let .success(val):
-                                _nc_mode = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("mode", err)
-                                _nc_mode = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_mode = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.DefsInviteLinkMode.self, name: "mode", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .encryptedPreview:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'encryptedPreview' must not be null"
-                                )
-                            }
-                            _nc_encryptedPreview = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Bytes.self)
-                            }) {
-                            case let .success(val):
-                                _nc_encryptedPreview = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryptedPreview", err)
-                                _nc_encryptedPreview = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_encryptedPreview = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Bytes.self, name: "encryptedPreview", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .previewNonce:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'previewNonce' must not be null"
-                                )
-                            }
-                            _nc_previewNonce = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Bytes.self)
-                            }) {
-                            case let .success(val):
-                                _nc_previewNonce = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("previewNonce", err)
-                                _nc_previewNonce = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_previewNonce = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Bytes.self, name: "previewNonce", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .memberCount:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'memberCount' must not be null"
-                                )
-                            }
-                            _nc_memberCount = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Int.self)
-                            }) {
-                            case let .success(val):
-                                _nc_memberCount = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("memberCount", err)
-                                _nc_memberCount = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_memberCount = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Int.self, name: "memberCount", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .expiresAt:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'expiresAt' must not be null"
-                                )
-                            }
-                            _nc_expiresAt = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
-                            }) {
-                            case let .success(val):
-                                _nc_expiresAt = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("expiresAt", err)
-                                _nc_expiresAt = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_expiresAt = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.CanonicalDatetime.self, name: "expiresAt", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .restrictedByAllowlist:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'restrictedByAllowlist' must not be null"
-                                )
-                            }
-                            _nc_restrictedByAllowlist = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(Bool.self)
-                            }) {
-                            case let .success(val):
-                                _nc_restrictedByAllowlist = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("restrictedByAllowlist", err)
-                                _nc_restrictedByAllowlist = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_restrictedByAllowlist = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Bool.self, name: "restrictedByAllowlist", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case .inactiveReason:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'inactiveReason' must not be null"
-                                )
-                            }
-                            _nc_inactiveReason = nil
-                        } else {
-                            switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try d.decode(BlueCatbirdChatDefs.DefsInviteLinkInactiveReason.self)
-                            }) {
-                            case let .success(val):
-                                _nc_inactiveReason = val
-                            case let .failure(err):
-                                if strict { throw err }
-                                _LexiconDecodeDiagnostics.optionalPropertyDegraded("inactiveReason", err)
-                                _nc_inactiveReason = nil
-                            }
-                        }
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
+                        _nc_inactiveReason = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.DefsInviteLinkInactiveReason.self, name: "inactiveReason", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case ._petrelDollarType:
                         break
                     case ._petrelUnknown:
@@ -427,7 +349,6 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -584,3 +505,19 @@ extension ATProtoClient.Blue.Catbird.Chat {
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatGetInviteLinkPreview.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdChatGetInviteLinkPreview.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

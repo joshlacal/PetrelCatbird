@@ -116,8 +116,7 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case op
             case actorDid
             case actorDeviceId
@@ -131,7 +130,6 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case .op: "op"
@@ -144,30 +142,64 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
                 case .readHeader: "readHeader"
                 case .readSignature: "readSignature"
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "op": .op
-                case "actorDid": .actorDid
-                case "actorDeviceId": .actorDeviceId
-                case "query": .query
-                case "payload": .payload
-                case "writeBody": .writeBody
-                case "writeSignature": .writeSignature
-                case "readHeader": .readHeader
-                case "readSignature": .readSignature
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
+                let cmp = UTF8SpanComparator(key)
+                switch key.count {
+                case 2:
+                    switch cmp {
+                    case "op": return .op
+                    default: return ._petrelUnknown
+                    }
+                case 5:
+                    switch cmp {
+                    case "query": return .query
+                    case "$type": return ._petrelDollarType
+                    default: return ._petrelUnknown
+                    }
+                case 7:
+                    switch cmp {
+                    case "payload": return .payload
+                    default: return ._petrelUnknown
+                    }
+                case 8:
+                    switch cmp {
+                    case "actorDid": return .actorDid
+                    default: return ._petrelUnknown
+                    }
+                case 9:
+                    switch cmp {
+                    case "writeBody": return .writeBody
+                    default: return ._petrelUnknown
+                    }
+                case 10:
+                    switch cmp {
+                    case "readHeader": return .readHeader
+                    default: return ._petrelUnknown
+                    }
+                case 13:
+                    switch cmp {
+                    case "actorDeviceId": return .actorDeviceId
+                    case "readSignature": return .readSignature
+                    default: return ._petrelUnknown
+                    }
+                case 14:
+                    switch cmp {
+                    case "writeSignature": return .writeSignature
+                    default: return ._petrelUnknown
+                    }
+                default:
+                    return ._petrelUnknown
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -183,99 +215,48 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
                 var _nc_writeSignature: String?
                 var _nc_readHeader: String?
                 var _nc_readSignature: String?
-                var _field: _NewCodableFields?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case .op:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
                         _nc_op = try valueDecoder.decode(String.self)
                     case .actorDid:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
                         _nc_actorDid = try valueDecoder.decode(DID.self)
                     case .actorDeviceId:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'actorDeviceId' must not be null"
-                                )
-                            }
-                            _nc_actorDeviceId = nil
-                        } else {
-                            _nc_actorDeviceId = try valueDecoder.decode(String.self)
-                        }
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_actorDeviceId = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "actorDeviceId", from: &valueDecoder, strict: strict)
                     case .query:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'query' must not be null"
-                                )
-                            }
-                            _nc_query = nil
-                        } else {
-                            _nc_query = try valueDecoder.decode(String.self)
-                        }
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_query = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "query", from: &valueDecoder, strict: strict)
                     case .payload:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'payload' must not be null"
-                                )
-                            }
-                            _nc_payload = nil
-                        } else {
-                            _nc_payload = try valueDecoder.decode(Bytes.self)
-                        }
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_payload = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Bytes.self, name: "payload", from: &valueDecoder, strict: strict)
                     case .writeBody:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'writeBody' must not be null"
-                                )
-                            }
-                            _nc_writeBody = nil
-                        } else {
-                            _nc_writeBody = try valueDecoder.decode(String.self)
-                        }
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_writeBody = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "writeBody", from: &valueDecoder, strict: strict)
                     case .writeSignature:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'writeSignature' must not be null"
-                                )
-                            }
-                            _nc_writeSignature = nil
-                        } else {
-                            _nc_writeSignature = try valueDecoder.decode(String.self)
-                        }
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_writeSignature = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "writeSignature", from: &valueDecoder, strict: strict)
                     case .readHeader:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'readHeader' must not be null"
-                                )
-                            }
-                            _nc_readHeader = nil
-                        } else {
-                            _nc_readHeader = try valueDecoder.decode(String.self)
-                        }
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_readHeader = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "readHeader", from: &valueDecoder, strict: strict)
                     case .readSignature:
-                        if try valueDecoder.decodeNil() {
-                            if strict {
-                                throw CodingError.dataCorrupted(
-                                    at: valueDecoder.codingPath,
-                                    debugDescription: "Property 'readSignature' must not be null"
-                                )
-                            }
-                            _nc_readSignature = nil
-                        } else {
-                            _nc_readSignature = try valueDecoder.decode(String.self)
-                        }
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
+                        _nc_readSignature = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "readSignature", from: &valueDecoder, strict: strict)
                     case ._petrelDollarType:
                         break
                     case ._petrelUnknown:
@@ -309,7 +290,6 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -438,21 +418,20 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @usableFromInline
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
             case _petrelDollarType
             case _petrelUnknown
 
             @_transparent
-            @usableFromInline
             var staticString: StaticString {
                 switch self {
                 case ._petrelDollarType: "$type"
-                case ._petrelUnknown: fatalError()
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
                 }
             }
 
-            @inlinable
             static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
                 switch UTF8SpanComparator(key) {
                 case "$type": ._petrelDollarType
@@ -462,17 +441,16 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _field: _NewCodableFields?
+                var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field! {
+                    switch _field {
                     case ._petrelDollarType:
                         break
                     case ._petrelUnknown:
@@ -485,7 +463,6 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inlinable
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -600,5 +577,37 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthLabyrinthRelay.Input: _LexiconObjectNewCodable {}
 
+extension BlueCatbirdLabyrinthLabyrinthRelay.Input: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdLabyrinthLabyrinthRelay.Output: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdLabyrinthLabyrinthRelay.Output: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}

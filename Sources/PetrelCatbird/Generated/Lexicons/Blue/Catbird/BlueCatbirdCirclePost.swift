@@ -23,7 +23,10 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
     public let sig: Bytes
     /// Head of the author epoch whose key produced the signature.
     public let authorEpochHead: Bytes
-    public let reply: AppBskyFeedPost.ReplyRef?
+    internal let _reply: IndirectBox<AppBskyFeedPost.ReplyRef>?
+    public var reply: AppBskyFeedPost.ReplyRef? {
+        _reply?.value
+    }
     /// Encrypted attachment blobs. Per-blob keys travel inside the ciphertext.
     public let attachments: [Blob]?
     /// Wire fields this Lexicon revision does not declare. They are kept on decode and
@@ -47,7 +50,30 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         self.ciphertext = ciphertext
         self.sig = sig
         self.authorEpochHead = authorEpochHead
-        self.reply = reply
+        self._reply = (reply).map { IndirectBox($0) }
+        self.attachments = attachments
+        self.extraFields = extraFields
+    }
+
+    internal init(
+        circleId: TID,
+        keyVersion: Int,
+        createdAt: ATProtocolDate,
+        ciphertext: Bytes,
+        sig: Bytes,
+        authorEpochHead: Bytes,
+        reply: IndirectBox<AppBskyFeedPost.ReplyRef>?,
+        attachments: [Blob]?,
+        extraFields: [String: ATProtoData],
+        _petrelDirectStorage _: ()
+    ) {
+        self.circleId = circleId
+        self.keyVersion = keyVersion
+        self.createdAt = createdAt
+        self.ciphertext = ciphertext
+        self.sig = sig
+        self.authorEpochHead = authorEpochHead
+        self._reply = reply
         self.attachments = attachments
         self.extraFields = extraFields
     }
@@ -82,11 +108,11 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         self.sig = try container.decode(Bytes.self, forKey: "sig")
         self.authorEpochHead = try container.decode(Bytes.self, forKey: "authorEpochHead")
         do {
-            self.reply = try container.decodeIfPresent(AppBskyFeedPost.ReplyRef.self, forKey: "reply", rejectingNull: strict)
+            self._reply = (try container.decodeIfPresent(AppBskyFeedPost.ReplyRef.self, forKey: "reply", rejectingNull: strict)).map { IndirectBox($0) }
         } catch {
             guard !strict else { throw error }
             _LexiconDecodeDiagnostics.optionalPropertyDegraded("reply", error)
-            self.reply = nil
+            self._reply = nil
             malformedFields.insert("reply")
         }
         do {
@@ -113,7 +139,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         try container.encode(self.ciphertext, forKey: .ciphertext)
         try container.encode(self.sig, forKey: .sig)
         try container.encode(self.authorEpochHead, forKey: .authorEpochHead)
-        if let value = self.reply {
+        if let value = self._reply?.value {
             try container.encode(value, forKey: .reply)
         }
         if let value = self.attachments {
@@ -125,8 +151,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @usableFromInline
-    internal enum _NewCodableFields: JSONOptimizedCodingField {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
         case circleId
         case keyVersion
         case createdAt
@@ -136,10 +161,9 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         case reply
         case attachments
         case _petrelDollarType
-        case _petrelUnknown(String)
+        case _petrelUnknown
 
         @_transparent
-        @usableFromInline
         var staticString: StaticString {
             switch self {
             case .circleId: "circleId"
@@ -151,29 +175,59 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
             case .reply: "reply"
             case .attachments: "attachments"
             case ._petrelDollarType: "$type"
-            case ._petrelUnknown: fatalError()
+            // Decode-only classification: decode reads raw keys, and generated encoders never
+            // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+            case ._petrelUnknown: "$petrelUnknownField"
             }
         }
 
-        @inlinable
         static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "circleId": .circleId
-            case "keyVersion": .keyVersion
-            case "createdAt": .createdAt
-            case "ciphertext": .ciphertext
-            case "sig": .sig
-            case "authorEpochHead": .authorEpochHead
-            case "reply": .reply
-            case "attachments": .attachments
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown(String(copying: key))
+            let cmp = UTF8SpanComparator(key)
+            switch key.count {
+            case 3:
+                switch cmp {
+                case "sig": return .sig
+                default: return ._petrelUnknown
+                }
+            case 5:
+                switch cmp {
+                case "reply": return .reply
+                case "$type": return ._petrelDollarType
+                default: return ._petrelUnknown
+                }
+            case 8:
+                switch cmp {
+                case "circleId": return .circleId
+                default: return ._petrelUnknown
+                }
+            case 9:
+                switch cmp {
+                case "createdAt": return .createdAt
+                default: return ._petrelUnknown
+                }
+            case 10:
+                switch cmp {
+                case "keyVersion": return .keyVersion
+                case "ciphertext": return .ciphertext
+                default: return ._petrelUnknown
+                }
+            case 11:
+                switch cmp {
+                case "attachments": return .attachments
+                default: return ._petrelUnknown
+                }
+            case 15:
+                switch cmp {
+                case "authorEpochHead": return .authorEpochHead
+                default: return ._petrelUnknown
+                }
+            default:
+                return ._petrelUnknown
             }
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inlinable
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -186,89 +240,61 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
             var _nc_ciphertext: Bytes?
             var _nc_sig: Bytes?
             var _nc_authorEpochHead: Bytes?
-            var _nc_reply: AppBskyFeedPost.ReplyRef?
+            var _nc_reply: IndirectBox<AppBskyFeedPost.ReplyRef>?
             var _nc_attachments: [Blob]?
             var _ncExtraFields: [String: ATProtoData] = [:]
-            var _field: _NewCodableFields?
+            var _ncSeen: UInt32 = 0
+            var _field: _NewCodableFields = ._petrelUnknown
+            var _ncUnknownKey: String?
             try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
+                if _field == ._petrelUnknown {
+                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                }
             } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field! {
+                switch _field {
                 case .circleId:
+                    if (_ncSeen & (1 << 0)) != 0 { return }
+                    _ncSeen |= 1 << 0
                     _nc_circleId = try valueDecoder.decode(TID.self)
                 case .keyVersion:
+                    if (_ncSeen & (1 << 1)) != 0 { return }
+                    _ncSeen |= 1 << 1
                     _nc_keyVersion = try valueDecoder.decode(Int.self)
                 case .createdAt:
+                    if (_ncSeen & (1 << 2)) != 0 { return }
+                    _ncSeen |= 1 << 2
                     _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
                 case .ciphertext:
+                    if (_ncSeen & (1 << 3)) != 0 { return }
+                    _ncSeen |= 1 << 3
                     _nc_ciphertext = try valueDecoder.decode(Bytes.self)
                 case .sig:
+                    if (_ncSeen & (1 << 4)) != 0 { return }
+                    _ncSeen |= 1 << 4
                     _nc_sig = try valueDecoder.decode(Bytes.self)
                 case .authorEpochHead:
+                    if (_ncSeen & (1 << 5)) != 0 { return }
+                    _ncSeen |= 1 << 5
                     _nc_authorEpochHead = try valueDecoder.decode(Bytes.self)
                 case .reply:
-                    if try valueDecoder.decodeNil() {
-                        if strict {
-                            throw CodingError.dataCorrupted(
-                                at: valueDecoder.codingPath,
-                                debugDescription: "Property 'reply' must not be null"
-                            )
-                        }
-                        _nc_reply = nil
-                    } else {
-                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                            try d.decode(AppBskyFeedPost.ReplyRef.self)
-                        }) {
-                        case let .success(val):
-                            _nc_reply = val
-                            _ncExtraFields.removeValue(forKey: "reply")
-                        case let .failure(err):
-                            if strict { throw err }
-                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("reply", err)
-                            _nc_reply = nil
-                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try ATProtoData.decode(from: &d)
-                            }) {
-                                _ncExtraFields["reply"] = raw
-                            } else {
-                                _ = try? valueDecoder.decodeJSONPrimitive()
-                            }
-                        }
-                    }
+                    if (_ncSeen & (1 << 6)) != 0 { return }
+                    _ncSeen |= 1 << 6
+                    _nc_reply = try _LexiconNewCodableHelpers.decodeOptionalLenient(AppBskyFeedPost.ReplyRef.self, name: "reply", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields).map(IndirectBox.init)
                 case .attachments:
-                    if try valueDecoder.decodeNil() {
-                        if strict {
-                            throw CodingError.dataCorrupted(
-                                at: valueDecoder.codingPath,
-                                debugDescription: "Property 'attachments' must not be null"
-                            )
-                        }
-                        _nc_attachments = nil
-                    } else {
-                        switch valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                            try d.decode([Blob].self)
-                        }) {
-                        case let .success(val):
-                            _nc_attachments = val
-                            _ncExtraFields.removeValue(forKey: "attachments")
-                        case let .failure(err):
-                            if strict { throw err }
-                            _LexiconDecodeDiagnostics.optionalPropertyDegraded("attachments", err)
-                            _nc_attachments = nil
-                            if case let .success(raw) = valueDecoder.tryDecode({ d throws(CodingError.Decoding) in
-                                try ATProtoData.decode(from: &d)
-                            }) {
-                                _ncExtraFields["attachments"] = raw
-                            } else {
-                                _ = try? valueDecoder.decodeJSONPrimitive()
-                            }
-                        }
-                    }
+                    if (_ncSeen & (1 << 7)) != 0 { return }
+                    _ncSeen |= 1 << 7
+                    _nc_attachments = try _LexiconNewCodableHelpers.decodeOptionalLenient([Blob].self, name: "attachments", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                 case ._petrelDollarType:
                     break
-                case let ._petrelUnknown(key):
-                    _ncExtraFields[key] = try ATProtoData.decode(from: &valueDecoder)
-                    _PetrelPureDecodeScope.markImpure()
+                case ._petrelUnknown:
+                    guard let _ncKey = _ncUnknownKey else {
+                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                    }
+                    if _ncExtraFields.index(forKey: _ncKey) == nil {
+                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _PetrelPureDecodeScope.markImpure()
+                    }
                 }
             }
             guard let _nc_circleId else {
@@ -316,13 +342,13 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
                 authorEpochHead: _nc_authorEpochHead,
                 reply: _nc_reply,
                 attachments: _nc_attachments,
-                extraFields: _ncExtraFields
+                extraFields: _ncExtraFields,
+                _petrelDirectStorage: ()
             )
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inlinable
     public func _encodeNewCodable(
         to encoder: inout JSONDirectEncoder,
         withTypeTag _: String?
@@ -335,7 +361,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
             try d.encode(field: _NewCodableFields.ciphertext, value: self.ciphertext)
             try d.encode(field: _NewCodableFields.sig, value: self.sig)
             try d.encode(field: _NewCodableFields.authorEpochHead, value: self.authorEpochHead)
-            if let value = self.reply {
+            if let value = self._reply?.value {
                 try d.encode(field: _NewCodableFields.reply, value: value)
             }
             if let value = self.attachments {
@@ -357,7 +383,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         hasher.combine(self.ciphertext)
         hasher.combine(self.sig)
         hasher.combine(self.authorEpochHead)
-        if let value = self.reply {
+        if let value = self._reply?.value {
             hasher.combine(value)
         } else {
             hasher.combine(nil as Int?)
@@ -394,7 +420,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         if lhs.authorEpochHead != rhs.authorEpochHead {
             return false
         }
-        if lhs.reply != rhs.reply {
+        if lhs._reply?.value != rhs._reply?.value {
             return false
         }
         if lhs.attachments != rhs.attachments {
@@ -418,7 +444,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         map.append(key: "sig", value: sigValue)
         let authorEpochHeadValue = try self.authorEpochHead.toCBORValue()
         map.append(key: "authorEpochHead", value: authorEpochHeadValue)
-        if let value = self.reply {
+        if let value = self._reply?.value {
             let replyValue = try value.toCBORValue()
             map.append(key: "reply", value: replyValue)
         }
@@ -436,7 +462,6 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
-    @usableFromInline
     internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
@@ -446,7 +471,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         case "ciphertext": return true
         case "sig": return true
         case "authorEpochHead": return true
-        case "reply": return self.reply != nil
+        case "reply": return self._reply?.value != nil
         case "attachments": return self.attachments != nil
         default: return false
         }
@@ -468,3 +493,19 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdCirclePost: _LexiconObjectNewCodable {}
+
+extension BlueCatbirdCirclePost: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
