@@ -34,7 +34,7 @@ if let localPetrel = localPetrelPathIfAvailable() {
     // Match the Petrel core used to qualify this overlay in the candidate workspace.
     petrelDependency = .package(
         url: "https://github.com/joshlacal/Petrel.git",
-        revision: "a9b6f98a3c3174e7c511e05d1354f99025e46503"
+        revision: "fa2c651f462bc85db24b17abd8f945a062c35209"
     )
 }
 
