@@ -12,7 +12,7 @@ export PETREL_LOCAL_INTEGRATION=0  # resolve dependencies from their remotes, as
 
 rm -r .build/docs _site 2>/dev/null || true
 xcodebuild docbuild -scheme "$SCHEME" -destination "$DEST" \
-  -derivedDataPath .build/docs -skipPackagePluginValidation
+  -derivedDataPath .build/docs -skipPackagePluginValidation -skipMacroValidation
 
 archive=$(find .build/docs -name "$SCHEME.doccarchive" -type d | head -1)
 test -n "$archive" || { echo "no $SCHEME.doccarchive found" >&2; exit 1; }
