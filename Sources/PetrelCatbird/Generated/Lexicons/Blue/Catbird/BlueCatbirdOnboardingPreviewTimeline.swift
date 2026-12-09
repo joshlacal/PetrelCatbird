@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdOnboardingPreviewTimeline {
 
     public static let typeIdentifier = "blue.catbird.onboarding.previewTimeline"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.onboarding.previewTimeline", authority: "blue.catbird.onboarding", name: "previewTimeline")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -75,7 +76,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case selections
             case swipes
             case controls
@@ -97,37 +98,46 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "limit": return .limit
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x74696D69696D696C: return Self.limit
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x7365706970697773 { return Self.swipes }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x736C6F72746E6F63 { return Self.controls }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F697463656C6573) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x736E6F697463656C)) == 0 { return Self.selections }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "swipes": return .swipes
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "limit", count: 5) { return Self.limit }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "swipes", count: 6) { return Self.swipes }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "controls", count: 8) { return Self.controls }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "selections", count: 10) { return Self.selections }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "controls": return .controls
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "selections": return .selections
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -140,7 +150,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                 var _nc_limit: Int?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -167,10 +177,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                     }
                 }
                 guard let _nc_selections else {
-                    throw CodingError.keyNotFound(
-                        "selections",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("selections", at: structDecoder.codingPath)
                 }
                 return Self(
                     selections: _nc_selections,
@@ -187,6 +194,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(97)
                 try d.encode(field: _NewCodableFields.selections, value: self.selections)
                 if let value = self.swipes {
                     try d.encode(field: _NewCodableFields.swipes, value: value)
@@ -195,10 +203,10 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                     try d.encode(field: _NewCodableFields.controls, value: value)
                 }
                 if let value = self.limit {
-                    try d.encode(field: _NewCodableFields.limit, value: value)
+                    try d._encodePreformatted(",\"limit\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -285,7 +293,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case catalogVersion
             case items
             case estimatedDailyPosts
@@ -305,18 +313,42 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "catalogVersion": .catalogVersion
-                case "items": .items
-                case "estimatedDailyPosts": .estimatedDailyPosts
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x736D65746D657469: return Self.items
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x56676F6C61746163) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x6E6F697372655667)) == 0 { return Self.catalogVersion }
+                    case 19:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "estimatedDailyPosts", count: 19) { return Self.estimatedDailyPosts }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "items", count: 5) { return Self.items }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "catalogVersion", count: 14) { return Self.catalogVersion }
+                    case 19:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "estimatedDailyPosts", count: 19) { return Self.estimatedDailyPosts }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -327,7 +359,7 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                 var _nc_estimatedDailyPosts: Int?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -350,22 +382,13 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
                     }
                 }
                 guard let _nc_catalogVersion else {
-                    throw CodingError.keyNotFound(
-                        "catalogVersion",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("catalogVersion", at: structDecoder.codingPath)
                 }
                 guard let _nc_items else {
-                    throw CodingError.keyNotFound(
-                        "items",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("items", at: structDecoder.codingPath)
                 }
                 guard let _nc_estimatedDailyPosts else {
-                    throw CodingError.keyNotFound(
-                        "estimatedDailyPosts",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("estimatedDailyPosts", at: structDecoder.codingPath)
                 }
                 return Self(
                     catalogVersion: _nc_catalogVersion,
@@ -381,11 +404,12 @@ public struct BlueCatbirdOnboardingPreviewTimeline {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.catalogVersion, value: self.catalogVersion)
+                d._reserveCompactCapacity(90)
+                try d._encodePreformatted("\"catalogVersion\":", value: self.catalogVersion)
                 try d.encode(field: _NewCodableFields.items, value: self.items)
-                try d.encode(field: _NewCodableFields.estimatedDailyPosts, value: self.estimatedDailyPosts)
+                try d._encodePreformatted(",\"estimatedDailyPosts\":", value: self.estimatedDailyPosts)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

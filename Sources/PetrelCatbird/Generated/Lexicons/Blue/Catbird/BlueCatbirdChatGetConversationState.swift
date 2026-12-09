@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatGetConversationState {
 
     public static let typeIdentifier = "blue.catbird.chat.getConversationState"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.getConversationState", authority: "blue.catbird.chat", name: "getConversationState")
 
     public struct Parameters: Parametrizable {
         public let actorDeviceId: String
@@ -23,6 +24,15 @@ public struct BlueCatbirdChatGetConversationState {
             self.conversationId = conversationId
             self.deletionsAfter = deletionsAfter
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(actorDeviceId, name: "actorDeviceId", to: &queryItems)
+            QueryParameterEncoder.append(conversationId, name: "conversationId", to: &queryItems)
+            QueryParameterEncoder.append(deletionsAfter, name: "deletionsAfter", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -129,7 +139,7 @@ public struct BlueCatbirdChatGetConversationState {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case state
             case pendingResetRequests
             case pendingLeaveRequests
@@ -157,48 +167,61 @@ public struct BlueCatbirdChatGetConversationState {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "state": return .state
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6574617474617473: return Self.state
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E6F6974656C6564) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x726F73727543736E)) == 0 { return Self.deletionsCursor }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x44746E756F636361) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x736E6F6974656C65)) == 0 { return Self.accountDeletions }
+                    case 20:
+                        switch _base[7] {
+                        case 0x52:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "pendingResetRequests", count: 20) { return Self.pendingResetRequests }
+                        case 0x4C:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "pendingLeaveRequests", count: 20) { return Self.pendingLeaveRequests }
+                        default: break
+                        }
+                    case 23:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pendingJoinRequestCount", count: 23) { return Self.pendingJoinRequestCount }
+                    case 27:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pendingLeafRecoveryRequests", count: 27) { return Self.pendingLeafRecoveryRequests }
+                    default: break
                     }
-                case 15:
-                    switch cmp {
-                    case "deletionsCursor": return .deletionsCursor
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "state", count: 5) { return Self.state }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "deletionsCursor", count: 15) { return Self.deletionsCursor }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "accountDeletions", count: 16) { return Self.accountDeletions }
+                    case 20:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pendingResetRequests", count: 20) { return Self.pendingResetRequests }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pendingLeaveRequests", count: 20) { return Self.pendingLeaveRequests }
+                    case 23:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pendingJoinRequestCount", count: 23) { return Self.pendingJoinRequestCount }
+                    case 27:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pendingLeafRecoveryRequests", count: 27) { return Self.pendingLeafRecoveryRequests }
+                    default: break
                     }
-                case 16:
-                    switch cmp {
-                    case "accountDeletions": return .accountDeletions
-                    default: return ._petrelUnknown
-                    }
-                case 20:
-                    switch cmp {
-                    case "pendingResetRequests": return .pendingResetRequests
-                    case "pendingLeaveRequests": return .pendingLeaveRequests
-                    default: return ._petrelUnknown
-                    }
-                case 23:
-                    switch cmp {
-                    case "pendingJoinRequestCount": return .pendingJoinRequestCount
-                    default: return ._petrelUnknown
-                    }
-                case 27:
-                    switch cmp {
-                    case "pendingLeafRecoveryRequests": return .pendingLeafRecoveryRequests
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -214,7 +237,7 @@ public struct BlueCatbirdChatGetConversationState {
                 var _nc_pendingJoinRequestCount: Int?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -253,28 +276,16 @@ public struct BlueCatbirdChatGetConversationState {
                     }
                 }
                 guard let _nc_state else {
-                    throw CodingError.keyNotFound(
-                        "state",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("state", at: structDecoder.codingPath)
                 }
                 guard let _nc_pendingResetRequests else {
-                    throw CodingError.keyNotFound(
-                        "pendingResetRequests",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("pendingResetRequests", at: structDecoder.codingPath)
                 }
                 guard let _nc_pendingLeaveRequests else {
-                    throw CodingError.keyNotFound(
-                        "pendingLeaveRequests",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("pendingLeaveRequests", at: structDecoder.codingPath)
                 }
                 guard let _nc_accountDeletions else {
-                    throw CodingError.keyNotFound(
-                        "accountDeletions",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("accountDeletions", at: structDecoder.codingPath)
                 }
                 return Self(
                     state: _nc_state,
@@ -294,6 +305,7 @@ public struct BlueCatbirdChatGetConversationState {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(242)
                 try d.encode(field: _NewCodableFields.state, value: self.state)
                 try d.encode(field: _NewCodableFields.pendingResetRequests, value: self.pendingResetRequests)
                 try d.encode(field: _NewCodableFields.pendingLeaveRequests, value: self.pendingLeaveRequests)
@@ -302,13 +314,13 @@ public struct BlueCatbirdChatGetConversationState {
                     try d.encode(field: _NewCodableFields.pendingLeafRecoveryRequests, value: value)
                 }
                 if let value = self.deletionsCursor {
-                    try d.encode(field: _NewCodableFields.deletionsCursor, value: value)
+                    try d._encodePreformatted(",\"deletionsCursor\":", value: value)
                 }
                 if let value = self.pendingJoinRequestCount {
-                    try d.encode(field: _NewCodableFields.pendingJoinRequestCount, value: value)
+                    try d._encodePreformatted(",\"pendingJoinRequestCount\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

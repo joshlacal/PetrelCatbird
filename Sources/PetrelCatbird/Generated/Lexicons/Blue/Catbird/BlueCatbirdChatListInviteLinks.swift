@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatListInviteLinks {
 
     public static let typeIdentifier = "blue.catbird.chat.listInviteLinks"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.listInviteLinks", authority: "blue.catbird.chat", name: "listInviteLinks")
 
     public struct Parameters: Parametrizable {
         public let actorDeviceId: String
@@ -23,6 +24,15 @@ public struct BlueCatbirdChatListInviteLinks {
             self.conversationId = conversationId
             self.includeRevoked = includeRevoked
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(actorDeviceId, name: "actorDeviceId", to: &queryItems)
+            QueryParameterEncoder.append(conversationId, name: "conversationId", to: &queryItems)
+            QueryParameterEncoder.append(includeRevoked, name: "includeRevoked", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -71,7 +81,7 @@ public struct BlueCatbirdChatListInviteLinks {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case links
             case _petrelDollarType
             case _petrelUnknown
@@ -87,16 +97,34 @@ public struct BlueCatbirdChatListInviteLinks {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "links": .links
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x736B6E696B6E696C: return Self.links
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "links", count: 5) { return Self.links }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -105,7 +133,7 @@ public struct BlueCatbirdChatListInviteLinks {
                 var _nc_links: [BlueCatbirdChatDefs.InviteLinkView]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -120,10 +148,7 @@ public struct BlueCatbirdChatListInviteLinks {
                     }
                 }
                 guard let _nc_links else {
-                    throw CodingError.keyNotFound(
-                        "links",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("links", at: structDecoder.codingPath)
                 }
                 return Self(
                     links: _nc_links
@@ -139,7 +164,7 @@ public struct BlueCatbirdChatListInviteLinks {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.links, value: self.links)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

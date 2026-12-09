@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSGetFederationPeers {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.getFederationPeers"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.getFederationPeers", authority: "blue.catbird.mlsDS", name: "getFederationPeers")
 
     /// Federation peer policy record.
     public struct PeerRecord: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -238,7 +239,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case dsDid
             case status
             case trustScore
@@ -274,60 +275,83 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 4:
-                    switch cmp {
-                    case "note": return .note
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x65746F6E { return Self.note }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6469447369447364: return Self.dsDid
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x7375746174617473 { return Self.status }
+                    case 9:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x4164657461657263:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                        case 0x4164657461647075:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616470 { return Self.updatedAt }
+                        default: break
+                        }
+                    case 10:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x6F63537473757274:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x65726F6353747375 { return Self.trustScore }
+                        case 0x6E6565537473616C:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x74416E6565537473 { return Self.lastSeenAt }
+                        default: break
+                        }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "invalidTokenCount", count: 17) { return Self.invalidTokenCount }
+                    case 20:
+                        switch _base[0] {
+                        case 0x6D:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "maxRequestsPerMinute", count: 20) { return Self.maxRequestsPerMinute }
+                        case 0x72:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "rejectedRequestCount", count: 20) { return Self.rejectedRequestCount }
+                        default: break
+                        }
+                    case 22:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "successfulRequestCount", count: 22) { return Self.successfulRequestCount }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "dsDid": return .dsDid
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "note", count: 4) { return Self.note }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "dsDid", count: 5) { return Self.dsDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "status", count: 6) { return Self.status }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "updatedAt", count: 9) { return Self.updatedAt }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "trustScore", count: 10) { return Self.trustScore }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "lastSeenAt", count: 10) { return Self.lastSeenAt }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "invalidTokenCount", count: 17) { return Self.invalidTokenCount }
+                    case 20:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "maxRequestsPerMinute", count: 20) { return Self.maxRequestsPerMinute }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rejectedRequestCount", count: 20) { return Self.rejectedRequestCount }
+                    case 22:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "successfulRequestCount", count: 22) { return Self.successfulRequestCount }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "status": return .status
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "createdAt": return .createdAt
-                    case "updatedAt": return .updatedAt
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "trustScore": return .trustScore
-                    case "lastSeenAt": return .lastSeenAt
-                    default: return ._petrelUnknown
-                    }
-                case 17:
-                    switch cmp {
-                    case "invalidTokenCount": return .invalidTokenCount
-                    default: return ._petrelUnknown
-                    }
-                case 20:
-                    switch cmp {
-                    case "maxRequestsPerMinute": return .maxRequestsPerMinute
-                    case "rejectedRequestCount": return .rejectedRequestCount
-                    default: return ._petrelUnknown
-                    }
-                case 22:
-                    switch cmp {
-                    case "successfulRequestCount": return .successfulRequestCount
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -350,7 +374,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -412,22 +436,17 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_dsDid else {
-                    throw CodingError.keyNotFound(
-                        "dsDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("dsDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_status else {
-                    throw CodingError.keyNotFound(
-                        "status",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("status", at: structDecoder.codingPath)
                 }
                 return Self(
                     dsDid: _nc_dsDid,
@@ -453,25 +472,26 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.dsDid, value: self.dsDid)
-                try d.encode(field: _NewCodableFields.status, value: self.status)
+                d._reserveCompactCapacity(352)
+                try d._encodePreformatted("\"dsDid\":", value: self.dsDid)
+                try d._encodePreformatted(",\"status\":", value: self.status)
                 if let value = self.trustScore {
-                    try d.encode(field: _NewCodableFields.trustScore, value: value)
+                    try d._encodePreformatted(",\"trustScore\":", value: value)
                 }
                 if let value = self.maxRequestsPerMinute {
-                    try d.encode(field: _NewCodableFields.maxRequestsPerMinute, value: value)
+                    try d._encodePreformatted(",\"maxRequestsPerMinute\":", value: value)
                 }
                 if let value = self.note {
-                    try d.encode(field: _NewCodableFields.note, value: value)
+                    try d._encodePreformatted(",\"note\":", value: value)
                 }
                 if let value = self.invalidTokenCount {
-                    try d.encode(field: _NewCodableFields.invalidTokenCount, value: value)
+                    try d._encodePreformatted(",\"invalidTokenCount\":", value: value)
                 }
                 if let value = self.rejectedRequestCount {
-                    try d.encode(field: _NewCodableFields.rejectedRequestCount, value: value)
+                    try d._encodePreformatted(",\"rejectedRequestCount\":", value: value)
                 }
                 if let value = self.successfulRequestCount {
-                    try d.encode(field: _NewCodableFields.successfulRequestCount, value: value)
+                    try d._encodePreformatted(",\"successfulRequestCount\":", value: value)
                 }
                 if let value = self.lastSeenAt {
                     try d.encode(field: _NewCodableFields.lastSeenAt, value: value)
@@ -489,7 +509,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -683,6 +703,13 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             self.limit = limit
 
         }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            QueryParameterEncoder.append(status, name: "status", to: &queryItems)
+            QueryParameterEncoder.append(limit, name: "limit", to: &queryItems)
+            return queryItems
+        }
     }
 
     public struct Output: ATProtocolCodable, _LexiconObjectCodable {
@@ -731,7 +758,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case peers
             case _petrelDollarType
             case _petrelUnknown
@@ -747,16 +774,34 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "peers": .peers
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x7372656572656570: return Self.peers
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "peers", count: 5) { return Self.peers }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -765,7 +810,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                 var _nc_peers: [PeerRecord]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -780,10 +825,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
                     }
                 }
                 guard let _nc_peers else {
-                    throw CodingError.keyNotFound(
-                        "peers",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("peers", at: structDecoder.codingPath)
                 }
                 return Self(
                     peers: _nc_peers
@@ -799,7 +841,7 @@ public struct BlueCatbirdMlsDSGetFederationPeers {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.peers, value: self.peers)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

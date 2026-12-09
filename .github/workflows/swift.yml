@@ -25,6 +25,22 @@ jobs:
         run: swift build
       - name: Test
         run: swift test
+      - name: Verify tagged manifest dumps clean versioned URL dependencies
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          set -euo pipefail
+          PETREL_LOCAL_INTEGRATION=0 swift package dump-package | python3 -c '
+          import json, sys
+          dump = json.load(sys.stdin)
+          deps = dump.get("dependencies", [])
+          assert deps, "expected Petrel dependency"
+          for dep in deps:
+              assert "fileSystem" not in dep, f"tagged manifest resolved fileSystem dep: {dep}"
+              for sc in dep.get("sourceControl", []):
+                  req = sc.get("requirement", {})
+                  assert "range" in req or "exact" in req, f"tagged manifest must use version requirement: {sc}"
+          print("Tagged manifest dump verified:", deps)
+          '
 
   release-manifest:
     name: Tagged manifest resolves for consumers
@@ -32,13 +48,23 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - name: Reject local path dependencies
+      - name: Verify tagged manifest declares versioned URL dependency
         run: |
           set -euo pipefail
-          # Day-to-day work switches this manifest to .package(path: "../Petrel")
-          # so the overlay can be developed against a local core. Publishing that
-          # form breaks resolution for every consumer, and nothing else checks it.
-          if grep -nE '\.package\(path:' Package.swift; then
-            echo "::error file=Package.swift::Tagged releases must declare dependencies by URL; path dependencies do not resolve for consumers." >&2
-            exit 1
-          fi
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          manifest = Path("Package.swift").read_text(encoding="utf-8")
+          # Reject any unconditional hardcoded path dependency (only the guarded
+          # localPetrelPathIfAvailable() fallback is permitted, and it never triggers
+          # inside SwiftPM checkouts or virtual manifest evaluation).
+          bad_paths = re.findall(r'\.package\(\s*path:\s*"', manifest)
+          assert not bad_paths, f"Unconditional path dependencies found: {bad_paths}"
+          assert re.search(
+              r'url:\s*"https://github\.com/joshlacal/Petrel\.git",\s*(\.upToNextMinor\(from:|from:|exact:)',
+              manifest,
+          ), "Tagged release must declare a semantic version requirement for Petrel (not revision/branch)."
+          assert not re.search(r'url:\s*"https://github\.com/joshlacal/Petrel\.git",\s*(revision|branch):', manifest), \
+              "Tagged release must not pin Petrel by revision or branch."
+          print("Release manifest check passed.")
+          PY

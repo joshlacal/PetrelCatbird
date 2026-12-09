@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdCircleActivateCircle {
 
     public static let typeIdentifier = "blue.catbird.circle.activateCircle"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.circle.activateCircle", authority: "blue.catbird.circle", name: "activateCircle")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -54,7 +55,7 @@ public struct BlueCatbirdCircleActivateCircle {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case space
             case _petrelDollarType
             case _petrelUnknown
@@ -70,16 +71,34 @@ public struct BlueCatbirdCircleActivateCircle {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "space": .space
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6563617063617073: return Self.space
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "space", count: 5) { return Self.space }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -88,7 +107,7 @@ public struct BlueCatbirdCircleActivateCircle {
                 var _nc_space: SpaceRef?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -103,10 +122,7 @@ public struct BlueCatbirdCircleActivateCircle {
                     }
                 }
                 guard let _nc_space else {
-                    throw CodingError.keyNotFound(
-                        "space",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("space", at: structDecoder.codingPath)
                 }
                 return Self(
                     space: _nc_space
@@ -120,9 +136,9 @@ public struct BlueCatbirdCircleActivateCircle {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.space, value: self.space)
+                try d._encodePreformatted("\"space\":", value: self.space)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -184,7 +200,7 @@ public struct BlueCatbirdCircleActivateCircle {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case circle
             case _petrelDollarType
             case _petrelUnknown
@@ -200,16 +216,33 @@ public struct BlueCatbirdCircleActivateCircle {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "circle": .circle
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x656C637263726963 { return Self.circle }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "circle", count: 6) { return Self.circle }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -218,7 +251,7 @@ public struct BlueCatbirdCircleActivateCircle {
                 var _nc_circle: BlueCatbirdCircleDefs.CircleSummary?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -233,10 +266,7 @@ public struct BlueCatbirdCircleActivateCircle {
                     }
                 }
                 guard let _nc_circle else {
-                    throw CodingError.keyNotFound(
-                        "circle",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("circle", at: structDecoder.codingPath)
                 }
                 return Self(
                     circle: _nc_circle
@@ -252,7 +282,7 @@ public struct BlueCatbirdCircleActivateCircle {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.circle, value: self.circle)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

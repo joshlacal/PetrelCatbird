@@ -1,12 +1,13 @@
 {
-  "originHash" : "73ba7138c0f3a4ecc1af9d803e81b10647d158aa27110c02eef62f320f67412b",
+  "originHash" : "549b62af892b4ec222d3d01cf661b34c687fe86e44fe1bca28c09e11abb6bdfc",
   "pins" : [
     {
       "identity" : "petrel",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/joshlacal/Petrel.git",
       "state" : {
-        "revision" : "c4100724896fa06aba9ffbc61ba858dc5811f3ed"
+        "revision" : "fa6d2a190bf12b85c8c89ac17d02846b2dfb95ed",
+        "version" : "3.0.0"
       }
     },
     {
@@ -68,7 +69,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/joshlacal/swift-serialization-simd.git",
       "state" : {
-        "revision" : "8cc12b47cf19719c823deefed9409f3bba0deace"
+        "revision" : "55d39850692a1a163e65d99a49eb465cc72df139",
+        "version" : "0.1.0"
       }
     },
     {

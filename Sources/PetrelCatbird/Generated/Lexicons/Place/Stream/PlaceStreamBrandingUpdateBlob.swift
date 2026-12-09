@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamBrandingUpdateBlob {
 
     public static let typeIdentifier = "place.stream.branding.updateBlob"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.branding.updateBlob", authority: "place.stream.branding", name: "updateBlob")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -91,7 +92,7 @@ public struct PlaceStreamBrandingUpdateBlob {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case key
             case broadcaster
             case data
@@ -117,47 +118,54 @@ public struct PlaceStreamBrandingUpdateBlob {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 3:
-                    switch cmp {
-                    case "key": return .key
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.loadU24(_base) == 0x79656B { return Self.key }
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x61746164 { return Self.data }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6874646974646977: return Self.width
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x7468676967696568 { return Self.height }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x65707954656D696D { return Self.mimeType }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x73616364616F7262) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x7265747361636461)) == 0 { return Self.broadcaster }
+                    default: break
                     }
-                case 4:
-                    switch cmp {
-                    case "data": return .data
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "key", count: 3) { return Self.key }
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "data", count: 4) { return Self.data }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "width", count: 5) { return Self.width }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "height", count: 6) { return Self.height }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "mimeType", count: 8) { return Self.mimeType }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "broadcaster", count: 11) { return Self.broadcaster }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "width": return .width
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
-                    }
-                case 6:
-                    switch cmp {
-                    case "height": return .height
-                    default: return ._petrelUnknown
-                    }
-                case 8:
-                    switch cmp {
-                    case "mimeType": return .mimeType
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "broadcaster": return .broadcaster
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -172,7 +180,7 @@ public struct PlaceStreamBrandingUpdateBlob {
                 var _nc_height: Int?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -207,22 +215,13 @@ public struct PlaceStreamBrandingUpdateBlob {
                     }
                 }
                 guard let _nc_key else {
-                    throw CodingError.keyNotFound(
-                        "key",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("key", at: structDecoder.codingPath)
                 }
                 guard let _nc_data else {
-                    throw CodingError.keyNotFound(
-                        "data",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("data", at: structDecoder.codingPath)
                 }
                 guard let _nc_mimeType else {
-                    throw CodingError.keyNotFound(
-                        "mimeType",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("mimeType", at: structDecoder.codingPath)
                 }
                 return Self(
                     key: _nc_key,
@@ -241,20 +240,21 @@ public struct PlaceStreamBrandingUpdateBlob {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.key, value: self.key)
+                d._reserveCompactCapacity(137)
+                try d._encodePreformatted("\"key\":", value: self.key)
                 if let value = self.broadcaster {
-                    try d.encode(field: _NewCodableFields.broadcaster, value: value)
+                    try d._encodePreformatted(",\"broadcaster\":", value: value)
                 }
-                try d.encode(field: _NewCodableFields.data, value: self.data)
-                try d.encode(field: _NewCodableFields.mimeType, value: self.mimeType)
+                try d._encodePreformatted(",\"data\":", value: self.data)
+                try d._encodePreformatted(",\"mimeType\":", value: self.mimeType)
                 if let value = self.width {
-                    try d.encode(field: _NewCodableFields.width, value: value)
+                    try d._encodePreformatted(",\"width\":", value: value)
                 }
                 if let value = self.height {
-                    try d.encode(field: _NewCodableFields.height, value: value)
+                    try d._encodePreformatted(",\"height\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -337,7 +337,7 @@ public struct PlaceStreamBrandingUpdateBlob {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case success
             case _petrelDollarType
             case _petrelUnknown
@@ -353,16 +353,33 @@ public struct PlaceStreamBrandingUpdateBlob {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "success": .success
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x7373656363637573 { return Self.success }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "success", count: 7) { return Self.success }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -371,7 +388,7 @@ public struct PlaceStreamBrandingUpdateBlob {
                 var _nc_success: Bool?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -386,10 +403,7 @@ public struct PlaceStreamBrandingUpdateBlob {
                     }
                 }
                 guard let _nc_success else {
-                    throw CodingError.keyNotFound(
-                        "success",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("success", at: structDecoder.codingPath)
                 }
                 return Self(
                     success: _nc_success
@@ -403,9 +417,9 @@ public struct PlaceStreamBrandingUpdateBlob {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.success, value: self.success)
+                try d._encodePreformatted("\"success\":", value: self.success)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

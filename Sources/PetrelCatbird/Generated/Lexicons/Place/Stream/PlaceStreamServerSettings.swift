@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamServerSettings: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.server.settings"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.server.settings", authority: "place.stream.server", name: "settings")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -76,7 +77,7 @@ public struct PlaceStreamServerSettings: ATProtocolCodable, ATProtocolValue, _Le
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case debugRecording
         case _petrelDollarType
         case _petrelUnknown
@@ -92,16 +93,33 @@ public struct PlaceStreamServerSettings: ATProtocolCodable, ATProtocolValue, _Le
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "debugRecording": .debugRecording
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown
-            }
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 14:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6365526775626564) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x676E6964726F6365)) == 0 { return Self.debugRecording }
+                default: break
+                }
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 14:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "debugRecording", count: 14) { return Self.debugRecording }
+                default: break
+                }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -113,7 +131,7 @@ public struct PlaceStreamServerSettings: ATProtocolCodable, ATProtocolValue, _Le
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -131,7 +149,8 @@ public struct PlaceStreamServerSettings: ATProtocolCodable, ATProtocolValue, _Le
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
@@ -149,9 +168,10 @@ public struct PlaceStreamServerSettings: ATProtocolCodable, ATProtocolValue, _Le
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            d._reserveCompactCapacity(74)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
             if let value = self.debugRecording {
-                try d.encode(field: _NewCodableFields.debugRecording, value: value)
+                try d._encodePreformatted(",\"debugRecording\":", value: value)
             }
             if !extraFields.isEmpty {
                 for (key, value) in extraFields {

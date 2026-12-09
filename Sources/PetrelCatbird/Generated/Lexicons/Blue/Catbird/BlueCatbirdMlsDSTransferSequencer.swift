@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSTransferSequencer {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.transferSequencer"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.transferSequencer", authority: "blue.catbird.mlsDS", name: "transferSequencer")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -69,7 +70,7 @@ public struct BlueCatbirdMlsDSTransferSequencer {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case convoId
             case currentEpoch
             case newSequencerTerm
@@ -89,18 +90,41 @@ public struct BlueCatbirdMlsDSTransferSequencer {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "convoId": .convoId
-                case "currentEpoch": .currentEpoch
-                case "newSequencerTerm": .newSequencerTerm
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x64496F76766E6F63 { return Self.convoId }
+                    case 12:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x45746E6572727563) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x68636F7045746E65)) == 0 { return Self.currentEpoch }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x657571655377656E) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x6D7265547265636E)) == 0 { return Self.newSequencerTerm }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "convoId", count: 7) { return Self.convoId }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "currentEpoch", count: 12) { return Self.currentEpoch }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "newSequencerTerm", count: 16) { return Self.newSequencerTerm }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -112,7 +136,7 @@ public struct BlueCatbirdMlsDSTransferSequencer {
                 var _nc_newSequencerTerm: Int?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -135,16 +159,10 @@ public struct BlueCatbirdMlsDSTransferSequencer {
                     }
                 }
                 guard let _nc_convoId else {
-                    throw CodingError.keyNotFound(
-                        "convoId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("convoId", at: structDecoder.codingPath)
                 }
                 guard let _nc_newSequencerTerm else {
-                    throw CodingError.keyNotFound(
-                        "newSequencerTerm",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("newSequencerTerm", at: structDecoder.codingPath)
                 }
                 return Self(
                     convoId: _nc_convoId,
@@ -160,13 +178,14 @@ public struct BlueCatbirdMlsDSTransferSequencer {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.convoId, value: self.convoId)
+                d._reserveCompactCapacity(87)
+                try d._encodePreformatted("\"convoId\":", value: self.convoId)
                 if let value = self.currentEpoch {
-                    try d.encode(field: _NewCodableFields.currentEpoch, value: value)
+                    try d._encodePreformatted(",\"currentEpoch\":", value: value)
                 }
-                try d.encode(field: _NewCodableFields.newSequencerTerm, value: self.newSequencerTerm)
+                try d._encodePreformatted(",\"newSequencerTerm\":", value: self.newSequencerTerm)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -243,7 +262,7 @@ public struct BlueCatbirdMlsDSTransferSequencer {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case accepted
             case newSequencerTerm
             case _petrelDollarType
@@ -261,17 +280,37 @@ public struct BlueCatbirdMlsDSTransferSequencer {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "accepted": .accepted
-                case "newSequencerTerm": .newSequencerTerm
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x6465747065636361 { return Self.accepted }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x657571655377656E) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x6D7265547265636E)) == 0 { return Self.newSequencerTerm }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "accepted", count: 8) { return Self.accepted }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "newSequencerTerm", count: 16) { return Self.newSequencerTerm }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -281,7 +320,7 @@ public struct BlueCatbirdMlsDSTransferSequencer {
                 var _nc_newSequencerTerm: Int?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -300,16 +339,10 @@ public struct BlueCatbirdMlsDSTransferSequencer {
                     }
                 }
                 guard let _nc_accepted else {
-                    throw CodingError.keyNotFound(
-                        "accepted",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("accepted", at: structDecoder.codingPath)
                 }
                 guard let _nc_newSequencerTerm else {
-                    throw CodingError.keyNotFound(
-                        "newSequencerTerm",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("newSequencerTerm", at: structDecoder.codingPath)
                 }
                 return Self(
                     accepted: _nc_accepted,
@@ -324,10 +357,10 @@ public struct BlueCatbirdMlsDSTransferSequencer {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.accepted, value: self.accepted)
-                try d.encode(field: _NewCodableFields.newSequencerTerm, value: self.newSequencerTerm)
+                try d._encodePreformatted("\"accepted\":", value: self.accepted)
+                try d._encodePreformatted(",\"newSequencerTerm\":", value: self.newSequencerTerm)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

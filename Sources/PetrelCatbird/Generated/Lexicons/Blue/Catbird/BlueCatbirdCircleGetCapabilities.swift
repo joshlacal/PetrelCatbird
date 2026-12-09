@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdCircleGetCapabilities {
 
     public static let typeIdentifier = "blue.catbird.circle.getCapabilities"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.circle.getCapabilities", authority: "blue.catbird.circle", name: "getCapabilities")
 
     public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -78,7 +79,7 @@ public struct BlueCatbirdCircleGetCapabilities {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case enabled
             case protocolRevision
             case supportsImages
@@ -100,41 +101,45 @@ public struct BlueCatbirdCircleGetCapabilities {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x64656C6262616E65 { return Self.enabled }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7374726F70707573) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x736567616D497374)) == 0 { return Self.supportsImages }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6C6F636F746F7270) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x6E6F697369766552)) == 0 { return Self.protocolRevision }
+                    case 22:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "supportsEncryptedPosts", count: 22) { return Self.supportsEncryptedPosts }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "enabled": return .enabled
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "enabled", count: 7) { return Self.enabled }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "supportsImages", count: 14) { return Self.supportsImages }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "protocolRevision", count: 16) { return Self.protocolRevision }
+                    case 22:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "supportsEncryptedPosts", count: 22) { return Self.supportsEncryptedPosts }
+                    default: break
                     }
-                case 14:
-                    switch cmp {
-                    case "supportsImages": return .supportsImages
-                    default: return ._petrelUnknown
-                    }
-                case 16:
-                    switch cmp {
-                    case "protocolRevision": return .protocolRevision
-                    default: return ._petrelUnknown
-                    }
-                case 22:
-                    switch cmp {
-                    case "supportsEncryptedPosts": return .supportsEncryptedPosts
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -147,7 +152,7 @@ public struct BlueCatbirdCircleGetCapabilities {
                 var _nc_supportsEncryptedPosts: Bool?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -174,22 +179,13 @@ public struct BlueCatbirdCircleGetCapabilities {
                     }
                 }
                 guard let _nc_enabled else {
-                    throw CodingError.keyNotFound(
-                        "enabled",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("enabled", at: structDecoder.codingPath)
                 }
                 guard let _nc_protocolRevision else {
-                    throw CodingError.keyNotFound(
-                        "protocolRevision",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("protocolRevision", at: structDecoder.codingPath)
                 }
                 guard let _nc_supportsImages else {
-                    throw CodingError.keyNotFound(
-                        "supportsImages",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("supportsImages", at: structDecoder.codingPath)
                 }
                 return Self(
                     enabled: _nc_enabled,
@@ -206,14 +202,15 @@ public struct BlueCatbirdCircleGetCapabilities {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.enabled, value: self.enabled)
-                try d.encode(field: _NewCodableFields.protocolRevision, value: self.protocolRevision)
-                try d.encode(field: _NewCodableFields.supportsImages, value: self.supportsImages)
+                d._reserveCompactCapacity(127)
+                try d._encodePreformatted("\"enabled\":", value: self.enabled)
+                try d._encodePreformatted(",\"protocolRevision\":", value: self.protocolRevision)
+                try d._encodePreformatted(",\"supportsImages\":", value: self.supportsImages)
                 if let value = self.supportsEncryptedPosts {
-                    try d.encode(field: _NewCodableFields.supportsEncryptedPosts, value: value)
+                    try d._encodePreformatted(",\"supportsEncryptedPosts\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

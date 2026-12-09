@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthMailbox {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.mailbox"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.mailbox", authority: "blue.catbird.labyrinth", name: "mailbox")
 
     public struct SpaceDeclarationDescriptor: Sendable, Equatable {
         public let nsid: String

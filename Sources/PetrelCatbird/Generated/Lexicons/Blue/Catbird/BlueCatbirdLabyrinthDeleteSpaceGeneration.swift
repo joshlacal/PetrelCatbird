@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.deleteSpaceGeneration"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.deleteSpaceGeneration", authority: "blue.catbird.labyrinth", name: "deleteSpaceGeneration")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -59,7 +60,7 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case space
             case generation
             case _petrelDollarType
@@ -77,17 +78,38 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "space": .space
-                case "generation": .generation
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6563617063617073: return Self.space
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746172656E6567) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6E6F69746172656E)) == 0 { return Self.generation }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "space", count: 5) { return Self.space }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "generation", count: 10) { return Self.generation }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -97,7 +119,7 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
                 var _nc_generation: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -116,16 +138,10 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
                     }
                 }
                 guard let _nc_space else {
-                    throw CodingError.keyNotFound(
-                        "space",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("space", at: structDecoder.codingPath)
                 }
                 guard let _nc_generation else {
-                    throw CodingError.keyNotFound(
-                        "generation",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
                 }
                 return Self(
                     space: _nc_space,
@@ -140,10 +156,10 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.space, value: self.space)
-                try d.encode(field: _NewCodableFields.generation, value: self.generation)
+                try d._encodePreformatted("\"space\":", value: self.space)
+                try d._encodePreformatted(",\"generation\":", value: self.generation)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -218,7 +234,7 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case space
             case generation
             case deleted
@@ -238,18 +254,42 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "space": .space
-                case "generation": .generation
-                case "deleted": .deleted
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6563617063617073: return Self.space
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x64657465656C6564 { return Self.deleted }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746172656E6567) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6E6F69746172656E)) == 0 { return Self.generation }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "space", count: 5) { return Self.space }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "deleted", count: 7) { return Self.deleted }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "generation", count: 10) { return Self.generation }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -260,7 +300,7 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
                 var _nc_deleted: Bool?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -283,22 +323,13 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
                     }
                 }
                 guard let _nc_space else {
-                    throw CodingError.keyNotFound(
-                        "space",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("space", at: structDecoder.codingPath)
                 }
                 guard let _nc_generation else {
-                    throw CodingError.keyNotFound(
-                        "generation",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
                 }
                 guard let _nc_deleted else {
-                    throw CodingError.keyNotFound(
-                        "deleted",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("deleted", at: structDecoder.codingPath)
                 }
                 return Self(
                     space: _nc_space,
@@ -314,11 +345,12 @@ public struct BlueCatbirdLabyrinthDeleteSpaceGeneration {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.space, value: self.space)
-                try d.encode(field: _NewCodableFields.generation, value: self.generation)
-                try d.encode(field: _NewCodableFields.deleted, value: self.deleted)
+                d._reserveCompactCapacity(74)
+                try d._encodePreformatted("\"space\":", value: self.space)
+                try d._encodePreformatted(",\"generation\":", value: self.generation)
+                try d._encodePreformatted(",\"deleted\":", value: self.deleted)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

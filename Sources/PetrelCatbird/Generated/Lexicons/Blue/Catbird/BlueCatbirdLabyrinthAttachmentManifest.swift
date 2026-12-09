@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.attachmentManifest"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.attachmentManifest", authority: "blue.catbird.labyrinth", name: "attachmentManifest")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -99,7 +100,7 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case blob
         case sha256
         case ciphertextSize
@@ -123,46 +124,49 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 4:
-                switch cmp {
-                case "blob": return .blob
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 4:
+                    if _NewCodableMacroSupport.loadU32(_base) == 0x626F6C62 { return Self.blob }
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 6:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x3635326132616873 { return Self.sha256 }
+                case 9:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616572)) == 0 { return Self.createdAt }
+                case 12:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x65707954656D696D) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x746E694865707954)) == 0 { return Self.mimeTypeHint }
+                case 14:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6574726568706963) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x657A695374786574)) == 0 { return Self.ciphertextSize }
+                default: break
                 }
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 4:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "blob", count: 4) { return Self.blob }
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 6:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "sha256", count: 6) { return Self.sha256 }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 12:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "mimeTypeHint", count: 12) { return Self.mimeTypeHint }
+                case 14:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "ciphertextSize", count: 14) { return Self.ciphertextSize }
+                default: break
                 }
-            case 6:
-                switch cmp {
-                case "sha256": return .sha256
-                default: return ._petrelUnknown
-                }
-            case 9:
-                switch cmp {
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 12:
-                switch cmp {
-                case "mimeTypeHint": return .mimeTypeHint
-                default: return ._petrelUnknown
-                }
-            case 14:
-                switch cmp {
-                case "ciphertextSize": return .ciphertextSize
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -178,7 +182,7 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -212,34 +216,23 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_blob else {
-                throw CodingError.keyNotFound(
-                    "blob",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("blob", at: structDecoder.codingPath)
             }
             guard let _nc_sha256 else {
-                throw CodingError.keyNotFound(
-                    "sha256",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("sha256", at: structDecoder.codingPath)
             }
             guard let _nc_ciphertextSize else {
-                throw CodingError.keyNotFound(
-                    "ciphertextSize",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("ciphertextSize", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 blob: _nc_blob,
@@ -258,12 +251,13 @@ public struct BlueCatbirdLabyrinthAttachmentManifest: ATProtocolCodable, ATProto
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            d._reserveCompactCapacity(169)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
             try d.encode(field: _NewCodableFields.blob, value: self.blob)
             try d.encode(field: _NewCodableFields.sha256, value: self.sha256)
-            try d.encode(field: _NewCodableFields.ciphertextSize, value: self.ciphertextSize)
+            try d._encodePreformatted(",\"ciphertextSize\":", value: self.ciphertextSize)
             if let value = self.mimeTypeHint {
-                try d.encode(field: _NewCodableFields.mimeTypeHint, value: value)
+                try d._encodePreformatted(",\"mimeTypeHint\":", value: value)
             }
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             if !extraFields.isEmpty {

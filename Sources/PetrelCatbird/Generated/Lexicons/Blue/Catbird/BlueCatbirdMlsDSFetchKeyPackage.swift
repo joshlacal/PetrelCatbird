@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSFetchKeyPackage {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.fetchKeyPackage"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.fetchKeyPackage", authority: "blue.catbird.mlsDS", name: "fetchKeyPackage")
 
     public struct Parameters: Parametrizable {
         public let recipientDid: String
@@ -20,6 +21,14 @@ public struct BlueCatbirdMlsDSFetchKeyPackage {
             self.recipientDid = recipientDid
             self.convoId = convoId
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(recipientDid, name: "recipientDid", to: &queryItems)
+            QueryParameterEncoder.append(convoId, name: "convoId", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -75,7 +84,7 @@ public struct BlueCatbirdMlsDSFetchKeyPackage {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case keyPackage
             case keyPackageHash
             case _petrelDollarType
@@ -93,17 +102,37 @@ public struct BlueCatbirdMlsDSFetchKeyPackage {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "keyPackage": .keyPackage
-                case "keyPackageHash": .keyPackageHash
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x616B63615079656B) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6567616B63615079)) == 0 { return Self.keyPackage }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x616B63615079656B) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x687361486567616B)) == 0 { return Self.keyPackageHash }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "keyPackage", count: 10) { return Self.keyPackage }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "keyPackageHash", count: 14) { return Self.keyPackageHash }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -113,7 +142,7 @@ public struct BlueCatbirdMlsDSFetchKeyPackage {
                 var _nc_keyPackageHash: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -132,16 +161,10 @@ public struct BlueCatbirdMlsDSFetchKeyPackage {
                     }
                 }
                 guard let _nc_keyPackage else {
-                    throw CodingError.keyNotFound(
-                        "keyPackage",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("keyPackage", at: structDecoder.codingPath)
                 }
                 guard let _nc_keyPackageHash else {
-                    throw CodingError.keyNotFound(
-                        "keyPackageHash",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("keyPackageHash", at: structDecoder.codingPath)
                 }
                 return Self(
                     keyPackage: _nc_keyPackage,
@@ -157,9 +180,9 @@ public struct BlueCatbirdMlsDSFetchKeyPackage {
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.keyPackage, value: self.keyPackage)
-                try d.encode(field: _NewCodableFields.keyPackageHash, value: self.keyPackageHash)
+                try d._encodePreformatted(",\"keyPackageHash\":", value: self.keyPackageHash)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

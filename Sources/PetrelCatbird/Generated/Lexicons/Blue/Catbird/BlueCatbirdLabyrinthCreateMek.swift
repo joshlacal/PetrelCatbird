@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthCreateMek {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.createMek"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.createMek", authority: "blue.catbird.labyrinth", name: "createMek")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -55,7 +56,7 @@ public struct BlueCatbirdLabyrinthCreateMek {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case record
             case _petrelDollarType
             case _petrelUnknown
@@ -71,16 +72,33 @@ public struct BlueCatbirdLabyrinthCreateMek {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "record": .record
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x64726F636F636572 { return Self.record }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "record", count: 6) { return Self.record }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -89,7 +107,7 @@ public struct BlueCatbirdLabyrinthCreateMek {
                 var _nc_record: ATProtocolUnknown?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -104,10 +122,7 @@ public struct BlueCatbirdLabyrinthCreateMek {
                     }
                 }
                 guard let _nc_record else {
-                    throw CodingError.keyNotFound(
-                        "record",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("record", at: structDecoder.codingPath)
                 }
                 return Self(
                     record: _nc_record
@@ -123,7 +138,7 @@ public struct BlueCatbirdLabyrinthCreateMek {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.record, value: self.record)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -191,7 +206,7 @@ public struct BlueCatbirdLabyrinthCreateMek {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case rkey
             case order
             case _petrelDollarType
@@ -209,17 +224,38 @@ public struct BlueCatbirdLabyrinthCreateMek {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "rkey": .rkey
-                case "order": .order
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x79656B72 { return Self.rkey }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x726564726564726F: return Self.order
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rkey", count: 4) { return Self.rkey }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "order", count: 5) { return Self.order }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -229,7 +265,7 @@ public struct BlueCatbirdLabyrinthCreateMek {
                 var _nc_order: BlueCatbirdLabyrinthDefs.ServerOrder?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -248,16 +284,10 @@ public struct BlueCatbirdLabyrinthCreateMek {
                     }
                 }
                 guard let _nc_rkey else {
-                    throw CodingError.keyNotFound(
-                        "rkey",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("rkey", at: structDecoder.codingPath)
                 }
                 guard let _nc_order else {
-                    throw CodingError.keyNotFound(
-                        "order",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("order", at: structDecoder.codingPath)
                 }
                 return Self(
                     rkey: _nc_rkey,
@@ -272,10 +302,10 @@ public struct BlueCatbirdLabyrinthCreateMek {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.rkey, value: self.rkey)
+                try d._encodePreformatted("\"rkey\":", value: self.rkey)
                 try d.encode(field: _NewCodableFields.order, value: self.order)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

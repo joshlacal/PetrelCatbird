@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatRelaySpaceRead {
 
     public static let typeIdentifier = "blue.catbird.chat.relaySpaceRead"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.relaySpaceRead", authority: "blue.catbird.chat", name: "relaySpaceRead")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -114,7 +115,7 @@ public struct BlueCatbirdChatRelaySpaceRead {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case actorDeviceId
             case targetDid
             case nsid
@@ -148,59 +149,76 @@ public struct BlueCatbirdChatRelaySpaceRead {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 4:
-                    switch cmp {
-                    case "nsid": return .nsid
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x6469736E { return Self.nsid }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x7972657572657571: return Self.query
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x63614D74746E6177 { return Self.wantMac }
+                    case 9:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x6944746567726174:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6469447465677261 { return Self.targetDid }
+                        case 0x727574616E676973:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x65727574616E6769 { return Self.signature }
+                        default: break
+                        }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746E6564657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6C6169746E656465)) == 0 { return Self.credential }
+                    case 13:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x766544726F746361:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x6449656369766544 { return Self.actorDeviceId }
+                        case 0x6475416563617073:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x65636E6569647541 { return Self.spaceAudience }
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x727574616E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x7475706E49657275)) == 0 { return Self.signatureInput }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6953747065636361) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x65727574616E6769)) == 0 { return Self.acceptSignature }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "query": return .query
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "nsid", count: 4) { return Self.nsid }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "query", count: 5) { return Self.query }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "wantMac", count: 7) { return Self.wantMac }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "targetDid", count: 9) { return Self.targetDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signature", count: 9) { return Self.signature }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "credential", count: 10) { return Self.credential }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "actorDeviceId", count: 13) { return Self.actorDeviceId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "spaceAudience", count: 13) { return Self.spaceAudience }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signatureInput", count: 14) { return Self.signatureInput }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "acceptSignature", count: 15) { return Self.acceptSignature }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "wantMac": return .wantMac
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "targetDid": return .targetDid
-                    case "signature": return .signature
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "credential": return .credential
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "actorDeviceId": return .actorDeviceId
-                    case "spaceAudience": return .spaceAudience
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "signatureInput": return .signatureInput
-                    default: return ._petrelUnknown
-                    }
-                case 15:
-                    switch cmp {
-                    case "acceptSignature": return .acceptSignature
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -219,7 +237,7 @@ public struct BlueCatbirdChatRelaySpaceRead {
                 var _nc_acceptSignature: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -270,46 +288,25 @@ public struct BlueCatbirdChatRelaySpaceRead {
                     }
                 }
                 guard let _nc_actorDeviceId else {
-                    throw CodingError.keyNotFound(
-                        "actorDeviceId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("actorDeviceId", at: structDecoder.codingPath)
                 }
                 guard let _nc_targetDid else {
-                    throw CodingError.keyNotFound(
-                        "targetDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("targetDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_nsid else {
-                    throw CodingError.keyNotFound(
-                        "nsid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("nsid", at: structDecoder.codingPath)
                 }
                 guard let _nc_credential else {
-                    throw CodingError.keyNotFound(
-                        "credential",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("credential", at: structDecoder.codingPath)
                 }
                 guard let _nc_spaceAudience else {
-                    throw CodingError.keyNotFound(
-                        "spaceAudience",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("spaceAudience", at: structDecoder.codingPath)
                 }
                 guard let _nc_signatureInput else {
-                    throw CodingError.keyNotFound(
-                        "signatureInput",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signatureInput", at: structDecoder.codingPath)
                 }
                 guard let _nc_signature else {
-                    throw CodingError.keyNotFound(
-                        "signature",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signature", at: structDecoder.codingPath)
                 }
                 return Self(
                     actorDeviceId: _nc_actorDeviceId,
@@ -332,24 +329,25 @@ public struct BlueCatbirdChatRelaySpaceRead {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(263)
                 try d.encode(field: _NewCodableFields.actorDeviceId, value: self.actorDeviceId)
-                try d.encode(field: _NewCodableFields.targetDid, value: self.targetDid)
-                try d.encode(field: _NewCodableFields.nsid, value: self.nsid)
+                try d._encodePreformatted(",\"targetDid\":", value: self.targetDid)
+                try d._encodePreformatted(",\"nsid\":", value: self.nsid)
                 if let value = self.query {
-                    try d.encode(field: _NewCodableFields.query, value: value)
+                    try d._encodePreformatted(",\"query\":", value: value)
                 }
-                try d.encode(field: _NewCodableFields.credential, value: self.credential)
-                try d.encode(field: _NewCodableFields.spaceAudience, value: self.spaceAudience)
+                try d._encodePreformatted(",\"credential\":", value: self.credential)
+                try d._encodePreformatted(",\"spaceAudience\":", value: self.spaceAudience)
                 if let value = self.wantMac {
-                    try d.encode(field: _NewCodableFields.wantMac, value: value)
+                    try d._encodePreformatted(",\"wantMac\":", value: value)
                 }
-                try d.encode(field: _NewCodableFields.signatureInput, value: self.signatureInput)
-                try d.encode(field: _NewCodableFields.signature, value: self.signature)
+                try d._encodePreformatted(",\"signatureInput\":", value: self.signatureInput)
+                try d._encodePreformatted(",\"signature\":", value: self.signature)
                 if let value = self.acceptSignature {
-                    try d.encode(field: _NewCodableFields.acceptSignature, value: value)
+                    try d._encodePreformatted(",\"acceptSignature\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -417,7 +415,7 @@ public struct BlueCatbirdChatRelaySpaceRead {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField {
             case data
             case _petrelUnknown
 
@@ -430,21 +428,26 @@ public struct BlueCatbirdChatRelaySpaceRead {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "data": .data
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    if _count == 4, _NewCodableMacroSupport.loadU32(_base) == 0x61746164 { return Self.data }
+                #else
+                    if _count == 4, _NewCodableMacroSupport.rawBytesEqual(_base, "data", count: 4) { return Self.data }
+                #endif
+                return Self._petrelUnknown
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Output {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var decodedData: Data?
                 var _ncSeenData = false
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -470,7 +473,9 @@ public struct BlueCatbirdChatRelaySpaceRead {
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.data, value: data.base64EncodedString())
+                let encoded = data.base64EncodedString()
+                d._reserveCompactCapacity(encoded.utf8.count &+ 16)
+                try d._encodePreformatted("\"data\":", value: encoded)
             }
         }
 

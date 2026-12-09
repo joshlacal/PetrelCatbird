@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatRejectWelcome {
 
     public static let typeIdentifier = "blue.catbird.chat.rejectWelcome"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.rejectWelcome", authority: "blue.catbird.chat", name: "rejectWelcome")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -54,7 +55,7 @@ public struct BlueCatbirdChatRejectWelcome {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case signedRequest
             case _petrelDollarType
             case _petrelUnknown
@@ -70,16 +71,33 @@ public struct BlueCatbirdChatRejectWelcome {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "signedRequest": .signedRequest
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x655264656E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7473657571655264)) == 0 { return Self.signedRequest }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signedRequest", count: 13) { return Self.signedRequest }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -88,7 +106,7 @@ public struct BlueCatbirdChatRejectWelcome {
                 var _nc_signedRequest: BlueCatbirdChatDefs.SignedWelcomeRejection?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -103,10 +121,7 @@ public struct BlueCatbirdChatRejectWelcome {
                     }
                 }
                 guard let _nc_signedRequest else {
-                    throw CodingError.keyNotFound(
-                        "signedRequest",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signedRequest", at: structDecoder.codingPath)
                 }
                 return Self(
                     signedRequest: _nc_signedRequest
@@ -122,7 +137,7 @@ public struct BlueCatbirdChatRejectWelcome {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.signedRequest, value: self.signedRequest)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -189,7 +204,7 @@ public struct BlueCatbirdChatRejectWelcome {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case status
             case rejectedAt
             case _petrelDollarType
@@ -207,17 +222,37 @@ public struct BlueCatbirdChatRejectWelcome {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "status": .status
-                case "rejectedAt": .rejectedAt
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x7375746174617473 { return Self.status }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x64657463656A6572) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x744164657463656A)) == 0 { return Self.rejectedAt }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "status", count: 6) { return Self.status }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rejectedAt", count: 10) { return Self.rejectedAt }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -227,7 +262,7 @@ public struct BlueCatbirdChatRejectWelcome {
                 var _nc_rejectedAt: BlueCatbirdChatDefs.CanonicalDatetime?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -246,16 +281,10 @@ public struct BlueCatbirdChatRejectWelcome {
                     }
                 }
                 guard let _nc_status else {
-                    throw CodingError.keyNotFound(
-                        "status",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("status", at: structDecoder.codingPath)
                 }
                 guard let _nc_rejectedAt else {
-                    throw CodingError.keyNotFound(
-                        "rejectedAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("rejectedAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     status: _nc_status,
@@ -270,10 +299,10 @@ public struct BlueCatbirdChatRejectWelcome {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.status, value: self.status)
+                try d._encodePreformatted("\"status\":", value: self.status)
                 try d.encode(field: _NewCodableFields.rejectedAt, value: self.rejectedAt)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

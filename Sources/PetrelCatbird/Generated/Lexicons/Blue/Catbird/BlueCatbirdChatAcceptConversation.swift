@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatAcceptConversation {
 
     public static let typeIdentifier = "blue.catbird.chat.acceptConversation"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.acceptConversation", authority: "blue.catbird.chat", name: "acceptConversation")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -63,7 +64,7 @@ public struct BlueCatbirdChatAcceptConversation {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case signedRequest
             case directRequest
             case _petrelDollarType
@@ -81,17 +82,40 @@ public struct BlueCatbirdChatAcceptConversation {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "signedRequest": .signedRequest
-                case "directRequest": .directRequest
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 13:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x655264656E676973:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x7473657571655264 { return Self.signedRequest }
+                        case 0x6552746365726964:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x7473657571655274 { return Self.directRequest }
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signedRequest", count: 13) { return Self.signedRequest }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "directRequest", count: 13) { return Self.directRequest }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -102,7 +126,7 @@ public struct BlueCatbirdChatAcceptConversation {
                 var _nc_directRequest: BlueCatbirdChatDefs.SignedDirectRequestAcceptance?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -248,7 +272,7 @@ public struct BlueCatbirdChatAcceptConversation {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case coordinates
             case entry
             case recovery
@@ -270,37 +294,46 @@ public struct BlueCatbirdChatAcceptConversation {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "entry": return .entry
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x7972746E72746E65: return Self.entry
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x797265766F636572 { return Self.recovery }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x616E6964726F6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x736574616E696472)) == 0 { return Self.coordinates }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E61747065636361) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x666F6F725065636E)) == 0 { return Self.acceptanceProof }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "recovery": return .recovery
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "entry", count: 5) { return Self.entry }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "recovery", count: 8) { return Self.recovery }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "coordinates", count: 11) { return Self.coordinates }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "acceptanceProof", count: 15) { return Self.acceptanceProof }
+                    default: break
                     }
-                case 11:
-                    switch cmp {
-                    case "coordinates": return .coordinates
-                    default: return ._petrelUnknown
-                    }
-                case 15:
-                    switch cmp {
-                    case "acceptanceProof": return .acceptanceProof
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -313,7 +346,7 @@ public struct BlueCatbirdChatAcceptConversation {
                 var _nc_acceptanceProof: BlueCatbirdChatDefs.DirectRequestAcceptanceProof?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -340,10 +373,7 @@ public struct BlueCatbirdChatAcceptConversation {
                     }
                 }
                 guard let _nc_coordinates else {
-                    throw CodingError.keyNotFound(
-                        "coordinates",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("coordinates", at: structDecoder.codingPath)
                 }
                 return Self(
                     coordinates: _nc_coordinates,
@@ -360,6 +390,7 @@ public struct BlueCatbirdChatAcceptConversation {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(107)
                 try d.encode(field: _NewCodableFields.coordinates, value: self.coordinates)
                 if let value = self.entry {
                     try d.encode(field: _NewCodableFields.entry, value: value)
@@ -371,7 +402,7 @@ public struct BlueCatbirdChatAcceptConversation {
                     try d.encode(field: _NewCodableFields.acceptanceProof, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

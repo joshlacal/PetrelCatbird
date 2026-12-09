@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.moderation.permission"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.moderation.permission", authority: "place.stream.moderation", name: "permission")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "tid")
@@ -94,7 +95,7 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case moderator
         case permissions
         case createdAt
@@ -116,37 +117,48 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 9:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x6F74617265646F6D:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x726F74617265646F { return Self.moderator }
+                    case 0x4164657461657263:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                    default: break
+                    }
+                case 11:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x697373696D726570) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x736E6F697373696D)) == 0 { return Self.permissions }
+                case 14:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6974617269707865) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x656D69546E6F6974)) == 0 { return Self.expirationTime }
+                default: break
                 }
-            case 9:
-                switch cmp {
-                case "moderator": return .moderator
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "moderator", count: 9) { return Self.moderator }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 11:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "permissions", count: 11) { return Self.permissions }
+                case 14:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "expirationTime", count: 14) { return Self.expirationTime }
+                default: break
                 }
-            case 11:
-                switch cmp {
-                case "permissions": return .permissions
-                default: return ._petrelUnknown
-                }
-            case 14:
-                switch cmp {
-                case "expirationTime": return .expirationTime
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -161,7 +173,7 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -191,28 +203,20 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_moderator else {
-                throw CodingError.keyNotFound(
-                    "moderator",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("moderator", at: structDecoder.codingPath)
             }
             guard let _nc_permissions else {
-                throw CodingError.keyNotFound(
-                    "permissions",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("permissions", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 moderator: _nc_moderator,
@@ -230,8 +234,9 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.moderator, value: self.moderator)
+            d._reserveCompactCapacity(151)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"moderator\":", value: self.moderator)
             try d.encode(field: _NewCodableFields.permissions, value: self.permissions)
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             if let value = self.expirationTime {
@@ -324,7 +329,7 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum PlaceStreamModerationPermissionPermissions: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum PlaceStreamModerationPermissionPermissions: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_ban
         case value_hide
         case value_livestream_u2e_manage
@@ -369,8 +374,52 @@ public struct PlaceStreamModerationPermission: ATProtocolCodable, ATProtocolValu
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = PlaceStreamModerationPermissionPermissions
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> PlaceStreamModerationPermissionPermissions {
+                return buffer.span.withUnsafeBufferPointer { _buf -> PlaceStreamModerationPermissionPermissions in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 3:
+                            if _NewCodableMacroSupport.loadU24(_base) == 0x6E6162 { return PlaceStreamModerationPermissionPermissions.value_ban }
+                        case 4:
+                            if _NewCodableMacroSupport.loadU32(_base) == 0x65646968 { return PlaceStreamModerationPermissionPermissions.value_hide }
+                        case 11:
+                            if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x2E6567617373656D) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x6E69702E65676173)) == 0 { return PlaceStreamModerationPermissionPermissions.value_message_u2e_pin }
+                        case 17:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "livestream.manage", count: 17) { return PlaceStreamModerationPermissionPermissions.value_livestream_u2e_manage }
+                        default: break
+                        }
+                        return PlaceStreamModerationPermissionPermissions.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 3:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "ban", count: 3) { return PlaceStreamModerationPermissionPermissions.value_ban }
+                        case 4:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "hide", count: 4) { return PlaceStreamModerationPermissionPermissions.value_hide }
+                        case 11:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "message.pin", count: 11) { return PlaceStreamModerationPermissionPermissions.value_message_u2e_pin }
+                        case 17:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "livestream.manage", count: 17) { return PlaceStreamModerationPermissionPermissions.value_livestream_u2e_manage }
+                        default: break
+                        }
+                        return PlaceStreamModerationPermissionPermissions.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> PlaceStreamModerationPermissionPermissions {
+                PlaceStreamModerationPermissionPermissions.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> PlaceStreamModerationPermissionPermissions {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)

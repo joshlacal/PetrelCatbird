@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.circle.key"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.circle.key", authority: "blue.catbird.circle", name: "key")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -95,7 +96,7 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case circleId
         case keyVersion
         case sender
@@ -121,43 +122,57 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 6:
+                    switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) {
+                    case 0x7265646E646E6573: return Self.sender
+                    case 0x6E6F736173616572: return Self.reason
+                    default: break
+                    }
+                case 8:
+                    if _NewCodableMacroSupport.loadU64(_base) == 0x6449656C63726963 { return Self.circleId }
+                case 9:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616572)) == 0 { return Self.createdAt }
+                case 10:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x697372655679656B:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x6E6F697372655679 { return Self.keyVersion }
+                    case 0x6E65697069636572:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x73746E6569706963 { return Self.recipients }
+                    default: break
+                    }
+                default: break
                 }
-            case 6:
-                switch cmp {
-                case "sender": return .sender
-                case "reason": return .reason
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 6:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "sender", count: 6) { return Self.sender }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "reason", count: 6) { return Self.reason }
+                case 8:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "circleId", count: 8) { return Self.circleId }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 10:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "keyVersion", count: 10) { return Self.keyVersion }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "recipients", count: 10) { return Self.recipients }
+                default: break
                 }
-            case 8:
-                switch cmp {
-                case "circleId": return .circleId
-                default: return ._petrelUnknown
-                }
-            case 9:
-                switch cmp {
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 10:
-                switch cmp {
-                case "keyVersion": return .keyVersion
-                case "recipients": return .recipients
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -173,7 +188,7 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -211,46 +226,29 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_circleId else {
-                throw CodingError.keyNotFound(
-                    "circleId",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("circleId", at: structDecoder.codingPath)
             }
             guard let _nc_keyVersion else {
-                throw CodingError.keyNotFound(
-                    "keyVersion",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("keyVersion", at: structDecoder.codingPath)
             }
             guard let _nc_sender else {
-                throw CodingError.keyNotFound(
-                    "sender",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("sender", at: structDecoder.codingPath)
             }
             guard let _nc_recipients else {
-                throw CodingError.keyNotFound(
-                    "recipients",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("recipients", at: structDecoder.codingPath)
             }
             guard let _nc_reason else {
-                throw CodingError.keyNotFound(
-                    "reason",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("reason", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 circleId: _nc_circleId,
@@ -270,12 +268,13 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.circleId, value: self.circleId)
-            try d.encode(field: _NewCodableFields.keyVersion, value: self.keyVersion)
+            d._reserveCompactCapacity(189)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"circleId\":", value: self.circleId)
+            try d._encodePreformatted(",\"keyVersion\":", value: self.keyVersion)
             try d.encode(field: _NewCodableFields.sender, value: self.sender)
             try d.encode(field: _NewCodableFields.recipients, value: self.recipients)
-            try d.encode(field: _NewCodableFields.reason, value: self.reason)
+            try d._encodePreformatted(",\"reason\":", value: self.reason)
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             if !extraFields.isEmpty {
                 for (key, value) in extraFields {
@@ -397,14 +396,31 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
             init() {}
 
             internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
-                switch DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
-                case "blue.catbird.labyrinth.mek#labyrinthSender": .blueCatbirdLabyrinthMekLabyrinthSender
-                default: ._petrelUnknown(String(copying: buffer))
+                return buffer.span.withUnsafeBufferPointer { _buf -> _NewCodableTypeTag in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 42:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.labyrinth.mek#labyrinthSender", count: 42) { return _NewCodableTypeTag.blueCatbirdLabyrinthMekLabyrinthSender }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 42:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.labyrinth.mek#labyrinthSender", count: 42) { return _NewCodableTypeTag.blueCatbirdLabyrinthMekLabyrinthSender }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
+                    #endif
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> BlueCatbirdCircleKeySenderUnion {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
@@ -412,17 +428,20 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
                 }) else {
                     throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "BlueCatbirdCircleKeySenderUnion: missing '$type'")
                 }
-                return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                if case let ._petrelUnknown(typeValue) = tag {
+                    throw CodingError.dataCorrupted(
+                        at: structDecoder.codingPath,
+                        debugDescription: "'\(typeValue)' is not a member of this closed union"
+                    )
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
                     switch tag {
                     case .blueCatbirdLabyrinthMekLabyrinthSender:
                         return .blueCatbirdLabyrinthMekLabyrinthSender(
                             try _LexiconUnionNewCoding.decodeMember(BlueCatbirdLabyrinthMek.LabyrinthSender.self, from: &d)
                         )
-                    case let ._petrelUnknown(typeValue):
-                        throw CodingError.dataCorrupted(
-                            at: d.codingPath,
-                            debugDescription: "'\(typeValue)' is not a member of this closed union"
-                        )
+                    case ._petrelUnknown:
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "BlueCatbirdCircleKeySenderUnion: unexpected unknown tag")
                     }
                 }
             }

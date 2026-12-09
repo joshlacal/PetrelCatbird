@@ -8,12 +8,17 @@ import Petrel
 public struct PlaceStreamServerGetServerTime {
 
     public static let typeIdentifier = "place.stream.server.getServerTime"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.server.getServerTime", authority: "place.stream.server", name: "getServerTime")
 
     public struct Parameters: Parametrizable {
 
         public init(
         ) {
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            []
         }
     }
 
@@ -63,7 +68,7 @@ public struct PlaceStreamServerGetServerTime {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case serverTime
             case _petrelDollarType
             case _petrelUnknown
@@ -79,16 +84,33 @@ public struct PlaceStreamServerGetServerTime {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "serverTime": .serverTime
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6954726576726573) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x656D695472657672)) == 0 { return Self.serverTime }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "serverTime", count: 10) { return Self.serverTime }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -97,7 +119,7 @@ public struct PlaceStreamServerGetServerTime {
                 var _nc_serverTime: ATProtocolDate?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -112,10 +134,7 @@ public struct PlaceStreamServerGetServerTime {
                     }
                 }
                 guard let _nc_serverTime else {
-                    throw CodingError.keyNotFound(
-                        "serverTime",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("serverTime", at: structDecoder.codingPath)
                 }
                 return Self(
                     serverTime: _nc_serverTime
@@ -131,7 +150,7 @@ public struct PlaceStreamServerGetServerTime {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.serverTime, value: self.serverTime)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

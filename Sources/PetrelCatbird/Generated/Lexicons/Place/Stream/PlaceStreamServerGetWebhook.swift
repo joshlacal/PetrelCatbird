@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamServerGetWebhook {
 
     public static let typeIdentifier = "place.stream.server.getWebhook"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.server.getWebhook", authority: "place.stream.server", name: "getWebhook")
 
     public struct Parameters: Parametrizable {
         public let id: String
@@ -17,6 +18,13 @@ public struct PlaceStreamServerGetWebhook {
         ) {
             self.id = id
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(1)
+            QueryParameterEncoder.append(id, name: "id", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -65,7 +73,7 @@ public struct PlaceStreamServerGetWebhook {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case webhook
             case _petrelDollarType
             case _petrelUnknown
@@ -81,16 +89,33 @@ public struct PlaceStreamServerGetWebhook {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "webhook": .webhook
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6B6F6F6868626577 { return Self.webhook }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "webhook", count: 7) { return Self.webhook }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -99,7 +124,7 @@ public struct PlaceStreamServerGetWebhook {
                 var _nc_webhook: PlaceStreamServerDefs.Webhook?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -114,10 +139,7 @@ public struct PlaceStreamServerGetWebhook {
                     }
                 }
                 guard let _nc_webhook else {
-                    throw CodingError.keyNotFound(
-                        "webhook",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("webhook", at: structDecoder.codingPath)
                 }
                 return Self(
                     webhook: _nc_webhook
@@ -133,7 +155,7 @@ public struct PlaceStreamServerGetWebhook {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.webhook, value: self.webhook)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

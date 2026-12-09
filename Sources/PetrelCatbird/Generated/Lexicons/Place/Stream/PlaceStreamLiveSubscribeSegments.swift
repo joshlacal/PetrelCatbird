@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamLiveSubscribeSegments {
 
     public static let typeIdentifier = "place.stream.live.subscribeSegments"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.live.subscribeSegments", authority: "place.stream.live", name: "subscribeSegments")
 
     public struct Parameters: Parametrizable {
         public let streamer: String
@@ -17,6 +18,13 @@ public struct PlaceStreamLiveSubscribeSegments {
         ) {
             self.streamer = streamer
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(1)
+            QueryParameterEncoder.append(streamer, name: "streamer", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -78,16 +86,31 @@ public struct PlaceStreamLiveSubscribeSegments {
             init() {}
 
             internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
-                switch DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
-
-                case "place.stream.live.subscribeSegments#segment": .bytes
-
-                default: ._petrelUnknown(String(copying: buffer))
+                return buffer.span.withUnsafeBufferPointer { _buf -> _NewCodableTypeTag in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 43:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.live.subscribeSegments#segment", count: 43) { return _NewCodableTypeTag.bytes }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 43:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.live.subscribeSegments#segment", count: 43) { return _NewCodableTypeTag.bytes }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
+                    #endif
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Message {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in

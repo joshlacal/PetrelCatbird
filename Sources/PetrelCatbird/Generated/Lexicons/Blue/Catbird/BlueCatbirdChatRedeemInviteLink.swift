@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatRedeemInviteLink {
 
     public static let typeIdentifier = "blue.catbird.chat.redeemInviteLink"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.redeemInviteLink", authority: "blue.catbird.chat", name: "redeemInviteLink")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -62,7 +63,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case signedRequest
             case keyPackage
             case _petrelDollarType
@@ -80,17 +81,37 @@ public struct BlueCatbirdChatRedeemInviteLink {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "signedRequest": .signedRequest
-                case "keyPackage": .keyPackage
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x616B63615079656B) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6567616B63615079)) == 0 { return Self.keyPackage }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x655264656E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7473657571655264)) == 0 { return Self.signedRequest }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "keyPackage", count: 10) { return Self.keyPackage }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signedRequest", count: 13) { return Self.signedRequest }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -101,7 +122,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
                 var _nc_keyPackage: BlueCatbirdChatDefs.KeyPackageArtifact?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -120,10 +141,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
                     }
                 }
                 guard let _nc_signedRequest else {
-                    throw CodingError.keyNotFound(
-                        "signedRequest",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signedRequest", at: structDecoder.codingPath)
                 }
                 return Self(
                     signedRequest: _nc_signedRequest,
@@ -143,7 +161,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
                     try d.encode(field: _NewCodableFields.keyPackage, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -271,7 +289,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case outcome
             case conversationId
             case coordinates
@@ -297,43 +315,57 @@ public struct BlueCatbirdChatRedeemInviteLink {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "entry": return .entry
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x7972746E72746E65: return Self.entry
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x656D6F636374756F { return Self.outcome }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x797265766F636572 { return Self.recovery }
+                    case 11:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x616E6964726F6F63:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x736574616E696472 { return Self.coordinates }
+                        case 0x757165526E696F6A:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x747365757165526E { return Self.joinRequest }
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x61737265766E6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x64496E6F69746173)) == 0 { return Self.conversationId }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "outcome": return .outcome
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "entry", count: 5) { return Self.entry }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "outcome", count: 7) { return Self.outcome }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "recovery", count: 8) { return Self.recovery }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "coordinates", count: 11) { return Self.coordinates }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "joinRequest", count: 11) { return Self.joinRequest }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "conversationId", count: 14) { return Self.conversationId }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "recovery": return .recovery
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "coordinates": return .coordinates
-                    case "joinRequest": return .joinRequest
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "conversationId": return .conversationId
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -348,7 +380,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
                 var _nc_joinRequest: BlueCatbirdChatDefs.JoinRequestView?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -383,16 +415,10 @@ public struct BlueCatbirdChatRedeemInviteLink {
                     }
                 }
                 guard let _nc_outcome else {
-                    throw CodingError.keyNotFound(
-                        "outcome",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("outcome", at: structDecoder.codingPath)
                 }
                 guard let _nc_conversationId else {
-                    throw CodingError.keyNotFound(
-                        "conversationId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
                 }
                 return Self(
                     outcome: _nc_outcome,
@@ -411,6 +437,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(156)
                 try d.encode(field: _NewCodableFields.outcome, value: self.outcome)
                 try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
                 if let value = self.coordinates {
@@ -426,7 +453,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
                     try d.encode(field: _NewCodableFields.joinRequest, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

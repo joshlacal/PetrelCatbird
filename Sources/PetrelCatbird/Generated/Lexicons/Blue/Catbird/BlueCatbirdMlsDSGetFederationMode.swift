@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSGetFederationMode {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.getFederationMode"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.getFederationMode", authority: "blue.catbird.mlsDS", name: "getFederationMode")
 
     public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -75,7 +76,7 @@ public struct BlueCatbirdMlsDSGetFederationMode {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case effectiveMode
             case overrideMode
             case envMode
@@ -95,18 +96,41 @@ public struct BlueCatbirdMlsDSGetFederationMode {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "effectiveMode": .effectiveMode
-                case "overrideMode": .overrideMode
-                case "envMode": .envMode
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x65646F4D4D766E65 { return Self.envMode }
+                    case 12:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x656469727265766F) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x65646F4D65646972)) == 0 { return Self.overrideMode }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7669746365666665) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x65646F4D65766974)) == 0 { return Self.effectiveMode }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "envMode", count: 7) { return Self.envMode }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "overrideMode", count: 12) { return Self.overrideMode }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "effectiveMode", count: 13) { return Self.effectiveMode }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -118,7 +142,7 @@ public struct BlueCatbirdMlsDSGetFederationMode {
                 var _nc_envMode: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -141,16 +165,10 @@ public struct BlueCatbirdMlsDSGetFederationMode {
                     }
                 }
                 guard let _nc_effectiveMode else {
-                    throw CodingError.keyNotFound(
-                        "effectiveMode",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("effectiveMode", at: structDecoder.codingPath)
                 }
                 guard let _nc_envMode else {
-                    throw CodingError.keyNotFound(
-                        "envMode",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("envMode", at: structDecoder.codingPath)
                 }
                 return Self(
                     effectiveMode: _nc_effectiveMode,
@@ -166,13 +184,14 @@ public struct BlueCatbirdMlsDSGetFederationMode {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.effectiveMode, value: self.effectiveMode)
+                d._reserveCompactCapacity(84)
+                try d._encodePreformatted("\"effectiveMode\":", value: self.effectiveMode)
                 if let value = self.overrideMode {
-                    try d.encode(field: _NewCodableFields.overrideMode, value: value)
+                    try d._encodePreformatted(",\"overrideMode\":", value: value)
                 }
-                try d.encode(field: _NewCodableFields.envMode, value: self.envMode)
+                try d._encodePreformatted(",\"envMode\":", value: self.envMode)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

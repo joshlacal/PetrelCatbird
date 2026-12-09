@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthRedactMessage {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.redactMessage"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.redactMessage", authority: "blue.catbird.labyrinth", name: "redactMessage")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -66,7 +67,7 @@ public struct BlueCatbirdLabyrinthRedactMessage {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case threadId
             case messageId
             case redaction
@@ -86,18 +87,44 @@ public struct BlueCatbirdLabyrinthRedactMessage {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "threadId": .threadId
-                case "messageId": .messageId
-                case "redaction": .redaction
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x6449646165726874 { return Self.threadId }
+                    case 9:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x496567617373656D:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6449656761737365 { return Self.messageId }
+                        case 0x6F69746361646572:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6E6F697463616465 { return Self.redaction }
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "threadId", count: 8) { return Self.threadId }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "messageId", count: 9) { return Self.messageId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "redaction", count: 9) { return Self.redaction }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -108,7 +135,7 @@ public struct BlueCatbirdLabyrinthRedactMessage {
                 var _nc_redaction: BlueCatbirdLabyrinthDefs.Redaction?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -131,22 +158,13 @@ public struct BlueCatbirdLabyrinthRedactMessage {
                     }
                 }
                 guard let _nc_threadId else {
-                    throw CodingError.keyNotFound(
-                        "threadId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("threadId", at: structDecoder.codingPath)
                 }
                 guard let _nc_messageId else {
-                    throw CodingError.keyNotFound(
-                        "messageId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("messageId", at: structDecoder.codingPath)
                 }
                 guard let _nc_redaction else {
-                    throw CodingError.keyNotFound(
-                        "redaction",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("redaction", at: structDecoder.codingPath)
                 }
                 return Self(
                     threadId: _nc_threadId,
@@ -162,11 +180,12 @@ public struct BlueCatbirdLabyrinthRedactMessage {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.threadId, value: self.threadId)
-                try d.encode(field: _NewCodableFields.messageId, value: self.messageId)
+                d._reserveCompactCapacity(78)
+                try d._encodePreformatted("\"threadId\":", value: self.threadId)
+                try d._encodePreformatted(",\"messageId\":", value: self.messageId)
                 try d.encode(field: _NewCodableFields.redaction, value: self.redaction)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -235,7 +254,7 @@ public struct BlueCatbirdLabyrinthRedactMessage {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case redacted
             case _petrelDollarType
             case _petrelUnknown
@@ -251,16 +270,33 @@ public struct BlueCatbirdLabyrinthRedactMessage {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "redacted": .redacted
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x6465746361646572 { return Self.redacted }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "redacted", count: 8) { return Self.redacted }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -269,7 +305,7 @@ public struct BlueCatbirdLabyrinthRedactMessage {
                 var _nc_redacted: Int?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -284,10 +320,7 @@ public struct BlueCatbirdLabyrinthRedactMessage {
                     }
                 }
                 guard let _nc_redacted else {
-                    throw CodingError.keyNotFound(
-                        "redacted",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("redacted", at: structDecoder.codingPath)
                 }
                 return Self(
                     redacted: _nc_redacted
@@ -301,9 +334,9 @@ public struct BlueCatbirdLabyrinthRedactMessage {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.redacted, value: self.redacted)
+                try d._encodePreformatted("\"redacted\":", value: self.redacted)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

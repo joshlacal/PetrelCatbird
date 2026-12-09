@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSHealthCheck {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.healthCheck"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.healthCheck", authority: "blue.catbird.mlsDS", name: "healthCheck")
 
     public struct Output: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -73,7 +74,7 @@ public struct BlueCatbirdMlsDSHealthCheck {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case did
             case version
             case uptime
@@ -95,41 +96,45 @@ public struct BlueCatbirdMlsDSHealthCheck {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 3:
-                    switch cmp {
-                    case "did": return .did
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.loadU24(_base) == 0x646964 { return Self.did }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x656D697469747075 { return Self.uptime }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6E6F697373726576 { return Self.version }
+                    case 22:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "federationCapabilities", count: 22) { return Self.federationCapabilities }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "did", count: 3) { return Self.did }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "uptime", count: 6) { return Self.uptime }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "version", count: 7) { return Self.version }
+                    case 22:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "federationCapabilities", count: 22) { return Self.federationCapabilities }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "uptime": return .uptime
-                    default: return ._petrelUnknown
-                    }
-                case 7:
-                    switch cmp {
-                    case "version": return .version
-                    default: return ._petrelUnknown
-                    }
-                case 22:
-                    switch cmp {
-                    case "federationCapabilities": return .federationCapabilities
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -141,7 +146,7 @@ public struct BlueCatbirdMlsDSHealthCheck {
                 var _nc_federationCapabilities: [String]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -168,28 +173,16 @@ public struct BlueCatbirdMlsDSHealthCheck {
                     }
                 }
                 guard let _nc_did else {
-                    throw CodingError.keyNotFound(
-                        "did",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("did", at: structDecoder.codingPath)
                 }
                 guard let _nc_version else {
-                    throw CodingError.keyNotFound(
-                        "version",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("version", at: structDecoder.codingPath)
                 }
                 guard let _nc_uptime else {
-                    throw CodingError.keyNotFound(
-                        "uptime",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("uptime", at: structDecoder.codingPath)
                 }
                 guard let _nc_federationCapabilities else {
-                    throw CodingError.keyNotFound(
-                        "federationCapabilities",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("federationCapabilities", at: structDecoder.codingPath)
                 }
                 return Self(
                     did: _nc_did,
@@ -206,12 +199,13 @@ public struct BlueCatbirdMlsDSHealthCheck {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.did, value: self.did)
-                try d.encode(field: _NewCodableFields.version, value: self.version)
-                try d.encode(field: _NewCodableFields.uptime, value: self.uptime)
-                try d.encode(field: _NewCodableFields.federationCapabilities, value: self.federationCapabilities)
+                d._reserveCompactCapacity(106)
+                try d._encodePreformatted("\"did\":", value: self.did)
+                try d._encodePreformatted(",\"version\":", value: self.version)
+                try d._encodePreformatted(",\"uptime\":", value: self.uptime)
+                try d._encodePreformatted(",\"federationCapabilities\":", value: self.federationCapabilities)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatGetInviteLinkPreview {
 
     public static let typeIdentifier = "blue.catbird.chat.getInviteLinkPreview"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.getInviteLinkPreview", authority: "blue.catbird.chat", name: "getInviteLinkPreview")
 
     public struct Parameters: Parametrizable {
         public let inviteLinkId: String
@@ -20,6 +21,14 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
             self.inviteLinkId = inviteLinkId
             self.sequencerDid = sequencerDid
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(1)
+            QueryParameterEncoder.append(inviteLinkId, name: "inviteLinkId", to: &queryItems)
+            QueryParameterEncoder.append(sequencerDid, name: "sequencerDid", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -171,7 +180,7 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case inviteLinkId
             case active
             case mode
@@ -203,62 +212,68 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 4:
-                    switch cmp {
-                    case "mode": return .mode
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x65646F6D { return Self.mode }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x6576697469746361 { return Self.active }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4173657269707865) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441736572697078)) == 0 { return Self.expiresAt }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F437265626D656D) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x746E756F43726562)) == 0 { return Self.memberCount }
+                    case 12:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x694C657469766E69:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 4) == 0x64496B6E694C6574 { return Self.inviteLinkId }
+                        case 0x4E77656976657270:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 4) == 0x65636E6F4E776569 { return Self.previewNonce }
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6576697463616E69) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x6E6F736165526576)) == 0 { return Self.inactiveReason }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6574707972636E65) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x7765697665725064)) == 0 { return Self.encryptedPreview }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "restrictedByAllowlist", count: 21) { return Self.restrictedByAllowlist }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "mode", count: 4) { return Self.mode }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "active", count: 6) { return Self.active }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "expiresAt", count: 9) { return Self.expiresAt }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "memberCount", count: 11) { return Self.memberCount }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "inviteLinkId", count: 12) { return Self.inviteLinkId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "previewNonce", count: 12) { return Self.previewNonce }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "inactiveReason", count: 14) { return Self.inactiveReason }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedPreview", count: 16) { return Self.encryptedPreview }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "restrictedByAllowlist", count: 21) { return Self.restrictedByAllowlist }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "active": return .active
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "expiresAt": return .expiresAt
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "memberCount": return .memberCount
-                    default: return ._petrelUnknown
-                    }
-                case 12:
-                    switch cmp {
-                    case "inviteLinkId": return .inviteLinkId
-                    case "previewNonce": return .previewNonce
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "inactiveReason": return .inactiveReason
-                    default: return ._petrelUnknown
-                    }
-                case 16:
-                    switch cmp {
-                    case "encryptedPreview": return .encryptedPreview
-                    default: return ._petrelUnknown
-                    }
-                case 21:
-                    switch cmp {
-                    case "restrictedByAllowlist": return .restrictedByAllowlist
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -276,7 +291,7 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
                 var _nc_inactiveReason: BlueCatbirdChatDefs.DefsInviteLinkInactiveReason?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -323,16 +338,10 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
                     }
                 }
                 guard let _nc_inviteLinkId else {
-                    throw CodingError.keyNotFound(
-                        "inviteLinkId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("inviteLinkId", at: structDecoder.codingPath)
                 }
                 guard let _nc_active else {
-                    throw CodingError.keyNotFound(
-                        "active",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("active", at: structDecoder.codingPath)
                 }
                 return Self(
                     inviteLinkId: _nc_inviteLinkId,
@@ -354,8 +363,9 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(253)
                 try d.encode(field: _NewCodableFields.inviteLinkId, value: self.inviteLinkId)
-                try d.encode(field: _NewCodableFields.active, value: self.active)
+                try d._encodePreformatted(",\"active\":", value: self.active)
                 if let value = self.mode {
                     try d.encode(field: _NewCodableFields.mode, value: value)
                 }
@@ -366,19 +376,19 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
                     try d.encode(field: _NewCodableFields.previewNonce, value: value)
                 }
                 if let value = self.memberCount {
-                    try d.encode(field: _NewCodableFields.memberCount, value: value)
+                    try d._encodePreformatted(",\"memberCount\":", value: value)
                 }
                 if let value = self.expiresAt {
                     try d.encode(field: _NewCodableFields.expiresAt, value: value)
                 }
                 if let value = self.restrictedByAllowlist {
-                    try d.encode(field: _NewCodableFields.restrictedByAllowlist, value: value)
+                    try d._encodePreformatted(",\"restrictedByAllowlist\":", value: value)
                 }
                 if let value = self.inactiveReason {
                     try d.encode(field: _NewCodableFields.inactiveReason, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

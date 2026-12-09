@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.chat.pinnedRecord"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.chat.pinnedRecord", authority: "place.stream.chat", name: "pinnedRecord")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "tid")
@@ -103,7 +104,7 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case pinnedMessage
         case pinnedBy
         case createdAt
@@ -125,37 +126,48 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 8:
+                    if _NewCodableMacroSupport.loadU64(_base) == 0x794264656E6E6970 { return Self.pinnedBy }
+                case 9:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x4164657461657263:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                    case 0x4173657269707865:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441736572697078 { return Self.expiresAt }
+                    default: break
+                    }
+                case 13:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x654D64656E6E6970) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6567617373654D64)) == 0 { return Self.pinnedMessage }
+                default: break
                 }
-            case 8:
-                switch cmp {
-                case "pinnedBy": return .pinnedBy
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 8:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "pinnedBy", count: 8) { return Self.pinnedBy }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "expiresAt", count: 9) { return Self.expiresAt }
+                case 13:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "pinnedMessage", count: 13) { return Self.pinnedMessage }
+                default: break
                 }
-            case 9:
-                switch cmp {
-                case "createdAt": return .createdAt
-                case "expiresAt": return .expiresAt
-                default: return ._petrelUnknown
-                }
-            case 13:
-                switch cmp {
-                case "pinnedMessage": return .pinnedMessage
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -170,7 +182,7 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -200,22 +212,17 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_pinnedMessage else {
-                throw CodingError.keyNotFound(
-                    "pinnedMessage",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("pinnedMessage", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 pinnedMessage: _nc_pinnedMessage,
@@ -233,10 +240,11 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.pinnedMessage, value: self.pinnedMessage)
+            d._reserveCompactCapacity(147)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"pinnedMessage\":", value: self.pinnedMessage)
             if let value = self.pinnedBy {
-                try d.encode(field: _NewCodableFields.pinnedBy, value: value)
+                try d._encodePreformatted(",\"pinnedBy\":", value: value)
             }
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             if let value = self.expiresAt {

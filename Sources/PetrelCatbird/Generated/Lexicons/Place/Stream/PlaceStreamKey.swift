@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamKey: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.key"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.key", authority: "place.stream", name: "key")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "tid")
@@ -88,7 +89,7 @@ public struct PlaceStreamKey: ATProtocolCodable, ATProtocolValue, _LexiconObject
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case signingKey
         case createdAt
         case createdBy
@@ -108,18 +109,44 @@ public struct PlaceStreamKey: ATProtocolCodable, ATProtocolValue, _LexiconObject
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "signingKey": .signingKey
-            case "createdAt": .createdAt
-            case "createdBy": .createdBy
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown
-            }
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 9:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x4164657461657263:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                    case 0x4264657461657263:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7942646574616572 { return Self.createdBy }
+                    default: break
+                    }
+                case 10:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4B676E696E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x79654B676E696E67)) == 0 { return Self.signingKey }
+                default: break
+                }
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdBy", count: 9) { return Self.createdBy }
+                case 10:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "signingKey", count: 10) { return Self.signingKey }
+                default: break
+                }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -133,7 +160,7 @@ public struct PlaceStreamKey: ATProtocolCodable, ATProtocolValue, _LexiconObject
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -159,22 +186,17 @@ public struct PlaceStreamKey: ATProtocolCodable, ATProtocolValue, _LexiconObject
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_signingKey else {
-                throw CodingError.keyNotFound(
-                    "signingKey",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("signingKey", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 signingKey: _nc_signingKey,
@@ -191,11 +213,12 @@ public struct PlaceStreamKey: ATProtocolCodable, ATProtocolValue, _LexiconObject
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.signingKey, value: self.signingKey)
+            d._reserveCompactCapacity(120)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"signingKey\":", value: self.signingKey)
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             if let value = self.createdBy {
-                try d.encode(field: _NewCodableFields.createdBy, value: value)
+                try d._encodePreformatted(",\"createdBy\":", value: value)
             }
             if !extraFields.isEmpty {
                 for (key, value) in extraFields {

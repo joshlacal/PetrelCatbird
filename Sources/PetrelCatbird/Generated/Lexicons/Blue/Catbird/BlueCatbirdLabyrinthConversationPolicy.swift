@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.conversationPolicy"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.conversationPolicy", authority: "blue.catbird.labyrinth", name: "conversationPolicy")
 
     /// Canonical lowercase hyphenated UUIDv4 conversation identifier.
     public let conversationId: String
@@ -104,7 +105,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case conversationId
         case generation
         case sequencerDid
@@ -126,41 +127,45 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 10:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746172656E6567) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6E6F69746172656E)) == 0 { return Self.generation }
+                case 12:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x65636E6575716573) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x6469447265636E65)) == 0 { return Self.sequencerDid }
+                case 13:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x506873696C627570) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7963696C6F506873)) == 0 { return Self.publishPolicy }
+                case 14:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x61737265766E6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x64496E6F69746173)) == 0 { return Self.conversationId }
+                default: break
                 }
-            case 10:
-                switch cmp {
-                case "generation": return .generation
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 10:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "generation", count: 10) { return Self.generation }
+                case 12:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "sequencerDid", count: 12) { return Self.sequencerDid }
+                case 13:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "publishPolicy", count: 13) { return Self.publishPolicy }
+                case 14:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "conversationId", count: 14) { return Self.conversationId }
+                default: break
                 }
-            case 12:
-                switch cmp {
-                case "sequencerDid": return .sequencerDid
-                default: return ._petrelUnknown
-                }
-            case 13:
-                switch cmp {
-                case "publishPolicy": return .publishPolicy
-                default: return ._petrelUnknown
-                }
-            case 14:
-                switch cmp {
-                case "conversationId": return .conversationId
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag: Bool
@@ -176,7 +181,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -210,28 +215,20 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_conversationId else {
-                throw CodingError.keyNotFound(
-                    "conversationId",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
             }
             guard let _nc_generation else {
-                throw CodingError.keyNotFound(
-                    "generation",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
             }
             guard let _nc_sequencerDid else {
-                throw CodingError.keyNotFound(
-                    "sequencerDid",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("sequencerDid", at: structDecoder.codingPath)
             }
             return Self(
                 conversationId: _nc_conversationId,
@@ -250,11 +247,12 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
         withTypeTag typeTag: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
-            try d.encode(field: _NewCodableFields.generation, value: self.generation)
-            try d.encode(field: _NewCodableFields.sequencerDid, value: self.sequencerDid)
+            d._reserveCompactCapacity(157)
+            try d._encodePreformatted("\"conversationId\":", value: self.conversationId)
+            try d._encodePreformatted(",\"generation\":", value: self.generation)
+            try d._encodePreformatted(",\"sequencerDid\":", value: self.sequencerDid)
             if let value = self.publishPolicy {
-                try d.encode(field: _NewCodableFields.publishPolicy, value: value)
+                try d._encodePreformatted(",\"publishPolicy\":", value: value)
             }
             if !extraFields.isEmpty {
                 for (key, value) in extraFields {
@@ -262,7 +260,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
                 }
             }
             if let tag = typeTag ?? wireTypeTag {
-                try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                try d._encodePreformatted(",\"$type\":", value: tag)
             }
         }
     }

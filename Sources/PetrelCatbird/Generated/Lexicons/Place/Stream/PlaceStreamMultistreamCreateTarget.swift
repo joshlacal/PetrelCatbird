@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamMultistreamCreateTarget {
 
     public static let typeIdentifier = "place.stream.multistream.createTarget"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.multistream.createTarget", authority: "place.stream.multistream", name: "createTarget")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -54,7 +55,7 @@ public struct PlaceStreamMultistreamCreateTarget {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case multistreamTarget
             case _petrelDollarType
             case _petrelUnknown
@@ -70,16 +71,33 @@ public struct PlaceStreamMultistreamCreateTarget {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "multistreamTarget": .multistreamTarget
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "multistreamTarget", count: 17) { return Self.multistreamTarget }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "multistreamTarget", count: 17) { return Self.multistreamTarget }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -88,7 +106,7 @@ public struct PlaceStreamMultistreamCreateTarget {
                 var _nc_multistreamTarget: PlaceStreamMultistreamTarget?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -103,10 +121,7 @@ public struct PlaceStreamMultistreamCreateTarget {
                     }
                 }
                 guard let _nc_multistreamTarget else {
-                    throw CodingError.keyNotFound(
-                        "multistreamTarget",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("multistreamTarget", at: structDecoder.codingPath)
                 }
                 return Self(
                     multistreamTarget: _nc_multistreamTarget
@@ -122,7 +137,7 @@ public struct PlaceStreamMultistreamCreateTarget {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.multistreamTarget, value: self.multistreamTarget)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

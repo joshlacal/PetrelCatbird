@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.circle.post"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.circle.post", authority: "blue.catbird.circle", name: "post")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "tid")
@@ -151,7 +152,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case circleId
         case keyVersion
         case createdAt
@@ -181,53 +182,65 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 3:
-                switch cmp {
-                case "sig": return .sig
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 3:
+                    if _NewCodableMacroSupport.loadU24(_base) == 0x676973 { return Self.sig }
+                case 5:
+                    switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                    case 0x796C70656C706572: return Self.reply
+                    case 0x6570797470797424: return Self._petrelDollarType
+                    default: break
+                    }
+                case 8:
+                    if _NewCodableMacroSupport.loadU64(_base) == 0x6449656C63726963 { return Self.circleId }
+                case 9:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616572)) == 0 { return Self.createdAt }
+                case 10:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x697372655679656B:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x6E6F697372655679 { return Self.keyVersion }
+                    case 0x6574726568706963:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x7478657472656870 { return Self.ciphertext }
+                    default: break
+                    }
+                case 11:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x656D686361747461) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x73746E656D686361)) == 0 { return Self.attachments }
+                case 15:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7045726F68747561) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x6461654868636F70)) == 0 { return Self.authorEpochHead }
+                default: break
                 }
-            case 5:
-                switch cmp {
-                case "reply": return .reply
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 3:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "sig", count: 3) { return Self.sig }
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "reply", count: 5) { return Self.reply }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 8:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "circleId", count: 8) { return Self.circleId }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 10:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "keyVersion", count: 10) { return Self.keyVersion }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "ciphertext", count: 10) { return Self.ciphertext }
+                case 11:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "attachments", count: 11) { return Self.attachments }
+                case 15:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "authorEpochHead", count: 15) { return Self.authorEpochHead }
+                default: break
                 }
-            case 8:
-                switch cmp {
-                case "circleId": return .circleId
-                default: return ._petrelUnknown
-                }
-            case 9:
-                switch cmp {
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 10:
-                switch cmp {
-                case "keyVersion": return .keyVersion
-                case "ciphertext": return .ciphertext
-                default: return ._petrelUnknown
-                }
-            case 11:
-                switch cmp {
-                case "attachments": return .attachments
-                default: return ._petrelUnknown
-                }
-            case 15:
-                switch cmp {
-                case "authorEpochHead": return .authorEpochHead
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -246,7 +259,7 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -292,46 +305,29 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_circleId else {
-                throw CodingError.keyNotFound(
-                    "circleId",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("circleId", at: structDecoder.codingPath)
             }
             guard let _nc_keyVersion else {
-                throw CodingError.keyNotFound(
-                    "keyVersion",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("keyVersion", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             guard let _nc_ciphertext else {
-                throw CodingError.keyNotFound(
-                    "ciphertext",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("ciphertext", at: structDecoder.codingPath)
             }
             guard let _nc_sig else {
-                throw CodingError.keyNotFound(
-                    "sig",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("sig", at: structDecoder.codingPath)
             }
             guard let _nc_authorEpochHead else {
-                throw CodingError.keyNotFound(
-                    "authorEpochHead",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("authorEpochHead", at: structDecoder.codingPath)
             }
             return Self(
                 circleId: _nc_circleId,
@@ -354,9 +350,10 @@ public struct BlueCatbirdCirclePost: ATProtocolCodable, ATProtocolValue, _Lexico
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.circleId, value: self.circleId)
-            try d.encode(field: _NewCodableFields.keyVersion, value: self.keyVersion)
+            d._reserveCompactCapacity(243)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"circleId\":", value: self.circleId)
+            try d._encodePreformatted(",\"keyVersion\":", value: self.keyVersion)
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             try d.encode(field: _NewCodableFields.ciphertext, value: self.ciphertext)
             try d.encode(field: _NewCodableFields.sig, value: self.sig)

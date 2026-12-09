@@ -8,12 +8,17 @@ import Petrel
 public struct PlaceStreamBroadcastGetBroadcaster {
 
     public static let typeIdentifier = "place.stream.broadcast.getBroadcaster"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.broadcast.getBroadcaster", authority: "place.stream.broadcast", name: "getBroadcaster")
 
     public struct Parameters: Parametrizable {
 
         public init(
         ) {
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            []
         }
     }
 
@@ -91,7 +96,7 @@ public struct PlaceStreamBroadcastGetBroadcaster {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case broadcaster
             case server
             case admins
@@ -111,18 +116,42 @@ public struct PlaceStreamBroadcastGetBroadcaster {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "broadcaster": .broadcaster
-                case "server": .server
-                case "admins": .admins
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) {
+                        case 0x7265767276726573: return Self.server
+                        case 0x736E696D696D6461: return Self.admins
+                        default: break
+                        }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x73616364616F7262) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x7265747361636461)) == 0 { return Self.broadcaster }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "server", count: 6) { return Self.server }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "admins", count: 6) { return Self.admins }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "broadcaster", count: 11) { return Self.broadcaster }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -134,7 +163,7 @@ public struct PlaceStreamBroadcastGetBroadcaster {
                 var _nc_admins: [DID]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -157,10 +186,7 @@ public struct PlaceStreamBroadcastGetBroadcaster {
                     }
                 }
                 guard let _nc_broadcaster else {
-                    throw CodingError.keyNotFound(
-                        "broadcaster",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("broadcaster", at: structDecoder.codingPath)
                 }
                 return Self(
                     broadcaster: _nc_broadcaster,
@@ -176,15 +202,16 @@ public struct PlaceStreamBroadcastGetBroadcaster {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.broadcaster, value: self.broadcaster)
+                d._reserveCompactCapacity(75)
+                try d._encodePreformatted("\"broadcaster\":", value: self.broadcaster)
                 if let value = self.server {
-                    try d.encode(field: _NewCodableFields.server, value: value)
+                    try d._encodePreformatted(",\"server\":", value: value)
                 }
                 if let value = self.admins {
                     try d.encode(field: _NewCodableFields.admins, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

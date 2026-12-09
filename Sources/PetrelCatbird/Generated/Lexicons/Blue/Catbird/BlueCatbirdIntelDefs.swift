@@ -7,6 +7,7 @@ import Petrel
 public struct BlueCatbirdIntelDefs {
 
     public static let typeIdentifier = "blue.catbird.intel.defs"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.intel.defs", authority: "blue.catbird.intel", name: "defs")
 
     /// A human-curated macro scene grouping related subcultural communities.
     public struct SceneGroup: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -129,7 +130,7 @@ public struct BlueCatbirdIntelDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case sceneId
             case sceneSlug
             case sceneTitle
@@ -159,53 +160,67 @@ public struct BlueCatbirdIntelDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6449656E6E656373 { return Self.sceneId }
+                    case 9:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x756C53656E656373:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x67756C53656E6563 { return Self.sceneSlug }
+                        case 0x6E756F4364726163:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x746E756F43647261 { return Self.cardCount }
+                        default: break
+                        }
+                    case 10:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x746954656E656373:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x656C746954656E65 { return Self.sceneTitle }
+                        case 0x614E6C6F626D7973:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x656D614E6C6F626D { return Self.symbolName }
+                        default: break
+                        }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7461436F7263616D) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x79726F6765746143)) == 0 { return Self.macroCategory }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x756D6D6F43706F74) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x7364497974696E75)) == 0 { return Self.topCommunityIds }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "totalEligibleAccounts", count: 21) { return Self.totalEligibleAccounts }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "sceneId": return .sceneId
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sceneId", count: 7) { return Self.sceneId }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sceneSlug", count: 9) { return Self.sceneSlug }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "cardCount", count: 9) { return Self.cardCount }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sceneTitle", count: 10) { return Self.sceneTitle }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "symbolName", count: 10) { return Self.symbolName }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "macroCategory", count: 13) { return Self.macroCategory }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "topCommunityIds", count: 15) { return Self.topCommunityIds }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "totalEligibleAccounts", count: 21) { return Self.totalEligibleAccounts }
+                    default: break
                     }
-                case 9:
-                    switch cmp {
-                    case "sceneSlug": return .sceneSlug
-                    case "cardCount": return .cardCount
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "sceneTitle": return .sceneTitle
-                    case "symbolName": return .symbolName
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "macroCategory": return .macroCategory
-                    default: return ._petrelUnknown
-                    }
-                case 15:
-                    switch cmp {
-                    case "topCommunityIds": return .topCommunityIds
-                    default: return ._petrelUnknown
-                    }
-                case 21:
-                    switch cmp {
-                    case "totalEligibleAccounts": return .totalEligibleAccounts
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -224,7 +239,7 @@ public struct BlueCatbirdIntelDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -274,58 +289,35 @@ public struct BlueCatbirdIntelDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_sceneId else {
-                    throw CodingError.keyNotFound(
-                        "sceneId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sceneId", at: structDecoder.codingPath)
                 }
                 guard let _nc_sceneSlug else {
-                    throw CodingError.keyNotFound(
-                        "sceneSlug",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sceneSlug", at: structDecoder.codingPath)
                 }
                 guard let _nc_sceneTitle else {
-                    throw CodingError.keyNotFound(
-                        "sceneTitle",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sceneTitle", at: structDecoder.codingPath)
                 }
                 guard let _nc_macroCategory else {
-                    throw CodingError.keyNotFound(
-                        "macroCategory",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("macroCategory", at: structDecoder.codingPath)
                 }
                 guard let _nc_symbolName else {
-                    throw CodingError.keyNotFound(
-                        "symbolName",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("symbolName", at: structDecoder.codingPath)
                 }
                 guard let _nc_cardCount else {
-                    throw CodingError.keyNotFound(
-                        "cardCount",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("cardCount", at: structDecoder.codingPath)
                 }
                 guard let _nc_totalEligibleAccounts else {
-                    throw CodingError.keyNotFound(
-                        "totalEligibleAccounts",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("totalEligibleAccounts", at: structDecoder.codingPath)
                 }
                 guard let _nc_topCommunityIds else {
-                    throw CodingError.keyNotFound(
-                        "topCommunityIds",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("topCommunityIds", at: structDecoder.codingPath)
                 }
                 return Self(
                     sceneId: _nc_sceneId,
@@ -348,21 +340,22 @@ public struct BlueCatbirdIntelDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.sceneId, value: self.sceneId)
-                try d.encode(field: _NewCodableFields.sceneSlug, value: self.sceneSlug)
-                try d.encode(field: _NewCodableFields.sceneTitle, value: self.sceneTitle)
-                try d.encode(field: _NewCodableFields.macroCategory, value: self.macroCategory)
-                try d.encode(field: _NewCodableFields.symbolName, value: self.symbolName)
-                try d.encode(field: _NewCodableFields.cardCount, value: self.cardCount)
-                try d.encode(field: _NewCodableFields.totalEligibleAccounts, value: self.totalEligibleAccounts)
-                try d.encode(field: _NewCodableFields.topCommunityIds, value: self.topCommunityIds)
+                d._reserveCompactCapacity(266)
+                try d._encodePreformatted("\"sceneId\":", value: self.sceneId)
+                try d._encodePreformatted(",\"sceneSlug\":", value: self.sceneSlug)
+                try d._encodePreformatted(",\"sceneTitle\":", value: self.sceneTitle)
+                try d._encodePreformatted(",\"macroCategory\":", value: self.macroCategory)
+                try d._encodePreformatted(",\"symbolName\":", value: self.symbolName)
+                try d._encodePreformatted(",\"cardCount\":", value: self.cardCount)
+                try d._encodePreformatted(",\"totalEligibleAccounts\":", value: self.totalEligibleAccounts)
+                try d._encodePreformatted(",\"topCommunityIds\":", value: self.topCommunityIds)
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
                         try d.encode(key: key, value: value)
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -652,7 +645,7 @@ public struct BlueCatbirdIntelDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case communityId
             case title
             case description
@@ -702,87 +695,117 @@ public struct BlueCatbirdIntelDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "title": return .title
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x656C74696C746974: return Self.title
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6449656E6E656373 { return Self.sceneId }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x756C53656E656373) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x67756C53656E6563)) == 0 { return Self.sceneSlug }
+                    case 10:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x746954656E656373:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x656C746954656E65 { return Self.sceneTitle }
+                        case 0x614E6C6F626D7973:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x656D614E6C6F626D { return Self.symbolName }
+                        default: break
+                        }
+                    case 11:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x74696E756D6D6F63:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x64497974696E756D { return Self.communityId }
+                        case 0x7470697263736564:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x6E6F697470697263 { return Self.description }
+                        default: break
+                        }
+                    case 13:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x7461436F7263616D:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x79726F6765746143 { return Self.macroCategory }
+                        case 0x656C626967696C65:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x746E756F43656C62 { return Self.eligibleCount }
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F50656C706D6173) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x7369725574736F50)) == 0 { return Self.samplePostUris }
+                    case 15:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x4C64657461727563:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 7) == 0x736761547473694C { return Self.curatedListTags }
+                        case 0x5072657472617473:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 7) == 0x736972556B636150 { return Self.starterPackUris }
+                        default: break
+                        }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x65686F4374736F70) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x73704265636E6572)) == 0 { return Self.postCoherenceBps }
+                    case 17:
+                        switch _base[0] {
+                        case 0x73:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "sampleAccountDids", count: 17) { return Self.sampleAccountDids }
+                        case 0x66:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "feedGeneratorUris", count: 17) { return Self.feedGeneratorUris }
+                        default: break
+                        }
+                    case 18:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "socialCoherenceBps", count: 18) { return Self.socialCoherenceBps }
+                    case 20:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "neighborCommunityIds", count: 20) { return Self.neighborCommunityIds }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "alreadyFollowingCount", count: 21) { return Self.alreadyFollowingCount }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "sceneId": return .sceneId
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "title", count: 5) { return Self.title }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sceneId", count: 7) { return Self.sceneId }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sceneSlug", count: 9) { return Self.sceneSlug }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sceneTitle", count: 10) { return Self.sceneTitle }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "symbolName", count: 10) { return Self.symbolName }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "communityId", count: 11) { return Self.communityId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "description", count: 11) { return Self.description }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "macroCategory", count: 13) { return Self.macroCategory }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "eligibleCount", count: 13) { return Self.eligibleCount }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "samplePostUris", count: 14) { return Self.samplePostUris }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "curatedListTags", count: 15) { return Self.curatedListTags }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "starterPackUris", count: 15) { return Self.starterPackUris }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "postCoherenceBps", count: 16) { return Self.postCoherenceBps }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sampleAccountDids", count: 17) { return Self.sampleAccountDids }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "feedGeneratorUris", count: 17) { return Self.feedGeneratorUris }
+                    case 18:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "socialCoherenceBps", count: 18) { return Self.socialCoherenceBps }
+                    case 20:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "neighborCommunityIds", count: 20) { return Self.neighborCommunityIds }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "alreadyFollowingCount", count: 21) { return Self.alreadyFollowingCount }
+                    default: break
                     }
-                case 9:
-                    switch cmp {
-                    case "sceneSlug": return .sceneSlug
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "sceneTitle": return .sceneTitle
-                    case "symbolName": return .symbolName
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "communityId": return .communityId
-                    case "description": return .description
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "macroCategory": return .macroCategory
-                    case "eligibleCount": return .eligibleCount
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "samplePostUris": return .samplePostUris
-                    default: return ._petrelUnknown
-                    }
-                case 15:
-                    switch cmp {
-                    case "curatedListTags": return .curatedListTags
-                    case "starterPackUris": return .starterPackUris
-                    default: return ._petrelUnknown
-                    }
-                case 16:
-                    switch cmp {
-                    case "postCoherenceBps": return .postCoherenceBps
-                    default: return ._petrelUnknown
-                    }
-                case 17:
-                    switch cmp {
-                    case "sampleAccountDids": return .sampleAccountDids
-                    case "feedGeneratorUris": return .feedGeneratorUris
-                    default: return ._petrelUnknown
-                    }
-                case 18:
-                    switch cmp {
-                    case "socialCoherenceBps": return .socialCoherenceBps
-                    default: return ._petrelUnknown
-                    }
-                case 20:
-                    switch cmp {
-                    case "neighborCommunityIds": return .neighborCommunityIds
-                    default: return ._petrelUnknown
-                    }
-                case 21:
-                    switch cmp {
-                    case "alreadyFollowingCount": return .alreadyFollowingCount
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -812,7 +835,7 @@ public struct BlueCatbirdIntelDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -902,112 +925,62 @@ public struct BlueCatbirdIntelDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_communityId else {
-                    throw CodingError.keyNotFound(
-                        "communityId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("communityId", at: structDecoder.codingPath)
                 }
                 guard let _nc_title else {
-                    throw CodingError.keyNotFound(
-                        "title",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("title", at: structDecoder.codingPath)
                 }
                 guard let _nc_description else {
-                    throw CodingError.keyNotFound(
-                        "description",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("description", at: structDecoder.codingPath)
                 }
                 guard let _nc_sceneId else {
-                    throw CodingError.keyNotFound(
-                        "sceneId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sceneId", at: structDecoder.codingPath)
                 }
                 guard let _nc_sceneSlug else {
-                    throw CodingError.keyNotFound(
-                        "sceneSlug",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sceneSlug", at: structDecoder.codingPath)
                 }
                 guard let _nc_sceneTitle else {
-                    throw CodingError.keyNotFound(
-                        "sceneTitle",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sceneTitle", at: structDecoder.codingPath)
                 }
                 guard let _nc_macroCategory else {
-                    throw CodingError.keyNotFound(
-                        "macroCategory",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("macroCategory", at: structDecoder.codingPath)
                 }
                 guard let _nc_symbolName else {
-                    throw CodingError.keyNotFound(
-                        "symbolName",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("symbolName", at: structDecoder.codingPath)
                 }
                 guard let _nc_eligibleCount else {
-                    throw CodingError.keyNotFound(
-                        "eligibleCount",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("eligibleCount", at: structDecoder.codingPath)
                 }
                 guard let _nc_postCoherenceBps else {
-                    throw CodingError.keyNotFound(
-                        "postCoherenceBps",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("postCoherenceBps", at: structDecoder.codingPath)
                 }
                 guard let _nc_socialCoherenceBps else {
-                    throw CodingError.keyNotFound(
-                        "socialCoherenceBps",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("socialCoherenceBps", at: structDecoder.codingPath)
                 }
                 guard let _nc_curatedListTags else {
-                    throw CodingError.keyNotFound(
-                        "curatedListTags",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("curatedListTags", at: structDecoder.codingPath)
                 }
                 guard let _nc_neighborCommunityIds else {
-                    throw CodingError.keyNotFound(
-                        "neighborCommunityIds",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("neighborCommunityIds", at: structDecoder.codingPath)
                 }
                 guard let _nc_samplePostUris else {
-                    throw CodingError.keyNotFound(
-                        "samplePostUris",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("samplePostUris", at: structDecoder.codingPath)
                 }
                 guard let _nc_sampleAccountDids else {
-                    throw CodingError.keyNotFound(
-                        "sampleAccountDids",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sampleAccountDids", at: structDecoder.codingPath)
                 }
                 guard let _nc_feedGeneratorUris else {
-                    throw CodingError.keyNotFound(
-                        "feedGeneratorUris",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("feedGeneratorUris", at: structDecoder.codingPath)
                 }
                 guard let _nc_starterPackUris else {
-                    throw CodingError.keyNotFound(
-                        "starterPackUris",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("starterPackUris", at: structDecoder.codingPath)
                 }
                 return Self(
                     communityId: _nc_communityId,
@@ -1040,25 +1013,26 @@ public struct BlueCatbirdIntelDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.communityId, value: self.communityId)
-                try d.encode(field: _NewCodableFields.title, value: self.title)
-                try d.encode(field: _NewCodableFields.description, value: self.description)
-                try d.encode(field: _NewCodableFields.sceneId, value: self.sceneId)
-                try d.encode(field: _NewCodableFields.sceneSlug, value: self.sceneSlug)
-                try d.encode(field: _NewCodableFields.sceneTitle, value: self.sceneTitle)
-                try d.encode(field: _NewCodableFields.macroCategory, value: self.macroCategory)
-                try d.encode(field: _NewCodableFields.symbolName, value: self.symbolName)
-                try d.encode(field: _NewCodableFields.eligibleCount, value: self.eligibleCount)
-                try d.encode(field: _NewCodableFields.postCoherenceBps, value: self.postCoherenceBps)
-                try d.encode(field: _NewCodableFields.socialCoherenceBps, value: self.socialCoherenceBps)
-                try d.encode(field: _NewCodableFields.curatedListTags, value: self.curatedListTags)
-                try d.encode(field: _NewCodableFields.neighborCommunityIds, value: self.neighborCommunityIds)
+                d._reserveCompactCapacity(574)
+                try d._encodePreformatted("\"communityId\":", value: self.communityId)
+                try d._encodePreformatted(",\"title\":", value: self.title)
+                try d._encodePreformatted(",\"description\":", value: self.description)
+                try d._encodePreformatted(",\"sceneId\":", value: self.sceneId)
+                try d._encodePreformatted(",\"sceneSlug\":", value: self.sceneSlug)
+                try d._encodePreformatted(",\"sceneTitle\":", value: self.sceneTitle)
+                try d._encodePreformatted(",\"macroCategory\":", value: self.macroCategory)
+                try d._encodePreformatted(",\"symbolName\":", value: self.symbolName)
+                try d._encodePreformatted(",\"eligibleCount\":", value: self.eligibleCount)
+                try d._encodePreformatted(",\"postCoherenceBps\":", value: self.postCoherenceBps)
+                try d._encodePreformatted(",\"socialCoherenceBps\":", value: self.socialCoherenceBps)
+                try d._encodePreformatted(",\"curatedListTags\":", value: self.curatedListTags)
+                try d._encodePreformatted(",\"neighborCommunityIds\":", value: self.neighborCommunityIds)
                 try d.encode(field: _NewCodableFields.samplePostUris, value: self.samplePostUris)
                 try d.encode(field: _NewCodableFields.sampleAccountDids, value: self.sampleAccountDids)
                 try d.encode(field: _NewCodableFields.feedGeneratorUris, value: self.feedGeneratorUris)
                 try d.encode(field: _NewCodableFields.starterPackUris, value: self.starterPackUris)
                 if let value = self.alreadyFollowingCount {
-                    try d.encode(field: _NewCodableFields.alreadyFollowingCount, value: value)
+                    try d._encodePreformatted(",\"alreadyFollowingCount\":", value: value)
                 }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -1067,7 +1041,7 @@ public struct BlueCatbirdIntelDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -1412,7 +1386,7 @@ public struct BlueCatbirdIntelDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case did
             case role
             case recommendedMode
@@ -1446,63 +1420,73 @@ public struct BlueCatbirdIntelDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 3:
-                    switch cmp {
-                    case "did": return .did
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.loadU24(_base) == 0x646964 { return Self.did }
+                    case 4:
+                        switch _NewCodableMacroSupport.loadU32(_base) {
+                        case 0x656C6F72: return Self.role
+                        case 0x72656974: return Self.tier
+                        default: break
+                        }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x656B636950796877) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x64656B6369507968)) == 0 { return Self.whyPicked }
+                    case 12:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x726F63536B6E6172) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x73704265726F6353)) == 0 { return Self.rankScoreBps }
+                    case 13:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x616853616964656D:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x7370426572616853 { return Self.mediaShareBps }
+                        case 0x6F50656C706D6173:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x69725574736F5065 { return Self.samplePostUri }
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x685374736F706572) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x7370426572616853)) == 0 { return Self.repostShareBps }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E656D6D6F636572) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x65646F4D6465646E)) == 0 { return Self.recommendedMode }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "estimatedPostsPerWeek", count: 21) { return Self.estimatedPostsPerWeek }
+                    default: break
                     }
-                case 4:
-                    switch cmp {
-                    case "role": return .role
-                    case "tier": return .tier
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "did", count: 3) { return Self.did }
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "role", count: 4) { return Self.role }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "tier", count: 4) { return Self.tier }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "whyPicked", count: 9) { return Self.whyPicked }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rankScoreBps", count: 12) { return Self.rankScoreBps }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "mediaShareBps", count: 13) { return Self.mediaShareBps }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "samplePostUri", count: 13) { return Self.samplePostUri }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "repostShareBps", count: 14) { return Self.repostShareBps }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "recommendedMode", count: 15) { return Self.recommendedMode }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "estimatedPostsPerWeek", count: 21) { return Self.estimatedPostsPerWeek }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "whyPicked": return .whyPicked
-                    default: return ._petrelUnknown
-                    }
-                case 12:
-                    switch cmp {
-                    case "rankScoreBps": return .rankScoreBps
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "mediaShareBps": return .mediaShareBps
-                    case "samplePostUri": return .samplePostUri
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "repostShareBps": return .repostShareBps
-                    default: return ._petrelUnknown
-                    }
-                case 15:
-                    switch cmp {
-                    case "recommendedMode": return .recommendedMode
-                    default: return ._petrelUnknown
-                    }
-                case 21:
-                    switch cmp {
-                    case "estimatedPostsPerWeek": return .estimatedPostsPerWeek
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1524,7 +1508,7 @@ public struct BlueCatbirdIntelDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -1582,58 +1566,35 @@ public struct BlueCatbirdIntelDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_did else {
-                    throw CodingError.keyNotFound(
-                        "did",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("did", at: structDecoder.codingPath)
                 }
                 guard let _nc_role else {
-                    throw CodingError.keyNotFound(
-                        "role",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("role", at: structDecoder.codingPath)
                 }
                 guard let _nc_recommendedMode else {
-                    throw CodingError.keyNotFound(
-                        "recommendedMode",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("recommendedMode", at: structDecoder.codingPath)
                 }
                 guard let _nc_whyPicked else {
-                    throw CodingError.keyNotFound(
-                        "whyPicked",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("whyPicked", at: structDecoder.codingPath)
                 }
                 guard let _nc_rankScoreBps else {
-                    throw CodingError.keyNotFound(
-                        "rankScoreBps",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("rankScoreBps", at: structDecoder.codingPath)
                 }
                 guard let _nc_repostShareBps else {
-                    throw CodingError.keyNotFound(
-                        "repostShareBps",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("repostShareBps", at: structDecoder.codingPath)
                 }
                 guard let _nc_mediaShareBps else {
-                    throw CodingError.keyNotFound(
-                        "mediaShareBps",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("mediaShareBps", at: structDecoder.codingPath)
                 }
                 guard let _nc_estimatedPostsPerWeek else {
-                    throw CodingError.keyNotFound(
-                        "estimatedPostsPerWeek",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("estimatedPostsPerWeek", at: structDecoder.codingPath)
                 }
                 return Self(
                     did: _nc_did,
@@ -1658,19 +1619,20 @@ public struct BlueCatbirdIntelDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.did, value: self.did)
-                try d.encode(field: _NewCodableFields.role, value: self.role)
-                try d.encode(field: _NewCodableFields.recommendedMode, value: self.recommendedMode)
-                try d.encode(field: _NewCodableFields.whyPicked, value: self.whyPicked)
-                try d.encode(field: _NewCodableFields.rankScoreBps, value: self.rankScoreBps)
-                try d.encode(field: _NewCodableFields.repostShareBps, value: self.repostShareBps)
-                try d.encode(field: _NewCodableFields.mediaShareBps, value: self.mediaShareBps)
-                try d.encode(field: _NewCodableFields.estimatedPostsPerWeek, value: self.estimatedPostsPerWeek)
+                d._reserveCompactCapacity(312)
+                try d._encodePreformatted("\"did\":", value: self.did)
+                try d._encodePreformatted(",\"role\":", value: self.role)
+                try d._encodePreformatted(",\"recommendedMode\":", value: self.recommendedMode)
+                try d._encodePreformatted(",\"whyPicked\":", value: self.whyPicked)
+                try d._encodePreformatted(",\"rankScoreBps\":", value: self.rankScoreBps)
+                try d._encodePreformatted(",\"repostShareBps\":", value: self.repostShareBps)
+                try d._encodePreformatted(",\"mediaShareBps\":", value: self.mediaShareBps)
+                try d._encodePreformatted(",\"estimatedPostsPerWeek\":", value: self.estimatedPostsPerWeek)
                 if let value = self.samplePostUri {
-                    try d.encode(field: _NewCodableFields.samplePostUri, value: value)
+                    try d._encodePreformatted(",\"samplePostUri\":", value: value)
                 }
                 if let value = self.tier {
-                    try d.encode(field: _NewCodableFields.tier, value: value)
+                    try d._encodePreformatted(",\"tier\":", value: value)
                 }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -1679,7 +1641,7 @@ public struct BlueCatbirdIntelDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -1914,7 +1876,7 @@ public struct BlueCatbirdIntelDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case post
             case communityId
             case communityTitle
@@ -1936,41 +1898,45 @@ public struct BlueCatbirdIntelDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 4:
-                    switch cmp {
-                    case "post": return .post
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x74736F70 { return Self.post }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F52726F68747561) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x656C6F52726F6874)) == 0 { return Self.authorRole }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x74696E756D6D6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x64497974696E756D)) == 0 { return Self.communityId }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x74696E756D6D6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x656C746954797469)) == 0 { return Self.communityTitle }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "post", count: 4) { return Self.post }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "authorRole", count: 10) { return Self.authorRole }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "communityId", count: 11) { return Self.communityId }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "communityTitle", count: 14) { return Self.communityTitle }
+                    default: break
                     }
-                case 10:
-                    switch cmp {
-                    case "authorRole": return .authorRole
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "communityId": return .communityId
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "communityTitle": return .communityTitle
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1986,7 +1952,7 @@ public struct BlueCatbirdIntelDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -2020,28 +1986,20 @@ public struct BlueCatbirdIntelDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_post else {
-                    throw CodingError.keyNotFound(
-                        "post",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("post", at: structDecoder.codingPath)
                 }
                 guard let _nc_communityId else {
-                    throw CodingError.keyNotFound(
-                        "communityId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("communityId", at: structDecoder.codingPath)
                 }
                 guard let _nc_communityTitle else {
-                    throw CodingError.keyNotFound(
-                        "communityTitle",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("communityTitle", at: structDecoder.codingPath)
                 }
                 return Self(
                     post: _nc_post,
@@ -2060,11 +2018,12 @@ public struct BlueCatbirdIntelDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.post, value: self.post)
-                try d.encode(field: _NewCodableFields.communityId, value: self.communityId)
-                try d.encode(field: _NewCodableFields.communityTitle, value: self.communityTitle)
+                d._reserveCompactCapacity(147)
+                try d._encodePreformatted("\"post\":", value: self.post)
+                try d._encodePreformatted(",\"communityId\":", value: self.communityId)
+                try d._encodePreformatted(",\"communityTitle\":", value: self.communityTitle)
                 if let value = self.authorRole {
-                    try d.encode(field: _NewCodableFields.authorRole, value: value)
+                    try d._encodePreformatted(",\"authorRole\":", value: value)
                 }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -2073,7 +2032,7 @@ public struct BlueCatbirdIntelDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }

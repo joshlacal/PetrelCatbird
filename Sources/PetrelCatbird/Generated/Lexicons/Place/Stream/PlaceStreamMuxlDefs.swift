@@ -7,6 +7,7 @@ import Petrel
 public struct PlaceStreamMuxlDefs {
 
     public static let typeIdentifier = "place.stream.muxl.defs"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.muxl.defs", authority: "place.stream.muxl", name: "defs")
 
     /// A track within a multiplexed stream
     public struct Track: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -158,7 +159,7 @@ public struct PlaceStreamMuxlDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case id
             case codec
             case width
@@ -184,43 +185,52 @@ public struct PlaceStreamMuxlDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 2:
-                    switch cmp {
-                    case "id": return .id
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.loadU16(_base) == 0x6469 { return Self.id }
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x65746172 { return Self.rate }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6365646F65646F63: return Self.codec
+                        case 0x6874646974646977: return Self.width
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x7468676967696568 { return Self.height }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x736C656E6E616863 { return Self.channels }
+                    default: break
                     }
-                case 4:
-                    switch cmp {
-                    case "rate": return .rate
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "id", count: 2) { return Self.id }
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rate", count: 4) { return Self.rate }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "codec", count: 5) { return Self.codec }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "width", count: 5) { return Self.width }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "height", count: 6) { return Self.height }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "channels", count: 8) { return Self.channels }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "codec": return .codec
-                    case "width": return .width
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
-                    }
-                case 6:
-                    switch cmp {
-                    case "height": return .height
-                    default: return ._petrelUnknown
-                    }
-                case 8:
-                    switch cmp {
-                    case "channels": return .channels
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -238,7 +248,7 @@ public struct PlaceStreamMuxlDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -280,22 +290,17 @@ public struct PlaceStreamMuxlDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_id else {
-                    throw CodingError.keyNotFound(
-                        "id",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("id", at: structDecoder.codingPath)
                 }
                 guard let _nc_codec else {
-                    throw CodingError.keyNotFound(
-                        "codec",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("codec", at: structDecoder.codingPath)
                 }
                 return Self(
                     id: _nc_id,
@@ -316,19 +321,20 @@ public struct PlaceStreamMuxlDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.id, value: self.id)
-                try d.encode(field: _NewCodableFields.codec, value: self.codec)
+                d._reserveCompactCapacity(170)
+                try d._encodePreformatted("\"id\":", value: self.id)
+                try d._encodePreformatted(",\"codec\":", value: self.codec)
                 if let value = self.width {
-                    try d.encode(field: _NewCodableFields.width, value: value)
+                    try d._encodePreformatted(",\"width\":", value: value)
                 }
                 if let value = self.height {
-                    try d.encode(field: _NewCodableFields.height, value: value)
+                    try d._encodePreformatted(",\"height\":", value: value)
                 }
                 if let value = self.rate {
-                    try d.encode(field: _NewCodableFields.rate, value: value)
+                    try d._encodePreformatted(",\"rate\":", value: value)
                 }
                 if let value = self.channels {
-                    try d.encode(field: _NewCodableFields.channels, value: value)
+                    try d._encodePreformatted(",\"channels\":", value: value)
                 }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -337,7 +343,7 @@ public struct PlaceStreamMuxlDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }

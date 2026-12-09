@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamBrandingGetBlob {
 
     public static let typeIdentifier = "place.stream.branding.getBlob"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.branding.getBlob", authority: "place.stream.branding", name: "getBlob")
 
     public struct Parameters: Parametrizable {
         public let key: String
@@ -20,6 +21,14 @@ public struct PlaceStreamBrandingGetBlob {
             self.key = key
             self.broadcaster = broadcaster
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(1)
+            QueryParameterEncoder.append(key, name: "key", to: &queryItems)
+            QueryParameterEncoder.append(broadcaster, name: "broadcaster", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -41,7 +50,7 @@ public struct PlaceStreamBrandingGetBlob {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField {
             case data
             case _petrelUnknown
 
@@ -54,21 +63,26 @@ public struct PlaceStreamBrandingGetBlob {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "data": .data
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    if _count == 4, _NewCodableMacroSupport.loadU32(_base) == 0x61746164 { return Self.data }
+                #else
+                    if _count == 4, _NewCodableMacroSupport.rawBytesEqual(_base, "data", count: 4) { return Self.data }
+                #endif
+                return Self._petrelUnknown
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Output {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var decodedData: Data?
                 var _ncSeenData = false
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -94,7 +108,9 @@ public struct PlaceStreamBrandingGetBlob {
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.data, value: data.base64EncodedString())
+                let encoded = data.base64EncodedString()
+                d._reserveCompactCapacity(encoded.utf8.count &+ 16)
+                try d._encodePreformatted("\"data\":", value: encoded)
             }
         }
 

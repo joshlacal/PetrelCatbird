@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.chat.deviceRevocation"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.deviceRevocation", authority: "blue.catbird.chat", name: "deviceRevocation")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -121,7 +122,7 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case targetDeviceId
         case actorDeviceId
         case signerPublicKey
@@ -149,48 +150,59 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 6:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x6E6F736173616572 { return Self.reason }
+                case 9:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x727574616E676973:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x65727574616E6769 { return Self.signature }
+                    case 0x687469726F676C61:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6D687469726F676C { return Self.algorithm }
+                    case 0x4164657461657263:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                    default: break
+                    }
+                case 13:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x766544726F746361) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6449656369766544)) == 0 { return Self.actorDeviceId }
+                case 14:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6544746567726174) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x6449656369766544)) == 0 { return Self.targetDeviceId }
+                case 15:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x755072656E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x79654B63696C6275)) == 0 { return Self.signerPublicKey }
+                default: break
                 }
-            case 6:
-                switch cmp {
-                case "reason": return .reason
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 6:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "reason", count: 6) { return Self.reason }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "signature", count: 9) { return Self.signature }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "algorithm", count: 9) { return Self.algorithm }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 13:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "actorDeviceId", count: 13) { return Self.actorDeviceId }
+                case 14:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "targetDeviceId", count: 14) { return Self.targetDeviceId }
+                case 15:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "signerPublicKey", count: 15) { return Self.signerPublicKey }
+                default: break
                 }
-            case 9:
-                switch cmp {
-                case "signature": return .signature
-                case "algorithm": return .algorithm
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 13:
-                switch cmp {
-                case "actorDeviceId": return .actorDeviceId
-                default: return ._petrelUnknown
-                }
-            case 14:
-                switch cmp {
-                case "targetDeviceId": return .targetDeviceId
-                default: return ._petrelUnknown
-                }
-            case 15:
-                switch cmp {
-                case "signerPublicKey": return .signerPublicKey
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -208,7 +220,7 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -250,40 +262,26 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_targetDeviceId else {
-                throw CodingError.keyNotFound(
-                    "targetDeviceId",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("targetDeviceId", at: structDecoder.codingPath)
             }
             guard let _nc_actorDeviceId else {
-                throw CodingError.keyNotFound(
-                    "actorDeviceId",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("actorDeviceId", at: structDecoder.codingPath)
             }
             guard let _nc_signerPublicKey else {
-                throw CodingError.keyNotFound(
-                    "signerPublicKey",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("signerPublicKey", at: structDecoder.codingPath)
             }
             guard let _nc_signature else {
-                throw CodingError.keyNotFound(
-                    "signature",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("signature", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 targetDeviceId: _nc_targetDeviceId,
@@ -304,16 +302,17 @@ public struct BlueCatbirdChatDeviceRevocation: ATProtocolCodable, ATProtocolValu
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.targetDeviceId, value: self.targetDeviceId)
-            try d.encode(field: _NewCodableFields.actorDeviceId, value: self.actorDeviceId)
+            d._reserveCompactCapacity(231)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"targetDeviceId\":", value: self.targetDeviceId)
+            try d._encodePreformatted(",\"actorDeviceId\":", value: self.actorDeviceId)
             try d.encode(field: _NewCodableFields.signerPublicKey, value: self.signerPublicKey)
             try d.encode(field: _NewCodableFields.signature, value: self.signature)
             if let value = self.algorithm {
-                try d.encode(field: _NewCodableFields.algorithm, value: value)
+                try d._encodePreformatted(",\"algorithm\":", value: value)
             }
             if let value = self.reason {
-                try d.encode(field: _NewCodableFields.reason, value: value)
+                try d._encodePreformatted(",\"reason\":", value: value)
             }
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             if !extraFields.isEmpty {

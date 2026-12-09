@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthAppendSpaceBatch {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.appendSpaceBatch"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.appendSpaceBatch", authority: "blue.catbird.labyrinth", name: "appendSpaceBatch")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -76,7 +77,7 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case record
             case generation
             case space
@@ -100,42 +101,50 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 3:
-                    switch cmp {
-                    case "cid": return .cid
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.loadU24(_base) == 0x646963 { return Self.cid }
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x79656B72 { return Self.rkey }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6563617063617073: return Self.space
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x64726F636F636572 { return Self.record }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746172656E6567) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6E6F69746172656E)) == 0 { return Self.generation }
+                    default: break
                     }
-                case 4:
-                    switch cmp {
-                    case "rkey": return .rkey
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "cid", count: 3) { return Self.cid }
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rkey", count: 4) { return Self.rkey }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "space", count: 5) { return Self.space }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "record", count: 6) { return Self.record }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "generation", count: 10) { return Self.generation }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "space": return .space
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
-                    }
-                case 6:
-                    switch cmp {
-                    case "record": return .record
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "generation": return .generation
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -148,7 +157,7 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
                 var _nc_cid: CIDString?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -179,34 +188,19 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
                     }
                 }
                 guard let _nc_record else {
-                    throw CodingError.keyNotFound(
-                        "record",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("record", at: structDecoder.codingPath)
                 }
                 guard let _nc_generation else {
-                    throw CodingError.keyNotFound(
-                        "generation",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
                 }
                 guard let _nc_space else {
-                    throw CodingError.keyNotFound(
-                        "space",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("space", at: structDecoder.codingPath)
                 }
                 guard let _nc_rkey else {
-                    throw CodingError.keyNotFound(
-                        "rkey",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("rkey", at: structDecoder.codingPath)
                 }
                 guard let _nc_cid else {
-                    throw CodingError.keyNotFound(
-                        "cid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("cid", at: structDecoder.codingPath)
                 }
                 return Self(
                     record: _nc_record,
@@ -224,13 +218,14 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(112)
                 try d.encode(field: _NewCodableFields.record, value: self.record)
-                try d.encode(field: _NewCodableFields.generation, value: self.generation)
-                try d.encode(field: _NewCodableFields.space, value: self.space)
-                try d.encode(field: _NewCodableFields.rkey, value: self.rkey)
-                try d.encode(field: _NewCodableFields.cid, value: self.cid)
+                try d._encodePreformatted(",\"generation\":", value: self.generation)
+                try d._encodePreformatted(",\"space\":", value: self.space)
+                try d._encodePreformatted(",\"rkey\":", value: self.rkey)
+                try d._encodePreformatted(",\"cid\":", value: self.cid)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -310,7 +305,7 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case rkey
             case order
             case _petrelDollarType
@@ -328,17 +323,38 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "rkey": .rkey
-                case "order": .order
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x79656B72 { return Self.rkey }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x726564726564726F: return Self.order
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rkey", count: 4) { return Self.rkey }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "order", count: 5) { return Self.order }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -348,7 +364,7 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
                 var _nc_order: BlueCatbirdLabyrinthDefs.ServerOrder?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -367,16 +383,10 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
                     }
                 }
                 guard let _nc_rkey else {
-                    throw CodingError.keyNotFound(
-                        "rkey",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("rkey", at: structDecoder.codingPath)
                 }
                 guard let _nc_order else {
-                    throw CodingError.keyNotFound(
-                        "order",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("order", at: structDecoder.codingPath)
                 }
                 return Self(
                     rkey: _nc_rkey,
@@ -391,10 +401,10 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.rkey, value: self.rkey)
+                try d._encodePreformatted("\"rkey\":", value: self.rkey)
                 try d.encode(field: _NewCodableFields.order, value: self.order)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

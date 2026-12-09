@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSGetConvoDigest {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.getConvoDigest"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.getConvoDigest", authority: "blue.catbird.mlsDS", name: "getConvoDigest")
 
     public struct Parameters: Parametrizable {
         public let convoId: String
@@ -17,6 +18,13 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
         ) {
             self.convoId = convoId
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(1)
+            QueryParameterEncoder.append(convoId, name: "convoId", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -108,7 +116,7 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case convoId
             case sequencerDsDid
             case sequencerTerm
@@ -138,53 +146,63 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "epoch": return .epoch
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x68636F70636F7065: return Self.epoch
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) {
+                        case 0x64496F76766E6F63: return Self.convoId
+                        case 0x716553747473616C: return Self.lastSeq
+                        default: break
+                        }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x756F43746E657665) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x746E756F43746E65)) == 0 { return Self.eventCount }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x65746172656E6567) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x7441646574617265)) == 0 { return Self.generatedAt }
+                    case 12:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6853747365676964) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x3635326168537473)) == 0 { return Self.digestSha256 }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x65636E6575716573) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6D7265547265636E)) == 0 { return Self.sequencerTerm }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x65636E6575716573) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x6469447344726563)) == 0 { return Self.sequencerDsDid }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "convoId": return .convoId
-                    case "lastSeq": return .lastSeq
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "epoch", count: 5) { return Self.epoch }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "convoId", count: 7) { return Self.convoId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "lastSeq", count: 7) { return Self.lastSeq }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "eventCount", count: 10) { return Self.eventCount }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "generatedAt", count: 11) { return Self.generatedAt }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "digestSha256", count: 12) { return Self.digestSha256 }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sequencerTerm", count: 13) { return Self.sequencerTerm }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sequencerDsDid", count: 14) { return Self.sequencerDsDid }
+                    default: break
                     }
-                case 10:
-                    switch cmp {
-                    case "eventCount": return .eventCount
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "generatedAt": return .generatedAt
-                    default: return ._petrelUnknown
-                    }
-                case 12:
-                    switch cmp {
-                    case "digestSha256": return .digestSha256
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "sequencerTerm": return .sequencerTerm
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "sequencerDsDid": return .sequencerDsDid
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -200,7 +218,7 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
                 var _nc_generatedAt: ATProtocolDate?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -243,52 +261,28 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
                     }
                 }
                 guard let _nc_convoId else {
-                    throw CodingError.keyNotFound(
-                        "convoId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("convoId", at: structDecoder.codingPath)
                 }
                 guard let _nc_sequencerDsDid else {
-                    throw CodingError.keyNotFound(
-                        "sequencerDsDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sequencerDsDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_sequencerTerm else {
-                    throw CodingError.keyNotFound(
-                        "sequencerTerm",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sequencerTerm", at: structDecoder.codingPath)
                 }
                 guard let _nc_epoch else {
-                    throw CodingError.keyNotFound(
-                        "epoch",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("epoch", at: structDecoder.codingPath)
                 }
                 guard let _nc_lastSeq else {
-                    throw CodingError.keyNotFound(
-                        "lastSeq",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("lastSeq", at: structDecoder.codingPath)
                 }
                 guard let _nc_eventCount else {
-                    throw CodingError.keyNotFound(
-                        "eventCount",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("eventCount", at: structDecoder.codingPath)
                 }
                 guard let _nc_digestSha256 else {
-                    throw CodingError.keyNotFound(
-                        "digestSha256",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("digestSha256", at: structDecoder.codingPath)
                 }
                 guard let _nc_generatedAt else {
-                    throw CodingError.keyNotFound(
-                        "generatedAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("generatedAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     convoId: _nc_convoId,
@@ -309,16 +303,17 @@ public struct BlueCatbirdMlsDSGetConvoDigest {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.convoId, value: self.convoId)
-                try d.encode(field: _NewCodableFields.sequencerDsDid, value: self.sequencerDsDid)
-                try d.encode(field: _NewCodableFields.sequencerTerm, value: self.sequencerTerm)
-                try d.encode(field: _NewCodableFields.epoch, value: self.epoch)
-                try d.encode(field: _NewCodableFields.lastSeq, value: self.lastSeq)
-                try d.encode(field: _NewCodableFields.eventCount, value: self.eventCount)
-                try d.encode(field: _NewCodableFields.digestSha256, value: self.digestSha256)
+                d._reserveCompactCapacity(211)
+                try d._encodePreformatted("\"convoId\":", value: self.convoId)
+                try d._encodePreformatted(",\"sequencerDsDid\":", value: self.sequencerDsDid)
+                try d._encodePreformatted(",\"sequencerTerm\":", value: self.sequencerTerm)
+                try d._encodePreformatted(",\"epoch\":", value: self.epoch)
+                try d._encodePreformatted(",\"lastSeq\":", value: self.lastSeq)
+                try d._encodePreformatted(",\"eventCount\":", value: self.eventCount)
+                try d._encodePreformatted(",\"digestSha256\":", value: self.digestSha256)
                 try d.encode(field: _NewCodableFields.generatedAt, value: self.generatedAt)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

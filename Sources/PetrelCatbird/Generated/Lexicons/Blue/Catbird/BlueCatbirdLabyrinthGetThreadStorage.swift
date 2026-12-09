@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthGetThreadStorage {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.getThreadStorage"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.getThreadStorage", authority: "blue.catbird.labyrinth", name: "getThreadStorage")
 
     public struct Parameters: Parametrizable {
         public let threadId: String
@@ -20,6 +21,14 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
             self.threadId = threadId
             self.actorDeviceId = actorDeviceId
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(threadId, name: "threadId", to: &queryItems)
+            QueryParameterEncoder.append(actorDeviceId, name: "actorDeviceId", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -88,7 +97,7 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case placement
             case generation
             case space
@@ -108,18 +117,42 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "placement": .placement
-                case "generation": .generation
-                case "space": .space
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6563617063617073: return Self.space
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E656D6563616C70) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x746E656D6563616C)) == 0 { return Self.placement }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746172656E6567) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6E6F69746172656E)) == 0 { return Self.generation }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "space", count: 5) { return Self.space }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "placement", count: 9) { return Self.placement }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "generation", count: 10) { return Self.generation }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -131,7 +164,7 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
                 var _nc_space: SpaceRef?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -154,16 +187,10 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
                     }
                 }
                 guard let _nc_placement else {
-                    throw CodingError.keyNotFound(
-                        "placement",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("placement", at: structDecoder.codingPath)
                 }
                 guard let _nc_generation else {
-                    throw CodingError.keyNotFound(
-                        "generation",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
                 }
                 return Self(
                     placement: _nc_placement,
@@ -179,13 +206,14 @@ public struct BlueCatbirdLabyrinthGetThreadStorage {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.placement, value: self.placement)
-                try d.encode(field: _NewCodableFields.generation, value: self.generation)
+                d._reserveCompactCapacity(76)
+                try d._encodePreformatted("\"placement\":", value: self.placement)
+                try d._encodePreformatted(",\"generation\":", value: self.generation)
                 if let value = self.space {
-                    try d.encode(field: _NewCodableFields.space, value: value)
+                    try d._encodePreformatted(",\"space\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

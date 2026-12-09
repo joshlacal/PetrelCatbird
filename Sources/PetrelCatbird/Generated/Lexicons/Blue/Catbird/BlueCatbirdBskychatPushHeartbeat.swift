@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdBskychatPushHeartbeat {
 
     public static let typeIdentifier = "blue.catbird.bskychat.pushHeartbeat"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.bskychat.pushHeartbeat", authority: "blue.catbird.bskychat", name: "pushHeartbeat")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -55,7 +56,7 @@ public struct BlueCatbirdBskychatPushHeartbeat {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case platform
             case _petrelDollarType
             case _petrelUnknown
@@ -71,16 +72,33 @@ public struct BlueCatbirdBskychatPushHeartbeat {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "platform": .platform
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x6D726F6674616C70 { return Self.platform }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "platform", count: 8) { return Self.platform }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -89,7 +107,7 @@ public struct BlueCatbirdBskychatPushHeartbeat {
                 var _nc_platform: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -104,10 +122,7 @@ public struct BlueCatbirdBskychatPushHeartbeat {
                     }
                 }
                 guard let _nc_platform else {
-                    throw CodingError.keyNotFound(
-                        "platform",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("platform", at: structDecoder.codingPath)
                 }
                 return Self(
                     platform: _nc_platform
@@ -121,9 +136,9 @@ public struct BlueCatbirdBskychatPushHeartbeat {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.platform, value: self.platform)
+                try d._encodePreformatted("\"platform\":", value: self.platform)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -186,7 +201,7 @@ public struct BlueCatbirdBskychatPushHeartbeat {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case leaseExpiresAt
             case _petrelDollarType
             case _petrelUnknown
@@ -202,16 +217,33 @@ public struct BlueCatbirdBskychatPushHeartbeat {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "leaseExpiresAt": .leaseExpiresAt
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x707845657361656C) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x7441736572697078)) == 0 { return Self.leaseExpiresAt }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "leaseExpiresAt", count: 14) { return Self.leaseExpiresAt }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -220,7 +252,7 @@ public struct BlueCatbirdBskychatPushHeartbeat {
                 var _nc_leaseExpiresAt: ATProtocolDate?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -235,10 +267,7 @@ public struct BlueCatbirdBskychatPushHeartbeat {
                     }
                 }
                 guard let _nc_leaseExpiresAt else {
-                    throw CodingError.keyNotFound(
-                        "leaseExpiresAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("leaseExpiresAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     leaseExpiresAt: _nc_leaseExpiresAt
@@ -254,7 +283,7 @@ public struct BlueCatbirdBskychatPushHeartbeat {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.leaseExpiresAt, value: self.leaseExpiresAt)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

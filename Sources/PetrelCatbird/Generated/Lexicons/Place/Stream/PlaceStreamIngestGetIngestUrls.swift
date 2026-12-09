@@ -8,12 +8,17 @@ import Petrel
 public struct PlaceStreamIngestGetIngestUrls {
 
     public static let typeIdentifier = "place.stream.ingest.getIngestUrls"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.ingest.getIngestUrls", authority: "place.stream.ingest", name: "getIngestUrls")
 
     public struct Parameters: Parametrizable {
 
         public init(
         ) {
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            []
         }
     }
 
@@ -62,7 +67,7 @@ public struct PlaceStreamIngestGetIngestUrls {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case ingests
             case _petrelDollarType
             case _petrelUnknown
@@ -78,16 +83,33 @@ public struct PlaceStreamIngestGetIngestUrls {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "ingests": .ingests
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x7374736565676E69 { return Self.ingests }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "ingests", count: 7) { return Self.ingests }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -96,7 +118,7 @@ public struct PlaceStreamIngestGetIngestUrls {
                 var _nc_ingests: [OutputIngestsUnion]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -111,10 +133,7 @@ public struct PlaceStreamIngestGetIngestUrls {
                     }
                 }
                 guard let _nc_ingests else {
-                    throw CodingError.keyNotFound(
-                        "ingests",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("ingests", at: structDecoder.codingPath)
                 }
                 return Self(
                     ingests: _nc_ingests
@@ -130,7 +149,7 @@ public struct PlaceStreamIngestGetIngestUrls {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.ingests, value: self.ingests)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -191,14 +210,31 @@ public struct PlaceStreamIngestGetIngestUrls {
             init() {}
 
             internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
-                switch DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
-                case "place.stream.ingest.defs#ingest": .placeStreamIngestDefsIngest
-                default: ._petrelUnknown
+                return buffer.span.withUnsafeBufferPointer { _buf -> _NewCodableTypeTag in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 31:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.ingest.defs#ingest", count: 31) { return _NewCodableTypeTag.placeStreamIngestDefsIngest }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown
+                    #else
+                        switch _count {
+                        case 31:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.ingest.defs#ingest", count: 31) { return _NewCodableTypeTag.placeStreamIngestDefsIngest }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown
+                    #endif
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> OutputIngestsUnion {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
@@ -206,14 +242,19 @@ public struct PlaceStreamIngestGetIngestUrls {
                 }) else {
                     throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "OutputIngestsUnion: missing '$type'")
                 }
-                return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                if case ._petrelUnknown = tag {
+                    return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                        .unexpected(try ATProtocolUnknown.decode(from: &d))
+                    }
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
                     switch tag {
                     case .placeStreamIngestDefsIngest:
                         return .placeStreamIngestDefsIngest(
                             try _LexiconUnionNewCoding.decodeMember(PlaceStreamIngestDefs.Ingest.self, from: &d)
                         )
                     case ._petrelUnknown:
-                        return .unexpected(try ATProtocolUnknown.decode(from: &d))
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "OutputIngestsUnion: unexpected unknown tag")
                     }
                 }
             }

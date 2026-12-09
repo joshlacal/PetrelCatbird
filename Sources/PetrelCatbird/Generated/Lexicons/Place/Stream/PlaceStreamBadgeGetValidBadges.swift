@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamBadgeGetValidBadges {
 
     public static let typeIdentifier = "place.stream.badge.getValidBadges"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.badge.getValidBadges", authority: "place.stream.badge", name: "getValidBadges")
 
     public struct Parameters: Parametrizable {
         public let streamer: DID?
@@ -17,6 +18,12 @@ public struct PlaceStreamBadgeGetValidBadges {
         ) {
             self.streamer = streamer
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            QueryParameterEncoder.append(streamer, name: "streamer", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -65,7 +72,7 @@ public struct PlaceStreamBadgeGetValidBadges {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case badges
             case _petrelDollarType
             case _petrelUnknown
@@ -81,16 +88,33 @@ public struct PlaceStreamBadgeGetValidBadges {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "badges": .badges
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x7365676467646162 { return Self.badges }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "badges", count: 6) { return Self.badges }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -99,7 +123,7 @@ public struct PlaceStreamBadgeGetValidBadges {
                 var _nc_badges: [PlaceStreamBadgeDefs.BadgeView]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -114,10 +138,7 @@ public struct PlaceStreamBadgeGetValidBadges {
                     }
                 }
                 guard let _nc_badges else {
-                    throw CodingError.keyNotFound(
-                        "badges",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("badges", at: structDecoder.codingPath)
                 }
                 return Self(
                     badges: _nc_badges
@@ -133,7 +154,7 @@ public struct PlaceStreamBadgeGetValidBadges {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.badges, value: self.badges)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

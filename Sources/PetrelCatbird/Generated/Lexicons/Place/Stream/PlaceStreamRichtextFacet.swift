@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.richtext.facet"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.richtext.facet", authority: "place.stream.richtext", name: "facet")
 
     public let index: AppBskyRichtextFacet.ByteSlice
     public let features: [PlaceStreamRichtextFacetFeaturesUnion]
@@ -84,7 +85,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case index
         case features
         case _petrelDollarType
@@ -102,17 +103,38 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "index": .index
-            case "features": .features
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown
-            }
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                    case 0x7865646E65646E69: return Self.index
+                    case 0x6570797470797424: return Self._petrelDollarType
+                    default: break
+                    }
+                case 8:
+                    if _NewCodableMacroSupport.loadU64(_base) == 0x7365727574616566 { return Self.features }
+                default: break
+                }
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "index", count: 5) { return Self.index }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 8:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "features", count: 8) { return Self.features }
+                default: break
+                }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag: Bool
@@ -125,7 +147,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -151,22 +173,17 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_index else {
-                throw CodingError.keyNotFound(
-                    "index",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("index", at: structDecoder.codingPath)
             }
             guard let _nc_features else {
-                throw CodingError.keyNotFound(
-                    "features",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("features", at: structDecoder.codingPath)
             }
             return Self(
                 index: _nc_index,
@@ -191,7 +208,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
                 }
             }
             if let tag = typeTag ?? wireTypeTag {
-                try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                try d._encodePreformatted(",\"$type\":", value: tag)
             }
         }
     }
@@ -291,15 +308,35 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
             init() {}
 
             internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
-                switch DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
-                case "app.bsky.richtext.facet#mention": .appBskyRichtextFacetMention
-                case "app.bsky.richtext.facet#link": .appBskyRichtextFacetLink
-                default: ._petrelUnknown
+                return buffer.span.withUnsafeBufferPointer { _buf -> _NewCodableTypeTag in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 28:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "app.bsky.richtext.facet#link", count: 28) { return _NewCodableTypeTag.appBskyRichtextFacetLink }
+                        case 31:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "app.bsky.richtext.facet#mention", count: 31) { return _NewCodableTypeTag.appBskyRichtextFacetMention }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown
+                    #else
+                        switch _count {
+                        case 28:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "app.bsky.richtext.facet#link", count: 28) { return _NewCodableTypeTag.appBskyRichtextFacetLink }
+                        case 31:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "app.bsky.richtext.facet#mention", count: 31) { return _NewCodableTypeTag.appBskyRichtextFacetMention }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown
+                    #endif
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> PlaceStreamRichtextFacetFeaturesUnion {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
@@ -307,7 +344,12 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
                 }) else {
                     throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "PlaceStreamRichtextFacetFeaturesUnion: missing '$type'")
                 }
-                return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                if case ._petrelUnknown = tag {
+                    return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                        .unexpected(try ATProtocolUnknown.decode(from: &d))
+                    }
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
                     switch tag {
                     case .appBskyRichtextFacetMention:
                         return .appBskyRichtextFacetMention(
@@ -318,7 +360,7 @@ public struct PlaceStreamRichtextFacet: ATProtocolCodable, ATProtocolValue, _Lex
                             try _LexiconUnionNewCoding.decodeMember(AppBskyRichtextFacet.Link.self, from: &d)
                         )
                     case ._petrelUnknown:
-                        return .unexpected(try ATProtocolUnknown.decode(from: &d))
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "PlaceStreamRichtextFacetFeaturesUnion: unexpected unknown tag")
                     }
                 }
             }

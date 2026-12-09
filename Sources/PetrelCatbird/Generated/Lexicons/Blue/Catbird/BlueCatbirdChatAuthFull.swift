@@ -7,6 +7,7 @@ import Petrel
 public struct BlueCatbirdChatAuthFull {
 
     public static let typeIdentifier = "blue.catbird.chat.authFull"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.authFull", authority: "blue.catbird.chat", name: "authFull")
 
     /// The permission set this lexicon declares. Request it as an OAuth scope with
     /// `permissionSet.includeScope(audience:)`.

@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthGetSpaceMembership {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.getSpaceMembership"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.getSpaceMembership", authority: "blue.catbird.labyrinth", name: "getSpaceMembership")
 
     public struct Parameters: Parametrizable {
         public let space: SpaceRef
@@ -20,6 +21,14 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
             self.space = space
             self.user = user
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(space, name: "space", to: &queryItems)
+            QueryParameterEncoder.append(user, name: "user", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -88,7 +97,7 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case space
             case generation
             case user
@@ -112,42 +121,50 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 4:
-                    switch cmp {
-                    case "user": return .user
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x72657375 { return Self.user }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6563617063617073: return Self.space
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x7165537474616863 { return Self.chatSeq }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746172656E6567) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6E6F69746172656E)) == 0 { return Self.generation }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x656E654774616863) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x6E6F69746172656E)) == 0 { return Self.chatGeneration }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "space": return .space
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "user", count: 4) { return Self.user }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "space", count: 5) { return Self.space }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "chatSeq", count: 7) { return Self.chatSeq }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "generation", count: 10) { return Self.generation }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "chatGeneration", count: 14) { return Self.chatGeneration }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "chatSeq": return .chatSeq
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "generation": return .generation
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "chatGeneration": return .chatGeneration
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -160,7 +177,7 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
                 var _nc_chatSeq: Int?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -191,34 +208,19 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
                     }
                 }
                 guard let _nc_space else {
-                    throw CodingError.keyNotFound(
-                        "space",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("space", at: structDecoder.codingPath)
                 }
                 guard let _nc_generation else {
-                    throw CodingError.keyNotFound(
-                        "generation",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
                 }
                 guard let _nc_user else {
-                    throw CodingError.keyNotFound(
-                        "user",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("user", at: structDecoder.codingPath)
                 }
                 guard let _nc_chatGeneration else {
-                    throw CodingError.keyNotFound(
-                        "chatGeneration",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("chatGeneration", at: structDecoder.codingPath)
                 }
                 guard let _nc_chatSeq else {
-                    throw CodingError.keyNotFound(
-                        "chatSeq",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("chatSeq", at: structDecoder.codingPath)
                 }
                 return Self(
                     space: _nc_space,
@@ -236,13 +238,14 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.space, value: self.space)
-                try d.encode(field: _NewCodableFields.generation, value: self.generation)
-                try d.encode(field: _NewCodableFields.user, value: self.user)
-                try d.encode(field: _NewCodableFields.chatGeneration, value: self.chatGeneration)
-                try d.encode(field: _NewCodableFields.chatSeq, value: self.chatSeq)
+                d._reserveCompactCapacity(124)
+                try d._encodePreformatted("\"space\":", value: self.space)
+                try d._encodePreformatted(",\"generation\":", value: self.generation)
+                try d._encodePreformatted(",\"user\":", value: self.user)
+                try d._encodePreformatted(",\"chatGeneration\":", value: self.chatGeneration)
+                try d._encodePreformatted(",\"chatSeq\":", value: self.chatSeq)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamGraphGetFollowingUser {
 
     public static let typeIdentifier = "place.stream.graph.getFollowingUser"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.graph.getFollowingUser", authority: "place.stream.graph", name: "getFollowingUser")
 
     public struct Parameters: Parametrizable {
         public let userDID: DID
@@ -20,6 +21,14 @@ public struct PlaceStreamGraphGetFollowingUser {
             self.userDID = userDID
             self.subjectDID = subjectDID
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(userDID, name: "userDID", to: &queryItems)
+            QueryParameterEncoder.append(subjectDID, name: "subjectDID", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -76,7 +85,7 @@ public struct PlaceStreamGraphGetFollowingUser {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case follow
             case _petrelDollarType
             case _petrelUnknown
@@ -92,16 +101,33 @@ public struct PlaceStreamGraphGetFollowingUser {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "follow": .follow
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x776F6C6C6C6C6F66 { return Self.follow }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "follow", count: 6) { return Self.follow }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -111,7 +137,7 @@ public struct PlaceStreamGraphGetFollowingUser {
                 var _nc_follow: ComAtprotoRepoStrongRef?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {

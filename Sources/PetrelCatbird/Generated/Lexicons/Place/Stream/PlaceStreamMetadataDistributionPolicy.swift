@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.metadata.distributionPolicy"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.metadata.distributionPolicy", authority: "place.stream.metadata", name: "distributionPolicy")
 
     /// Duration in seconds after which segments should be deleted. Each segment will expire N seconds after its creation time. -1 to allow indefinite archival.
     public let deleteAfter: Int?
@@ -90,7 +91,7 @@ public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtoc
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case deleteAfter
         case allowedBroadcasters
         case _petrelDollarType
@@ -108,17 +109,37 @@ public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtoc
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "deleteAfter": .deleteAfter
-            case "allowedBroadcasters": .allowedBroadcasters
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown
-            }
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 11:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x66416574656C6564) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x7265746641657465)) == 0 { return Self.deleteAfter }
+                case 19:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "allowedBroadcasters", count: 19) { return Self.allowedBroadcasters }
+                default: break
+                }
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 11:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "deleteAfter", count: 11) { return Self.deleteAfter }
+                case 19:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "allowedBroadcasters", count: 19) { return Self.allowedBroadcasters }
+                default: break
+                }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag: Bool
@@ -132,7 +153,7 @@ public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtoc
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -158,7 +179,8 @@ public struct PlaceStreamMetadataDistributionPolicy: ATProtocolCodable, ATProtoc
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }

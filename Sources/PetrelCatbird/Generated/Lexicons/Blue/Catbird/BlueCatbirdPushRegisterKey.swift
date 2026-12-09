@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdPushRegisterKey {
 
     public static let typeIdentifier = "blue.catbird.push.registerKey"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.push.registerKey", authority: "blue.catbird.push", name: "registerKey")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -69,7 +70,7 @@ public struct BlueCatbirdPushRegisterKey {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case deviceId
             case appId
             case platform
@@ -91,33 +92,47 @@ public struct BlueCatbirdPushRegisterKey {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "appId": return .appId
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6449707049707061: return Self.appId
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 8:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x6449656369766564: return Self.deviceId
+                        case 0x6D726F6674616C70: return Self.platform
+                        default: break
+                        }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F5465766974616E) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x6E656B6F54657669)) == 0 { return Self.nativeToken }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "deviceId": return .deviceId
-                    case "platform": return .platform
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "appId", count: 5) { return Self.appId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "deviceId", count: 8) { return Self.deviceId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "platform", count: 8) { return Self.platform }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "nativeToken", count: 11) { return Self.nativeToken }
+                    default: break
                     }
-                case 11:
-                    switch cmp {
-                    case "nativeToken": return .nativeToken
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -129,7 +144,7 @@ public struct BlueCatbirdPushRegisterKey {
                 var _nc_nativeToken: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -156,28 +171,16 @@ public struct BlueCatbirdPushRegisterKey {
                     }
                 }
                 guard let _nc_deviceId else {
-                    throw CodingError.keyNotFound(
-                        "deviceId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("deviceId", at: structDecoder.codingPath)
                 }
                 guard let _nc_appId else {
-                    throw CodingError.keyNotFound(
-                        "appId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("appId", at: structDecoder.codingPath)
                 }
                 guard let _nc_platform else {
-                    throw CodingError.keyNotFound(
-                        "platform",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("platform", at: structDecoder.codingPath)
                 }
                 guard let _nc_nativeToken else {
-                    throw CodingError.keyNotFound(
-                        "nativeToken",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("nativeToken", at: structDecoder.codingPath)
                 }
                 return Self(
                     deviceId: _nc_deviceId,
@@ -194,12 +197,13 @@ public struct BlueCatbirdPushRegisterKey {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.deviceId, value: self.deviceId)
-                try d.encode(field: _NewCodableFields.appId, value: self.appId)
+                d._reserveCompactCapacity(100)
+                try d._encodePreformatted("\"deviceId\":", value: self.deviceId)
+                try d._encodePreformatted(",\"appId\":", value: self.appId)
                 try d.encode(field: _NewCodableFields.platform, value: self.platform)
-                try d.encode(field: _NewCodableFields.nativeToken, value: self.nativeToken)
+                try d._encodePreformatted(",\"nativeToken\":", value: self.nativeToken)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -280,7 +284,7 @@ public struct BlueCatbirdPushRegisterKey {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case gatewayUrl
             case appId
             case pushKey
@@ -300,18 +304,42 @@ public struct BlueCatbirdPushRegisterKey {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "gatewayUrl": .gatewayUrl
-                case "appId": .appId
-                case "pushKey": .pushKey
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6449707049707061: return Self.appId
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x79654B6868737570 { return Self.pushKey }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x5579617765746167) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6C72557961776574)) == 0 { return Self.gatewayUrl }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "appId", count: 5) { return Self.appId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pushKey", count: 7) { return Self.pushKey }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "gatewayUrl", count: 10) { return Self.gatewayUrl }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -322,7 +350,7 @@ public struct BlueCatbirdPushRegisterKey {
                 var _nc_pushKey: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -345,22 +373,13 @@ public struct BlueCatbirdPushRegisterKey {
                     }
                 }
                 guard let _nc_gatewayUrl else {
-                    throw CodingError.keyNotFound(
-                        "gatewayUrl",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("gatewayUrl", at: structDecoder.codingPath)
                 }
                 guard let _nc_appId else {
-                    throw CodingError.keyNotFound(
-                        "appId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("appId", at: structDecoder.codingPath)
                 }
                 guard let _nc_pushKey else {
-                    throw CodingError.keyNotFound(
-                        "pushKey",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("pushKey", at: structDecoder.codingPath)
                 }
                 return Self(
                     gatewayUrl: _nc_gatewayUrl,
@@ -376,11 +395,12 @@ public struct BlueCatbirdPushRegisterKey {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.gatewayUrl, value: self.gatewayUrl)
-                try d.encode(field: _NewCodableFields.appId, value: self.appId)
-                try d.encode(field: _NewCodableFields.pushKey, value: self.pushKey)
+                d._reserveCompactCapacity(74)
+                try d._encodePreformatted("\"gatewayUrl\":", value: self.gatewayUrl)
+                try d._encodePreformatted(",\"appId\":", value: self.appId)
+                try d._encodePreformatted(",\"pushKey\":", value: self.pushKey)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -419,7 +439,7 @@ public struct BlueCatbirdPushRegisterKey {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum InputPlatform: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum InputPlatform: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_apns
         case value_apnsSandbox
         case value_fcm
@@ -464,8 +484,52 @@ public struct BlueCatbirdPushRegisterKey {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = InputPlatform
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> InputPlatform {
+                return buffer.span.withUnsafeBufferPointer { _buf -> InputPlatform in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 3:
+                            if _NewCodableMacroSupport.loadU24(_base) == 0x6D6366 { return InputPlatform.value_fcm }
+                        case 4:
+                            if _NewCodableMacroSupport.loadU32(_base) == 0x736E7061 { return InputPlatform.value_apns }
+                        case 7:
+                            if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6873757070626577 { return InputPlatform.value_webpush }
+                        case 11:
+                            if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x646E6153736E7061) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x786F62646E615373)) == 0 { return InputPlatform.value_apnsSandbox }
+                        default: break
+                        }
+                        return InputPlatform.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 3:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "fcm", count: 3) { return InputPlatform.value_fcm }
+                        case 4:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "apns", count: 4) { return InputPlatform.value_apns }
+                        case 7:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "webpush", count: 7) { return InputPlatform.value_webpush }
+                        case 11:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "apnsSandbox", count: 11) { return InputPlatform.value_apnsSandbox }
+                        default: break
+                        }
+                        return InputPlatform.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> InputPlatform {
+                InputPlatform.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> InputPlatform {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)

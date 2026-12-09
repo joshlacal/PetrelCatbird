@@ -10,6 +10,11 @@ func localPetrelPathIfAvailable() -> String? {
     guard environment["PETREL_LOCAL_INTEGRATION"] != "0" else {
         return nil
     }
+    // Never resolve a sibling checkout inside SwiftPM's own `checkouts/` directory
+    // or during virtual `/Package.swift` manifest evaluation for remote consumers.
+    guard #filePath != "/Package.swift", siblingRoot.lastPathComponent != "checkouts" else {
+        return nil
+    }
     let candidates = [
         siblingRoot.appendingPathComponent("Petrel", isDirectory: true),
     ]
@@ -31,10 +36,10 @@ let petrelDependency: Package.Dependency
 if let localPetrel = localPetrelPathIfAvailable() {
     petrelDependency = .package(path: localPetrel)
 } else {
-    // Match the Petrel core used to qualify this overlay in the candidate workspace.
+    // Require Petrel 3.0.x so tagged PetrelCatbird releases resolve cleanly by version.
     petrelDependency = .package(
         url: "https://github.com/joshlacal/Petrel.git",
-        revision: "c4100724896fa06aba9ffbc61ba858dc5811f3ed"
+        .upToNextMinor(from: "3.0.0")
     )
 }
 

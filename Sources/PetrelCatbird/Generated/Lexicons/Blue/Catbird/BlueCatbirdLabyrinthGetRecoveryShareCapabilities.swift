@@ -8,12 +8,17 @@ import Petrel
 public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.getRecoveryShareCapabilities"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.getRecoveryShareCapabilities", authority: "blue.catbird.labyrinth", name: "getRecoveryShareCapabilities")
 
     public struct Parameters: Parametrizable {
 
         public init(
         ) {
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            []
         }
     }
 
@@ -79,7 +84,7 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case supported
             case version
             case hpkeSuite
@@ -101,33 +106,49 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "keyId": return .keyId
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x644979654979656B: return Self.keyId
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6E6F697373726576 { return Self.version }
+                    case 9:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x6574726F70707573:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x646574726F707075 { return Self.supported }
+                        case 0x74697553656B7068:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6574697553656B70 { return Self.hpkeSuite }
+                        default: break
+                        }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "version": return .version
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "keyId", count: 5) { return Self.keyId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "version", count: 7) { return Self.version }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "supported", count: 9) { return Self.supported }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "hpkeSuite", count: 9) { return Self.hpkeSuite }
+                    default: break
                     }
-                case 9:
-                    switch cmp {
-                    case "supported": return .supported
-                    case "hpkeSuite": return .hpkeSuite
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -139,7 +160,7 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
                 var _nc_keyId: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -166,28 +187,16 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
                     }
                 }
                 guard let _nc_supported else {
-                    throw CodingError.keyNotFound(
-                        "supported",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("supported", at: structDecoder.codingPath)
                 }
                 guard let _nc_version else {
-                    throw CodingError.keyNotFound(
-                        "version",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("version", at: structDecoder.codingPath)
                 }
                 guard let _nc_hpkeSuite else {
-                    throw CodingError.keyNotFound(
-                        "hpkeSuite",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("hpkeSuite", at: structDecoder.codingPath)
                 }
                 guard let _nc_keyId else {
-                    throw CodingError.keyNotFound(
-                        "keyId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
                 }
                 return Self(
                     supported: _nc_supported,
@@ -204,12 +213,13 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.supported, value: self.supported)
-                try d.encode(field: _NewCodableFields.version, value: self.version)
-                try d.encode(field: _NewCodableFields.hpkeSuite, value: self.hpkeSuite)
-                try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
+                d._reserveCompactCapacity(98)
+                try d._encodePreformatted("\"supported\":", value: self.supported)
+                try d._encodePreformatted(",\"version\":", value: self.version)
+                try d._encodePreformatted(",\"hpkeSuite\":", value: self.hpkeSuite)
+                try d._encodePreformatted(",\"keyId\":", value: self.keyId)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

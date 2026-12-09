@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthLabyrinthRelay {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.labyrinthRelay"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.labyrinthRelay", authority: "blue.catbird.labyrinth", name: "labyrinthRelay")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -116,7 +117,7 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case op
             case actorDid
             case actorDeviceId
@@ -148,58 +149,69 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 2:
-                    switch cmp {
-                    case "op": return .op
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.loadU16(_base) == 0x706F { return Self.op }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x7972657572657571: return Self.query
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x64616F6C6C796170 { return Self.payload }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x646944726F746361 { return Self.actorDid }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x646F426574697277) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x79646F4265746972)) == 0 { return Self.writeBody }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6461654864616572) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x7265646165486461)) == 0 { return Self.readHeader }
+                    case 13:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x766544726F746361:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x6449656369766544 { return Self.actorDeviceId }
+                        case 0x6E67695364616572:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x65727574616E6769 { return Self.readSignature }
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6769536574697277) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x65727574616E6769)) == 0 { return Self.writeSignature }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "query": return .query
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "op", count: 2) { return Self.op }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "query", count: 5) { return Self.query }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "payload", count: 7) { return Self.payload }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "actorDid", count: 8) { return Self.actorDid }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "writeBody", count: 9) { return Self.writeBody }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "readHeader", count: 10) { return Self.readHeader }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "actorDeviceId", count: 13) { return Self.actorDeviceId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "readSignature", count: 13) { return Self.readSignature }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "writeSignature", count: 14) { return Self.writeSignature }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "payload": return .payload
-                    default: return ._petrelUnknown
-                    }
-                case 8:
-                    switch cmp {
-                    case "actorDid": return .actorDid
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "writeBody": return .writeBody
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "readHeader": return .readHeader
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "actorDeviceId": return .actorDeviceId
-                    case "readSignature": return .readSignature
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "writeSignature": return .writeSignature
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -217,7 +229,7 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
                 var _nc_readSignature: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -264,16 +276,10 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
                     }
                 }
                 guard let _nc_op else {
-                    throw CodingError.keyNotFound(
-                        "op",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("op", at: structDecoder.codingPath)
                 }
                 guard let _nc_actorDid else {
-                    throw CodingError.keyNotFound(
-                        "actorDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("actorDid", at: structDecoder.codingPath)
                 }
                 return Self(
                     op: _nc_op,
@@ -295,31 +301,32 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.op, value: self.op)
-                try d.encode(field: _NewCodableFields.actorDid, value: self.actorDid)
+                d._reserveCompactCapacity(229)
+                try d._encodePreformatted("\"op\":", value: self.op)
+                try d._encodePreformatted(",\"actorDid\":", value: self.actorDid)
                 if let value = self.actorDeviceId {
-                    try d.encode(field: _NewCodableFields.actorDeviceId, value: value)
+                    try d._encodePreformatted(",\"actorDeviceId\":", value: value)
                 }
                 if let value = self.query {
-                    try d.encode(field: _NewCodableFields.query, value: value)
+                    try d._encodePreformatted(",\"query\":", value: value)
                 }
                 if let value = self.payload {
                     try d.encode(field: _NewCodableFields.payload, value: value)
                 }
                 if let value = self.writeBody {
-                    try d.encode(field: _NewCodableFields.writeBody, value: value)
+                    try d._encodePreformatted(",\"writeBody\":", value: value)
                 }
                 if let value = self.writeSignature {
-                    try d.encode(field: _NewCodableFields.writeSignature, value: value)
+                    try d._encodePreformatted(",\"writeSignature\":", value: value)
                 }
                 if let value = self.readHeader {
-                    try d.encode(field: _NewCodableFields.readHeader, value: value)
+                    try d._encodePreformatted(",\"readHeader\":", value: value)
                 }
                 if let value = self.readSignature {
-                    try d.encode(field: _NewCodableFields.readSignature, value: value)
+                    try d._encodePreformatted(",\"readSignature\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -418,7 +425,7 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case _petrelDollarType
             case _petrelUnknown
 
@@ -432,24 +439,38 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                } andValue: { _ throws(CodingError.Decoding) in
                     switch _field {
                     case ._petrelDollarType:
                         break

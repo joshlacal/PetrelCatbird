@@ -7,6 +7,7 @@ import Petrel
 public struct PlaceStreamBadgeDefs {
 
     public static let typeIdentifier = "place.stream.badge.defs"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.badge.defs", authority: "place.stream.badge", name: "defs")
 
     /// View of a badge record, with fields resolved for display. If the DID in issuer is not the current streamplace node, the signature field shall be required.
     public struct BadgeView: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -114,7 +115,7 @@ public struct PlaceStreamBadgeDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case badgeType
             case issuer
             case recipient
@@ -136,33 +137,47 @@ public struct PlaceStreamBadgeDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x7265757375737369 { return Self.issuer }
+                    case 9:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x7079546567646162:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6570795465676461 { return Self.badgeType }
+                        case 0x6E65697069636572:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x746E656970696365 { return Self.recipient }
+                        case 0x727574616E676973:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x65727574616E6769 { return Self.signature }
+                        default: break
+                        }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "issuer": return .issuer
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "issuer", count: 6) { return Self.issuer }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "badgeType", count: 9) { return Self.badgeType }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "recipient", count: 9) { return Self.recipient }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signature", count: 9) { return Self.signature }
+                    default: break
                     }
-                case 9:
-                    switch cmp {
-                    case "badgeType": return .badgeType
-                    case "recipient": return .recipient
-                    case "signature": return .signature
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -178,7 +193,7 @@ public struct PlaceStreamBadgeDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -212,28 +227,20 @@ public struct PlaceStreamBadgeDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_badgeType else {
-                    throw CodingError.keyNotFound(
-                        "badgeType",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("badgeType", at: structDecoder.codingPath)
                 }
                 guard let _nc_issuer else {
-                    throw CodingError.keyNotFound(
-                        "issuer",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("issuer", at: structDecoder.codingPath)
                 }
                 guard let _nc_recipient else {
-                    throw CodingError.keyNotFound(
-                        "recipient",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("recipient", at: structDecoder.codingPath)
                 }
                 return Self(
                     badgeType: _nc_badgeType,
@@ -252,11 +259,12 @@ public struct PlaceStreamBadgeDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.badgeType, value: self.badgeType)
-                try d.encode(field: _NewCodableFields.issuer, value: self.issuer)
-                try d.encode(field: _NewCodableFields.recipient, value: self.recipient)
+                d._reserveCompactCapacity(141)
+                try d._encodePreformatted("\"badgeType\":", value: self.badgeType)
+                try d._encodePreformatted(",\"issuer\":", value: self.issuer)
+                try d._encodePreformatted(",\"recipient\":", value: self.recipient)
                 if let value = self.signature {
-                    try d.encode(field: _NewCodableFields.signature, value: value)
+                    try d._encodePreformatted(",\"signature\":", value: value)
                 }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -265,7 +273,7 @@ public struct PlaceStreamBadgeDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }

@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.chat.gate"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.chat.gate", authority: "place.stream.chat", name: "gate")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "tid")
@@ -66,7 +67,7 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case hiddenMessage
         case _petrelDollarType
         case _petrelUnknown
@@ -82,16 +83,33 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "hiddenMessage": .hiddenMessage
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown
-            }
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 13:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x654D6E6564646968) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6567617373654D6E)) == 0 { return Self.hiddenMessage }
+                default: break
+                }
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 13:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "hiddenMessage", count: 13) { return Self.hiddenMessage }
+                default: break
+                }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -102,7 +120,7 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -120,16 +138,14 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_hiddenMessage else {
-                throw CodingError.keyNotFound(
-                    "hiddenMessage",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("hiddenMessage", at: structDecoder.codingPath)
             }
             return Self(
                 hiddenMessage: _nc_hiddenMessage,
@@ -144,8 +160,9 @@ public struct PlaceStreamChatGate: ATProtocolCodable, ATProtocolValue, _LexiconO
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.hiddenMessage, value: self.hiddenMessage)
+            d._reserveCompactCapacity(73)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"hiddenMessage\":", value: self.hiddenMessage)
             if !extraFields.isEmpty {
                 for (key, value) in extraFields {
                     try d.encode(key: key, value: value)

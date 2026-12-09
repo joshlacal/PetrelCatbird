@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatGetEntries {
 
     public static let typeIdentifier = "blue.catbird.chat.getEntries"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.getEntries", authority: "blue.catbird.chat", name: "getEntries")
 
     public struct Parameters: Parametrizable {
         public let actorDeviceId: String
@@ -32,6 +33,18 @@ public struct BlueCatbirdChatGetEntries {
             self.includeState = includeState
             self.deletionsAfter = deletionsAfter
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(4)
+            QueryParameterEncoder.append(actorDeviceId, name: "actorDeviceId", to: &queryItems)
+            QueryParameterEncoder.append(conversationId, name: "conversationId", to: &queryItems)
+            QueryParameterEncoder.append(afterSeq, name: "afterSeq", to: &queryItems)
+            QueryParameterEncoder.append(limit, name: "limit", to: &queryItems)
+            QueryParameterEncoder.append(includeState, name: "includeState", to: &queryItems)
+            QueryParameterEncoder.append(deletionsAfter, name: "deletionsAfter", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -103,7 +116,7 @@ public struct BlueCatbirdChatGetEntries {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case entries
             case nextAfterSeq
             case hasMore
@@ -125,37 +138,46 @@ public struct BlueCatbirdChatGetEntries {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) {
+                        case 0x7365697272746E65: return Self.entries
+                        case 0x65726F4D4D736168: return Self.hasMore
+                        default: break
+                        }
+                    case 12:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x657466417478656E) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x7165537265746641)) == 0 { return Self.nextAfterSeq }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "conversationState", count: 17) { return Self.conversationState }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "entries": return .entries
-                    case "hasMore": return .hasMore
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "entries", count: 7) { return Self.entries }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "hasMore", count: 7) { return Self.hasMore }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "nextAfterSeq", count: 12) { return Self.nextAfterSeq }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "conversationState", count: 17) { return Self.conversationState }
+                    default: break
                     }
-                case 12:
-                    switch cmp {
-                    case "nextAfterSeq": return .nextAfterSeq
-                    default: return ._petrelUnknown
-                    }
-                case 17:
-                    switch cmp {
-                    case "conversationState": return .conversationState
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -168,7 +190,7 @@ public struct BlueCatbirdChatGetEntries {
                 var _nc_conversationState: BlueCatbirdChatDefs.ConversationStateSnapshot?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -195,22 +217,13 @@ public struct BlueCatbirdChatGetEntries {
                     }
                 }
                 guard let _nc_entries else {
-                    throw CodingError.keyNotFound(
-                        "entries",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("entries", at: structDecoder.codingPath)
                 }
                 guard let _nc_nextAfterSeq else {
-                    throw CodingError.keyNotFound(
-                        "nextAfterSeq",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("nextAfterSeq", at: structDecoder.codingPath)
                 }
                 guard let _nc_hasMore else {
-                    throw CodingError.keyNotFound(
-                        "hasMore",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("hasMore", at: structDecoder.codingPath)
                 }
                 return Self(
                     entries: _nc_entries,
@@ -227,14 +240,15 @@ public struct BlueCatbirdChatGetEntries {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(111)
                 try d.encode(field: _NewCodableFields.entries, value: self.entries)
-                try d.encode(field: _NewCodableFields.nextAfterSeq, value: self.nextAfterSeq)
-                try d.encode(field: _NewCodableFields.hasMore, value: self.hasMore)
+                try d._encodePreformatted(",\"nextAfterSeq\":", value: self.nextAfterSeq)
+                try d._encodePreformatted(",\"hasMore\":", value: self.hasMore)
                 if let value = self.conversationState {
                     try d.encode(field: _NewCodableFields.conversationState, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

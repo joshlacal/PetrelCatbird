@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSDeleteFederationPeer {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.deleteFederationPeer"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.deleteFederationPeer", authority: "blue.catbird.mlsDS", name: "deleteFederationPeer")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -55,7 +56,7 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case dsDid
             case _petrelDollarType
             case _petrelUnknown
@@ -71,16 +72,34 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "dsDid": .dsDid
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6469447369447364: return Self.dsDid
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "dsDid", count: 5) { return Self.dsDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -89,7 +108,7 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
                 var _nc_dsDid: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -104,10 +123,7 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
                     }
                 }
                 guard let _nc_dsDid else {
-                    throw CodingError.keyNotFound(
-                        "dsDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("dsDid", at: structDecoder.codingPath)
                 }
                 return Self(
                     dsDid: _nc_dsDid
@@ -121,9 +137,9 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.dsDid, value: self.dsDid)
+                try d._encodePreformatted("\"dsDid\":", value: self.dsDid)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -192,7 +208,7 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case deleted
             case dsDid
             case _petrelDollarType
@@ -210,17 +226,38 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "deleted": .deleted
-                case "dsDid": .dsDid
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6469447369447364: return Self.dsDid
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x64657465656C6564 { return Self.deleted }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "dsDid", count: 5) { return Self.dsDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "deleted", count: 7) { return Self.deleted }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -230,7 +267,7 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
                 var _nc_dsDid: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -249,16 +286,10 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
                     }
                 }
                 guard let _nc_deleted else {
-                    throw CodingError.keyNotFound(
-                        "deleted",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("deleted", at: structDecoder.codingPath)
                 }
                 guard let _nc_dsDid else {
-                    throw CodingError.keyNotFound(
-                        "dsDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("dsDid", at: structDecoder.codingPath)
                 }
                 return Self(
                     deleted: _nc_deleted,
@@ -273,10 +304,10 @@ public struct BlueCatbirdMlsDSDeleteFederationPeer {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.deleted, value: self.deleted)
-                try d.encode(field: _NewCodableFields.dsDid, value: self.dsDid)
+                try d._encodePreformatted("\"deleted\":", value: self.deleted)
+                try d._encodePreformatted(",\"dsDid\":", value: self.dsDid)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

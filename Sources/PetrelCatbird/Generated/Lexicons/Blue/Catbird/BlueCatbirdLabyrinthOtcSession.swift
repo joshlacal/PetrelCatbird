@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.otcSession"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.otcSession", authority: "blue.catbird.labyrinth", name: "otcSession")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -140,7 +141,7 @@ public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case sessionId
         case initiatorDeviceKeyPubkey
         case ya
@@ -172,46 +173,67 @@ public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 2:
-                switch cmp {
-                case "ya": return .ya
-                case "yb": return .yb
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 2:
+                    switch _NewCodableMacroSupport.loadU16(_base) {
+                    case 0x6179: return Self.ya
+                    case 0x6279: return Self.yb
+                    default: break
+                    }
+                case 5:
+                    switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                    case 0x63744F6B744F6B65: return Self.ekOtc
+                    case 0x74436D65436D656B: return Self.kemCt
+                    case 0x6570797470797424: return Self._petrelDollarType
+                    default: break
+                    }
+                case 9:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x496E6F6973736573:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x64496E6F69737365 { return Self.sessionId }
+                    case 0x4173657269707865:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441736572697078 { return Self.expiresAt }
+                    case 0x4164657461657263:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                    default: break
+                    }
+                case 13:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x615064656C616573) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x64616F6C79615064)) == 0 { return Self.sealedPayload }
+                case 24:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "initiatorDeviceKeyPubkey", count: 24) { return Self.initiatorDeviceKeyPubkey }
+                default: break
                 }
-            case 5:
-                switch cmp {
-                case "ekOtc": return .ekOtc
-                case "kemCt": return .kemCt
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 2:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "ya", count: 2) { return Self.ya }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "yb", count: 2) { return Self.yb }
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "ekOtc", count: 5) { return Self.ekOtc }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "kemCt", count: 5) { return Self.kemCt }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "sessionId", count: 9) { return Self.sessionId }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "expiresAt", count: 9) { return Self.expiresAt }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 13:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "sealedPayload", count: 13) { return Self.sealedPayload }
+                case 24:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "initiatorDeviceKeyPubkey", count: 24) { return Self.initiatorDeviceKeyPubkey }
+                default: break
                 }
-            case 9:
-                switch cmp {
-                case "sessionId": return .sessionId
-                case "expiresAt": return .expiresAt
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 13:
-                switch cmp {
-                case "sealedPayload": return .sealedPayload
-                default: return ._petrelUnknown
-                }
-            case 24:
-                switch cmp {
-                case "initiatorDeviceKeyPubkey": return .initiatorDeviceKeyPubkey
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -231,7 +253,7 @@ public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -281,46 +303,29 @@ public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_sessionId else {
-                throw CodingError.keyNotFound(
-                    "sessionId",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("sessionId", at: structDecoder.codingPath)
             }
             guard let _nc_initiatorDeviceKeyPubkey else {
-                throw CodingError.keyNotFound(
-                    "initiatorDeviceKeyPubkey",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("initiatorDeviceKeyPubkey", at: structDecoder.codingPath)
             }
             guard let _nc_ya else {
-                throw CodingError.keyNotFound(
-                    "ya",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("ya", at: structDecoder.codingPath)
             }
             guard let _nc_ekOtc else {
-                throw CodingError.keyNotFound(
-                    "ekOtc",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("ekOtc", at: structDecoder.codingPath)
             }
             guard let _nc_expiresAt else {
-                throw CodingError.keyNotFound(
-                    "expiresAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("expiresAt", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 sessionId: _nc_sessionId,
@@ -343,8 +348,9 @@ public struct BlueCatbirdLabyrinthOtcSession: ATProtocolCodable, ATProtocolValue
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.sessionId, value: self.sessionId)
+            d._reserveCompactCapacity(266)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"sessionId\":", value: self.sessionId)
             try d.encode(field: _NewCodableFields.initiatorDeviceKeyPubkey, value: self.initiatorDeviceKeyPubkey)
             try d.encode(field: _NewCodableFields.ya, value: self.ya)
             try d.encode(field: _NewCodableFields.ekOtc, value: self.ekOtc)

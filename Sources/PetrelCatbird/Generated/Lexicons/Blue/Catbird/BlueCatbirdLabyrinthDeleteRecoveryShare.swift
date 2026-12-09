@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.deleteRecoveryShare"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.deleteRecoveryShare", authority: "blue.catbird.labyrinth", name: "deleteRecoveryShare")
 
     /// Private Catbird surface (blue.catbird.labyrinth.*), not an ATProto or community-ratified lexicon. Optional signed record of the service's commitment to delete one share. signature is low-S ES256 r||s, by the service key keyId in the service's DID document, over UTF8('catbird-labyrinth-recovery-share-deleted-v1\0') followed by, for each of did, vdeviceId, fetchVerifier, deletedAt and keyId, its u32 big-endian byte length and its bytes (did, deletedAt and keyId as UTF-8 text; vdeviceId and fetchVerifier as raw bytes). It proves only that this service committed to the deletion.
     public struct DeletionReceipt: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -88,7 +89,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case keyId
             case signature
             case _petrelDollarType
@@ -106,17 +107,38 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "keyId": .keyId
-                case "signature": .signature
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x644979654979656B: return Self.keyId
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x727574616E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x65727574616E6769)) == 0 { return Self.signature }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "keyId", count: 5) { return Self.keyId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signature", count: 9) { return Self.signature }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -129,7 +151,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -155,22 +177,17 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_keyId else {
-                    throw CodingError.keyNotFound(
-                        "keyId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
                 }
                 guard let _nc_signature else {
-                    throw CodingError.keyNotFound(
-                        "signature",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signature", at: structDecoder.codingPath)
                 }
                 return Self(
                     keyId: _nc_keyId,
@@ -187,7 +204,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
+                try d._encodePreformatted("\"keyId\":", value: self.keyId)
                 try d.encode(field: _NewCodableFields.signature, value: self.signature)
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -195,7 +212,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -288,7 +305,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case vdeviceId
             case _petrelDollarType
             case _petrelUnknown
@@ -304,16 +321,33 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "vdeviceId": .vdeviceId
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4965636976656476) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x6449656369766564)) == 0 { return Self.vdeviceId }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "vdeviceId", count: 9) { return Self.vdeviceId }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -322,7 +356,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                 var _nc_vdeviceId: Bytes?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -337,10 +371,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                     }
                 }
                 guard let _nc_vdeviceId else {
-                    throw CodingError.keyNotFound(
-                        "vdeviceId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("vdeviceId", at: structDecoder.codingPath)
                 }
                 return Self(
                     vdeviceId: _nc_vdeviceId
@@ -356,7 +387,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.vdeviceId, value: self.vdeviceId)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -437,7 +468,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case vdeviceId
             case deletedAt
             case receipt
@@ -457,18 +488,44 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "vdeviceId": .vdeviceId
-                case "deletedAt": .deletedAt
-                case "receipt": .receipt
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x7470696565636572 { return Self.receipt }
+                    case 9:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x4965636976656476:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6449656369766564 { return Self.vdeviceId }
+                        case 0x41646574656C6564:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574656C65 { return Self.deletedAt }
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "receipt", count: 7) { return Self.receipt }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "vdeviceId", count: 9) { return Self.vdeviceId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "deletedAt", count: 9) { return Self.deletedAt }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -480,7 +537,7 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                 var _nc_receipt: DeletionReceipt?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -503,16 +560,10 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
                     }
                 }
                 guard let _nc_vdeviceId else {
-                    throw CodingError.keyNotFound(
-                        "vdeviceId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("vdeviceId", at: structDecoder.codingPath)
                 }
                 guard let _nc_deletedAt else {
-                    throw CodingError.keyNotFound(
-                        "deletedAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("deletedAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     vdeviceId: _nc_vdeviceId,
@@ -528,13 +579,14 @@ public struct BlueCatbirdLabyrinthDeleteRecoveryShare {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(77)
                 try d.encode(field: _NewCodableFields.vdeviceId, value: self.vdeviceId)
                 try d.encode(field: _NewCodableFields.deletedAt, value: self.deletedAt)
                 if let value = self.receipt {
                     try d.encode(field: _NewCodableFields.receipt, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

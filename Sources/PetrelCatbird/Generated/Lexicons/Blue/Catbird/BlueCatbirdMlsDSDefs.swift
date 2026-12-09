@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSDefs {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.defs"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.defs", authority: "blue.catbird.mlsDS", name: "defs")
 
     public struct EnvelopeHeaderV1: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.mlsDS.defs#envelopeHeaderV1"
@@ -137,7 +138,7 @@ public struct BlueCatbirdMlsDSDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case protocolVersion
             case deliveryId
             case conversationId
@@ -169,54 +170,70 @@ public struct BlueCatbirdMlsDSDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 10:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x79726576696C6564:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x644979726576696C { return Self.deliveryId }
+                        case 0x6465766965636572:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x7441646576696563 { return Self.receivedAt }
+                        default: break
+                        }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x73447265646E6573) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x6469447344726564)) == 0 { return Self.senderDsDid }
+                    case 12:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x65636E6575716573) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x6469447265636E65)) == 0 { return Self.sequencerDid }
+                    case 13:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x7265766965636572:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x6469447344726576 { return Self.receiverDsDid }
+                        case 0x65636E6575716573:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x6D7265547265636E { return Self.sequencerTerm }
+                        case 0x5364616F6C796170:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x3635326168536461 { return Self.payloadSha256 }
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x61737265766E6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x64496E6F69746173)) == 0 { return Self.conversationId }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6C6F636F746F7270) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x6E6F69737265566C)) == 0 { return Self.protocolVersion }
+                    default: break
                     }
-                case 10:
-                    switch cmp {
-                    case "deliveryId": return .deliveryId
-                    case "receivedAt": return .receivedAt
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "deliveryId", count: 10) { return Self.deliveryId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "receivedAt", count: 10) { return Self.receivedAt }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "senderDsDid", count: 11) { return Self.senderDsDid }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sequencerDid", count: 12) { return Self.sequencerDid }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "receiverDsDid", count: 13) { return Self.receiverDsDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sequencerTerm", count: 13) { return Self.sequencerTerm }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "payloadSha256", count: 13) { return Self.payloadSha256 }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "conversationId", count: 14) { return Self.conversationId }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "protocolVersion", count: 15) { return Self.protocolVersion }
+                    default: break
                     }
-                case 11:
-                    switch cmp {
-                    case "senderDsDid": return .senderDsDid
-                    default: return ._petrelUnknown
-                    }
-                case 12:
-                    switch cmp {
-                    case "sequencerDid": return .sequencerDid
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "receiverDsDid": return .receiverDsDid
-                    case "sequencerTerm": return .sequencerTerm
-                    case "payloadSha256": return .payloadSha256
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "conversationId": return .conversationId
-                    default: return ._petrelUnknown
-                    }
-                case 15:
-                    switch cmp {
-                    case "protocolVersion": return .protocolVersion
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -236,7 +253,7 @@ public struct BlueCatbirdMlsDSDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -290,64 +307,38 @@ public struct BlueCatbirdMlsDSDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_protocolVersion else {
-                    throw CodingError.keyNotFound(
-                        "protocolVersion",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("protocolVersion", at: structDecoder.codingPath)
                 }
                 guard let _nc_deliveryId else {
-                    throw CodingError.keyNotFound(
-                        "deliveryId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("deliveryId", at: structDecoder.codingPath)
                 }
                 guard let _nc_conversationId else {
-                    throw CodingError.keyNotFound(
-                        "conversationId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
                 }
                 guard let _nc_senderDsDid else {
-                    throw CodingError.keyNotFound(
-                        "senderDsDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("senderDsDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_receiverDsDid else {
-                    throw CodingError.keyNotFound(
-                        "receiverDsDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("receiverDsDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_sequencerDid else {
-                    throw CodingError.keyNotFound(
-                        "sequencerDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sequencerDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_sequencerTerm else {
-                    throw CodingError.keyNotFound(
-                        "sequencerTerm",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sequencerTerm", at: structDecoder.codingPath)
                 }
                 guard let _nc_receivedAt else {
-                    throw CodingError.keyNotFound(
-                        "receivedAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("receivedAt", at: structDecoder.codingPath)
                 }
                 guard let _nc_payloadSha256 else {
-                    throw CodingError.keyNotFound(
-                        "payloadSha256",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("payloadSha256", at: structDecoder.codingPath)
                 }
                 return Self(
                     protocolVersion: _nc_protocolVersion,
@@ -371,13 +362,14 @@ public struct BlueCatbirdMlsDSDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(299)
                 try d.encode(field: _NewCodableFields.protocolVersion, value: self.protocolVersion)
                 try d.encode(field: _NewCodableFields.deliveryId, value: self.deliveryId)
                 try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
                 try d.encode(field: _NewCodableFields.senderDsDid, value: self.senderDsDid)
                 try d.encode(field: _NewCodableFields.receiverDsDid, value: self.receiverDsDid)
                 try d.encode(field: _NewCodableFields.sequencerDid, value: self.sequencerDid)
-                try d.encode(field: _NewCodableFields.sequencerTerm, value: self.sequencerTerm)
+                try d._encodePreformatted(",\"sequencerTerm\":", value: self.sequencerTerm)
                 try d.encode(field: _NewCodableFields.receivedAt, value: self.receivedAt)
                 try d.encode(field: _NewCodableFields.payloadSha256, value: self.payloadSha256)
                 if !extraFields.isEmpty {
@@ -386,7 +378,7 @@ public struct BlueCatbirdMlsDSDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -573,7 +565,7 @@ public struct BlueCatbirdMlsDSDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case entryId
             case seq
             case acceptedPayloadSha256
@@ -595,37 +587,48 @@ public struct BlueCatbirdMlsDSDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 3:
-                    switch cmp {
-                    case "seq": return .seq
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.loadU24(_base) == 0x716573 { return Self.seq }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6449797272746E65 { return Self.entryId }
+                    case 21:
+                        switch _base[0] {
+                        case 0x61:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "acceptedPayloadSha256", count: 21) { return Self.acceptedPayloadSha256 }
+                        case 0x6F:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "outerEntryFingerprint", count: 21) { return Self.outerEntryFingerprint }
+                        default: break
+                        }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "seq", count: 3) { return Self.seq }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "entryId", count: 7) { return Self.entryId }
+                    case 21:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "acceptedPayloadSha256", count: 21) { return Self.acceptedPayloadSha256 }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "outerEntryFingerprint", count: 21) { return Self.outerEntryFingerprint }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "entryId": return .entryId
-                    default: return ._petrelUnknown
-                    }
-                case 21:
-                    switch cmp {
-                    case "acceptedPayloadSha256": return .acceptedPayloadSha256
-                    case "outerEntryFingerprint": return .outerEntryFingerprint
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -640,7 +643,7 @@ public struct BlueCatbirdMlsDSDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -674,34 +677,23 @@ public struct BlueCatbirdMlsDSDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_entryId else {
-                    throw CodingError.keyNotFound(
-                        "entryId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("entryId", at: structDecoder.codingPath)
                 }
                 guard let _nc_seq else {
-                    throw CodingError.keyNotFound(
-                        "seq",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("seq", at: structDecoder.codingPath)
                 }
                 guard let _nc_acceptedPayloadSha256 else {
-                    throw CodingError.keyNotFound(
-                        "acceptedPayloadSha256",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("acceptedPayloadSha256", at: structDecoder.codingPath)
                 }
                 guard let _nc_outerEntryFingerprint else {
-                    throw CodingError.keyNotFound(
-                        "outerEntryFingerprint",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("outerEntryFingerprint", at: structDecoder.codingPath)
                 }
                 return Self(
                     entryId: _nc_entryId,
@@ -720,8 +712,9 @@ public struct BlueCatbirdMlsDSDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(160)
                 try d.encode(field: _NewCodableFields.entryId, value: self.entryId)
-                try d.encode(field: _NewCodableFields.seq, value: self.seq)
+                try d._encodePreformatted(",\"seq\":", value: self.seq)
                 try d.encode(field: _NewCodableFields.acceptedPayloadSha256, value: self.acceptedPayloadSha256)
                 try d.encode(field: _NewCodableFields.outerEntryFingerprint, value: self.outerEntryFingerprint)
                 if !extraFields.isEmpty {
@@ -730,7 +723,7 @@ public struct BlueCatbirdMlsDSDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -945,7 +938,7 @@ public struct BlueCatbirdMlsDSDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case protocolVersion
             case endpoint
             case deliveryId
@@ -985,66 +978,92 @@ public struct BlueCatbirdMlsDSDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x746E696F70646E65 { return Self.endpoint }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x727574616E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x65727574616E6769)) == 0 { return Self.signature }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x79726576696C6564) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x644979726576696C)) == 0 { return Self.deliveryId }
+                    case 11:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x73447265646E6573:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x6469447344726564 { return Self.senderDsDid }
+                        case 0x6574656C706D6F63:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x7441646574656C70 { return Self.completedAt }
+                        default: break
+                        }
+                    case 12:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x65636E6575716573:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 4) == 0x6469447265636E65 { return Self.sequencerDid }
+                        case 0x6853746C75736572:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 4) == 0x363532616853746C { return Self.resultSha256 }
+                        default: break
+                        }
+                    case 13:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x7265766965636572:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x6469447344726576 { return Self.receiverDsDid }
+                        case 0x65636E6575716573:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x6D7265547265636E { return Self.sequencerTerm }
+                        case 0x6F4C656372756F73:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 5) == 0x726F7461636F4C65 { return Self.sourceLocator }
+                        default: break
+                        }
+                    case 14:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x61737265766E6F63:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 6) == 0x64496E6F69746173 { return Self.conversationId }
+                        case 0x65706F6C65766E65:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 6) == 0x3635326168536570 { return Self.envelopeSha256 }
+                        default: break
+                        }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6C6F636F746F7270) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x6E6F69737265566C)) == 0 { return Self.protocolVersion }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "endpoint": return .endpoint
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "endpoint", count: 8) { return Self.endpoint }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signature", count: 9) { return Self.signature }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "deliveryId", count: 10) { return Self.deliveryId }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "senderDsDid", count: 11) { return Self.senderDsDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "completedAt", count: 11) { return Self.completedAt }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sequencerDid", count: 12) { return Self.sequencerDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "resultSha256", count: 12) { return Self.resultSha256 }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "receiverDsDid", count: 13) { return Self.receiverDsDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sequencerTerm", count: 13) { return Self.sequencerTerm }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "sourceLocator", count: 13) { return Self.sourceLocator }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "conversationId", count: 14) { return Self.conversationId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "envelopeSha256", count: 14) { return Self.envelopeSha256 }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "protocolVersion", count: 15) { return Self.protocolVersion }
+                    default: break
                     }
-                case 9:
-                    switch cmp {
-                    case "signature": return .signature
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "deliveryId": return .deliveryId
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "senderDsDid": return .senderDsDid
-                    case "completedAt": return .completedAt
-                    default: return ._petrelUnknown
-                    }
-                case 12:
-                    switch cmp {
-                    case "sequencerDid": return .sequencerDid
-                    case "resultSha256": return .resultSha256
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "receiverDsDid": return .receiverDsDid
-                    case "sequencerTerm": return .sequencerTerm
-                    case "sourceLocator": return .sourceLocator
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "conversationId": return .conversationId
-                    case "envelopeSha256": return .envelopeSha256
-                    default: return ._petrelUnknown
-                    }
-                case 15:
-                    switch cmp {
-                    case "protocolVersion": return .protocolVersion
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1068,7 +1087,7 @@ public struct BlueCatbirdMlsDSDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -1138,88 +1157,50 @@ public struct BlueCatbirdMlsDSDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_protocolVersion else {
-                    throw CodingError.keyNotFound(
-                        "protocolVersion",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("protocolVersion", at: structDecoder.codingPath)
                 }
                 guard let _nc_endpoint else {
-                    throw CodingError.keyNotFound(
-                        "endpoint",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("endpoint", at: structDecoder.codingPath)
                 }
                 guard let _nc_deliveryId else {
-                    throw CodingError.keyNotFound(
-                        "deliveryId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("deliveryId", at: structDecoder.codingPath)
                 }
                 guard let _nc_conversationId else {
-                    throw CodingError.keyNotFound(
-                        "conversationId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
                 }
                 guard let _nc_senderDsDid else {
-                    throw CodingError.keyNotFound(
-                        "senderDsDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("senderDsDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_receiverDsDid else {
-                    throw CodingError.keyNotFound(
-                        "receiverDsDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("receiverDsDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_sequencerDid else {
-                    throw CodingError.keyNotFound(
-                        "sequencerDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sequencerDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_sequencerTerm else {
-                    throw CodingError.keyNotFound(
-                        "sequencerTerm",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sequencerTerm", at: structDecoder.codingPath)
                 }
                 guard let _nc_envelopeSha256 else {
-                    throw CodingError.keyNotFound(
-                        "envelopeSha256",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("envelopeSha256", at: structDecoder.codingPath)
                 }
                 guard let _nc_resultSha256 else {
-                    throw CodingError.keyNotFound(
-                        "resultSha256",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("resultSha256", at: structDecoder.codingPath)
                 }
                 guard let _nc_sourceLocator else {
-                    throw CodingError.keyNotFound(
-                        "sourceLocator",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("sourceLocator", at: structDecoder.codingPath)
                 }
                 guard let _nc_completedAt else {
-                    throw CodingError.keyNotFound(
-                        "completedAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("completedAt", at: structDecoder.codingPath)
                 }
                 guard let _nc_signature else {
-                    throw CodingError.keyNotFound(
-                        "signature",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signature", at: structDecoder.codingPath)
                 }
                 return Self(
                     protocolVersion: _nc_protocolVersion,
@@ -1247,6 +1228,7 @@ public struct BlueCatbirdMlsDSDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(407)
                 try d.encode(field: _NewCodableFields.protocolVersion, value: self.protocolVersion)
                 try d.encode(field: _NewCodableFields.endpoint, value: self.endpoint)
                 try d.encode(field: _NewCodableFields.deliveryId, value: self.deliveryId)
@@ -1254,7 +1236,7 @@ public struct BlueCatbirdMlsDSDefs {
                 try d.encode(field: _NewCodableFields.senderDsDid, value: self.senderDsDid)
                 try d.encode(field: _NewCodableFields.receiverDsDid, value: self.receiverDsDid)
                 try d.encode(field: _NewCodableFields.sequencerDid, value: self.sequencerDid)
-                try d.encode(field: _NewCodableFields.sequencerTerm, value: self.sequencerTerm)
+                try d._encodePreformatted(",\"sequencerTerm\":", value: self.sequencerTerm)
                 try d.encode(field: _NewCodableFields.envelopeSha256, value: self.envelopeSha256)
                 try d.encode(field: _NewCodableFields.resultSha256, value: self.resultSha256)
                 try d.encode(field: _NewCodableFields.sourceLocator, value: self.sourceLocator)
@@ -1266,7 +1248,7 @@ public struct BlueCatbirdMlsDSDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -1393,7 +1375,7 @@ public struct BlueCatbirdMlsDSDefs {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum DefsProtocolVersion: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum DefsProtocolVersion: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_1
         /// A value this build does not know (a newer peer added it), kept verbatim.
         case unknown(String)
@@ -1429,8 +1411,40 @@ public struct BlueCatbirdMlsDSDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = DefsProtocolVersion
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> DefsProtocolVersion {
+                return buffer.span.withUnsafeBufferPointer { _buf -> DefsProtocolVersion in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 1:
+                            if _base[0] == 0x31 { return DefsProtocolVersion.value_1 }
+                        default: break
+                        }
+                        return DefsProtocolVersion.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 1:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "1", count: 1) { return DefsProtocolVersion.value_1 }
+                        default: break
+                        }
+                        return DefsProtocolVersion.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> DefsProtocolVersion {
+                DefsProtocolVersion.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> DefsProtocolVersion {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -1461,7 +1475,7 @@ public struct BlueCatbirdMlsDSDefs {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum DefsFederationEndpoint: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum DefsFederationEndpoint: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverWelcome
         case value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverMessage
         case value_blue_u2e_catbird_u2e_mlsDS_u2e_submitCommit
@@ -1503,8 +1517,51 @@ public struct BlueCatbirdMlsDSDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = DefsFederationEndpoint
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> DefsFederationEndpoint {
+                return buffer.span.withUnsafeBufferPointer { _buf -> DefsFederationEndpoint in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 31:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.mlsDS.submitCommit", count: 31) { return DefsFederationEndpoint.value_blue_u2e_catbird_u2e_mlsDS_u2e_submitCommit }
+                        case 33:
+                            switch _base[26] {
+                            case 0x57:
+                                if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.mlsDS.deliverWelcome", count: 33) { return DefsFederationEndpoint.value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverWelcome }
+                            case 0x4D:
+                                if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.mlsDS.deliverMessage", count: 33) { return DefsFederationEndpoint.value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverMessage }
+                            default: break
+                            }
+                        default: break
+                        }
+                        return DefsFederationEndpoint.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 31:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.mlsDS.submitCommit", count: 31) { return DefsFederationEndpoint.value_blue_u2e_catbird_u2e_mlsDS_u2e_submitCommit }
+                        case 33:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.mlsDS.deliverWelcome", count: 33) { return DefsFederationEndpoint.value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverWelcome }
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.mlsDS.deliverMessage", count: 33) { return DefsFederationEndpoint.value_blue_u2e_catbird_u2e_mlsDS_u2e_deliverMessage }
+                        default: break
+                        }
+                        return DefsFederationEndpoint.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> DefsFederationEndpoint {
+                DefsFederationEndpoint.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> DefsFederationEndpoint {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)

@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdIntelListCommunities {
 
     public static let typeIdentifier = "blue.catbird.intel.listCommunities"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.intel.listCommunities", authority: "blue.catbird.intel", name: "listCommunities")
 
     public struct Parameters: Parametrizable {
         public let q: String?
@@ -29,6 +30,16 @@ public struct BlueCatbirdIntelListCommunities {
             self.limit = limit
             self.cursor = cursor
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            QueryParameterEncoder.append(q, name: "q", to: &queryItems)
+            QueryParameterEncoder.append(macroCategory, name: "macroCategory", to: &queryItems)
+            QueryParameterEncoder.append(sceneSlug, name: "sceneSlug", to: &queryItems)
+            QueryParameterEncoder.append(limit, name: "limit", to: &queryItems)
+            QueryParameterEncoder.append(cursor, name: "cursor", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -105,7 +116,7 @@ public struct BlueCatbirdIntelListCommunities {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case catalogVersion
             case totalCount
             case cursor
@@ -129,42 +140,50 @@ public struct BlueCatbirdIntelListCommunities {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) {
+                        case 0x726F737273727563: return Self.cursor
+                        case 0x73656E656E656373: return Self.scenes
+                        default: break
+                        }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x756F436C61746F74) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x746E756F436C6174)) == 0 { return Self.totalCount }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x74696E756D6D6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x73656974696E756D)) == 0 { return Self.communities }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x56676F6C61746163) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x6E6F697372655667)) == 0 { return Self.catalogVersion }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "cursor": return .cursor
-                    case "scenes": return .scenes
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "cursor", count: 6) { return Self.cursor }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "scenes", count: 6) { return Self.scenes }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "totalCount", count: 10) { return Self.totalCount }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "communities", count: 11) { return Self.communities }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "catalogVersion", count: 14) { return Self.catalogVersion }
+                    default: break
                     }
-                case 10:
-                    switch cmp {
-                    case "totalCount": return .totalCount
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "communities": return .communities
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "catalogVersion": return .catalogVersion
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -178,7 +197,7 @@ public struct BlueCatbirdIntelListCommunities {
                 var _nc_communities: [BlueCatbirdIntelDefs.CommunitySummary]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -209,28 +228,16 @@ public struct BlueCatbirdIntelListCommunities {
                     }
                 }
                 guard let _nc_catalogVersion else {
-                    throw CodingError.keyNotFound(
-                        "catalogVersion",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("catalogVersion", at: structDecoder.codingPath)
                 }
                 guard let _nc_totalCount else {
-                    throw CodingError.keyNotFound(
-                        "totalCount",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("totalCount", at: structDecoder.codingPath)
                 }
                 guard let _nc_scenes else {
-                    throw CodingError.keyNotFound(
-                        "scenes",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("scenes", at: structDecoder.codingPath)
                 }
                 guard let _nc_communities else {
-                    throw CodingError.keyNotFound(
-                        "communities",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("communities", at: structDecoder.codingPath)
                 }
                 return Self(
                     catalogVersion: _nc_catalogVersion,
@@ -248,15 +255,16 @@ public struct BlueCatbirdIntelListCommunities {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.catalogVersion, value: self.catalogVersion)
-                try d.encode(field: _NewCodableFields.totalCount, value: self.totalCount)
+                d._reserveCompactCapacity(131)
+                try d._encodePreformatted("\"catalogVersion\":", value: self.catalogVersion)
+                try d._encodePreformatted(",\"totalCount\":", value: self.totalCount)
                 if let value = self.cursor {
-                    try d.encode(field: _NewCodableFields.cursor, value: value)
+                    try d._encodePreformatted(",\"cursor\":", value: value)
                 }
                 try d.encode(field: _NewCodableFields.scenes, value: self.scenes)
                 try d.encode(field: _NewCodableFields.communities, value: self.communities)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

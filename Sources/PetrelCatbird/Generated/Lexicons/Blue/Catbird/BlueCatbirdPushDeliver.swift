@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdPushDeliver {
 
     public static let typeIdentifier = "blue.catbird.push.deliver"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.push.deliver", authority: "blue.catbird.push", name: "deliver")
 
     public struct WakePayload: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.push.deliver#wakePayload"
@@ -126,7 +127,7 @@ public struct BlueCatbirdPushDeliver {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case wakeKind
             case conversationId
             case generation
@@ -152,43 +153,57 @@ public struct BlueCatbirdPushDeliver {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 3:
-                    switch cmp {
-                    case "seq": return .seq
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.loadU24(_base) == 0x716573 { return Self.seq }
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x68636F70636F7065: return Self.epoch
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x646E694B656B6177 { return Self.wakeKind }
+                    case 10:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x69746172656E6567:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x6E6F69746172656E { return Self.generation }
+                        case 0x6574726568706963:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 2) == 0x7478657472656870 { return Self.ciphertext }
+                        default: break
+                        }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x61737265766E6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x64496E6F69746173)) == 0 { return Self.conversationId }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "epoch": return .epoch
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "seq", count: 3) { return Self.seq }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "epoch", count: 5) { return Self.epoch }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "wakeKind", count: 8) { return Self.wakeKind }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "generation", count: 10) { return Self.generation }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "ciphertext", count: 10) { return Self.ciphertext }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "conversationId", count: 14) { return Self.conversationId }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "wakeKind": return .wakeKind
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "generation": return .generation
-                    case "ciphertext": return .ciphertext
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "conversationId": return .conversationId
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -206,7 +221,7 @@ public struct BlueCatbirdPushDeliver {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -248,40 +263,26 @@ public struct BlueCatbirdPushDeliver {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_wakeKind else {
-                    throw CodingError.keyNotFound(
-                        "wakeKind",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("wakeKind", at: structDecoder.codingPath)
                 }
                 guard let _nc_conversationId else {
-                    throw CodingError.keyNotFound(
-                        "conversationId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
                 }
                 guard let _nc_generation else {
-                    throw CodingError.keyNotFound(
-                        "generation",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
                 }
                 guard let _nc_seq else {
-                    throw CodingError.keyNotFound(
-                        "seq",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("seq", at: structDecoder.codingPath)
                 }
                 guard let _nc_epoch else {
-                    throw CodingError.keyNotFound(
-                        "epoch",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("epoch", at: structDecoder.codingPath)
                 }
                 return Self(
                     wakeKind: _nc_wakeKind,
@@ -302,11 +303,12 @@ public struct BlueCatbirdPushDeliver {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(190)
                 try d.encode(field: _NewCodableFields.wakeKind, value: self.wakeKind)
-                try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
-                try d.encode(field: _NewCodableFields.generation, value: self.generation)
-                try d.encode(field: _NewCodableFields.seq, value: self.seq)
-                try d.encode(field: _NewCodableFields.epoch, value: self.epoch)
+                try d._encodePreformatted(",\"conversationId\":", value: self.conversationId)
+                try d._encodePreformatted(",\"generation\":", value: self.generation)
+                try d._encodePreformatted(",\"seq\":", value: self.seq)
+                try d._encodePreformatted(",\"epoch\":", value: self.epoch)
                 if let value = self.ciphertext {
                     try d.encode(field: _NewCodableFields.ciphertext, value: value)
                 }
@@ -317,7 +319,7 @@ public struct BlueCatbirdPushDeliver {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -467,7 +469,7 @@ public struct BlueCatbirdPushDeliver {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case pushKey
             case appId
             case payload
@@ -487,18 +489,43 @@ public struct BlueCatbirdPushDeliver {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "pushKey": .pushKey
-                case "appId": .appId
-                case "payload": .payload
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x6449707049707061: return Self.appId
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 7:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) {
+                        case 0x79654B6868737570: return Self.pushKey
+                        case 0x64616F6C6C796170: return Self.payload
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "appId", count: 5) { return Self.appId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pushKey", count: 7) { return Self.pushKey }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "payload", count: 7) { return Self.payload }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -509,7 +536,7 @@ public struct BlueCatbirdPushDeliver {
                 var _nc_payload: WakePayload?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -532,22 +559,13 @@ public struct BlueCatbirdPushDeliver {
                     }
                 }
                 guard let _nc_pushKey else {
-                    throw CodingError.keyNotFound(
-                        "pushKey",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("pushKey", at: structDecoder.codingPath)
                 }
                 guard let _nc_appId else {
-                    throw CodingError.keyNotFound(
-                        "appId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("appId", at: structDecoder.codingPath)
                 }
                 guard let _nc_payload else {
-                    throw CodingError.keyNotFound(
-                        "payload",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("payload", at: structDecoder.codingPath)
                 }
                 return Self(
                     pushKey: _nc_pushKey,
@@ -563,11 +581,12 @@ public struct BlueCatbirdPushDeliver {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.pushKey, value: self.pushKey)
-                try d.encode(field: _NewCodableFields.appId, value: self.appId)
+                d._reserveCompactCapacity(71)
+                try d._encodePreformatted("\"pushKey\":", value: self.pushKey)
+                try d._encodePreformatted(",\"appId\":", value: self.appId)
                 try d.encode(field: _NewCodableFields.payload, value: self.payload)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -635,7 +654,7 @@ public struct BlueCatbirdPushDeliver {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case accepted
             case _petrelDollarType
             case _petrelUnknown
@@ -651,16 +670,33 @@ public struct BlueCatbirdPushDeliver {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "accepted": .accepted
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x6465747065636361 { return Self.accepted }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "accepted", count: 8) { return Self.accepted }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -669,7 +705,7 @@ public struct BlueCatbirdPushDeliver {
                 var _nc_accepted: Bool?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -684,10 +720,7 @@ public struct BlueCatbirdPushDeliver {
                     }
                 }
                 guard let _nc_accepted else {
-                    throw CodingError.keyNotFound(
-                        "accepted",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("accepted", at: structDecoder.codingPath)
                 }
                 return Self(
                     accepted: _nc_accepted
@@ -701,9 +734,9 @@ public struct BlueCatbirdPushDeliver {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.accepted, value: self.accepted)
+                try d._encodePreformatted("\"accepted\":", value: self.accepted)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -737,7 +770,7 @@ public struct BlueCatbirdPushDeliver {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum WakePayloadWakeKind: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum WakePayloadWakeKind: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_applicationMessage
         case value_controlTransition
         case value_directRequest
@@ -791,8 +824,64 @@ public struct BlueCatbirdPushDeliver {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = WakePayloadWakeKind
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> WakePayloadWakeKind {
+                return buffer.span.withUnsafeBufferPointer { _buf -> WakePayloadWakeKind in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 7:
+                            if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x656D6F63636C6577 { return WakePayloadWakeKind.value_welcome }
+                        case 11:
+                            if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6441656369766564) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x6465646441656369)) == 0 { return WakePayloadWakeKind.value_deviceAdded }
+                        case 13:
+                            if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6552746365726964) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7473657571655274)) == 0 { return WakePayloadWakeKind.value_directRequest }
+                        case 17:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "controlTransition", count: 17) { return WakePayloadWakeKind.value_controlTransition }
+                        case 18:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "applicationMessage", count: 18) { return WakePayloadWakeKind.value_applicationMessage }
+                        case 26:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "group_join_request_pending", count: 26) { return WakePayloadWakeKind.value_group_u5f_join_u5f_request_u5f_pending }
+                        case 29:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "group_join_fulfillment_needed", count: 29) { return WakePayloadWakeKind.value_group_u5f_join_u5f_fulfillment_u5f_needed }
+                        default: break
+                        }
+                        return WakePayloadWakeKind.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 7:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "welcome", count: 7) { return WakePayloadWakeKind.value_welcome }
+                        case 11:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "deviceAdded", count: 11) { return WakePayloadWakeKind.value_deviceAdded }
+                        case 13:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "directRequest", count: 13) { return WakePayloadWakeKind.value_directRequest }
+                        case 17:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "controlTransition", count: 17) { return WakePayloadWakeKind.value_controlTransition }
+                        case 18:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "applicationMessage", count: 18) { return WakePayloadWakeKind.value_applicationMessage }
+                        case 26:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "group_join_request_pending", count: 26) { return WakePayloadWakeKind.value_group_u5f_join_u5f_request_u5f_pending }
+                        case 29:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "group_join_fulfillment_needed", count: 29) { return WakePayloadWakeKind.value_group_u5f_join_u5f_fulfillment_u5f_needed }
+                        default: break
+                        }
+                        return WakePayloadWakeKind.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> WakePayloadWakeKind {
+                WakePayloadWakeKind.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> WakePayloadWakeKind {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)

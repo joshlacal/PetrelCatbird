@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.device"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.device", authority: "blue.catbird.labyrinth", name: "device")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -165,7 +166,7 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case deviceKeyPubkey
         case epochStorageKeyPubkey
         case epochStorageKeySig
@@ -199,67 +200,72 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 7:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6C61757474726976 { return Self.virtual }
+                case 9:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x4164656B6F766572:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x744164656B6F7665 { return Self.revokedAt }
+                    case 0x4164657461657263:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                    default: break
+                    }
+                case 10:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x697461636F766572) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6E6F697461636F76)) == 0 { return Self.revocation }
+                case 11:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x646E694274616863) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x676E69646E694274)) == 0 { return Self.chatBinding }
+                case 15:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x654B656369766564) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x79656B6275507965)) == 0 { return Self.deviceKeyPubkey }
+                case 18:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageKeySig", count: 18) { return Self.epochStorageKeySig }
+                case 21:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageKeyPubkey", count: 21) { return Self.epochStorageKeyPubkey }
+                case 22:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageAuthKeySig", count: 22) { return Self.epochStorageAuthKeySig }
+                case 25:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageAuthKeyPubkey", count: 25) { return Self.epochStorageAuthKeyPubkey }
+                default: break
                 }
-            case 7:
-                switch cmp {
-                case "virtual": return .virtual
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 7:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "virtual", count: 7) { return Self.virtual }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "revokedAt", count: 9) { return Self.revokedAt }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 10:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "revocation", count: 10) { return Self.revocation }
+                case 11:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "chatBinding", count: 11) { return Self.chatBinding }
+                case 15:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "deviceKeyPubkey", count: 15) { return Self.deviceKeyPubkey }
+                case 18:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageKeySig", count: 18) { return Self.epochStorageKeySig }
+                case 21:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageKeyPubkey", count: 21) { return Self.epochStorageKeyPubkey }
+                case 22:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageAuthKeySig", count: 22) { return Self.epochStorageAuthKeySig }
+                case 25:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageAuthKeyPubkey", count: 25) { return Self.epochStorageAuthKeyPubkey }
+                default: break
                 }
-            case 9:
-                switch cmp {
-                case "revokedAt": return .revokedAt
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 10:
-                switch cmp {
-                case "revocation": return .revocation
-                default: return ._petrelUnknown
-                }
-            case 11:
-                switch cmp {
-                case "chatBinding": return .chatBinding
-                default: return ._petrelUnknown
-                }
-            case 15:
-                switch cmp {
-                case "deviceKeyPubkey": return .deviceKeyPubkey
-                default: return ._petrelUnknown
-                }
-            case 18:
-                switch cmp {
-                case "epochStorageKeySig": return .epochStorageKeySig
-                default: return ._petrelUnknown
-                }
-            case 21:
-                switch cmp {
-                case "epochStorageKeyPubkey": return .epochStorageKeyPubkey
-                default: return ._petrelUnknown
-                }
-            case 22:
-                switch cmp {
-                case "epochStorageAuthKeySig": return .epochStorageAuthKeySig
-                default: return ._petrelUnknown
-                }
-            case 25:
-                switch cmp {
-                case "epochStorageAuthKeyPubkey": return .epochStorageAuthKeyPubkey
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -280,7 +286,7 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -334,40 +340,26 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_deviceKeyPubkey else {
-                throw CodingError.keyNotFound(
-                    "deviceKeyPubkey",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("deviceKeyPubkey", at: structDecoder.codingPath)
             }
             guard let _nc_epochStorageKeyPubkey else {
-                throw CodingError.keyNotFound(
-                    "epochStorageKeyPubkey",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("epochStorageKeyPubkey", at: structDecoder.codingPath)
             }
             guard let _nc_epochStorageKeySig else {
-                throw CodingError.keyNotFound(
-                    "epochStorageKeySig",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("epochStorageKeySig", at: structDecoder.codingPath)
             }
             guard let _nc_virtual else {
-                throw CodingError.keyNotFound(
-                    "virtual",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("virtual", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 deviceKeyPubkey: _nc_deviceKeyPubkey,
@@ -391,7 +383,8 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            d._reserveCompactCapacity(351)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
             try d.encode(field: _NewCodableFields.deviceKeyPubkey, value: self.deviceKeyPubkey)
             try d.encode(field: _NewCodableFields.epochStorageKeyPubkey, value: self.epochStorageKeyPubkey)
             try d.encode(field: _NewCodableFields.epochStorageKeySig, value: self.epochStorageKeySig)
@@ -401,7 +394,7 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
             if let value = self.epochStorageAuthKeySig {
                 try d.encode(field: _NewCodableFields.epochStorageAuthKeySig, value: value)
             }
-            try d.encode(field: _NewCodableFields.virtual, value: self.virtual)
+            try d._encodePreformatted(",\"virtual\":", value: self.virtual)
             if let value = self.chatBinding {
                 try d.encode(field: _NewCodableFields.chatBinding, value: value)
             }

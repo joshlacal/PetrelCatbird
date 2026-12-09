@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdCircleListNotifications {
 
     public static let typeIdentifier = "blue.catbird.circle.listNotifications"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.circle.listNotifications", authority: "blue.catbird.circle", name: "listNotifications")
 
     public struct Parameters: Parametrizable {
         public let limit: Int?
@@ -20,6 +21,13 @@ public struct BlueCatbirdCircleListNotifications {
             self.limit = limit
             self.cursor = cursor
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            QueryParameterEncoder.append(limit, name: "limit", to: &queryItems)
+            QueryParameterEncoder.append(cursor, name: "cursor", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -81,7 +89,7 @@ public struct BlueCatbirdCircleListNotifications {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case notifications
             case cursor
             case _petrelDollarType
@@ -99,17 +107,37 @@ public struct BlueCatbirdCircleListNotifications {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "notifications": .notifications
-                case "cursor": .cursor
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x726F737273727563 { return Self.cursor }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6163696669746F6E) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x736E6F6974616369)) == 0 { return Self.notifications }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "cursor", count: 6) { return Self.cursor }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "notifications", count: 13) { return Self.notifications }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -120,7 +148,7 @@ public struct BlueCatbirdCircleListNotifications {
                 var _nc_cursor: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -139,10 +167,7 @@ public struct BlueCatbirdCircleListNotifications {
                     }
                 }
                 guard let _nc_notifications else {
-                    throw CodingError.keyNotFound(
-                        "notifications",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("notifications", at: structDecoder.codingPath)
                 }
                 return Self(
                     notifications: _nc_notifications,
@@ -159,10 +184,10 @@ public struct BlueCatbirdCircleListNotifications {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.notifications, value: self.notifications)
                 if let value = self.cursor {
-                    try d.encode(field: _NewCodableFields.cursor, value: value)
+                    try d._encodePreformatted(",\"cursor\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

@@ -7,6 +7,7 @@ import Petrel
 public struct PlaceStreamServerDefs {
 
     public static let typeIdentifier = "place.stream.server.defs"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.server.defs", authority: "place.stream.server", name: "defs")
 
     /// A webhook configuration for receiving Streamplace events.
     public struct Webhook: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -267,7 +268,7 @@ public struct PlaceStreamServerDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case id
             case url
             case events
@@ -309,71 +310,84 @@ public struct PlaceStreamServerDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 2:
-                    switch cmp {
-                    case "id": return .id
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.loadU16(_base) == 0x6469 { return Self.id }
+                    case 3:
+                        if _NewCodableMacroSupport.loadU24(_base) == 0x6C7275 { return Self.url }
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x656D616E { return Self.name }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) {
+                        case 0x73746E656E657665: return Self.events
+                        case 0x6576697469746361: return Self.active
+                        case 0x7869666566657270: return Self.prefix
+                        case 0x7869666666667573: return Self.suffix
+                        default: break
+                        }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6574697272776572 { return Self.rewrite }
+                    case 9:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x4164657461657263:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                        case 0x4164657461647075:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616470 { return Self.updatedAt }
+                        case 0x64726F576574756D:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7364726F57657475 { return Self.muteWords }
+                        default: break
+                        }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x756F43726F727265) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x746E756F43726F72)) == 0 { return Self.errorCount }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7470697263736564) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x6E6F697470697263)) == 0 { return Self.description }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x676972547473616C) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6465726567676972)) == 0 { return Self.lastTriggered }
+                    default: break
                     }
-                case 3:
-                    switch cmp {
-                    case "url": return .url
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "id", count: 2) { return Self.id }
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "url", count: 3) { return Self.url }
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "name", count: 4) { return Self.name }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "events", count: 6) { return Self.events }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "active", count: 6) { return Self.active }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "prefix", count: 6) { return Self.prefix }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "suffix", count: 6) { return Self.suffix }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rewrite", count: 7) { return Self.rewrite }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "updatedAt", count: 9) { return Self.updatedAt }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "muteWords", count: 9) { return Self.muteWords }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "errorCount", count: 10) { return Self.errorCount }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "description", count: 11) { return Self.description }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "lastTriggered", count: 13) { return Self.lastTriggered }
+                    default: break
                     }
-                case 4:
-                    switch cmp {
-                    case "name": return .name
-                    default: return ._petrelUnknown
-                    }
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
-                    }
-                case 6:
-                    switch cmp {
-                    case "events": return .events
-                    case "active": return .active
-                    case "prefix": return .prefix
-                    case "suffix": return .suffix
-                    default: return ._petrelUnknown
-                    }
-                case 7:
-                    switch cmp {
-                    case "rewrite": return .rewrite
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "createdAt": return .createdAt
-                    case "updatedAt": return .updatedAt
-                    case "muteWords": return .muteWords
-                    default: return ._petrelUnknown
-                    }
-                case 10:
-                    switch cmp {
-                    case "errorCount": return .errorCount
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "description": return .description
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "lastTriggered": return .lastTriggered
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -399,7 +413,7 @@ public struct PlaceStreamServerDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -473,40 +487,26 @@ public struct PlaceStreamServerDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_id else {
-                    throw CodingError.keyNotFound(
-                        "id",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("id", at: structDecoder.codingPath)
                 }
                 guard let _nc_url else {
-                    throw CodingError.keyNotFound(
-                        "url",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("url", at: structDecoder.codingPath)
                 }
                 guard let _nc_events else {
-                    throw CodingError.keyNotFound(
-                        "events",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("events", at: structDecoder.codingPath)
                 }
                 guard let _nc_active else {
-                    throw CodingError.keyNotFound(
-                        "active",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("active", at: structDecoder.codingPath)
                 }
                 guard let _nc_createdAt else {
-                    throw CodingError.keyNotFound(
-                        "createdAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     id: _nc_id,
@@ -535,15 +535,16 @@ public struct PlaceStreamServerDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.id, value: self.id)
-                try d.encode(field: _NewCodableFields.url, value: self.url)
+                d._reserveCompactCapacity(369)
+                try d._encodePreformatted("\"id\":", value: self.id)
+                try d._encodePreformatted(",\"url\":", value: self.url)
                 try d.encode(field: _NewCodableFields.events, value: self.events)
-                try d.encode(field: _NewCodableFields.active, value: self.active)
+                try d._encodePreformatted(",\"active\":", value: self.active)
                 if let value = self.prefix {
-                    try d.encode(field: _NewCodableFields.prefix, value: value)
+                    try d._encodePreformatted(",\"prefix\":", value: value)
                 }
                 if let value = self.suffix {
-                    try d.encode(field: _NewCodableFields.suffix, value: value)
+                    try d._encodePreformatted(",\"suffix\":", value: value)
                 }
                 if let value = self.rewrite {
                     try d.encode(field: _NewCodableFields.rewrite, value: value)
@@ -553,19 +554,19 @@ public struct PlaceStreamServerDefs {
                     try d.encode(field: _NewCodableFields.updatedAt, value: value)
                 }
                 if let value = self.name {
-                    try d.encode(field: _NewCodableFields.name, value: value)
+                    try d._encodePreformatted(",\"name\":", value: value)
                 }
                 if let value = self.description {
-                    try d.encode(field: _NewCodableFields.description, value: value)
+                    try d._encodePreformatted(",\"description\":", value: value)
                 }
                 if let value = self.lastTriggered {
                     try d.encode(field: _NewCodableFields.lastTriggered, value: value)
                 }
                 if let value = self.errorCount {
-                    try d.encode(field: _NewCodableFields.errorCount, value: value)
+                    try d._encodePreformatted(",\"errorCount\":", value: value)
                 }
                 if let value = self.muteWords {
-                    try d.encode(field: _NewCodableFields.muteWords, value: value)
+                    try d._encodePreformatted(",\"muteWords\":", value: value)
                 }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -574,7 +575,7 @@ public struct PlaceStreamServerDefs {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -860,7 +861,7 @@ public struct PlaceStreamServerDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case from
             case to
             case _petrelDollarType
@@ -878,17 +879,37 @@ public struct PlaceStreamServerDefs {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "from": .from
-                case "to": .to
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.loadU16(_base) == 0x6F74 { return Self.to }
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x6D6F7266 { return Self.from }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "to", count: 2) { return Self.to }
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "from", count: 4) { return Self.from }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -901,7 +922,7 @@ public struct PlaceStreamServerDefs {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -927,22 +948,17 @@ public struct PlaceStreamServerDefs {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_from else {
-                    throw CodingError.keyNotFound(
-                        "from",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("from", at: structDecoder.codingPath)
                 }
                 guard let _nc_to else {
-                    throw CodingError.keyNotFound(
-                        "to",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("to", at: structDecoder.codingPath)
                 }
                 return Self(
                     from: _nc_from,
@@ -959,15 +975,15 @@ public struct PlaceStreamServerDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.from, value: self.from)
-                try d.encode(field: _NewCodableFields.to, value: self.to)
+                try d._encodePreformatted("\"from\":", value: self.from)
+                try d._encodePreformatted(",\"to\":", value: self.to)
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
                         try d.encode(key: key, value: value)
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -1017,7 +1033,7 @@ public struct PlaceStreamServerDefs {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum WebhookEvents: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum WebhookEvents: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_chat
         case value_livestream
         case value_follow
@@ -1062,8 +1078,52 @@ public struct PlaceStreamServerDefs {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = WebhookEvents
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> WebhookEvents {
+                return buffer.span.withUnsafeBufferPointer { _buf -> WebhookEvents in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 4:
+                            if _NewCodableMacroSupport.loadU32(_base) == 0x74616863 { return WebhookEvents.value_chat }
+                        case 6:
+                            if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x776F6C6C6C6C6F66 { return WebhookEvents.value_follow }
+                        case 7:
+                            if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6E6F6974746E656D { return WebhookEvents.value_mention }
+                        case 10:
+                            if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x657274736576696C) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6D61657274736576)) == 0 { return WebhookEvents.value_livestream }
+                        default: break
+                        }
+                        return WebhookEvents.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 4:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "chat", count: 4) { return WebhookEvents.value_chat }
+                        case 6:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "follow", count: 6) { return WebhookEvents.value_follow }
+                        case 7:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "mention", count: 7) { return WebhookEvents.value_mention }
+                        case 10:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "livestream", count: 10) { return WebhookEvents.value_livestream }
+                        default: break
+                        }
+                        return WebhookEvents.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> WebhookEvents {
+                WebhookEvents.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> WebhookEvents {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)

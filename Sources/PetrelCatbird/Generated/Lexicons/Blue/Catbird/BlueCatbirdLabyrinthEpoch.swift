@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.epoch"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.epoch", authority: "blue.catbird.labyrinth", name: "epoch")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -137,7 +138,7 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case `public`
         case encryptedPreviousEpochNumber
         case encryptedPreviousEpochRootKey
@@ -165,56 +166,57 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 6:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x63696C626C627570 { return Self.`public` }
+                case 8:
+                    if _NewCodableMacroSupport.loadU64(_base) == 0x794264656E65706F { return Self.openedBy }
+                case 9:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616572)) == 0 { return Self.createdAt }
+                case 11:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x697461636F766572) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x736E6F697461636F)) == 0 { return Self.revocations }
+                case 14:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x697461636F766572) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x676953736E6F6974)) == 0 { return Self.revocationsSig }
+                case 28:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedPreviousEpochNumber", count: 28) { return Self.encryptedPreviousEpochNumber }
+                case 29:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedPreviousEpochRootKey", count: 29) { return Self.encryptedPreviousEpochRootKey }
+                default: break
                 }
-            case 6:
-                switch cmp {
-                case "public": return .`public`
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 6:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "public", count: 6) { return Self.`public` }
+                case 8:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "openedBy", count: 8) { return Self.openedBy }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 11:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "revocations", count: 11) { return Self.revocations }
+                case 14:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "revocationsSig", count: 14) { return Self.revocationsSig }
+                case 28:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedPreviousEpochNumber", count: 28) { return Self.encryptedPreviousEpochNumber }
+                case 29:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedPreviousEpochRootKey", count: 29) { return Self.encryptedPreviousEpochRootKey }
+                default: break
                 }
-            case 8:
-                switch cmp {
-                case "openedBy": return .openedBy
-                default: return ._petrelUnknown
-                }
-            case 9:
-                switch cmp {
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 11:
-                switch cmp {
-                case "revocations": return .revocations
-                default: return ._petrelUnknown
-                }
-            case 14:
-                switch cmp {
-                case "revocationsSig": return .revocationsSig
-                default: return ._petrelUnknown
-                }
-            case 28:
-                switch cmp {
-                case "encryptedPreviousEpochNumber": return .encryptedPreviousEpochNumber
-                default: return ._petrelUnknown
-                }
-            case 29:
-                switch cmp {
-                case "encryptedPreviousEpochRootKey": return .encryptedPreviousEpochRootKey
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -232,7 +234,7 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -274,28 +276,20 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_public else {
-                throw CodingError.keyNotFound(
-                    "public",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("public", at: structDecoder.codingPath)
             }
             guard let _nc_openedBy else {
-                throw CodingError.keyNotFound(
-                    "openedBy",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("openedBy", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 `public`: _nc_public,
@@ -316,7 +310,8 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            d._reserveCompactCapacity(261)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
             try d.encode(field: _NewCodableFields.`public`, value: self.`public`)
             if let value = self.encryptedPreviousEpochNumber {
                 try d.encode(field: _NewCodableFields.encryptedPreviousEpochNumber, value: value)

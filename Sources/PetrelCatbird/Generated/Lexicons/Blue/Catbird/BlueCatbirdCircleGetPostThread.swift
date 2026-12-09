@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdCircleGetPostThread {
 
     public static let typeIdentifier = "blue.catbird.circle.getPostThread"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.circle.getPostThread", authority: "blue.catbird.circle", name: "getPostThread")
 
     public struct Parameters: Parametrizable {
         public let uri: ATProtocolURI
@@ -29,6 +30,17 @@ public struct BlueCatbirdCircleGetPostThread {
             self.parentHeight = parentHeight
             self.includeEncrypted = includeEncrypted
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(uri, name: "uri", to: &queryItems)
+            QueryParameterEncoder.append(space, name: "space", to: &queryItems)
+            QueryParameterEncoder.append(depth, name: "depth", to: &queryItems)
+            QueryParameterEncoder.append(parentHeight, name: "parentHeight", to: &queryItems)
+            QueryParameterEncoder.append(includeEncrypted, name: "includeEncrypted", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -82,7 +94,7 @@ public struct BlueCatbirdCircleGetPostThread {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case thread
             case circle
             case _petrelDollarType
@@ -100,17 +112,38 @@ public struct BlueCatbirdCircleGetPostThread {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "thread": .thread
-                case "circle": .circle
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) {
+                        case 0x6461657265726874: return Self.thread
+                        case 0x656C637263726963: return Self.circle
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "thread", count: 6) { return Self.thread }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "circle", count: 6) { return Self.circle }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -120,7 +153,7 @@ public struct BlueCatbirdCircleGetPostThread {
                 var _nc_circle: BlueCatbirdCircleDefs.CircleSummary?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -139,16 +172,10 @@ public struct BlueCatbirdCircleGetPostThread {
                     }
                 }
                 guard let _nc_thread else {
-                    throw CodingError.keyNotFound(
-                        "thread",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("thread", at: structDecoder.codingPath)
                 }
                 guard let _nc_circle else {
-                    throw CodingError.keyNotFound(
-                        "circle",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("circle", at: structDecoder.codingPath)
                 }
                 return Self(
                     thread: _nc_thread,
@@ -166,7 +193,7 @@ public struct BlueCatbirdCircleGetPostThread {
                 try d.encode(field: _NewCodableFields.thread, value: self.thread)
                 try d.encode(field: _NewCodableFields.circle, value: self.circle)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

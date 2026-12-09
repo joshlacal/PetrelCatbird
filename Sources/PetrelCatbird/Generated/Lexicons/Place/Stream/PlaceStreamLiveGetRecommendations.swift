@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamLiveGetRecommendations {
 
     public static let typeIdentifier = "place.stream.live.getRecommendations"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.live.getRecommendations", authority: "place.stream.live", name: "getRecommendations")
 
     public struct LivestreamRecommendation: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "place.stream.live.getRecommendations#livestreamRecommendation"
@@ -89,7 +90,7 @@ public struct PlaceStreamLiveGetRecommendations {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case did
             case source
             case _petrelDollarType
@@ -107,17 +108,37 @@ public struct PlaceStreamLiveGetRecommendations {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "did": .did
-                case "source": .source
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.loadU24(_base) == 0x646964 { return Self.did }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x6563727572756F73 { return Self.source }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "did", count: 3) { return Self.did }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "source", count: 6) { return Self.source }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -130,7 +151,7 @@ public struct PlaceStreamLiveGetRecommendations {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -156,22 +177,17 @@ public struct PlaceStreamLiveGetRecommendations {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_did else {
-                    throw CodingError.keyNotFound(
-                        "did",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("did", at: structDecoder.codingPath)
                 }
                 guard let _nc_source else {
-                    throw CodingError.keyNotFound(
-                        "source",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("source", at: structDecoder.codingPath)
                 }
                 return Self(
                     did: _nc_did,
@@ -188,7 +204,7 @@ public struct PlaceStreamLiveGetRecommendations {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.did, value: self.did)
+                try d._encodePreformatted("\"did\":", value: self.did)
                 try d.encode(field: _NewCodableFields.source, value: self.source)
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -196,7 +212,7 @@ public struct PlaceStreamLiveGetRecommendations {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -250,6 +266,13 @@ public struct PlaceStreamLiveGetRecommendations {
         ) {
             self.userDID = userDID
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(1)
+            QueryParameterEncoder.append(userDID, name: "userDID", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -313,7 +336,7 @@ public struct PlaceStreamLiveGetRecommendations {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case recommendations
             case userDID
             case _petrelDollarType
@@ -331,17 +354,37 @@ public struct PlaceStreamLiveGetRecommendations {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "recommendations": .recommendations
-                case "userDID": .userDID
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x4449447272657375 { return Self.userDID }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E656D6D6F636572) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x736E6F697461646E)) == 0 { return Self.recommendations }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "userDID", count: 7) { return Self.userDID }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "recommendations", count: 15) { return Self.recommendations }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -352,7 +395,7 @@ public struct PlaceStreamLiveGetRecommendations {
                 var _nc_userDID: DID?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -371,10 +414,7 @@ public struct PlaceStreamLiveGetRecommendations {
                     }
                 }
                 guard let _nc_recommendations else {
-                    throw CodingError.keyNotFound(
-                        "recommendations",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("recommendations", at: structDecoder.codingPath)
                 }
                 return Self(
                     recommendations: _nc_recommendations,
@@ -391,10 +431,10 @@ public struct PlaceStreamLiveGetRecommendations {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.recommendations, value: self.recommendations)
                 if let value = self.userDID {
-                    try d.encode(field: _NewCodableFields.userDID, value: value)
+                    try d._encodePreformatted(",\"userDID\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -460,14 +500,31 @@ public struct PlaceStreamLiveGetRecommendations {
             init() {}
 
             internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
-                switch DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer) {
-                case "place.stream.live.getRecommendations#livestreamRecommendation": .placeStreamLiveGetRecommendationsLivestreamRecommendation
-                default: ._petrelUnknown
+                return buffer.span.withUnsafeBufferPointer { _buf -> _NewCodableTypeTag in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 61:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.live.getRecommendations#livestreamRecommendation", count: 61) { return _NewCodableTypeTag.placeStreamLiveGetRecommendationsLivestreamRecommendation }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown
+                    #else
+                        switch _count {
+                        case 61:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.live.getRecommendations#livestreamRecommendation", count: 61) { return _NewCodableTypeTag.placeStreamLiveGetRecommendationsLivestreamRecommendation }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown
+                    #endif
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> OutputRecommendationsUnion {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
@@ -475,14 +532,19 @@ public struct PlaceStreamLiveGetRecommendations {
                 }) else {
                     throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "OutputRecommendationsUnion: missing '$type'")
                 }
-                return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                if case ._petrelUnknown = tag {
+                    return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                        .unexpected(try ATProtocolUnknown.decode(from: &d))
+                    }
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
                     switch tag {
                     case .placeStreamLiveGetRecommendationsLivestreamRecommendation:
                         return .placeStreamLiveGetRecommendationsLivestreamRecommendation(
                             try _LexiconUnionNewCoding.decodeMember(PlaceStreamLiveGetRecommendations.LivestreamRecommendation.self, from: &d)
                         )
                     case ._petrelUnknown:
-                        return .unexpected(try ATProtocolUnknown.decode(from: &d))
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "OutputRecommendationsUnion: unexpected unknown tag")
                     }
                 }
             }
@@ -544,7 +606,7 @@ public struct PlaceStreamLiveGetRecommendations {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum LivestreamRecommendationSource: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum LivestreamRecommendationSource: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_streamer
         case value_follows
         case value_host
@@ -586,8 +648,48 @@ public struct PlaceStreamLiveGetRecommendations {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = LivestreamRecommendationSource
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> LivestreamRecommendationSource {
+                return buffer.span.withUnsafeBufferPointer { _buf -> LivestreamRecommendationSource in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 4:
+                            if _NewCodableMacroSupport.loadU32(_base) == 0x74736F68 { return LivestreamRecommendationSource.value_host }
+                        case 7:
+                            if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x73776F6C6C6C6F66 { return LivestreamRecommendationSource.value_follows }
+                        case 8:
+                            if _NewCodableMacroSupport.loadU64(_base) == 0x72656D6165727473 { return LivestreamRecommendationSource.value_streamer }
+                        default: break
+                        }
+                        return LivestreamRecommendationSource.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 4:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "host", count: 4) { return LivestreamRecommendationSource.value_host }
+                        case 7:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "follows", count: 7) { return LivestreamRecommendationSource.value_follows }
+                        case 8:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "streamer", count: 8) { return LivestreamRecommendationSource.value_streamer }
+                        default: break
+                        }
+                        return LivestreamRecommendationSource.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> LivestreamRecommendationSource {
+                LivestreamRecommendationSource.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> LivestreamRecommendationSource {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)

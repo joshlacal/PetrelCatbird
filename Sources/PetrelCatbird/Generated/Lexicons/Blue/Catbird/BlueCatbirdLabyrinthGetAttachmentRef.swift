@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthGetAttachmentRef {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.getAttachmentRef"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.getAttachmentRef", authority: "blue.catbird.labyrinth", name: "getAttachmentRef")
 
     public struct Parameters: Parametrizable {
         public let deviceKeyPubkey: String
@@ -20,6 +21,14 @@ public struct BlueCatbirdLabyrinthGetAttachmentRef {
             self.deviceKeyPubkey = deviceKeyPubkey
             self.blindedIndex = blindedIndex
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(deviceKeyPubkey, name: "deviceKeyPubkey", to: &queryItems)
+            QueryParameterEncoder.append(blindedIndex, name: "blindedIndex", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -68,7 +77,7 @@ public struct BlueCatbirdLabyrinthGetAttachmentRef {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case createdAt
             case _petrelDollarType
             case _petrelUnknown
@@ -84,16 +93,33 @@ public struct BlueCatbirdLabyrinthGetAttachmentRef {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "createdAt": .createdAt
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616572)) == 0 { return Self.createdAt }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -102,7 +128,7 @@ public struct BlueCatbirdLabyrinthGetAttachmentRef {
                 var _nc_createdAt: ATProtocolDate?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -117,10 +143,7 @@ public struct BlueCatbirdLabyrinthGetAttachmentRef {
                     }
                 }
                 guard let _nc_createdAt else {
-                    throw CodingError.keyNotFound(
-                        "createdAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     createdAt: _nc_createdAt
@@ -136,7 +159,7 @@ public struct BlueCatbirdLabyrinthGetAttachmentRef {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

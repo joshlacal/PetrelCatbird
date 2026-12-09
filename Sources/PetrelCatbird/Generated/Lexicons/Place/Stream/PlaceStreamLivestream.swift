@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.livestream"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.livestream", authority: "place.stream", name: "livestream")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "tid")
@@ -206,7 +207,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case title
         case url
         case createdAt
@@ -242,64 +243,70 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 3:
-                switch cmp {
-                case "url": return .url
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 3:
+                    if _NewCodableMacroSupport.loadU24(_base) == 0x6C7275 { return Self.url }
+                case 4:
+                    if _NewCodableMacroSupport.loadU32(_base) == 0x74736F70 { return Self.post }
+                case 5:
+                    switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                    case 0x656C74696C746974: return Self.title
+                    case 0x746E65676E656761: return Self.agent
+                    case 0x626D75686D756874: return Self.thumb
+                    case 0x6570797470797424: return Self._petrelDollarType
+                    default: break
+                    }
+                case 7:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x7441646565646E65 { return Self.endedAt }
+                case 9:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616572)) == 0 { return Self.createdAt }
+                case 10:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E6565537473616C) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x74416E6565537473)) == 0 { return Self.lastSeenAt }
+                case 12:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6163696E6F6E6163) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x6C72556C6163696E)) == 0 { return Self.canonicalUrl }
+                case 18:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "idleTimeoutSeconds", count: 18) { return Self.idleTimeoutSeconds }
+                case 20:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "notificationSettings", count: 20) { return Self.notificationSettings }
+                default: break
                 }
-            case 4:
-                switch cmp {
-                case "post": return .post
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 3:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "url", count: 3) { return Self.url }
+                case 4:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "post", count: 4) { return Self.post }
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "title", count: 5) { return Self.title }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "agent", count: 5) { return Self.agent }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "thumb", count: 5) { return Self.thumb }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 7:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "endedAt", count: 7) { return Self.endedAt }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 10:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "lastSeenAt", count: 10) { return Self.lastSeenAt }
+                case 12:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "canonicalUrl", count: 12) { return Self.canonicalUrl }
+                case 18:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "idleTimeoutSeconds", count: 18) { return Self.idleTimeoutSeconds }
+                case 20:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "notificationSettings", count: 20) { return Self.notificationSettings }
+                default: break
                 }
-            case 5:
-                switch cmp {
-                case "title": return .title
-                case "agent": return .agent
-                case "thumb": return .thumb
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
-                }
-            case 7:
-                switch cmp {
-                case "endedAt": return .endedAt
-                default: return ._petrelUnknown
-                }
-            case 9:
-                switch cmp {
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 10:
-                switch cmp {
-                case "lastSeenAt": return .lastSeenAt
-                default: return ._petrelUnknown
-                }
-            case 12:
-                switch cmp {
-                case "canonicalUrl": return .canonicalUrl
-                default: return ._petrelUnknown
-                }
-            case 18:
-                switch cmp {
-                case "idleTimeoutSeconds": return .idleTimeoutSeconds
-                default: return ._petrelUnknown
-                }
-            case 20:
-                switch cmp {
-                case "notificationSettings": return .notificationSettings
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -321,7 +328,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -379,22 +386,17 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_title else {
-                throw CodingError.keyNotFound(
-                    "title",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("title", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 title: _nc_title,
@@ -419,10 +421,11 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.title, value: self.title)
+            d._reserveCompactCapacity(318)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"title\":", value: self.title)
             if let value = self.url {
-                try d.encode(field: _NewCodableFields.url, value: value)
+                try d._encodePreformatted(",\"url\":", value: value)
             }
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             if let value = self.lastSeenAt {
@@ -432,16 +435,16 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 try d.encode(field: _NewCodableFields.endedAt, value: value)
             }
             if let value = self.idleTimeoutSeconds {
-                try d.encode(field: _NewCodableFields.idleTimeoutSeconds, value: value)
+                try d._encodePreformatted(",\"idleTimeoutSeconds\":", value: value)
             }
             if let value = self.post {
                 try d.encode(field: _NewCodableFields.post, value: value)
             }
             if let value = self.agent {
-                try d.encode(field: _NewCodableFields.agent, value: value)
+                try d._encodePreformatted(",\"agent\":", value: value)
             }
             if let value = self.canonicalUrl {
-                try d.encode(field: _NewCodableFields.canonicalUrl, value: value)
+                try d._encodePreformatted(",\"canonicalUrl\":", value: value)
             }
             if let value = self.thumb {
                 try d.encode(field: _NewCodableFields.thumb, value: value)
@@ -719,7 +722,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case pushNotification
             case _petrelDollarType
             case _petrelUnknown
@@ -735,16 +738,33 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "pushNotification": .pushNotification
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746F4E68737570) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x6E6F697461636966)) == 0 { return Self.pushNotification }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "pushNotification", count: 16) { return Self.pushNotification }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -757,7 +777,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -779,7 +799,8 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
@@ -979,7 +1000,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case uri
             case cid
             case author
@@ -1005,43 +1026,55 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 3:
-                    switch cmp {
-                    case "uri": return .uri
-                    case "cid": return .cid
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 3:
+                        switch _NewCodableMacroSupport.loadU24(_base) {
+                        case 0x697275: return Self.uri
+                        case 0x646963: return Self.cid
+                        default: break
+                        }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) {
+                        case 0x726F687468747561: return Self.author
+                        case 0x64726F636F636572: return Self.record
+                        default: break
+                        }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657865646E69) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x744164657865646E)) == 0 { return Self.indexedAt }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F43726577656976) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x746E756F43726577)) == 0 { return Self.viewerCount }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 3:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "uri", count: 3) { return Self.uri }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "cid", count: 3) { return Self.cid }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "author", count: 6) { return Self.author }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "record", count: 6) { return Self.record }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "indexedAt", count: 9) { return Self.indexedAt }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "viewerCount", count: 11) { return Self.viewerCount }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "author": return .author
-                    case "record": return .record
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "indexedAt": return .indexedAt
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "viewerCount": return .viewerCount
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1059,7 +1092,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -1101,40 +1134,26 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_uri else {
-                    throw CodingError.keyNotFound(
-                        "uri",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("uri", at: structDecoder.codingPath)
                 }
                 guard let _nc_cid else {
-                    throw CodingError.keyNotFound(
-                        "cid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("cid", at: structDecoder.codingPath)
                 }
                 guard let _nc_author else {
-                    throw CodingError.keyNotFound(
-                        "author",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("author", at: structDecoder.codingPath)
                 }
                 guard let _nc_record else {
-                    throw CodingError.keyNotFound(
-                        "record",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("record", at: structDecoder.codingPath)
                 }
                 guard let _nc_indexedAt else {
-                    throw CodingError.keyNotFound(
-                        "indexedAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("indexedAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     uri: _nc_uri,
@@ -1155,8 +1174,9 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.uri, value: self.uri)
-                try d.encode(field: _NewCodableFields.cid, value: self.cid)
+                d._reserveCompactCapacity(178)
+                try d._encodePreformatted("\"uri\":", value: self.uri)
+                try d._encodePreformatted(",\"cid\":", value: self.cid)
                 try d.encode(field: _NewCodableFields.author, value: self.author)
                 try d.encode(field: _NewCodableFields.record, value: self.record)
                 try d.encode(field: _NewCodableFields.indexedAt, value: self.indexedAt)
@@ -1170,7 +1190,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -1335,7 +1355,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case count
             case _petrelDollarType
             case _petrelUnknown
@@ -1351,16 +1371,34 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "count": .count
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x746E756F6E756F63: return Self.count
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "count", count: 5) { return Self.count }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1372,7 +1410,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -1394,16 +1432,14 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_count else {
-                    throw CodingError.keyNotFound(
-                        "count",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("count", at: structDecoder.codingPath)
                 }
                 return Self(
                     count: _nc_count,
@@ -1419,14 +1455,14 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.count, value: self.count)
+                try d._encodePreformatted("\"count\":", value: self.count)
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
                         try d.encode(key: key, value: value)
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -1579,7 +1615,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case teleportUri
             case source
             case chatProfile
@@ -1603,38 +1639,51 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x6563727572756F73 { return Self.source }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x7441737472617473 { return Self.startsAt }
+                    case 11:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x74726F70656C6574:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x69725574726F7065 { return Self.teleportUri }
+                        case 0x666F725074616863:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x656C69666F725074 { return Self.chatProfile }
+                        case 0x6F43726577656976:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x746E756F43726577 { return Self.viewerCount }
+                        default: break
+                        }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "source": return .source
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "source", count: 6) { return Self.source }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "startsAt", count: 8) { return Self.startsAt }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "teleportUri", count: 11) { return Self.teleportUri }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "chatProfile", count: 11) { return Self.chatProfile }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "viewerCount", count: 11) { return Self.viewerCount }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "startsAt": return .startsAt
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "teleportUri": return .teleportUri
-                    case "chatProfile": return .chatProfile
-                    case "viewerCount": return .viewerCount
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1651,7 +1700,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -1689,34 +1738,23 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_teleportUri else {
-                    throw CodingError.keyNotFound(
-                        "teleportUri",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("teleportUri", at: structDecoder.codingPath)
                 }
                 guard let _nc_source else {
-                    throw CodingError.keyNotFound(
-                        "source",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("source", at: structDecoder.codingPath)
                 }
                 guard let _nc_viewerCount else {
-                    throw CodingError.keyNotFound(
-                        "viewerCount",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("viewerCount", at: structDecoder.codingPath)
                 }
                 guard let _nc_startsAt else {
-                    throw CodingError.keyNotFound(
-                        "startsAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("startsAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     teleportUri: _nc_teleportUri,
@@ -1736,12 +1774,13 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.teleportUri, value: self.teleportUri)
+                d._reserveCompactCapacity(171)
+                try d._encodePreformatted("\"teleportUri\":", value: self.teleportUri)
                 try d.encode(field: _NewCodableFields.source, value: self.source)
                 if let value = self.chatProfile {
                     try d.encode(field: _NewCodableFields.chatProfile, value: value)
                 }
-                try d.encode(field: _NewCodableFields.viewerCount, value: self.viewerCount)
+                try d._encodePreformatted(",\"viewerCount\":", value: self.viewerCount)
                 try d.encode(field: _NewCodableFields.startsAt, value: self.startsAt)
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -1750,7 +1789,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -1916,7 +1955,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case teleportUri
             case reason
             case _petrelDollarType
@@ -1934,17 +1973,37 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "teleportUri": .teleportUri
-                case "reason": .reason
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x6E6F736173616572 { return Self.reason }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x74726F70656C6574) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x69725574726F7065)) == 0 { return Self.teleportUri }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "reason", count: 6) { return Self.reason }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "teleportUri", count: 11) { return Self.teleportUri }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -1957,7 +2016,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -1983,22 +2042,17 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_teleportUri else {
-                    throw CodingError.keyNotFound(
-                        "teleportUri",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("teleportUri", at: structDecoder.codingPath)
                 }
                 guard let _nc_reason else {
-                    throw CodingError.keyNotFound(
-                        "reason",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("reason", at: structDecoder.codingPath)
                 }
                 return Self(
                     teleportUri: _nc_teleportUri,
@@ -2015,7 +2069,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.teleportUri, value: self.teleportUri)
+                try d._encodePreformatted("\"teleportUri\":", value: self.teleportUri)
                 try d.encode(field: _NewCodableFields.reason, value: self.reason)
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -2023,7 +2077,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -2140,7 +2194,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case livestream
             case _petrelDollarType
             case _petrelUnknown
@@ -2156,16 +2210,33 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "livestream": .livestream
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 10:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x657274736576696C) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6D61657274736576)) == 0 { return Self.livestream }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 10:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "livestream", count: 10) { return Self.livestream }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -2177,7 +2248,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -2199,16 +2270,14 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_livestream else {
-                    throw CodingError.keyNotFound(
-                        "livestream",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("livestream", at: structDecoder.codingPath)
                 }
                 return Self(
                     livestream: _nc_livestream,
@@ -2231,7 +2300,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -2274,7 +2343,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum TeleportCanceledReason: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum TeleportCanceledReason: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_deleted
         case value_denied
         case value_expired
@@ -2316,8 +2385,49 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = TeleportCanceledReason
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> TeleportCanceledReason {
+                return buffer.span.withUnsafeBufferPointer { _buf -> TeleportCanceledReason in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 6:
+                            if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x6465696E696E6564 { return TeleportCanceledReason.value_denied }
+                        case 7:
+                            switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) {
+                            case 0x64657465656C6564: return TeleportCanceledReason.value_deleted
+                            case 0x6465726969707865: return TeleportCanceledReason.value_expired
+                            default: break
+                            }
+                        default: break
+                        }
+                        return TeleportCanceledReason.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 6:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "denied", count: 6) { return TeleportCanceledReason.value_denied }
+                        case 7:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "deleted", count: 7) { return TeleportCanceledReason.value_deleted }
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "expired", count: 7) { return TeleportCanceledReason.value_expired }
+                        default: break
+                        }
+                        return TeleportCanceledReason.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> TeleportCanceledReason {
+                TeleportCanceledReason.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> TeleportCanceledReason {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -2469,51 +2579,69 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
             init() {}
 
             internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
-                let cmp = DecodingFieldUTF8SpanRawByteEquivalanceComparator(buffer)
-                switch buffer.count {
-                case 27:
-                    switch cmp {
-                    case "place.stream.defs#blockView": return .placeStreamDefsBlockView
-                    case "place.stream.defs#rendition": return .placeStreamDefsRendition
-                    default: return ._petrelUnknown
-                    }
-                case 28:
-                    switch cmp {
-                    case "place.stream.defs#renditions": return .placeStreamDefsRenditions
-                    default: return ._petrelUnknown
-                    }
-                case 34:
-                    switch cmp {
-                    case "place.stream.chat.defs#messageView": return .placeStreamChatDefsMessageView
-                    default: return ._petrelUnknown
-                    }
-                case 35:
-                    switch cmp {
-                    case "place.stream.livestream#viewerCount": return .placeStreamLivestreamViewerCount
-                    default: return ._petrelUnknown
-                    }
-                case 38:
-                    switch cmp {
-                    case "place.stream.livestream#livestreamView": return .placeStreamLivestreamLivestreamView
-                    default: return ._petrelUnknown
-                    }
-                case 39:
-                    switch cmp {
-                    case "place.stream.livestream#teleportArrival": return .placeStreamLivestreamTeleportArrival
-                    case "place.stream.chat.defs#pinnedRecordView": return .placeStreamChatDefsPinnedRecordView
-                    default: return ._petrelUnknown
-                    }
-                case 40:
-                    switch cmp {
-                    case "place.stream.livestream#teleportCanceled": return .placeStreamLivestreamTeleportCanceled
-                    default: return ._petrelUnknown
-                    }
-                default: return ._petrelUnknown
+                return buffer.span.withUnsafeBufferPointer { _buf -> _NewCodableTypeTag in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 27:
+                            switch _base[18] {
+                            case 0x62:
+                                if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.defs#blockView", count: 27) { return _NewCodableTypeTag.placeStreamDefsBlockView }
+                            case 0x72:
+                                if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.defs#rendition", count: 27) { return _NewCodableTypeTag.placeStreamDefsRendition }
+                            default: break
+                            }
+                        case 28:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.defs#renditions", count: 28) { return _NewCodableTypeTag.placeStreamDefsRenditions }
+                        case 34:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.chat.defs#messageView", count: 34) { return _NewCodableTypeTag.placeStreamChatDefsMessageView }
+                        case 35:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.livestream#viewerCount", count: 35) { return _NewCodableTypeTag.placeStreamLivestreamViewerCount }
+                        case 38:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.livestream#livestreamView", count: 38) { return _NewCodableTypeTag.placeStreamLivestreamLivestreamView }
+                        case 39:
+                            switch _base[13] {
+                            case 0x6C:
+                                if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.livestream#teleportArrival", count: 39) { return _NewCodableTypeTag.placeStreamLivestreamTeleportArrival }
+                            case 0x63:
+                                if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.chat.defs#pinnedRecordView", count: 39) { return _NewCodableTypeTag.placeStreamChatDefsPinnedRecordView }
+                            default: break
+                            }
+                        case 40:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.livestream#teleportCanceled", count: 40) { return _NewCodableTypeTag.placeStreamLivestreamTeleportCanceled }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown
+                    #else
+                        switch _count {
+                        case 27:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.defs#blockView", count: 27) { return _NewCodableTypeTag.placeStreamDefsBlockView }
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.defs#rendition", count: 27) { return _NewCodableTypeTag.placeStreamDefsRendition }
+                        case 28:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.defs#renditions", count: 28) { return _NewCodableTypeTag.placeStreamDefsRenditions }
+                        case 34:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.chat.defs#messageView", count: 34) { return _NewCodableTypeTag.placeStreamChatDefsMessageView }
+                        case 35:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.livestream#viewerCount", count: 35) { return _NewCodableTypeTag.placeStreamLivestreamViewerCount }
+                        case 38:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.livestream#livestreamView", count: 38) { return _NewCodableTypeTag.placeStreamLivestreamLivestreamView }
+                        case 39:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.livestream#teleportArrival", count: 39) { return _NewCodableTypeTag.placeStreamLivestreamTeleportArrival }
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.chat.defs#pinnedRecordView", count: 39) { return _NewCodableTypeTag.placeStreamChatDefsPinnedRecordView }
+                        case 40:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "place.stream.livestream#teleportCanceled", count: 40) { return _NewCodableTypeTag.placeStreamLivestreamTeleportCanceled }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown
+                    #endif
                 }
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> StreamplaceAnythingLivestreamUnion {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
@@ -2521,7 +2649,12 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                 }) else {
                     throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "StreamplaceAnythingLivestreamUnion: missing '$type'")
                 }
-                return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                if case ._petrelUnknown = tag {
+                    return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
+                        .unexpected(try ATProtocolUnknown.decode(from: &d))
+                    }
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
                     switch tag {
                     case .placeStreamLivestreamLivestreamView:
                         return .placeStreamLivestreamLivestreamView(
@@ -2560,7 +2693,7 @@ public struct PlaceStreamLivestream: ATProtocolCodable, ATProtocolValue, _Lexico
                             try _LexiconUnionNewCoding.decodeMember(PlaceStreamChatDefs.PinnedRecordView.self, from: &d)
                         )
                     case ._petrelUnknown:
-                        return .unexpected(try ATProtocolUnknown.decode(from: &d))
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "StreamplaceAnythingLivestreamUnion: unexpected unknown tag")
                     }
                 }
             }

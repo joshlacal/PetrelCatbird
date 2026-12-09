@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamPlaybackWhep {
 
     public static let typeIdentifier = "place.stream.playback.whep"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.playback.whep", authority: "place.stream.playback", name: "whep")
 
     public struct Parameters: Parametrizable {
         public let streamer: String
@@ -20,6 +21,14 @@ public struct PlaceStreamPlaybackWhep {
             self.streamer = streamer
             self.rendition = rendition
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(streamer, name: "streamer", to: &queryItems)
+            QueryParameterEncoder.append(rendition, name: "rendition", to: &queryItems)
+            return queryItems
         }
     }
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
@@ -67,7 +76,7 @@ public struct PlaceStreamPlaybackWhep {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case data
             case _petrelDollarType
             case _petrelUnknown
@@ -83,16 +92,33 @@ public struct PlaceStreamPlaybackWhep {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "data": .data
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x61746164 { return Self.data }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "data", count: 4) { return Self.data }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -101,7 +127,7 @@ public struct PlaceStreamPlaybackWhep {
                 var _nc_data: Data?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -120,10 +146,7 @@ public struct PlaceStreamPlaybackWhep {
                     }
                 }
                 guard let _nc_data else {
-                    throw CodingError.keyNotFound(
-                        "data",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("data", at: structDecoder.codingPath)
                 }
                 return Self(
                     data: _nc_data
@@ -137,9 +160,9 @@ public struct PlaceStreamPlaybackWhep {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.data, value: self.data.base64EncodedString())
+                try d._encodePreformatted("\"data\":", value: self.data.base64EncodedString())
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -174,7 +197,7 @@ public struct PlaceStreamPlaybackWhep {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField {
             case data
             case _petrelUnknown
 
@@ -187,21 +210,26 @@ public struct PlaceStreamPlaybackWhep {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "data": .data
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    if _count == 4, _NewCodableMacroSupport.loadU32(_base) == 0x61746164 { return Self.data }
+                #else
+                    if _count == 4, _NewCodableMacroSupport.rawBytesEqual(_base, "data", count: 4) { return Self.data }
+                #endif
+                return Self._petrelUnknown
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Output {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var decodedData: Data?
                 var _ncSeenData = false
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -227,7 +255,9 @@ public struct PlaceStreamPlaybackWhep {
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.data, value: data.base64EncodedString())
+                let encoded = data.base64EncodedString()
+                d._reserveCompactCapacity(encoded.utf8.count &+ 16)
+                try d._encodePreformatted("\"data\":", value: encoded)
             }
         }
 

@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatGetDeviceKey {
 
     public static let typeIdentifier = "blue.catbird.chat.getDeviceKey"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.getDeviceKey", authority: "blue.catbird.chat", name: "getDeviceKey")
 
     public struct Parameters: Parametrizable {
         public let actorDeviceId: String
@@ -26,6 +27,16 @@ public struct BlueCatbirdChatGetDeviceKey {
             self.deviceId = deviceId
             self.keyId = keyId
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(4)
+            QueryParameterEncoder.append(actorDeviceId, name: "actorDeviceId", to: &queryItems)
+            QueryParameterEncoder.append(ownerDid, name: "ownerDid", to: &queryItems)
+            QueryParameterEncoder.append(deviceId, name: "deviceId", to: &queryItems)
+            QueryParameterEncoder.append(keyId, name: "keyId", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -89,7 +100,7 @@ public struct BlueCatbirdChatGetDeviceKey {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case ownerDid
             case deviceId
             case keyId
@@ -111,33 +122,47 @@ public struct BlueCatbirdChatGetDeviceKey {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "keyId": return .keyId
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                        case 0x644979654979656B: return Self.keyId
+                        case 0x6570797470797424: return Self._petrelDollarType
+                        default: break
+                        }
+                    case 8:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x64694472656E776F: return Self.ownerDid
+                        case 0x6449656369766564: return Self.deviceId
+                        default: break
+                        }
+                    case 18:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signaturePublicKey", count: 18) { return Self.signaturePublicKey }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "ownerDid": return .ownerDid
-                    case "deviceId": return .deviceId
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "keyId", count: 5) { return Self.keyId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "ownerDid", count: 8) { return Self.ownerDid }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "deviceId", count: 8) { return Self.deviceId }
+                    case 18:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signaturePublicKey", count: 18) { return Self.signaturePublicKey }
+                    default: break
                     }
-                case 18:
-                    switch cmp {
-                    case "signaturePublicKey": return .signaturePublicKey
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -149,7 +174,7 @@ public struct BlueCatbirdChatGetDeviceKey {
                 var _nc_signaturePublicKey: Bytes?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -176,28 +201,16 @@ public struct BlueCatbirdChatGetDeviceKey {
                     }
                 }
                 guard let _nc_ownerDid else {
-                    throw CodingError.keyNotFound(
-                        "ownerDid",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("ownerDid", at: structDecoder.codingPath)
                 }
                 guard let _nc_deviceId else {
-                    throw CodingError.keyNotFound(
-                        "deviceId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("deviceId", at: structDecoder.codingPath)
                 }
                 guard let _nc_keyId else {
-                    throw CodingError.keyNotFound(
-                        "keyId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
                 }
                 guard let _nc_signaturePublicKey else {
-                    throw CodingError.keyNotFound(
-                        "signaturePublicKey",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signaturePublicKey", at: structDecoder.codingPath)
                 }
                 return Self(
                     ownerDid: _nc_ownerDid,
@@ -214,12 +227,13 @@ public struct BlueCatbirdChatGetDeviceKey {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(107)
                 try d.encode(field: _NewCodableFields.ownerDid, value: self.ownerDid)
                 try d.encode(field: _NewCodableFields.deviceId, value: self.deviceId)
                 try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
                 try d.encode(field: _NewCodableFields.signaturePublicKey, value: self.signaturePublicKey)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

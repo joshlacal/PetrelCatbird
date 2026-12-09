@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamServerListWebhooks {
 
     public static let typeIdentifier = "place.stream.server.listWebhooks"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.server.listWebhooks", authority: "place.stream.server", name: "listWebhooks")
 
     public struct Parameters: Parametrizable {
         public let limit: Int?
@@ -26,6 +27,15 @@ public struct PlaceStreamServerListWebhooks {
             self.active = active
             self.event = event
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            QueryParameterEncoder.append(limit, name: "limit", to: &queryItems)
+            QueryParameterEncoder.append(cursor, name: "cursor", to: &queryItems)
+            QueryParameterEncoder.append(active, name: "active", to: &queryItems)
+            QueryParameterEncoder.append(event, name: "event", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -88,7 +98,7 @@ public struct PlaceStreamServerListWebhooks {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case webhooks
             case cursor
             case _petrelDollarType
@@ -106,17 +116,37 @@ public struct PlaceStreamServerListWebhooks {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "webhooks": .webhooks
-                case "cursor": .cursor
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x726F737273727563 { return Self.cursor }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x736B6F6F68626577 { return Self.webhooks }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "cursor", count: 6) { return Self.cursor }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "webhooks", count: 8) { return Self.webhooks }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -127,7 +157,7 @@ public struct PlaceStreamServerListWebhooks {
                 var _nc_cursor: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -146,10 +176,7 @@ public struct PlaceStreamServerListWebhooks {
                     }
                 }
                 guard let _nc_webhooks else {
-                    throw CodingError.keyNotFound(
-                        "webhooks",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("webhooks", at: structDecoder.codingPath)
                 }
                 return Self(
                     webhooks: _nc_webhooks,
@@ -166,10 +193,10 @@ public struct PlaceStreamServerListWebhooks {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.webhooks, value: self.webhooks)
                 if let value = self.cursor {
-                    try d.encode(field: _NewCodableFields.cursor, value: value)
+                    try d._encodePreformatted(",\"cursor\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -206,7 +233,7 @@ public struct PlaceStreamServerListWebhooks {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum ParametersEvent: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum ParametersEvent: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_chat
         case value_livestream
         case value_follow
@@ -251,8 +278,52 @@ public struct PlaceStreamServerListWebhooks {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = ParametersEvent
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> ParametersEvent {
+                return buffer.span.withUnsafeBufferPointer { _buf -> ParametersEvent in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 4:
+                            if _NewCodableMacroSupport.loadU32(_base) == 0x74616863 { return ParametersEvent.value_chat }
+                        case 6:
+                            if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x776F6C6C6C6C6F66 { return ParametersEvent.value_follow }
+                        case 7:
+                            if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x6E6F6974746E656D { return ParametersEvent.value_mention }
+                        case 10:
+                            if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x657274736576696C) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6D61657274736576)) == 0 { return ParametersEvent.value_livestream }
+                        default: break
+                        }
+                        return ParametersEvent.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 4:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "chat", count: 4) { return ParametersEvent.value_chat }
+                        case 6:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "follow", count: 6) { return ParametersEvent.value_follow }
+                        case 7:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "mention", count: 7) { return ParametersEvent.value_mention }
+                        case 10:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "livestream", count: 10) { return ParametersEvent.value_livestream }
+                        default: break
+                        }
+                        return ParametersEvent.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> ParametersEvent {
+                ParametersEvent.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> ParametersEvent {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)

@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamVideo: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.video"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.video", authority: "place.stream", name: "video")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "tid")
@@ -117,7 +118,7 @@ public struct PlaceStreamVideo: ATProtocolCodable, ATProtocolValue, _LexiconObje
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case title
         case duration
         case createdAt
@@ -141,38 +142,48 @@ public struct PlaceStreamVideo: ATProtocolCodable, ATProtocolValue, _LexiconObje
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "title": return .title
-                case "thumb": return .thumb
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) {
+                    case 0x656C74696C746974: return Self.title
+                    case 0x626D75686D756874: return Self.thumb
+                    case 0x6570797470797424: return Self._petrelDollarType
+                    default: break
+                    }
+                case 8:
+                    if _NewCodableMacroSupport.loadU64(_base) == 0x6E6F697461727564 { return Self.duration }
+                case 9:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616572)) == 0 { return Self.createdAt }
+                case 11:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7470697263736564) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x6E6F697470697263)) == 0 { return Self.description }
+                default: break
                 }
-            case 8:
-                switch cmp {
-                case "duration": return .duration
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "title", count: 5) { return Self.title }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "thumb", count: 5) { return Self.thumb }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 8:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "duration", count: 8) { return Self.duration }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 11:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "description", count: 11) { return Self.description }
+                default: break
                 }
-            case 9:
-                switch cmp {
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
-                }
-            case 11:
-                switch cmp {
-                case "description": return .description
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -188,7 +199,7 @@ public struct PlaceStreamVideo: ATProtocolCodable, ATProtocolValue, _LexiconObje
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -222,22 +233,17 @@ public struct PlaceStreamVideo: ATProtocolCodable, ATProtocolValue, _LexiconObje
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_title else {
-                throw CodingError.keyNotFound(
-                    "title",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("title", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 title: _nc_title,
@@ -256,17 +262,18 @@ public struct PlaceStreamVideo: ATProtocolCodable, ATProtocolValue, _LexiconObje
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.title, value: self.title)
+            d._reserveCompactCapacity(162)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"title\":", value: self.title)
             if let value = self.duration {
-                try d.encode(field: _NewCodableFields.duration, value: value)
+                try d._encodePreformatted(",\"duration\":", value: value)
             }
             try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
             if let value = self.thumb {
                 try d.encode(field: _NewCodableFields.thumb, value: value)
             }
             if let value = self.description {
-                try d.encode(field: _NewCodableFields.description, value: value)
+                try d._encodePreformatted(",\"description\":", value: value)
             }
             if !extraFields.isEmpty {
                 for (key, value) in extraFields {

@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamPlaybackGetPlaybackServer {
 
     public static let typeIdentifier = "place.stream.playback.getPlaybackServer"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.playback.getPlaybackServer", authority: "place.stream.playback", name: "getPlaybackServer")
 
     public struct Parameters: Parametrizable {
         public let stream: String
@@ -17,6 +18,13 @@ public struct PlaceStreamPlaybackGetPlaybackServer {
         ) {
             self.stream = stream
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(1)
+            QueryParameterEncoder.append(stream, name: "stream", to: &queryItems)
+            return queryItems
         }
     }
 
@@ -66,7 +74,7 @@ public struct PlaceStreamPlaybackGetPlaybackServer {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case servers
             case _petrelDollarType
             case _petrelUnknown
@@ -82,16 +90,33 @@ public struct PlaceStreamPlaybackGetPlaybackServer {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "servers": .servers
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x7372657676726573 { return Self.servers }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "servers", count: 7) { return Self.servers }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -100,7 +125,7 @@ public struct PlaceStreamPlaybackGetPlaybackServer {
                 var _nc_servers: [String]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -115,10 +140,7 @@ public struct PlaceStreamPlaybackGetPlaybackServer {
                     }
                 }
                 guard let _nc_servers else {
-                    throw CodingError.keyNotFound(
-                        "servers",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("servers", at: structDecoder.codingPath)
                 }
                 return Self(
                     servers: _nc_servers
@@ -132,9 +154,9 @@ public struct PlaceStreamPlaybackGetPlaybackServer {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.servers, value: self.servers)
+                try d._encodePreformatted("\"servers\":", value: self.servers)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

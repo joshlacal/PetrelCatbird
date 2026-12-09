@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSSetFederationMode {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.setFederationMode"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.setFederationMode", authority: "blue.catbird.mlsDS", name: "setFederationMode")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -55,7 +56,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case mode
             case _petrelDollarType
             case _petrelUnknown
@@ -71,16 +72,33 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "mode": .mode
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x65646F6D { return Self.mode }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "mode", count: 4) { return Self.mode }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -89,7 +107,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                 var _nc_mode: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -104,10 +122,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                     }
                 }
                 guard let _nc_mode else {
-                    throw CodingError.keyNotFound(
-                        "mode",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("mode", at: structDecoder.codingPath)
                 }
                 return Self(
                     mode: _nc_mode
@@ -121,9 +136,9 @@ public struct BlueCatbirdMlsDSSetFederationMode {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.mode, value: self.mode)
+                try d._encodePreformatted("\"mode\":", value: self.mode)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -212,7 +227,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case updated
             case effectiveMode
             case overrideMode
@@ -234,37 +249,46 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) {
+                        case 0x6465746161647075: return Self.updated
+                        case 0x65646F4D4D766E65: return Self.envMode
+                        default: break
+                        }
+                    case 12:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x656469727265766F) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x65646F4D65646972)) == 0 { return Self.overrideMode }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7669746365666665) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x65646F4D65766974)) == 0 { return Self.effectiveMode }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "updated": return .updated
-                    case "envMode": return .envMode
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "updated", count: 7) { return Self.updated }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "envMode", count: 7) { return Self.envMode }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "overrideMode", count: 12) { return Self.overrideMode }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "effectiveMode", count: 13) { return Self.effectiveMode }
+                    default: break
                     }
-                case 12:
-                    switch cmp {
-                    case "overrideMode": return .overrideMode
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "effectiveMode": return .effectiveMode
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -277,7 +301,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                 var _nc_envMode: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -304,22 +328,13 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                     }
                 }
                 guard let _nc_updated else {
-                    throw CodingError.keyNotFound(
-                        "updated",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("updated", at: structDecoder.codingPath)
                 }
                 guard let _nc_effectiveMode else {
-                    throw CodingError.keyNotFound(
-                        "effectiveMode",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("effectiveMode", at: structDecoder.codingPath)
                 }
                 guard let _nc_envMode else {
-                    throw CodingError.keyNotFound(
-                        "envMode",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("envMode", at: structDecoder.codingPath)
                 }
                 return Self(
                     updated: _nc_updated,
@@ -336,14 +351,15 @@ public struct BlueCatbirdMlsDSSetFederationMode {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.updated, value: self.updated)
-                try d.encode(field: _NewCodableFields.effectiveMode, value: self.effectiveMode)
+                d._reserveCompactCapacity(107)
+                try d._encodePreformatted("\"updated\":", value: self.updated)
+                try d._encodePreformatted(",\"effectiveMode\":", value: self.effectiveMode)
                 if let value = self.overrideMode {
-                    try d.encode(field: _NewCodableFields.overrideMode, value: value)
+                    try d._encodePreformatted(",\"overrideMode\":", value: value)
                 }
-                try d.encode(field: _NewCodableFields.envMode, value: self.envMode)
+                try d._encodePreformatted(",\"envMode\":", value: self.envMode)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

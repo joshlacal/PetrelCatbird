@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.mailboxKeys"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.mailboxKeys", authority: "blue.catbird.labyrinth", name: "mailboxKeys")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -86,7 +87,7 @@ public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValu
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case current
         case backend
         case updatedAt
@@ -106,18 +107,42 @@ public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValu
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "current": .current
-            case "backend": .backend
-            case "updatedAt": .updatedAt
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown
-            }
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 7:
+                    switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) {
+                    case 0x746E657272727563: return Self.current
+                    case 0x646E656B6B636162: return Self.backend
+                    default: break
+                    }
+                case 9:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461647075) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616470)) == 0 { return Self.updatedAt }
+                default: break
+                }
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 7:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "current", count: 7) { return Self.current }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "backend", count: 7) { return Self.backend }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "updatedAt", count: 9) { return Self.updatedAt }
+                default: break
+                }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -131,7 +156,7 @@ public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValu
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -157,22 +182,17 @@ public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValu
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_current else {
-                throw CodingError.keyNotFound(
-                    "current",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("current", at: structDecoder.codingPath)
             }
             guard let _nc_updatedAt else {
-                throw CodingError.keyNotFound(
-                    "updatedAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("updatedAt", at: structDecoder.codingPath)
             }
             return Self(
                 current: _nc_current,
@@ -189,10 +209,11 @@ public struct BlueCatbirdLabyrinthMailboxKeys: ATProtocolCodable, ATProtocolValu
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            d._reserveCompactCapacity(115)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
             try d.encode(field: _NewCodableFields.current, value: self.current)
             if let value = self.backend {
-                try d.encode(field: _NewCodableFields.backend, value: value)
+                try d._encodePreformatted(",\"backend\":", value: value)
             }
             try d.encode(field: _NewCodableFields.updatedAt, value: self.updatedAt)
             if !extraFields.isEmpty {

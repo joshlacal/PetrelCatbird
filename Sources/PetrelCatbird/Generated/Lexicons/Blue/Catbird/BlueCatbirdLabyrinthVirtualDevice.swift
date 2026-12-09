@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.virtualDevice"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.virtualDevice", authority: "blue.catbird.labyrinth", name: "virtualDevice")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
@@ -186,7 +187,7 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case formatVersion
         case vdeviceId
         case encryptedDeviceKeyPriv
@@ -230,80 +231,97 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 9:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x4965636976656476:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6449656369766564 { return Self.vdeviceId }
+                    case 0x73696E616863656D:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x6D73696E61686365 { return Self.mechanism }
+                    case 0x4164657461657263:
+                        if _NewCodableMacroSupport.loadU64(_base, offset: 1) == 0x7441646574616572 { return Self.createdAt }
+                    default: break
+                    }
+                case 10:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x646573557473616C) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x7441646573557473)) == 0 { return Self.lastUsedAt }
+                case 11:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x617461646174656D) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x6769536174616461)) == 0 { return Self.metadataSig }
+                case 13:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x655674616D726F66) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6E6F697372655674)) == 0 { return Self.formatVersion }
+                case 15:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x654B656369766564) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x79656B6275507965)) == 0 { return Self.deviceKeyPubkey }
+                case 18:
+                    switch _base[0] {
+                    case 0x65:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageKeySig", count: 18) { return Self.epochStorageKeySig }
+                    case 0x70:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "passkeyWrappedCode", count: 18) { return Self.passkeyWrappedCode }
+                    default: break
+                    }
+                case 19:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "passkeyCredentialId", count: 19) { return Self.passkeyCredentialId }
+                case 20:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedEpochNumber", count: 20) { return Self.encryptedEpochNumber }
+                case 21:
+                    switch _base[1] {
+                    case 0x6E:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedEpochRootKey", count: 21) { return Self.encryptedEpochRootKey }
+                    case 0x70:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageKeyPubkey", count: 21) { return Self.epochStorageKeyPubkey }
+                    default: break
+                    }
+                case 22:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedDeviceKeyPriv", count: 22) { return Self.encryptedDeviceKeyPriv }
+                case 28:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedEpochStorageKeyPriv", count: 28) { return Self.encryptedEpochStorageKeyPriv }
+                default: break
                 }
-            case 9:
-                switch cmp {
-                case "vdeviceId": return .vdeviceId
-                case "mechanism": return .mechanism
-                case "createdAt": return .createdAt
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 9:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "vdeviceId", count: 9) { return Self.vdeviceId }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "mechanism", count: 9) { return Self.mechanism }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
+                case 10:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "lastUsedAt", count: 10) { return Self.lastUsedAt }
+                case 11:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "metadataSig", count: 11) { return Self.metadataSig }
+                case 13:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "formatVersion", count: 13) { return Self.formatVersion }
+                case 15:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "deviceKeyPubkey", count: 15) { return Self.deviceKeyPubkey }
+                case 18:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageKeySig", count: 18) { return Self.epochStorageKeySig }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "passkeyWrappedCode", count: 18) { return Self.passkeyWrappedCode }
+                case 19:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "passkeyCredentialId", count: 19) { return Self.passkeyCredentialId }
+                case 20:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedEpochNumber", count: 20) { return Self.encryptedEpochNumber }
+                case 21:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedEpochRootKey", count: 21) { return Self.encryptedEpochRootKey }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "epochStorageKeyPubkey", count: 21) { return Self.epochStorageKeyPubkey }
+                case 22:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedDeviceKeyPriv", count: 22) { return Self.encryptedDeviceKeyPriv }
+                case 28:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedEpochStorageKeyPriv", count: 28) { return Self.encryptedEpochStorageKeyPriv }
+                default: break
                 }
-            case 10:
-                switch cmp {
-                case "lastUsedAt": return .lastUsedAt
-                default: return ._petrelUnknown
-                }
-            case 11:
-                switch cmp {
-                case "metadataSig": return .metadataSig
-                default: return ._petrelUnknown
-                }
-            case 13:
-                switch cmp {
-                case "formatVersion": return .formatVersion
-                default: return ._petrelUnknown
-                }
-            case 15:
-                switch cmp {
-                case "deviceKeyPubkey": return .deviceKeyPubkey
-                default: return ._petrelUnknown
-                }
-            case 18:
-                switch cmp {
-                case "epochStorageKeySig": return .epochStorageKeySig
-                case "passkeyWrappedCode": return .passkeyWrappedCode
-                default: return ._petrelUnknown
-                }
-            case 19:
-                switch cmp {
-                case "passkeyCredentialId": return .passkeyCredentialId
-                default: return ._petrelUnknown
-                }
-            case 20:
-                switch cmp {
-                case "encryptedEpochNumber": return .encryptedEpochNumber
-                default: return ._petrelUnknown
-                }
-            case 21:
-                switch cmp {
-                case "encryptedEpochRootKey": return .encryptedEpochRootKey
-                case "epochStorageKeyPubkey": return .epochStorageKeyPubkey
-                default: return ._petrelUnknown
-                }
-            case 22:
-                switch cmp {
-                case "encryptedDeviceKeyPriv": return .encryptedDeviceKeyPriv
-                default: return ._petrelUnknown
-                }
-            case 28:
-                switch cmp {
-                case "encryptedEpochStorageKeyPriv": return .encryptedEpochStorageKeyPriv
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -329,7 +347,7 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -403,76 +421,44 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_formatVersion else {
-                throw CodingError.keyNotFound(
-                    "formatVersion",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("formatVersion", at: structDecoder.codingPath)
             }
             guard let _nc_vdeviceId else {
-                throw CodingError.keyNotFound(
-                    "vdeviceId",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("vdeviceId", at: structDecoder.codingPath)
             }
             guard let _nc_encryptedDeviceKeyPriv else {
-                throw CodingError.keyNotFound(
-                    "encryptedDeviceKeyPriv",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("encryptedDeviceKeyPriv", at: structDecoder.codingPath)
             }
             guard let _nc_encryptedEpochStorageKeyPriv else {
-                throw CodingError.keyNotFound(
-                    "encryptedEpochStorageKeyPriv",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("encryptedEpochStorageKeyPriv", at: structDecoder.codingPath)
             }
             guard let _nc_encryptedEpochRootKey else {
-                throw CodingError.keyNotFound(
-                    "encryptedEpochRootKey",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("encryptedEpochRootKey", at: structDecoder.codingPath)
             }
             guard let _nc_encryptedEpochNumber else {
-                throw CodingError.keyNotFound(
-                    "encryptedEpochNumber",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("encryptedEpochNumber", at: structDecoder.codingPath)
             }
             guard let _nc_deviceKeyPubkey else {
-                throw CodingError.keyNotFound(
-                    "deviceKeyPubkey",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("deviceKeyPubkey", at: structDecoder.codingPath)
             }
             guard let _nc_epochStorageKeyPubkey else {
-                throw CodingError.keyNotFound(
-                    "epochStorageKeyPubkey",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("epochStorageKeyPubkey", at: structDecoder.codingPath)
             }
             guard let _nc_epochStorageKeySig else {
-                throw CodingError.keyNotFound(
-                    "epochStorageKeySig",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("epochStorageKeySig", at: structDecoder.codingPath)
             }
             guard let _nc_mechanism else {
-                throw CodingError.keyNotFound(
-                    "mechanism",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("mechanism", at: structDecoder.codingPath)
             }
             guard let _nc_createdAt else {
-                throw CodingError.keyNotFound(
-                    "createdAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
                 formatVersion: _nc_formatVersion,
@@ -501,8 +487,9 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.formatVersion, value: self.formatVersion)
+            d._reserveCompactCapacity(527)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"formatVersion\":", value: self.formatVersion)
             try d.encode(field: _NewCodableFields.vdeviceId, value: self.vdeviceId)
             try d.encode(field: _NewCodableFields.encryptedDeviceKeyPriv, value: self.encryptedDeviceKeyPriv)
             try d.encode(field: _NewCodableFields.encryptedEpochStorageKeyPriv, value: self.encryptedEpochStorageKeyPriv)
@@ -511,7 +498,7 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
             try d.encode(field: _NewCodableFields.deviceKeyPubkey, value: self.deviceKeyPubkey)
             try d.encode(field: _NewCodableFields.epochStorageKeyPubkey, value: self.epochStorageKeyPubkey)
             try d.encode(field: _NewCodableFields.epochStorageKeySig, value: self.epochStorageKeySig)
-            try d.encode(field: _NewCodableFields.mechanism, value: self.mechanism)
+            try d._encodePreformatted(",\"mechanism\":", value: self.mechanism)
             if let value = self.passkeyWrappedCode {
                 try d.encode(field: _NewCodableFields.passkeyWrappedCode, value: value)
             }

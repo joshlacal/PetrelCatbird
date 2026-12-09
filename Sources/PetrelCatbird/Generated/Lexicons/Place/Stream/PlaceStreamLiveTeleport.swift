@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.live.teleport"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.live.teleport", authority: "place.stream.live", name: "teleport")
 
     /// The record key type this collection declares (`key` in the Lexicon).
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "tid")
@@ -88,7 +89,7 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case streamer
         case startsAt
         case durationSeconds
@@ -108,18 +109,42 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            switch UTF8SpanComparator(key) {
-            case "streamer": .streamer
-            case "startsAt": .startsAt
-            case "durationSeconds": .durationSeconds
-            case "$type": ._petrelDollarType
-            default: ._petrelUnknown
-            }
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 8:
+                    switch _NewCodableMacroSupport.loadU64(_base) {
+                    case 0x72656D6165727473: return Self.streamer
+                    case 0x7441737472617473: return Self.startsAt
+                    default: break
+                    }
+                case 15:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E6F697461727564) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x73646E6F6365536E)) == 0 { return Self.durationSeconds }
+                default: break
+                }
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 8:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "streamer", count: 8) { return Self.streamer }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "startsAt", count: 8) { return Self.startsAt }
+                case 15:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "durationSeconds", count: 15) { return Self.durationSeconds }
+                default: break
+                }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag _: Bool
@@ -133,7 +158,7 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -159,22 +184,17 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
             }
             guard let _nc_streamer else {
-                throw CodingError.keyNotFound(
-                    "streamer",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("streamer", at: structDecoder.codingPath)
             }
             guard let _nc_startsAt else {
-                throw CodingError.keyNotFound(
-                    "startsAt",
-                    at: structDecoder.codingPath
-                )
+                try _LexiconNewCodableHelpers.throwMissingRequiredField("startsAt", at: structDecoder.codingPath)
             }
             return Self(
                 streamer: _nc_streamer,
@@ -191,11 +211,12 @@ public struct PlaceStreamLiveTeleport: ATProtocolCodable, ATProtocolValue, _Lexi
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.streamer, value: self.streamer)
+            d._reserveCompactCapacity(123)
+            try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
+            try d._encodePreformatted(",\"streamer\":", value: self.streamer)
             try d.encode(field: _NewCodableFields.startsAt, value: self.startsAt)
             if let value = self.durationSeconds {
-                try d.encode(field: _NewCodableFields.durationSeconds, value: value)
+                try d._encodePreformatted(",\"durationSeconds\":", value: value)
             }
             if !extraFields.isEmpty {
                 for (key, value) in extraFields {

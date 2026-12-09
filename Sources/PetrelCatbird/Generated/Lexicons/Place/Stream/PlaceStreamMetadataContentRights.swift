@@ -8,6 +8,7 @@ import Petrel
 public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
 
     public static let typeIdentifier = "place.stream.metadata.contentRights"
+    public static let typeNSID = NSID(_validatedNSID: "place.stream.metadata.contentRights", authority: "place.stream.metadata", name: "contentRights")
 
     /// Name of the creator of the work.
     public let creator: String?
@@ -120,7 +121,7 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+    internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
         case creator
         case copyrightNotice
         case copyrightYear
@@ -144,42 +145,50 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
             }
         }
 
-        static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-            let cmp = UTF8SpanComparator(key)
-            switch key.count {
-            case 5:
-                switch cmp {
-                case "$type": return ._petrelDollarType
-                default: return ._petrelUnknown
+        @inline(never)
+        static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+            #if _endian(little)
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                case 7:
+                    switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) {
+                    case 0x726F746161657263: return Self.creator
+                    case 0x65736E656563696C: return Self.license
+                    default: break
+                    }
+                case 10:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x694C746964657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x656E694C74696465)) == 0 { return Self.creditLine }
+                case 13:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6867697279706F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7261655974686769)) == 0 { return Self.copyrightYear }
+                case 15:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6867697279706F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x656369746F4E7468)) == 0 { return Self.copyrightNotice }
+                default: break
                 }
-            case 7:
-                switch cmp {
-                case "creator": return .creator
-                case "license": return .license
-                default: return ._petrelUnknown
+                return Self._petrelUnknown
+            #else
+                switch _count {
+                case 5:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                case 7:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "creator", count: 7) { return Self.creator }
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "license", count: 7) { return Self.license }
+                case 10:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "creditLine", count: 10) { return Self.creditLine }
+                case 13:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "copyrightYear", count: 13) { return Self.copyrightYear }
+                case 15:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "copyrightNotice", count: 15) { return Self.copyrightNotice }
+                default: break
                 }
-            case 10:
-                switch cmp {
-                case "creditLine": return .creditLine
-                default: return ._petrelUnknown
-                }
-            case 13:
-                switch cmp {
-                case "copyrightYear": return .copyrightYear
-                default: return ._petrelUnknown
-                }
-            case 15:
-                switch cmp {
-                case "copyrightNotice": return .copyrightNotice
-                default: return ._petrelUnknown
-                }
-            default:
-                return ._petrelUnknown
-            }
+                return Self._petrelUnknown
+            #endif
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
     public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
         from decoder: inout D,
         hidingTypeTag: Bool
@@ -196,7 +205,7 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
             var _ncSeen: UInt32 = 0
             var _field: _NewCodableFields = ._petrelUnknown
             var _ncUnknownKey: String?
-            try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                 _field = try fieldDecoder.decode(_NewCodableFields.self)
                 if _field == ._petrelUnknown {
                     _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -234,7 +243,8 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
                         throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                     }
                     if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
                         _PetrelPureDecodeScope.markImpure()
                     }
                 }
@@ -257,6 +267,7 @@ public struct PlaceStreamMetadataContentRights: ATProtocolCodable, ATProtocolVal
         withTypeTag typeTag: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+            d._reserveCompactCapacity(176)
             if let value = self.creator {
                 try d.encode(field: _NewCodableFields.creator, value: value)
             }

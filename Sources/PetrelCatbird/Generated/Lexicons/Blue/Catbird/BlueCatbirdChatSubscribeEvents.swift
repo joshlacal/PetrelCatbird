@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatSubscribeEvents {
 
     public static let typeIdentifier = "blue.catbird.chat.subscribeEvents"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.subscribeEvents", authority: "blue.catbird.chat", name: "subscribeEvents")
 
     public struct Parameters: Parametrizable {
         public let ticket: String
@@ -20,6 +21,14 @@ public struct BlueCatbirdChatSubscribeEvents {
             self.ticket = ticket
             self.cursor = cursor
 
+        }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            queryItems.reserveCapacity(2)
+            QueryParameterEncoder.append(ticket, name: "ticket", to: &queryItems)
+            QueryParameterEncoder.append(cursor, name: "cursor", to: &queryItems)
+            return queryItems
         }
     }
 

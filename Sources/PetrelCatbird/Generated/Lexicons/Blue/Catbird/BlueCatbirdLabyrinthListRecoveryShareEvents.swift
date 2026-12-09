@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
 
     public static let typeIdentifier = "blue.catbird.labyrinth.listRecoveryShareEvents"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.labyrinth.listRecoveryShareEvents", authority: "blue.catbird.labyrinth", name: "listRecoveryShareEvents")
 
     /// Private Catbird surface (blue.catbird.labyrinth.*), not an ATProto or community-ratified lexicon. One recovery-share event.
     public struct Event: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -122,7 +123,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case id
             case vdeviceId
             case kind
@@ -146,42 +147,50 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 2:
-                    switch cmp {
-                    case "id": return .id
-                    case "at": return .at
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 2:
+                        switch _NewCodableMacroSupport.loadU16(_base) {
+                        case 0x6469: return Self.id
+                        case 0x7461: return Self.at
+                        default: break
+                        }
+                    case 4:
+                        if _NewCodableMacroSupport.loadU32(_base) == 0x646E696B { return Self.kind }
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4965636976656476) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x6449656369766564)) == 0 { return Self.vdeviceId }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x766544726F746361) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6449656369766544)) == 0 { return Self.actorDeviceId }
+                    default: break
                     }
-                case 4:
-                    switch cmp {
-                    case "kind": return .kind
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 2:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "id", count: 2) { return Self.id }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "at", count: 2) { return Self.at }
+                    case 4:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "kind", count: 4) { return Self.kind }
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "vdeviceId", count: 9) { return Self.vdeviceId }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "actorDeviceId", count: 13) { return Self.actorDeviceId }
+                    default: break
                     }
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "vdeviceId": return .vdeviceId
-                    default: return ._petrelUnknown
-                    }
-                case 13:
-                    switch cmp {
-                    case "actorDeviceId": return .actorDeviceId
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag: Bool
@@ -198,7 +207,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 var _ncUnknownKey: String?
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                     if _field == ._petrelUnknown {
                         _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
@@ -236,34 +245,23 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
                             throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
                         }
                         if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData.decode(from: &valueDecoder)
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
                             _PetrelPureDecodeScope.markImpure()
                         }
                     }
                 }
                 guard let _nc_id else {
-                    throw CodingError.keyNotFound(
-                        "id",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("id", at: structDecoder.codingPath)
                 }
                 guard let _nc_vdeviceId else {
-                    throw CodingError.keyNotFound(
-                        "vdeviceId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("vdeviceId", at: structDecoder.codingPath)
                 }
                 guard let _nc_kind else {
-                    throw CodingError.keyNotFound(
-                        "kind",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("kind", at: structDecoder.codingPath)
                 }
                 guard let _nc_at else {
-                    throw CodingError.keyNotFound(
-                        "at",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("at", at: structDecoder.codingPath)
                 }
                 return Self(
                     id: _nc_id,
@@ -283,11 +281,12 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.id, value: self.id)
+                d._reserveCompactCapacity(154)
+                try d._encodePreformatted("\"id\":", value: self.id)
                 try d.encode(field: _NewCodableFields.vdeviceId, value: self.vdeviceId)
-                try d.encode(field: _NewCodableFields.kind, value: self.kind)
+                try d._encodePreformatted(",\"kind\":", value: self.kind)
                 if let value = self.actorDeviceId {
-                    try d.encode(field: _NewCodableFields.actorDeviceId, value: value)
+                    try d._encodePreformatted(",\"actorDeviceId\":", value: value)
                 }
                 try d.encode(field: _NewCodableFields.at, value: self.at)
                 if !extraFields.isEmpty {
@@ -297,7 +296,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
                     }
                 }
                 if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
         }
@@ -395,6 +394,13 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
             self.limit = limit
 
         }
+
+        public func asQueryItems() -> [URLQueryItem] {
+            var queryItems: [URLQueryItem] = []
+            QueryParameterEncoder.append(cursor, name: "cursor", to: &queryItems)
+            QueryParameterEncoder.append(limit, name: "limit", to: &queryItems)
+            return queryItems
+        }
     }
 
     public struct Output: ATProtocolCodable, _LexiconObjectCodable {
@@ -456,7 +462,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case events
             case cursor
             case _petrelDollarType
@@ -474,17 +480,38 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "events": .events
-                case "cursor": .cursor
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        switch _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) {
+                        case 0x73746E656E657665: return Self.events
+                        case 0x726F737273727563: return Self.cursor
+                        default: break
+                        }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "events", count: 6) { return Self.events }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "cursor", count: 6) { return Self.cursor }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -495,7 +522,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
                 var _nc_cursor: String?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -514,10 +541,7 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
                     }
                 }
                 guard let _nc_events else {
-                    throw CodingError.keyNotFound(
-                        "events",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("events", at: structDecoder.codingPath)
                 }
                 return Self(
                     events: _nc_events,
@@ -534,10 +558,10 @@ public struct BlueCatbirdLabyrinthListRecoveryShareEvents {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.events, value: self.events)
                 if let value = self.cursor {
-                    try d.encode(field: _NewCodableFields.cursor, value: value)
+                    try d._encodePreformatted(",\"cursor\":", value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }

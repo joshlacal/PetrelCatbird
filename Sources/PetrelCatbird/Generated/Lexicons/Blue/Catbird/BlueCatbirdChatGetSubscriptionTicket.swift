@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdChatGetSubscriptionTicket {
 
     public static let typeIdentifier = "blue.catbird.chat.getSubscriptionTicket"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.getSubscriptionTicket", authority: "blue.catbird.chat", name: "getSubscriptionTicket")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -72,7 +73,7 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case actorDeviceId
             case inventorySessionId
             case eventCursor
@@ -94,41 +95,45 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x727543746E657665) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x726F73727543746E)) == 0 { return Self.eventCursor }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x766544726F746361) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6449656369766544)) == 0 { return Self.actorDeviceId }
+                    case 18:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "inventorySessionId", count: 18) { return Self.inventorySessionId }
+                    case 25:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "supportedProtocolVersions", count: 25) { return Self.supportedProtocolVersions }
+                    default: break
                     }
-                case 11:
-                    switch cmp {
-                    case "eventCursor": return .eventCursor
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "eventCursor", count: 11) { return Self.eventCursor }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "actorDeviceId", count: 13) { return Self.actorDeviceId }
+                    case 18:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "inventorySessionId", count: 18) { return Self.inventorySessionId }
+                    case 25:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "supportedProtocolVersions", count: 25) { return Self.supportedProtocolVersions }
+                    default: break
                     }
-                case 13:
-                    switch cmp {
-                    case "actorDeviceId": return .actorDeviceId
-                    default: return ._petrelUnknown
-                    }
-                case 18:
-                    switch cmp {
-                    case "inventorySessionId": return .inventorySessionId
-                    default: return ._petrelUnknown
-                    }
-                case 25:
-                    switch cmp {
-                    case "supportedProtocolVersions": return .supportedProtocolVersions
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -141,7 +146,7 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
                 var _nc_supportedProtocolVersions: [InputSupportedProtocolVersions]?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -168,22 +173,13 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
                     }
                 }
                 guard let _nc_actorDeviceId else {
-                    throw CodingError.keyNotFound(
-                        "actorDeviceId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("actorDeviceId", at: structDecoder.codingPath)
                 }
                 guard let _nc_inventorySessionId else {
-                    throw CodingError.keyNotFound(
-                        "inventorySessionId",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("inventorySessionId", at: structDecoder.codingPath)
                 }
                 guard let _nc_eventCursor else {
-                    throw CodingError.keyNotFound(
-                        "eventCursor",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("eventCursor", at: structDecoder.codingPath)
                 }
                 return Self(
                     actorDeviceId: _nc_actorDeviceId,
@@ -200,14 +196,15 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.actorDeviceId, value: self.actorDeviceId)
-                try d.encode(field: _NewCodableFields.inventorySessionId, value: self.inventorySessionId)
-                try d.encode(field: _NewCodableFields.eventCursor, value: self.eventCursor)
+                d._reserveCompactCapacity(135)
+                try d._encodePreformatted("\"actorDeviceId\":", value: self.actorDeviceId)
+                try d._encodePreformatted(",\"inventorySessionId\":", value: self.inventorySessionId)
+                try d._encodePreformatted(",\"eventCursor\":", value: self.eventCursor)
                 if let value = self.supportedProtocolVersions {
                     try d.encode(field: _NewCodableFields.supportedProtocolVersions, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -303,7 +300,7 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case ticket
             case endpoint
             case expiresAt
@@ -325,41 +322,45 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x74656B636B636974 { return Self.ticket }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x746E696F70646E65 { return Self.endpoint }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4173657269707865) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441736572697078)) == 0 { return Self.expiresAt }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x726F746E65766E69) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x65706F635379726F)) == 0 { return Self.inventoryScope }
+                    default: break
                     }
-                case 6:
-                    switch cmp {
-                    case "ticket": return .ticket
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "ticket", count: 6) { return Self.ticket }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "endpoint", count: 8) { return Self.endpoint }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "expiresAt", count: 9) { return Self.expiresAt }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "inventoryScope", count: 14) { return Self.inventoryScope }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "endpoint": return .endpoint
-                    default: return ._petrelUnknown
-                    }
-                case 9:
-                    switch cmp {
-                    case "expiresAt": return .expiresAt
-                    default: return ._petrelUnknown
-                    }
-                case 14:
-                    switch cmp {
-                    case "inventoryScope": return .inventoryScope
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -372,7 +373,7 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
                 var _nc_inventoryScope: BlueCatbirdChatDefs.DirectRequestInventoryScope?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -399,22 +400,13 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
                     }
                 }
                 guard let _nc_ticket else {
-                    throw CodingError.keyNotFound(
-                        "ticket",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("ticket", at: structDecoder.codingPath)
                 }
                 guard let _nc_endpoint else {
-                    throw CodingError.keyNotFound(
-                        "endpoint",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("endpoint", at: structDecoder.codingPath)
                 }
                 guard let _nc_expiresAt else {
-                    throw CodingError.keyNotFound(
-                        "expiresAt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("expiresAt", at: structDecoder.codingPath)
                 }
                 return Self(
                     ticket: _nc_ticket,
@@ -431,14 +423,15 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.ticket, value: self.ticket)
-                try d.encode(field: _NewCodableFields.endpoint, value: self.endpoint)
+                d._reserveCompactCapacity(105)
+                try d._encodePreformatted("\"ticket\":", value: self.ticket)
+                try d._encodePreformatted(",\"endpoint\":", value: self.endpoint)
                 try d.encode(field: _NewCodableFields.expiresAt, value: self.expiresAt)
                 if let value = self.inventoryScope {
                     try d.encode(field: _NewCodableFields.inventoryScope, value: value)
                 }
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -494,7 +487,7 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
-    public enum InputSupportedProtocolVersions: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, Sendable {
+    public enum InputSupportedProtocolVersions: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_1
         case value_2
         /// A value this build does not know (a newer peer added it), kept verbatim.
@@ -533,8 +526,45 @@ public struct BlueCatbirdChatGetSubscriptionTicket {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = InputSupportedProtocolVersions
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> InputSupportedProtocolVersions {
+                return buffer.span.withUnsafeBufferPointer { _buf -> InputSupportedProtocolVersions in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 1:
+                            switch _base[0] {
+                            case 0x31: return InputSupportedProtocolVersions.value_1
+                            case 0x32: return InputSupportedProtocolVersions.value_2
+                            default: break
+                            }
+                        default: break
+                        }
+                        return InputSupportedProtocolVersions.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 1:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "1", count: 1) { return InputSupportedProtocolVersions.value_1 }
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "2", count: 1) { return InputSupportedProtocolVersions.value_2 }
+                        default: break
+                        }
+                        return InputSupportedProtocolVersions.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> InputSupportedProtocolVersions {
+                InputSupportedProtocolVersions.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> InputSupportedProtocolVersions {
-            Self.parse(try decoder.decode(String.self))
+            try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)

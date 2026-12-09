@@ -8,6 +8,7 @@ import Petrel
 public struct BlueCatbirdMlsDSSubmitCommit {
 
     public static let typeIdentifier = "blue.catbird.mlsDS.submitCommit"
+    public static let typeNSID = NSID(_validatedNSID: "blue.catbird.mlsDS.submitCommit", authority: "blue.catbird.mlsDS", name: "submitCommit")
 
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
@@ -60,7 +61,7 @@ public struct BlueCatbirdMlsDSSubmitCommit {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case header
             case signedRequestBytes
             case _petrelDollarType
@@ -78,17 +79,37 @@ public struct BlueCatbirdMlsDSSubmitCommit {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                switch UTF8SpanComparator(key) {
-                case "header": .header
-                case "signedRequestBytes": .signedRequestBytes
-                case "$type": ._petrelDollarType
-                default: ._petrelUnknown
-                }
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 6) == 0x7265646164616568 { return Self.header }
+                    case 18:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signedRequestBytes", count: 18) { return Self.signedRequestBytes }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 6:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "header", count: 6) { return Self.header }
+                    case 18:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signedRequestBytes", count: 18) { return Self.signedRequestBytes }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -98,7 +119,7 @@ public struct BlueCatbirdMlsDSSubmitCommit {
                 var _nc_signedRequestBytes: Bytes?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -117,16 +138,10 @@ public struct BlueCatbirdMlsDSSubmitCommit {
                     }
                 }
                 guard let _nc_header else {
-                    throw CodingError.keyNotFound(
-                        "header",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("header", at: structDecoder.codingPath)
                 }
                 guard let _nc_signedRequestBytes else {
-                    throw CodingError.keyNotFound(
-                        "signedRequestBytes",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signedRequestBytes", at: structDecoder.codingPath)
                 }
                 return Self(
                     header: _nc_header,
@@ -144,7 +159,7 @@ public struct BlueCatbirdMlsDSSubmitCommit {
                 try d.encode(field: _NewCodableFields.header, value: self.header)
                 try d.encode(field: _NewCodableFields.signedRequestBytes, value: self.signedRequestBytes)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
@@ -224,7 +239,7 @@ public struct BlueCatbirdMlsDSSubmitCommit {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        internal enum _NewCodableFields: JSONOptimizedCodingField, Equatable {
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case coordinates
             case commitEntry
             case welcomes
@@ -246,37 +261,48 @@ public struct BlueCatbirdMlsDSSubmitCommit {
                 }
             }
 
-            static func field(for key: UTF8Span) throws(CodingError.Decoding) -> _NewCodableFields {
-                let cmp = UTF8SpanComparator(key)
-                switch key.count {
-                case 5:
-                    switch cmp {
-                    case "$type": return ._petrelDollarType
-                    default: return ._petrelUnknown
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x7470696565636572 { return Self.receipt }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x73656D6F636C6577 { return Self.welcomes }
+                    case 11:
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x616E6964726F6F63:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x736574616E696472 { return Self.coordinates }
+                        case 0x6E4574696D6D6F63:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 3) == 0x7972746E4574696D { return Self.commitEntry }
+                        default: break
+                        }
+                    default: break
                     }
-                case 7:
-                    switch cmp {
-                    case "receipt": return .receipt
-                    default: return ._petrelUnknown
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 7:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "receipt", count: 7) { return Self.receipt }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "welcomes", count: 8) { return Self.welcomes }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "coordinates", count: 11) { return Self.coordinates }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "commitEntry", count: 11) { return Self.commitEntry }
+                    default: break
                     }
-                case 8:
-                    switch cmp {
-                    case "welcomes": return .welcomes
-                    default: return ._petrelUnknown
-                    }
-                case 11:
-                    switch cmp {
-                    case "coordinates": return .coordinates
-                    case "commitEntry": return .commitEntry
-                    default: return ._petrelUnknown
-                    }
-                default:
-                    return ._petrelUnknown
-                }
+                    return Self._petrelUnknown
+                #endif
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
         public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
             from decoder: inout D,
             hidingTypeTag _: Bool
@@ -288,7 +314,7 @@ public struct BlueCatbirdMlsDSSubmitCommit {
                 var _nc_receipt: BlueCatbirdMlsDSDefs.FederationReceiptV1?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder.decodeEachField { fieldDecoder throws(CodingError.Decoding) in
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
                     _field = try fieldDecoder.decode(_NewCodableFields.self)
                 } andValue: { valueDecoder throws(CodingError.Decoding) in
                     switch _field {
@@ -315,28 +341,16 @@ public struct BlueCatbirdMlsDSSubmitCommit {
                     }
                 }
                 guard let _nc_coordinates else {
-                    throw CodingError.keyNotFound(
-                        "coordinates",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("coordinates", at: structDecoder.codingPath)
                 }
                 guard let _nc_commitEntry else {
-                    throw CodingError.keyNotFound(
-                        "commitEntry",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("commitEntry", at: structDecoder.codingPath)
                 }
                 guard let _nc_welcomes else {
-                    throw CodingError.keyNotFound(
-                        "welcomes",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("welcomes", at: structDecoder.codingPath)
                 }
                 guard let _nc_receipt else {
-                    throw CodingError.keyNotFound(
-                        "receipt",
-                        at: structDecoder.codingPath
-                    )
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("receipt", at: structDecoder.codingPath)
                 }
                 return Self(
                     coordinates: _nc_coordinates,
@@ -353,12 +367,13 @@ public struct BlueCatbirdMlsDSSubmitCommit {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(105)
                 try d.encode(field: _NewCodableFields.coordinates, value: self.coordinates)
                 try d.encode(field: _NewCodableFields.commitEntry, value: self.commitEntry)
                 try d.encode(field: _NewCodableFields.welcomes, value: self.welcomes)
                 try d.encode(field: _NewCodableFields.receipt, value: self.receipt)
                 if let typeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: typeTag)
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
         }
