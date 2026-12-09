@@ -29,8 +29,11 @@ env:
 jobs:
   build-site:
     name: Build DocC and rustdoc site
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 45
+    env:
+      # Petrel requires Swift tools 6.4, which ships with Xcode 27.
+      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
     defaults:
       run:
         shell: bash
@@ -45,7 +48,6 @@ jobs:
           ref: ${{ env.PETREL_REF }}
           path: Petrel
           persist-credentials: false
-      # macos-26 default Xcode 26 provides Swift 6.2+, which swift-log 1.17 requires.
       - name: Show Swift toolchain
         run: |
           set -euo pipefail
