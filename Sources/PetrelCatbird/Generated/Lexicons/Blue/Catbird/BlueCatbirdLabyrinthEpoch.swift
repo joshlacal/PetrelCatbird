@@ -292,7 +292,7 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
                 try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
             }
             return Self(
-                `public`: _nc_public,
+                public: _nc_public,
                 encryptedPreviousEpochNumber: _nc_encryptedPreviousEpochNumber,
                 encryptedPreviousEpochRootKey: _nc_encryptedPreviousEpochRootKey,
                 openedBy: _nc_openedBy,
@@ -334,6 +334,321 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
                 }
             }
         }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_public: BlueCatbirdLabyrinthDefs.EpochPublic?
+            var _nc_encryptedPreviousEpochNumber: Bytes?
+            var _nc_encryptedPreviousEpochRootKey: Bytes?
+            var _nc_openedBy: Bytes?
+            var _nc_revocations: [Bytes]?
+            var _nc_revocationsSig: Bytes?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncSeen: UInt32 = 0
+            var _field: _NewCodableFields = ._petrelUnknown
+            var _ncUnknownKey: String?
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+                if _field == ._petrelUnknown {
+                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                }
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field {
+                case .`public`:
+                    if (_ncSeen & (1 << 0)) != 0 { return }
+                    _ncSeen |= 1 << 0
+                    _nc_public = try valueDecoder.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self)
+                case .encryptedPreviousEpochNumber:
+                    if (_ncSeen & (1 << 1)) != 0 { return }
+                    _ncSeen |= 1 << 1
+                    _nc_encryptedPreviousEpochNumber = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "encryptedPreviousEpochNumber", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .encryptedPreviousEpochRootKey:
+                    if (_ncSeen & (1 << 2)) != 0 { return }
+                    _ncSeen |= 1 << 2
+                    _nc_encryptedPreviousEpochRootKey = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "encryptedPreviousEpochRootKey", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .openedBy:
+                    if (_ncSeen & (1 << 3)) != 0 { return }
+                    _ncSeen |= 1 << 3
+                    _nc_openedBy = try valueDecoder.decode(Bytes.self)
+                case .revocations:
+                    if (_ncSeen & (1 << 4)) != 0 { return }
+                    _ncSeen |= 1 << 4
+                    _nc_revocations = try _LexiconCBORHelpers.decodeOptionalLenient([Bytes].self, name: "revocations", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .revocationsSig:
+                    if (_ncSeen & (1 << 5)) != 0 { return }
+                    _ncSeen |= 1 << 5
+                    _nc_revocationsSig = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "revocationsSig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .createdAt:
+                    if (_ncSeen & (1 << 6)) != 0 { return }
+                    _ncSeen |= 1 << 6
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case ._petrelUnknown:
+                    guard let _ncKey = _ncUnknownKey else {
+                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                    }
+                    if _ncExtraFields.index(forKey: _ncKey) == nil {
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+            }
+            guard let _nc_public else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("public", at: structDecoder.codingPath)
+            }
+            guard let _nc_openedBy else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("openedBy", at: structDecoder.codingPath)
+            }
+            guard let _nc_createdAt else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
+            }
+            return Self(
+                public: _nc_public,
+                encryptedPreviousEpochNumber: _nc_encryptedPreviousEpochNumber,
+                encryptedPreviousEpochRootKey: _nc_encryptedPreviousEpochRootKey,
+                openedBy: _nc_openedBy,
+                revocations: _nc_revocations,
+                revocationsSig: _nc_revocationsSig,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    public static func _decodeDAGCBOR(
+        from decoder: inout CBORParserDecoder,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+            var _nc_public: BlueCatbirdLabyrinthDefs.EpochPublic?
+            var _nc_encryptedPreviousEpochNumber: Bytes?
+            var _nc_encryptedPreviousEpochRootKey: Bytes?
+            var _nc_openedBy: Bytes?
+            var _nc_revocations: [Bytes]?
+            var _nc_revocationsSig: Bytes?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncSeen: UInt32 = 0
+            if _c.hasMore {
+                spec: do {
+                    if _d._tryMatchCanonicalCBORKey("\u{65}$type", cursor: &_c) {
+                        try _d._skipUnknownValue(&_c)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{66}public", cursor: &_c) {
+                        _ncSeen |= 1 << 0
+                        _nc_public = try _d.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{68}openedBy", cursor: &_c) {
+                        _ncSeen |= 1 << 3
+                        _nc_openedBy = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{69}createdAt", cursor: &_c) {
+                        _ncSeen |= 1 << 6
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{6b}revocations", cursor: &_c) {
+                        _ncSeen |= 1 << 4
+                        _nc_revocations = try _LexiconCBORHelpers.decodeOptionalLenientFast([Bytes].self, name: "revocations", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{6e}revocationsSig", cursor: &_c) {
+                        _ncSeen |= 1 << 5
+                        _nc_revocationsSig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "revocationsSig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{78}\u{1c}encryptedPreviousEpochNumber", cursor: &_c) {
+                        _ncSeen |= 1 << 1
+                        _nc_encryptedPreviousEpochNumber = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "encryptedPreviousEpochNumber", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{78}\u{1d}encryptedPreviousEpochRootKey", cursor: &_c) {
+                        _ncSeen |= 1 << 2
+                        _nc_encryptedPreviousEpochRootKey = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "encryptedPreviousEpochRootKey", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                }
+            }
+            while _c.hasMore {
+                switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                case .`public`:
+                    if (_ncSeen & (1 << 0)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 0
+                        _nc_public = try _d.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self)
+                    }
+                case .encryptedPreviousEpochNumber:
+                    if (_ncSeen & (1 << 1)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 1
+                        _nc_encryptedPreviousEpochNumber = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "encryptedPreviousEpochNumber", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .encryptedPreviousEpochRootKey:
+                    if (_ncSeen & (1 << 2)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 2
+                        _nc_encryptedPreviousEpochRootKey = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "encryptedPreviousEpochRootKey", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .openedBy:
+                    if (_ncSeen & (1 << 3)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 3
+                        _nc_openedBy = try _d.decode(Bytes.self)
+                    }
+                case .revocations:
+                    if (_ncSeen & (1 << 4)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 4
+                        _nc_revocations = try _LexiconCBORHelpers.decodeOptionalLenientFast([Bytes].self, name: "revocations", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .revocationsSig:
+                    if (_ncSeen & (1 << 5)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 5
+                        _nc_revocationsSig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "revocationsSig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .createdAt:
+                    if (_ncSeen & (1 << 6)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 6
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                    }
+                case ._petrelDollarType:
+                    try _d._skipUnknownValue(&_c)
+                case ._petrelUnknown:
+                    try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                }
+                _c.hasMore = try _d._advanceObjectField(&_c)
+            }
+            guard let _nc_public else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("public", at: _d.codingPath)
+            }
+            guard let _nc_openedBy else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("openedBy", at: _d.codingPath)
+            }
+            guard let _nc_createdAt else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: _d.codingPath)
+            }
+            return Self(
+                public: _nc_public,
+                encryptedPreviousEpochNumber: _nc_encryptedPreviousEpochNumber,
+                encryptedPreviousEpochRootKey: _nc_encryptedPreviousEpochRootKey,
+                openedBy: _nc_openedBy,
+                revocations: _nc_revocations,
+                revocationsSig: _nc_revocationsSig,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    internal func _encodeDAGCBORWithExtraFields(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.`public`, value: self.`public`)
+            try d.encode(field: _NewCodableFields.openedBy, value: self.openedBy)
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if let value = self.revocations {
+                try d.encode(field: _NewCodableFields.revocations, value: value)
+            }
+            if let value = self.revocationsSig {
+                try d.encode(field: _NewCodableFields.revocationsSig, value: value)
+            }
+            if let value = self.encryptedPreviousEpochNumber {
+                try d.encode(field: _NewCodableFields.encryptedPreviousEpochNumber, value: value)
+            }
+            if let value = self.encryptedPreviousEpochRootKey {
+                try d.encode(field: _NewCodableFields.encryptedPreviousEpochRootKey, value: value)
+            }
+            for (key, value) in extraFields {
+                if hasValue(forField: key) { continue }
+                try d.encode(key: key, value: value)
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    public func _encodeDAGCBOR(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        if _slowPath(!extraFields.isEmpty) {
+            try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: nil)
+            return
+        }
+        var _mapCount = 4
+        _mapCount &+= (self.encryptedPreviousEpochNumber != nil ? 1 : 0)
+        _mapCount &+= (self.encryptedPreviousEpochRootKey != nil ? 1 : 0)
+        _mapCount &+= (self.revocations != nil ? 1 : 0)
+        _mapCount &+= (self.revocationsSig != nil ? 1 : 0)
+        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 229)
+        encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{1c}blue.catbird.labyrinth.epoch")
+        encoder._appendPreformattedCBOR("\u{66}public")
+        try encoder.encode(self.`public`)
+        encoder._appendPreformattedCBOR("\u{68}openedBy")
+        try encoder.encode(self.openedBy)
+        encoder._appendPreformattedCBOR("\u{69}createdAt")
+        try encoder.encode(self.createdAt)
+        if let value = self.revocations {
+            encoder._appendPreformattedCBOR("\u{6b}revocations")
+            try encoder.encode(value)
+        }
+        if let value = self.revocationsSig {
+            encoder._appendPreformattedCBOR("\u{6e}revocationsSig")
+            try encoder.encode(value)
+        }
+        if let value = self.encryptedPreviousEpochNumber {
+            encoder._appendPreformattedCBOR("\u{78}\u{1c}encryptedPreviousEpochNumber")
+            try encoder.encode(value)
+        }
+        if let value = self.encryptedPreviousEpochRootKey {
+            encoder._appendPreformattedCBOR("\u{78}\u{1d}encryptedPreviousEpochRootKey")
+            try encoder.encode(value)
+        }
+        encoder._endCanonicalMap()
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -456,7 +771,7 @@ public struct BlueCatbirdLabyrinthEpoch: ATProtocolCodable, ATProtocolValue, _Le
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthEpoch: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthEpoch: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthEpoch: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -469,6 +784,22 @@ extension BlueCatbirdLabyrinthEpoch: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthEpoch: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

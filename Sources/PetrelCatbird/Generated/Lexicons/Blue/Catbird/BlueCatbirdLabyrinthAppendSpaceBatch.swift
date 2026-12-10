@@ -230,6 +230,184 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_record: BlueCatbirdLabyrinthBatch?
+                var _nc_generation: String?
+                var _nc_space: SpaceRef?
+                var _nc_rkey: RecordKey?
+                var _nc_cid: CIDString?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .record:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_record = try valueDecoder.decode(BlueCatbirdLabyrinthBatch.self)
+                    case .generation:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_generation = try valueDecoder.decode(String.self)
+                    case .space:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_space = try valueDecoder.decode(SpaceRef.self)
+                    case .rkey:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_rkey = try valueDecoder.decode(RecordKey.self)
+                    case .cid:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_cid = try valueDecoder.decode(CIDString.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_record else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("record", at: structDecoder.codingPath)
+                }
+                guard let _nc_generation else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
+                }
+                guard let _nc_space else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("space", at: structDecoder.codingPath)
+                }
+                guard let _nc_rkey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("rkey", at: structDecoder.codingPath)
+                }
+                guard let _nc_cid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("cid", at: structDecoder.codingPath)
+                }
+                return Self(
+                    record: _nc_record,
+                    generation: _nc_generation,
+                    space: _nc_space,
+                    rkey: _nc_rkey,
+                    cid: _nc_cid
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_record: BlueCatbirdLabyrinthBatch?
+                var _nc_generation: String?
+                var _nc_space: SpaceRef?
+                var _nc_rkey: RecordKey?
+                var _nc_cid: CIDString?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .record:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_record = try _d.decode(BlueCatbirdLabyrinthBatch.self)
+                        }
+                    case .generation:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_generation)
+                        }
+                    case .space:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_space = try _d.decode(SpaceRef.self)
+                        }
+                    case .rkey:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_rkey = try _d.decode(RecordKey.self)
+                        }
+                    case .cid:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_cid = try _d.decode(CIDString.self)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_record else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("record", at: _d.codingPath)
+                }
+                guard let _nc_generation else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("generation", at: _d.codingPath)
+                }
+                guard let _nc_space else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("space", at: _d.codingPath)
+                }
+                guard let _nc_rkey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("rkey", at: _d.codingPath)
+                }
+                guard let _nc_cid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("cid", at: _d.codingPath)
+                }
+                return Self(
+                    record: _nc_record,
+                    generation: _nc_generation,
+                    space: _nc_space,
+                    rkey: _nc_rkey,
+                    cid: _nc_cid
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 5
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 92)
+            encoder._appendPreformattedCBOR("\u{63}cid")
+            try encoder.encode(self.cid)
+            encoder._appendPreformattedCBOR("\u{64}rkey")
+            try encoder.encode(self.rkey)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{65}space")
+            try encoder.encode(self.space)
+            encoder._appendPreformattedCBOR("\u{66}record")
+            try encoder.encode(self.record)
+            encoder._appendPreformattedCBOR("\u{6a}generation")
+            try encoder.encode(self.generation)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 5)
             let recordValue = try self.record.toCBORValue()
@@ -409,6 +587,115 @@ public struct BlueCatbirdLabyrinthAppendSpaceBatch {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_rkey: RecordKey?
+                var _nc_order: BlueCatbirdLabyrinthDefs.ServerOrder?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .rkey:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_rkey = try valueDecoder.decode(RecordKey.self)
+                    case .order:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_order = try valueDecoder.decode(BlueCatbirdLabyrinthDefs.ServerOrder.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_rkey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("rkey", at: structDecoder.codingPath)
+                }
+                guard let _nc_order else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("order", at: structDecoder.codingPath)
+                }
+                return Self(
+                    rkey: _nc_rkey,
+                    order: _nc_order
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_rkey: RecordKey?
+                var _nc_order: BlueCatbirdLabyrinthDefs.ServerOrder?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .rkey:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_rkey = try _d.decode(RecordKey.self)
+                        }
+                    case .order:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_order = try _d.decode(BlueCatbirdLabyrinthDefs.ServerOrder.self)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_rkey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("rkey", at: _d.codingPath)
+                }
+                guard let _nc_order else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("order", at: _d.codingPath)
+                }
+                return Self(
+                    rkey: _nc_rkey,
+                    order: _nc_order
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 2
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 37)
+            encoder._appendPreformattedCBOR("\u{64}rkey")
+            try encoder.encode(self.rkey)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{65}order")
+            try encoder.encode(self.order)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let rkeyValue = try self.rkey.toCBORValue()
@@ -521,7 +808,7 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthAppendSpaceBatch.Input: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthAppendSpaceBatch.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthAppendSpaceBatch.Input: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -539,8 +826,24 @@ extension BlueCatbirdLabyrinthAppendSpaceBatch.Input: _PetrelFastJSONCodable {
     }
 }
 
+extension BlueCatbirdLabyrinthAppendSpaceBatch.Input: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthAppendSpaceBatch.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthAppendSpaceBatch.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthAppendSpaceBatch.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -553,6 +856,22 @@ extension BlueCatbirdLabyrinthAppendSpaceBatch.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthAppendSpaceBatch.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

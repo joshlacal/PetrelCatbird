@@ -224,6 +224,161 @@ public struct BlueCatbirdLabyrinthGetRecoveryShareCapabilities {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_supported: Bool?
+                var _nc_version: Int?
+                var _nc_hpkeSuite: String?
+                var _nc_keyId: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .supported:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_supported = try valueDecoder.decode(Bool.self)
+                    case .version:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_version = try valueDecoder.decode(Int.self)
+                    case .hpkeSuite:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_hpkeSuite = try valueDecoder.decode(String.self)
+                    case .keyId:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_keyId = try valueDecoder.decode(String.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_supported else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("supported", at: structDecoder.codingPath)
+                }
+                guard let _nc_version else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("version", at: structDecoder.codingPath)
+                }
+                guard let _nc_hpkeSuite else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("hpkeSuite", at: structDecoder.codingPath)
+                }
+                guard let _nc_keyId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
+                }
+                return Self(
+                    supported: _nc_supported,
+                    version: _nc_version,
+                    hpkeSuite: _nc_hpkeSuite,
+                    keyId: _nc_keyId
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_supported: Bool?
+                var _nc_version: Int?
+                var _nc_hpkeSuite: String?
+                var _nc_keyId: String?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .supported:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            try _d._decodeField(into: &_nc_supported)
+                        }
+                    case .version:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_version)
+                        }
+                    case .hpkeSuite:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            try _d._decodeField(into: &_nc_hpkeSuite)
+                        }
+                    case .keyId:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            try _d._decodeField(into: &_nc_keyId)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_supported else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("supported", at: _d.codingPath)
+                }
+                guard let _nc_version else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("version", at: _d.codingPath)
+                }
+                guard let _nc_hpkeSuite else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("hpkeSuite", at: _d.codingPath)
+                }
+                guard let _nc_keyId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("keyId", at: _d.codingPath)
+                }
+                return Self(
+                    supported: _nc_supported,
+                    version: _nc_version,
+                    hpkeSuite: _nc_hpkeSuite,
+                    keyId: _nc_keyId
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 4
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 82)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{65}keyId")
+            try encoder.encode(self.keyId)
+            encoder._appendPreformattedCBOR("\u{67}version")
+            try encoder.encode(self.version)
+            encoder._appendPreformattedCBOR("\u{69}hpkeSuite")
+            try encoder.encode(self.hpkeSuite)
+            encoder._appendPreformattedCBOR("\u{69}supported")
+            try encoder.encode(self.supported)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let supportedValue = try self.supported.toCBORValue()
@@ -303,7 +458,7 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -316,6 +471,22 @@ extension BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output: _PetrelFastJS
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthGetRecoveryShareCapabilities.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

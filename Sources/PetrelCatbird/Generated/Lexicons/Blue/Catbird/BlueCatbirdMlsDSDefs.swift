@@ -383,6 +383,335 @@ public struct BlueCatbirdMlsDSDefs {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_protocolVersion: DefsProtocolVersion?
+                var _nc_deliveryId: BlueCatbirdChatDefs.OperationId?
+                var _nc_conversationId: BlueCatbirdChatDefs.OperationId?
+                var _nc_senderDsDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_receiverDsDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_sequencerDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_sequencerTerm: Int?
+                var _nc_receivedAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_payloadSha256: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .protocolVersion:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_protocolVersion = try valueDecoder.decode(DefsProtocolVersion.self)
+                    case .deliveryId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_deliveryId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .conversationId:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_conversationId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .senderDsDid:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_senderDsDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
+                    case .receiverDsDid:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_receiverDsDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
+                    case .sequencerDid:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_sequencerDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
+                    case .sequencerTerm:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_sequencerTerm = try valueDecoder.decode(Int.self)
+                    case .receivedAt:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_receivedAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                    case .payloadSha256:
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
+                        _nc_payloadSha256 = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            if (_ncSeen & (1 << 9)) != 0 { return }
+                            _ncSeen |= 1 << 9
+                            _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
+                        }
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                }
+                guard let _nc_protocolVersion else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("protocolVersion", at: structDecoder.codingPath)
+                }
+                guard let _nc_deliveryId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("deliveryId", at: structDecoder.codingPath)
+                }
+                guard let _nc_conversationId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
+                }
+                guard let _nc_senderDsDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("senderDsDid", at: structDecoder.codingPath)
+                }
+                guard let _nc_receiverDsDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("receiverDsDid", at: structDecoder.codingPath)
+                }
+                guard let _nc_sequencerDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sequencerDid", at: structDecoder.codingPath)
+                }
+                guard let _nc_sequencerTerm else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sequencerTerm", at: structDecoder.codingPath)
+                }
+                guard let _nc_receivedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("receivedAt", at: structDecoder.codingPath)
+                }
+                guard let _nc_payloadSha256 else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("payloadSha256", at: structDecoder.codingPath)
+                }
+                return Self(
+                    protocolVersion: _nc_protocolVersion,
+                    deliveryId: _nc_deliveryId,
+                    conversationId: _nc_conversationId,
+                    senderDsDid: _nc_senderDsDid,
+                    receiverDsDid: _nc_receiverDsDid,
+                    sequencerDid: _nc_sequencerDid,
+                    sequencerTerm: _nc_sequencerTerm,
+                    receivedAt: _nc_receivedAt,
+                    payloadSha256: _nc_payloadSha256,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_protocolVersion: DefsProtocolVersion?
+                var _nc_deliveryId: BlueCatbirdChatDefs.OperationId?
+                var _nc_conversationId: BlueCatbirdChatDefs.OperationId?
+                var _nc_senderDsDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_receiverDsDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_sequencerDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_sequencerTerm: Int?
+                var _nc_receivedAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_payloadSha256: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .protocolVersion:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_protocolVersion = try _d.decode(DefsProtocolVersion.self)
+                        }
+                    case .deliveryId:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_deliveryId = try _d.decode(BlueCatbirdChatDefs.OperationId.self)
+                        }
+                    case .conversationId:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_conversationId = try _d.decode(BlueCatbirdChatDefs.OperationId.self)
+                        }
+                    case .senderDsDid:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_senderDsDid = try _d.decode(BlueCatbirdChatDefs.BareDid.self)
+                        }
+                    case .receiverDsDid:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_receiverDsDid = try _d.decode(BlueCatbirdChatDefs.BareDid.self)
+                        }
+                    case .sequencerDid:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_sequencerDid = try _d.decode(BlueCatbirdChatDefs.BareDid.self)
+                        }
+                    case .sequencerTerm:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            try _d._decodeField(into: &_nc_sequencerTerm)
+                        }
+                    case .receivedAt:
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_receivedAt = try _d.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                        }
+                    case .payloadSha256:
+                        if (_ncSeen & (1 << 8)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 8
+                            _nc_payloadSha256 = try _d.decode(Bytes.self)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 9)) == 0 {
+                            _ncSeen |= 1 << 9
+                            _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                        } else {
+                            try _d._skipUnknownValue(&_c)
+                        }
+                    case ._petrelUnknown:
+                        try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_protocolVersion else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("protocolVersion", at: _d.codingPath)
+                }
+                guard let _nc_deliveryId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("deliveryId", at: _d.codingPath)
+                }
+                guard let _nc_conversationId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("conversationId", at: _d.codingPath)
+                }
+                guard let _nc_senderDsDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("senderDsDid", at: _d.codingPath)
+                }
+                guard let _nc_receiverDsDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("receiverDsDid", at: _d.codingPath)
+                }
+                guard let _nc_sequencerDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sequencerDid", at: _d.codingPath)
+                }
+                guard let _nc_sequencerTerm else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sequencerTerm", at: _d.codingPath)
+                }
+                guard let _nc_receivedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("receivedAt", at: _d.codingPath)
+                }
+                guard let _nc_payloadSha256 else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("payloadSha256", at: _d.codingPath)
+                }
+                return Self(
+                    protocolVersion: _nc_protocolVersion,
+                    deliveryId: _nc_deliveryId,
+                    conversationId: _nc_conversationId,
+                    senderDsDid: _nc_senderDsDid,
+                    receiverDsDid: _nc_receiverDsDid,
+                    sequencerDid: _nc_sequencerDid,
+                    sequencerTerm: _nc_sequencerTerm,
+                    receivedAt: _nc_receivedAt,
+                    payloadSha256: _nc_payloadSha256,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        internal func _encodeDAGCBORWithExtraFields(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
+                try d.encode(field: _NewCodableFields.deliveryId, value: self.deliveryId)
+                try d.encode(field: _NewCodableFields.receivedAt, value: self.receivedAt)
+                try d.encode(field: _NewCodableFields.senderDsDid, value: self.senderDsDid)
+                try d.encode(field: _NewCodableFields.sequencerDid, value: self.sequencerDid)
+                try d.encode(field: _NewCodableFields.payloadSha256, value: self.payloadSha256)
+                try d.encode(field: _NewCodableFields.receiverDsDid, value: self.receiverDsDid)
+                try d.encode(field: _NewCodableFields.sequencerTerm, value: self.sequencerTerm)
+                try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
+                try d.encode(field: _NewCodableFields.protocolVersion, value: self.protocolVersion)
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            if _slowPath(!extraFields.isEmpty) {
+                try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: typeTag)
+                return
+            }
+            let _cborTag = typeTag ?? wireTypeTag
+            var _mapCount = 9
+            _mapCount &+= (_cborTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 259)
+            if let _cborTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(_cborTag)
+            }
+            encoder._appendPreformattedCBOR("\u{6a}deliveryId")
+            try encoder.encode(self.deliveryId)
+            encoder._appendPreformattedCBOR("\u{6a}receivedAt")
+            try encoder.encode(self.receivedAt)
+            encoder._appendPreformattedCBOR("\u{6b}senderDsDid")
+            try encoder.encode(self.senderDsDid)
+            encoder._appendPreformattedCBOR("\u{6c}sequencerDid")
+            try encoder.encode(self.sequencerDid)
+            encoder._appendPreformattedCBOR("\u{6d}payloadSha256")
+            try encoder.encode(self.payloadSha256)
+            encoder._appendPreformattedCBOR("\u{6d}receiverDsDid")
+            try encoder.encode(self.receiverDsDid)
+            encoder._appendPreformattedCBOR("\u{6d}sequencerTerm")
+            try encoder.encode(self.sequencerTerm)
+            encoder._appendPreformattedCBOR("\u{6e}conversationId")
+            try encoder.encode(self.conversationId)
+            encoder._appendPreformattedCBOR("\u{6f}protocolVersion")
+            try encoder.encode(self.protocolVersion)
+            encoder._endCanonicalMap()
+        }
+
         public func hash(into hasher: inout Hasher) {
             hasher.combine(self.protocolVersion)
             hasher.combine(self.deliveryId)
@@ -726,6 +1055,215 @@ public struct BlueCatbirdMlsDSDefs {
                     try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_entryId: BlueCatbirdChatDefs.OperationId?
+                var _nc_seq: Int?
+                var _nc_acceptedPayloadSha256: Bytes?
+                var _nc_outerEntryFingerprint: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .entryId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_entryId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .seq:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_seq = try valueDecoder.decode(Int.self)
+                    case .acceptedPayloadSha256:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_acceptedPayloadSha256 = try valueDecoder.decode(Bytes.self)
+                    case .outerEntryFingerprint:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_outerEntryFingerprint = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            if (_ncSeen & (1 << 4)) != 0 { return }
+                            _ncSeen |= 1 << 4
+                            _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
+                        }
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                }
+                guard let _nc_entryId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("entryId", at: structDecoder.codingPath)
+                }
+                guard let _nc_seq else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("seq", at: structDecoder.codingPath)
+                }
+                guard let _nc_acceptedPayloadSha256 else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("acceptedPayloadSha256", at: structDecoder.codingPath)
+                }
+                guard let _nc_outerEntryFingerprint else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("outerEntryFingerprint", at: structDecoder.codingPath)
+                }
+                return Self(
+                    entryId: _nc_entryId,
+                    seq: _nc_seq,
+                    acceptedPayloadSha256: _nc_acceptedPayloadSha256,
+                    outerEntryFingerprint: _nc_outerEntryFingerprint,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_entryId: BlueCatbirdChatDefs.OperationId?
+                var _nc_seq: Int?
+                var _nc_acceptedPayloadSha256: Bytes?
+                var _nc_outerEntryFingerprint: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .entryId:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_entryId = try _d.decode(BlueCatbirdChatDefs.OperationId.self)
+                        }
+                    case .seq:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_seq)
+                        }
+                    case .acceptedPayloadSha256:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_acceptedPayloadSha256 = try _d.decode(Bytes.self)
+                        }
+                    case .outerEntryFingerprint:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_outerEntryFingerprint = try _d.decode(Bytes.self)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 4)) == 0 {
+                            _ncSeen |= 1 << 4
+                            _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                        } else {
+                            try _d._skipUnknownValue(&_c)
+                        }
+                    case ._petrelUnknown:
+                        try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_entryId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("entryId", at: _d.codingPath)
+                }
+                guard let _nc_seq else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("seq", at: _d.codingPath)
+                }
+                guard let _nc_acceptedPayloadSha256 else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("acceptedPayloadSha256", at: _d.codingPath)
+                }
+                guard let _nc_outerEntryFingerprint else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("outerEntryFingerprint", at: _d.codingPath)
+                }
+                return Self(
+                    entryId: _nc_entryId,
+                    seq: _nc_seq,
+                    acceptedPayloadSha256: _nc_acceptedPayloadSha256,
+                    outerEntryFingerprint: _nc_outerEntryFingerprint,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        internal func _encodeDAGCBORWithExtraFields(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.seq, value: self.seq)
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
+                try d.encode(field: _NewCodableFields.entryId, value: self.entryId)
+                try d.encode(field: _NewCodableFields.acceptedPayloadSha256, value: self.acceptedPayloadSha256)
+                try d.encode(field: _NewCodableFields.outerEntryFingerprint, value: self.outerEntryFingerprint)
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            if _slowPath(!extraFields.isEmpty) {
+                try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: typeTag)
+                return
+            }
+            let _cborTag = typeTag ?? wireTypeTag
+            var _mapCount = 4
+            _mapCount &+= (_cborTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 140)
+            encoder._appendPreformattedCBOR("\u{63}seq")
+            try encoder.encode(self.seq)
+            if let _cborTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(_cborTag)
+            }
+            encoder._appendPreformattedCBOR("\u{67}entryId")
+            try encoder.encode(self.entryId)
+            encoder._appendPreformattedCBOR("\u{75}acceptedPayloadSha256")
+            try encoder.encode(self.acceptedPayloadSha256)
+            encoder._appendPreformattedCBOR("\u{75}outerEntryFingerprint")
+            try encoder.encode(self.outerEntryFingerprint)
+            encoder._endCanonicalMap()
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -1253,6 +1791,431 @@ public struct BlueCatbirdMlsDSDefs {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_protocolVersion: DefsProtocolVersion?
+                var _nc_endpoint: DefsFederationEndpoint?
+                var _nc_deliveryId: BlueCatbirdChatDefs.OperationId?
+                var _nc_conversationId: BlueCatbirdChatDefs.OperationId?
+                var _nc_senderDsDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_receiverDsDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_sequencerDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_sequencerTerm: Int?
+                var _nc_envelopeSha256: Bytes?
+                var _nc_resultSha256: Bytes?
+                var _nc_sourceLocator: EntryLocatorV1?
+                var _nc_completedAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_signature: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .protocolVersion:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_protocolVersion = try valueDecoder.decode(DefsProtocolVersion.self)
+                    case .endpoint:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_endpoint = try valueDecoder.decode(DefsFederationEndpoint.self)
+                    case .deliveryId:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_deliveryId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .conversationId:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_conversationId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .senderDsDid:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_senderDsDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
+                    case .receiverDsDid:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_receiverDsDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
+                    case .sequencerDid:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_sequencerDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
+                    case .sequencerTerm:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_sequencerTerm = try valueDecoder.decode(Int.self)
+                    case .envelopeSha256:
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
+                        _nc_envelopeSha256 = try valueDecoder.decode(Bytes.self)
+                    case .resultSha256:
+                        if (_ncSeen & (1 << 9)) != 0 { return }
+                        _ncSeen |= 1 << 9
+                        _nc_resultSha256 = try valueDecoder.decode(Bytes.self)
+                    case .sourceLocator:
+                        if (_ncSeen & (1 << 10)) != 0 { return }
+                        _ncSeen |= 1 << 10
+                        _nc_sourceLocator = try valueDecoder.decode(EntryLocatorV1.self)
+                    case .completedAt:
+                        if (_ncSeen & (1 << 11)) != 0 { return }
+                        _ncSeen |= 1 << 11
+                        _nc_completedAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                    case .signature:
+                        if (_ncSeen & (1 << 12)) != 0 { return }
+                        _ncSeen |= 1 << 12
+                        _nc_signature = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            if (_ncSeen & (1 << 13)) != 0 { return }
+                            _ncSeen |= 1 << 13
+                            _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
+                        }
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                }
+                guard let _nc_protocolVersion else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("protocolVersion", at: structDecoder.codingPath)
+                }
+                guard let _nc_endpoint else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("endpoint", at: structDecoder.codingPath)
+                }
+                guard let _nc_deliveryId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("deliveryId", at: structDecoder.codingPath)
+                }
+                guard let _nc_conversationId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
+                }
+                guard let _nc_senderDsDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("senderDsDid", at: structDecoder.codingPath)
+                }
+                guard let _nc_receiverDsDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("receiverDsDid", at: structDecoder.codingPath)
+                }
+                guard let _nc_sequencerDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sequencerDid", at: structDecoder.codingPath)
+                }
+                guard let _nc_sequencerTerm else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sequencerTerm", at: structDecoder.codingPath)
+                }
+                guard let _nc_envelopeSha256 else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("envelopeSha256", at: structDecoder.codingPath)
+                }
+                guard let _nc_resultSha256 else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("resultSha256", at: structDecoder.codingPath)
+                }
+                guard let _nc_sourceLocator else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sourceLocator", at: structDecoder.codingPath)
+                }
+                guard let _nc_completedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("completedAt", at: structDecoder.codingPath)
+                }
+                guard let _nc_signature else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signature", at: structDecoder.codingPath)
+                }
+                return Self(
+                    protocolVersion: _nc_protocolVersion,
+                    endpoint: _nc_endpoint,
+                    deliveryId: _nc_deliveryId,
+                    conversationId: _nc_conversationId,
+                    senderDsDid: _nc_senderDsDid,
+                    receiverDsDid: _nc_receiverDsDid,
+                    sequencerDid: _nc_sequencerDid,
+                    sequencerTerm: _nc_sequencerTerm,
+                    envelopeSha256: _nc_envelopeSha256,
+                    resultSha256: _nc_resultSha256,
+                    sourceLocator: _nc_sourceLocator,
+                    completedAt: _nc_completedAt,
+                    signature: _nc_signature,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_protocolVersion: DefsProtocolVersion?
+                var _nc_endpoint: DefsFederationEndpoint?
+                var _nc_deliveryId: BlueCatbirdChatDefs.OperationId?
+                var _nc_conversationId: BlueCatbirdChatDefs.OperationId?
+                var _nc_senderDsDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_receiverDsDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_sequencerDid: BlueCatbirdChatDefs.BareDid?
+                var _nc_sequencerTerm: Int?
+                var _nc_envelopeSha256: Bytes?
+                var _nc_resultSha256: Bytes?
+                var _nc_sourceLocator: EntryLocatorV1?
+                var _nc_completedAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_signature: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .protocolVersion:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_protocolVersion = try _d.decode(DefsProtocolVersion.self)
+                        }
+                    case .endpoint:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_endpoint = try _d.decode(DefsFederationEndpoint.self)
+                        }
+                    case .deliveryId:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_deliveryId = try _d.decode(BlueCatbirdChatDefs.OperationId.self)
+                        }
+                    case .conversationId:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_conversationId = try _d.decode(BlueCatbirdChatDefs.OperationId.self)
+                        }
+                    case .senderDsDid:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_senderDsDid = try _d.decode(BlueCatbirdChatDefs.BareDid.self)
+                        }
+                    case .receiverDsDid:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_receiverDsDid = try _d.decode(BlueCatbirdChatDefs.BareDid.self)
+                        }
+                    case .sequencerDid:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_sequencerDid = try _d.decode(BlueCatbirdChatDefs.BareDid.self)
+                        }
+                    case .sequencerTerm:
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            try _d._decodeField(into: &_nc_sequencerTerm)
+                        }
+                    case .envelopeSha256:
+                        if (_ncSeen & (1 << 8)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 8
+                            _nc_envelopeSha256 = try _d.decode(Bytes.self)
+                        }
+                    case .resultSha256:
+                        if (_ncSeen & (1 << 9)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 9
+                            _nc_resultSha256 = try _d.decode(Bytes.self)
+                        }
+                    case .sourceLocator:
+                        if (_ncSeen & (1 << 10)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 10
+                            _nc_sourceLocator = try _d.decode(EntryLocatorV1.self)
+                        }
+                    case .completedAt:
+                        if (_ncSeen & (1 << 11)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 11
+                            _nc_completedAt = try _d.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                        }
+                    case .signature:
+                        if (_ncSeen & (1 << 12)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 12
+                            _nc_signature = try _d.decode(Bytes.self)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 13)) == 0 {
+                            _ncSeen |= 1 << 13
+                            _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                        } else {
+                            try _d._skipUnknownValue(&_c)
+                        }
+                    case ._petrelUnknown:
+                        try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_protocolVersion else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("protocolVersion", at: _d.codingPath)
+                }
+                guard let _nc_endpoint else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("endpoint", at: _d.codingPath)
+                }
+                guard let _nc_deliveryId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("deliveryId", at: _d.codingPath)
+                }
+                guard let _nc_conversationId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("conversationId", at: _d.codingPath)
+                }
+                guard let _nc_senderDsDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("senderDsDid", at: _d.codingPath)
+                }
+                guard let _nc_receiverDsDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("receiverDsDid", at: _d.codingPath)
+                }
+                guard let _nc_sequencerDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sequencerDid", at: _d.codingPath)
+                }
+                guard let _nc_sequencerTerm else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sequencerTerm", at: _d.codingPath)
+                }
+                guard let _nc_envelopeSha256 else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("envelopeSha256", at: _d.codingPath)
+                }
+                guard let _nc_resultSha256 else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("resultSha256", at: _d.codingPath)
+                }
+                guard let _nc_sourceLocator else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("sourceLocator", at: _d.codingPath)
+                }
+                guard let _nc_completedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("completedAt", at: _d.codingPath)
+                }
+                guard let _nc_signature else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signature", at: _d.codingPath)
+                }
+                return Self(
+                    protocolVersion: _nc_protocolVersion,
+                    endpoint: _nc_endpoint,
+                    deliveryId: _nc_deliveryId,
+                    conversationId: _nc_conversationId,
+                    senderDsDid: _nc_senderDsDid,
+                    receiverDsDid: _nc_receiverDsDid,
+                    sequencerDid: _nc_sequencerDid,
+                    sequencerTerm: _nc_sequencerTerm,
+                    envelopeSha256: _nc_envelopeSha256,
+                    resultSha256: _nc_resultSha256,
+                    sourceLocator: _nc_sourceLocator,
+                    completedAt: _nc_completedAt,
+                    signature: _nc_signature,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        internal func _encodeDAGCBORWithExtraFields(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
+                try d.encode(field: _NewCodableFields.endpoint, value: self.endpoint)
+                try d.encode(field: _NewCodableFields.signature, value: self.signature)
+                try d.encode(field: _NewCodableFields.deliveryId, value: self.deliveryId)
+                try d.encode(field: _NewCodableFields.completedAt, value: self.completedAt)
+                try d.encode(field: _NewCodableFields.senderDsDid, value: self.senderDsDid)
+                try d.encode(field: _NewCodableFields.resultSha256, value: self.resultSha256)
+                try d.encode(field: _NewCodableFields.sequencerDid, value: self.sequencerDid)
+                try d.encode(field: _NewCodableFields.receiverDsDid, value: self.receiverDsDid)
+                try d.encode(field: _NewCodableFields.sequencerTerm, value: self.sequencerTerm)
+                try d.encode(field: _NewCodableFields.sourceLocator, value: self.sourceLocator)
+                try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
+                try d.encode(field: _NewCodableFields.envelopeSha256, value: self.envelopeSha256)
+                try d.encode(field: _NewCodableFields.protocolVersion, value: self.protocolVersion)
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            if _slowPath(!extraFields.isEmpty) {
+                try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: typeTag)
+                return
+            }
+            let _cborTag = typeTag ?? wireTypeTag
+            var _mapCount = 13
+            _mapCount &+= (_cborTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 351)
+            if let _cborTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(_cborTag)
+            }
+            encoder._appendPreformattedCBOR("\u{68}endpoint")
+            try encoder.encode(self.endpoint)
+            encoder._appendPreformattedCBOR("\u{69}signature")
+            try encoder.encode(self.signature)
+            encoder._appendPreformattedCBOR("\u{6a}deliveryId")
+            try encoder.encode(self.deliveryId)
+            encoder._appendPreformattedCBOR("\u{6b}completedAt")
+            try encoder.encode(self.completedAt)
+            encoder._appendPreformattedCBOR("\u{6b}senderDsDid")
+            try encoder.encode(self.senderDsDid)
+            encoder._appendPreformattedCBOR("\u{6c}resultSha256")
+            try encoder.encode(self.resultSha256)
+            encoder._appendPreformattedCBOR("\u{6c}sequencerDid")
+            try encoder.encode(self.sequencerDid)
+            encoder._appendPreformattedCBOR("\u{6d}receiverDsDid")
+            try encoder.encode(self.receiverDsDid)
+            encoder._appendPreformattedCBOR("\u{6d}sequencerTerm")
+            try encoder.encode(self.sequencerTerm)
+            encoder._appendPreformattedCBOR("\u{6d}sourceLocator")
+            try encoder.encode(self.sourceLocator)
+            encoder._appendPreformattedCBOR("\u{6e}conversationId")
+            try encoder.encode(self.conversationId)
+            encoder._appendPreformattedCBOR("\u{6e}envelopeSha256")
+            try encoder.encode(self.envelopeSha256)
+            encoder._appendPreformattedCBOR("\u{6f}protocolVersion")
+            try encoder.encode(self.protocolVersion)
+            encoder._endCanonicalMap()
+        }
+
         public func hash(into hasher: inout Hasher) {
             hasher.combine(self.protocolVersion)
             hasher.combine(self.endpoint)
@@ -1452,6 +2415,21 @@ public struct BlueCatbirdMlsDSDefs {
             try encoder.encodeString(rawValue)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> DefsProtocolVersion {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> DefsProtocolVersion {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeString(rawValue)
+        }
+
         /// Values are equal when their wire strings are, so `.unknown` holding a known
         /// value equals that value's case.
         public static func == (lhs: Self, rhs: Self) -> Bool {
@@ -1569,6 +2547,21 @@ public struct BlueCatbirdMlsDSDefs {
             try encoder.encodeString(rawValue)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> DefsFederationEndpoint {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> DefsFederationEndpoint {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeString(rawValue)
+        }
+
         /// Values are equal when their wire strings are, so `.unknown` holding a known
         /// value equals that value's case.
         public static func == (lhs: Self, rhs: Self) -> Bool {
@@ -1592,7 +2585,7 @@ public struct BlueCatbirdMlsDSDefs {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSDefs.DefsProtocolVersion: PetrelJSONCodable {}
+extension BlueCatbirdMlsDSDefs.DefsProtocolVersion: PetrelJSONCodable, PetrelCBORCodable {}
 
 extension BlueCatbirdMlsDSDefs.DefsProtocolVersion: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -1610,8 +2603,24 @@ extension BlueCatbirdMlsDSDefs.DefsProtocolVersion: _PetrelFastJSONCodable {
     }
 }
 
+extension BlueCatbirdMlsDSDefs.DefsProtocolVersion: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSDefs.EnvelopeHeaderV1: _LexiconObjectNewCodable {}
+extension BlueCatbirdMlsDSDefs.EnvelopeHeaderV1: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdMlsDSDefs.EnvelopeHeaderV1: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -1629,8 +2638,24 @@ extension BlueCatbirdMlsDSDefs.EnvelopeHeaderV1: _PetrelFastJSONCodable {
     }
 }
 
+extension BlueCatbirdMlsDSDefs.EnvelopeHeaderV1: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSDefs.EntryLocatorV1: _LexiconObjectNewCodable {}
+extension BlueCatbirdMlsDSDefs.EntryLocatorV1: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdMlsDSDefs.EntryLocatorV1: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -1648,8 +2673,24 @@ extension BlueCatbirdMlsDSDefs.EntryLocatorV1: _PetrelFastJSONCodable {
     }
 }
 
+extension BlueCatbirdMlsDSDefs.EntryLocatorV1: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSDefs.DefsFederationEndpoint: PetrelJSONCodable {}
+extension BlueCatbirdMlsDSDefs.DefsFederationEndpoint: PetrelJSONCodable, PetrelCBORCodable {}
 
 extension BlueCatbirdMlsDSDefs.DefsFederationEndpoint: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -1667,8 +2708,24 @@ extension BlueCatbirdMlsDSDefs.DefsFederationEndpoint: _PetrelFastJSONCodable {
     }
 }
 
+extension BlueCatbirdMlsDSDefs.DefsFederationEndpoint: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSDefs.FederationReceiptV1: _LexiconObjectNewCodable {}
+extension BlueCatbirdMlsDSDefs.FederationReceiptV1: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdMlsDSDefs.FederationReceiptV1: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -1681,6 +2738,22 @@ extension BlueCatbirdMlsDSDefs.FederationReceiptV1: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdMlsDSDefs.FederationReceiptV1: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

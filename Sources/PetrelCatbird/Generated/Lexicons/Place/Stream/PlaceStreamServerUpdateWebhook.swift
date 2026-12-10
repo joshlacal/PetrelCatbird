@@ -349,6 +349,274 @@ public struct PlaceStreamServerUpdateWebhook {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_id: String?
+                var _nc_url: URI?
+                var _nc_events: [InputEvents]?
+                var _nc_active: Bool?
+                var _nc_prefix: String?
+                var _nc_suffix: String?
+                var _nc_rewrite: [PlaceStreamServerDefs.RewriteRule]?
+                var _nc_name: String?
+                var _nc_description: String?
+                var _nc_muteWords: [String]?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .id:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_id = try valueDecoder.decode(String.self)
+                    case .url:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_url = try _LexiconCBORHelpers.decodeOptionalNonNullable(URI.self, name: "url", from: &valueDecoder, strict: strict)
+                    case .events:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_events = try _LexiconCBORHelpers.decodeOptionalNonNullable([InputEvents].self, name: "events", from: &valueDecoder, strict: strict)
+                    case .active:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_active = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "active", from: &valueDecoder, strict: strict)
+                    case .prefix:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_prefix = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "prefix", from: &valueDecoder, strict: strict)
+                    case .suffix:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_suffix = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "suffix", from: &valueDecoder, strict: strict)
+                    case .rewrite:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_rewrite = try _LexiconCBORHelpers.decodeOptionalNonNullable([PlaceStreamServerDefs.RewriteRule].self, name: "rewrite", from: &valueDecoder, strict: strict)
+                    case .name:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_name = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "name", from: &valueDecoder, strict: strict)
+                    case .description:
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
+                        _nc_description = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "description", from: &valueDecoder, strict: strict)
+                    case .muteWords:
+                        if (_ncSeen & (1 << 9)) != 0 { return }
+                        _ncSeen |= 1 << 9
+                        _nc_muteWords = try _LexiconCBORHelpers.decodeOptionalNonNullable([String].self, name: "muteWords", from: &valueDecoder, strict: strict)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_id else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("id", at: structDecoder.codingPath)
+                }
+                return Self(
+                    id: _nc_id,
+                    url: _nc_url,
+                    events: _nc_events,
+                    active: _nc_active,
+                    prefix: _nc_prefix,
+                    suffix: _nc_suffix,
+                    rewrite: _nc_rewrite,
+                    name: _nc_name,
+                    description: _nc_description,
+                    muteWords: _nc_muteWords
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_id: String?
+                var _nc_url: URI?
+                var _nc_events: [InputEvents]?
+                var _nc_active: Bool?
+                var _nc_prefix: String?
+                var _nc_suffix: String?
+                var _nc_rewrite: [PlaceStreamServerDefs.RewriteRule]?
+                var _nc_name: String?
+                var _nc_description: String?
+                var _nc_muteWords: [String]?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .id:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            try _d._decodeField(into: &_nc_id)
+                        }
+                    case .url:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_url = try _LexiconCBORHelpers.decodeOptionalNonNullable(URI.self, name: "url", from: &_d, strict: strict)
+                        }
+                    case .events:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_events = try _LexiconCBORHelpers.decodeOptionalNonNullable([InputEvents].self, name: "events", from: &_d, strict: strict)
+                        }
+                    case .active:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_active = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "active", from: &_d, strict: strict)
+                        }
+                    case .prefix:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_prefix = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "prefix", from: &_d, strict: strict)
+                        }
+                    case .suffix:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_suffix = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "suffix", from: &_d, strict: strict)
+                        }
+                    case .rewrite:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_rewrite = try _LexiconCBORHelpers.decodeOptionalNonNullable([PlaceStreamServerDefs.RewriteRule].self, name: "rewrite", from: &_d, strict: strict)
+                        }
+                    case .name:
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_name = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "name", from: &_d, strict: strict)
+                        }
+                    case .description:
+                        if (_ncSeen & (1 << 8)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 8
+                            _nc_description = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "description", from: &_d, strict: strict)
+                        }
+                    case .muteWords:
+                        if (_ncSeen & (1 << 9)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 9
+                            _nc_muteWords = try _LexiconCBORHelpers.decodeOptionalNonNullable([String].self, name: "muteWords", from: &_d, strict: strict)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_id else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("id", at: _d.codingPath)
+                }
+                return Self(
+                    id: _nc_id,
+                    url: _nc_url,
+                    events: _nc_events,
+                    active: _nc_active,
+                    prefix: _nc_prefix,
+                    suffix: _nc_suffix,
+                    rewrite: _nc_rewrite,
+                    name: _nc_name,
+                    description: _nc_description,
+                    muteWords: _nc_muteWords
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 1
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.url != nil ? 1 : 0)
+            _mapCount &+= (self.events != nil ? 1 : 0)
+            _mapCount &+= (self.active != nil ? 1 : 0)
+            _mapCount &+= (self.prefix != nil ? 1 : 0)
+            _mapCount &+= (self.suffix != nil ? 1 : 0)
+            _mapCount &+= (self.rewrite != nil ? 1 : 0)
+            _mapCount &+= (self.name != nil ? 1 : 0)
+            _mapCount &+= (self.description != nil ? 1 : 0)
+            _mapCount &+= (self.muteWords != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 184)
+            encoder._appendPreformattedCBOR("\u{62}id")
+            try encoder.encode(self.id)
+            if let value = self.url {
+                encoder._appendPreformattedCBOR("\u{63}url")
+                try encoder.encode(value)
+            }
+            if let value = self.name {
+                encoder._appendPreformattedCBOR("\u{64}name")
+                try encoder.encode(value)
+            }
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            if let value = self.active {
+                encoder._appendPreformattedCBOR("\u{66}active")
+                try encoder.encode(value)
+            }
+            if let value = self.events {
+                encoder._appendPreformattedCBOR("\u{66}events")
+                try encoder.encode(value)
+            }
+            if let value = self.prefix {
+                encoder._appendPreformattedCBOR("\u{66}prefix")
+                try encoder.encode(value)
+            }
+            if let value = self.suffix {
+                encoder._appendPreformattedCBOR("\u{66}suffix")
+                try encoder.encode(value)
+            }
+            if let value = self.rewrite {
+                encoder._appendPreformattedCBOR("\u{67}rewrite")
+                try encoder.encode(value)
+            }
+            if let value = self.muteWords {
+                encoder._appendPreformattedCBOR("\u{69}muteWords")
+                try encoder.encode(value)
+            }
+            if let value = self.description {
+                encoder._appendPreformattedCBOR("\u{6b}description")
+                try encoder.encode(value)
+            }
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 10)
             let idValue = try self.id.toCBORValue()
@@ -538,6 +806,92 @@ public struct PlaceStreamServerUpdateWebhook {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_webhook: PlaceStreamServerDefs.Webhook?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .webhook:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_webhook = try valueDecoder.decode(PlaceStreamServerDefs.Webhook.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_webhook else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("webhook", at: structDecoder.codingPath)
+                }
+                return Self(
+                    webhook: _nc_webhook
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_webhook: PlaceStreamServerDefs.Webhook?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .webhook:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_webhook = try _d.decode(PlaceStreamServerDefs.Webhook.self)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_webhook else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("webhook", at: _d.codingPath)
+                }
+                return Self(
+                    webhook: _nc_webhook
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 1
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 23)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{67}webhook")
+            try encoder.encode(self.webhook)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 1)
             let webhookValue = try self.webhook.toCBORValue()
@@ -669,6 +1023,21 @@ public struct PlaceStreamServerUpdateWebhook {
             try encoder.encodeString(rawValue)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> InputEvents {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> InputEvents {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeString(rawValue)
+        }
+
         /// Values are equal when their wire strings are, so `.unknown` holding a known
         /// value equals that value's case.
         public static func == (lhs: Self, rhs: Self) -> Bool {
@@ -768,7 +1137,7 @@ extension ATProtoClient.Place.Stream.Server {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamServerUpdateWebhook.InputEvents: PetrelJSONCodable {}
+extension PlaceStreamServerUpdateWebhook.InputEvents: PetrelJSONCodable, PetrelCBORCodable {}
 
 extension PlaceStreamServerUpdateWebhook.InputEvents: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -786,8 +1155,24 @@ extension PlaceStreamServerUpdateWebhook.InputEvents: _PetrelFastJSONCodable {
     }
 }
 
+extension PlaceStreamServerUpdateWebhook.InputEvents: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamServerUpdateWebhook.Input: _LexiconObjectNewCodable {}
+extension PlaceStreamServerUpdateWebhook.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension PlaceStreamServerUpdateWebhook.Input: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -805,8 +1190,24 @@ extension PlaceStreamServerUpdateWebhook.Input: _PetrelFastJSONCodable {
     }
 }
 
+extension PlaceStreamServerUpdateWebhook.Input: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamServerUpdateWebhook.Output: _LexiconObjectNewCodable {}
+extension PlaceStreamServerUpdateWebhook.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension PlaceStreamServerUpdateWebhook.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -819,6 +1220,22 @@ extension PlaceStreamServerUpdateWebhook.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension PlaceStreamServerUpdateWebhook.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

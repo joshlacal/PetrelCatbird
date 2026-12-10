@@ -322,6 +322,226 @@ public struct BlueCatbirdChatGetLeafRecoveryInbox {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_items: [BlueCatbirdChatDefs.LeafRecoveryInboxItem]?
+                var _nc_inventorySessionId: String?
+                var _nc_snapshotEventCursor: String?
+                var _nc_nextPageCursor: String?
+                var _nc_hasMore: Bool?
+                var _nc_snapshotExpiresAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_inventoryScope: BlueCatbirdChatDefs.DirectRequestInventoryScope?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .items:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_items = try valueDecoder.decode([BlueCatbirdChatDefs.LeafRecoveryInboxItem].self)
+                    case .inventorySessionId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_inventorySessionId = try valueDecoder.decode(String.self)
+                    case .snapshotEventCursor:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_snapshotEventCursor = try valueDecoder.decode(String.self)
+                    case .nextPageCursor:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_nextPageCursor = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(String.self, name: "nextPageCursor", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .hasMore:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_hasMore = try valueDecoder.decode(Bool.self)
+                    case .snapshotExpiresAt:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_snapshotExpiresAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                    case .inventoryScope:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_inventoryScope = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.DirectRequestInventoryScope.self, name: "inventoryScope", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_items else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("items", at: structDecoder.codingPath)
+                }
+                guard let _nc_inventorySessionId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("inventorySessionId", at: structDecoder.codingPath)
+                }
+                guard let _nc_snapshotEventCursor else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("snapshotEventCursor", at: structDecoder.codingPath)
+                }
+                guard let _nc_hasMore else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("hasMore", at: structDecoder.codingPath)
+                }
+                guard let _nc_snapshotExpiresAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("snapshotExpiresAt", at: structDecoder.codingPath)
+                }
+                return Self(
+                    items: _nc_items,
+                    inventorySessionId: _nc_inventorySessionId,
+                    snapshotEventCursor: _nc_snapshotEventCursor,
+                    nextPageCursor: _nc_nextPageCursor,
+                    hasMore: _nc_hasMore,
+                    snapshotExpiresAt: _nc_snapshotExpiresAt,
+                    inventoryScope: _nc_inventoryScope
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_items: [BlueCatbirdChatDefs.LeafRecoveryInboxItem]?
+                var _nc_inventorySessionId: String?
+                var _nc_snapshotEventCursor: String?
+                var _nc_nextPageCursor: String?
+                var _nc_hasMore: Bool?
+                var _nc_snapshotExpiresAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_inventoryScope: BlueCatbirdChatDefs.DirectRequestInventoryScope?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .items:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_items = try _d.decode([BlueCatbirdChatDefs.LeafRecoveryInboxItem].self)
+                        }
+                    case .inventorySessionId:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_inventorySessionId)
+                        }
+                    case .snapshotEventCursor:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            try _d._decodeField(into: &_nc_snapshotEventCursor)
+                        }
+                    case .nextPageCursor:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_nextPageCursor = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(String.self, name: "nextPageCursor", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .hasMore:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            try _d._decodeField(into: &_nc_hasMore)
+                        }
+                    case .snapshotExpiresAt:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_snapshotExpiresAt = try _d.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                        }
+                    case .inventoryScope:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_inventoryScope = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.DirectRequestInventoryScope.self, name: "inventoryScope", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_items else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("items", at: _d.codingPath)
+                }
+                guard let _nc_inventorySessionId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("inventorySessionId", at: _d.codingPath)
+                }
+                guard let _nc_snapshotEventCursor else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("snapshotEventCursor", at: _d.codingPath)
+                }
+                guard let _nc_hasMore else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("hasMore", at: _d.codingPath)
+                }
+                guard let _nc_snapshotExpiresAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("snapshotExpiresAt", at: _d.codingPath)
+                }
+                return Self(
+                    items: _nc_items,
+                    inventorySessionId: _nc_inventorySessionId,
+                    snapshotEventCursor: _nc_snapshotEventCursor,
+                    nextPageCursor: _nc_nextPageCursor,
+                    hasMore: _nc_hasMore,
+                    snapshotExpiresAt: _nc_snapshotExpiresAt,
+                    inventoryScope: _nc_inventoryScope
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 5
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.nextPageCursor != nil ? 1 : 0)
+            _mapCount &+= (self.inventoryScope != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 182)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{65}items")
+            try encoder.encode(self.items)
+            encoder._appendPreformattedCBOR("\u{67}hasMore")
+            try encoder.encode(self.hasMore)
+            if let value = self.inventoryScope {
+                encoder._appendPreformattedCBOR("\u{6e}inventoryScope")
+                try encoder.encode(value)
+            }
+            if let value = self.nextPageCursor {
+                encoder._appendPreformattedCBOR("\u{6e}nextPageCursor")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{71}snapshotExpiresAt")
+            try encoder.encode(self.snapshotExpiresAt)
+            encoder._appendPreformattedCBOR("\u{72}inventorySessionId")
+            try encoder.encode(self.inventorySessionId)
+            encoder._appendPreformattedCBOR("\u{73}snapshotEventCursor")
+            try encoder.encode(self.snapshotEventCursor)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 7)
             let itemsValue = try self.items.toCBORValue()
@@ -468,6 +688,21 @@ public struct BlueCatbirdChatGetLeafRecoveryInbox {
             try encoder.encodeString(rawValue)
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> ParametersSupportedProtocolVersions {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> ParametersSupportedProtocolVersions {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeString(rawValue)
+        }
+
         /// Values are equal when their wire strings are, so `.unknown` holding a known
         /// value equals that value's case.
         public static func == (lhs: Self, rhs: Self) -> Bool {
@@ -546,7 +781,7 @@ extension ATProtoClient.Blue.Catbird.Chat {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatGetLeafRecoveryInbox.ParametersSupportedProtocolVersions: PetrelJSONCodable {}
+extension BlueCatbirdChatGetLeafRecoveryInbox.ParametersSupportedProtocolVersions: PetrelJSONCodable, PetrelCBORCodable {}
 
 extension BlueCatbirdChatGetLeafRecoveryInbox.ParametersSupportedProtocolVersions: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -564,8 +799,24 @@ extension BlueCatbirdChatGetLeafRecoveryInbox.ParametersSupportedProtocolVersion
     }
 }
 
+extension BlueCatbirdChatGetLeafRecoveryInbox.ParametersSupportedProtocolVersions: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatGetLeafRecoveryInbox.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdChatGetLeafRecoveryInbox.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdChatGetLeafRecoveryInbox.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -578,6 +829,22 @@ extension BlueCatbirdChatGetLeafRecoveryInbox.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatGetLeafRecoveryInbox.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }
