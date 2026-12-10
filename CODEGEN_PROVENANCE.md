@@ -1,5 +1,16 @@
 # Private contract generation
 
+## Petrel 3.1.0 (2026-12-10)
+
+The Swift overlay is the projection generated for the Petrel 3.1 line: generated
+records read and write canonical DAG-CBOR directly, and the serializer module is
+`SIMDSerialization` (`swift-serialization-simd` 0.2.1). The package now requires
+Petrel `3.1.0..<3.2.0` by version instead of a `main` revision. Regenerating the
+Swift projection with the generator of Petrel tag `3.1.0` (`56cbb312`) and
+SwiftFormat 0.64.0 under the `.swiftformat` file of this repository reproduced the
+committed tree byte for byte. The Kotlin and Rust projections were not
+regenerated.
+
 ## `deviceAdded` push wake (2026-12-05)
 
 `blue.catbird.push.deliver#wakePayload.wakeKind` gains `deviceAdded` (no schema
