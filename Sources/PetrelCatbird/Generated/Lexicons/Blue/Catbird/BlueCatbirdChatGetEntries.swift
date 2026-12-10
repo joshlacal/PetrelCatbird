@@ -253,6 +253,160 @@ public struct BlueCatbirdChatGetEntries {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_entries: [BlueCatbirdChatDefs.ConversationEntry]?
+                var _nc_nextAfterSeq: Int?
+                var _nc_hasMore: Bool?
+                var _nc_conversationState: BlueCatbirdChatDefs.ConversationStateSnapshot?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .entries:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_entries = try valueDecoder.decode([BlueCatbirdChatDefs.ConversationEntry].self)
+                    case .nextAfterSeq:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_nextAfterSeq = try valueDecoder.decode(Int.self)
+                    case .hasMore:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_hasMore = try valueDecoder.decode(Bool.self)
+                    case .conversationState:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_conversationState = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.ConversationStateSnapshot.self, name: "conversationState", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_entries else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("entries", at: structDecoder.codingPath)
+                }
+                guard let _nc_nextAfterSeq else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("nextAfterSeq", at: structDecoder.codingPath)
+                }
+                guard let _nc_hasMore else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("hasMore", at: structDecoder.codingPath)
+                }
+                return Self(
+                    entries: _nc_entries,
+                    nextAfterSeq: _nc_nextAfterSeq,
+                    hasMore: _nc_hasMore,
+                    conversationState: _nc_conversationState
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_entries: [BlueCatbirdChatDefs.ConversationEntry]?
+                var _nc_nextAfterSeq: Int?
+                var _nc_hasMore: Bool?
+                var _nc_conversationState: BlueCatbirdChatDefs.ConversationStateSnapshot?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .entries:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_entries = try _d.decode([BlueCatbirdChatDefs.ConversationEntry].self)
+                        }
+                    case .nextAfterSeq:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_nextAfterSeq)
+                        }
+                    case .hasMore:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            try _d._decodeField(into: &_nc_hasMore)
+                        }
+                    case .conversationState:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_conversationState = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.ConversationStateSnapshot.self, name: "conversationState", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_entries else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("entries", at: _d.codingPath)
+                }
+                guard let _nc_nextAfterSeq else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("nextAfterSeq", at: _d.codingPath)
+                }
+                guard let _nc_hasMore else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("hasMore", at: _d.codingPath)
+                }
+                return Self(
+                    entries: _nc_entries,
+                    nextAfterSeq: _nc_nextAfterSeq,
+                    hasMore: _nc_hasMore,
+                    conversationState: _nc_conversationState
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 3
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.conversationState != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 95)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{67}entries")
+            try encoder.encode(self.entries)
+            encoder._appendPreformattedCBOR("\u{67}hasMore")
+            try encoder.encode(self.hasMore)
+            encoder._appendPreformattedCBOR("\u{6c}nextAfterSeq")
+            try encoder.encode(self.nextAfterSeq)
+            if let value = self.conversationState {
+                encoder._appendPreformattedCBOR("\u{71}conversationState")
+                try encoder.encode(value)
+            }
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let entriesValue = try self.entries.toCBORValue()
@@ -358,7 +512,7 @@ extension ATProtoClient.Blue.Catbird.Chat {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatGetEntries.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdChatGetEntries.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdChatGetEntries.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -371,6 +525,22 @@ extension BlueCatbirdChatGetEntries.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatGetEntries.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

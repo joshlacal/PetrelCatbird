@@ -215,6 +215,160 @@ public struct BlueCatbirdCircleGetCapabilities {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_enabled: Bool?
+                var _nc_protocolRevision: String?
+                var _nc_supportsImages: Bool?
+                var _nc_supportsEncryptedPosts: Bool?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .enabled:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_enabled = try valueDecoder.decode(Bool.self)
+                    case .protocolRevision:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_protocolRevision = try valueDecoder.decode(String.self)
+                    case .supportsImages:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_supportsImages = try valueDecoder.decode(Bool.self)
+                    case .supportsEncryptedPosts:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_supportsEncryptedPosts = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Bool.self, name: "supportsEncryptedPosts", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_enabled else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("enabled", at: structDecoder.codingPath)
+                }
+                guard let _nc_protocolRevision else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("protocolRevision", at: structDecoder.codingPath)
+                }
+                guard let _nc_supportsImages else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("supportsImages", at: structDecoder.codingPath)
+                }
+                return Self(
+                    enabled: _nc_enabled,
+                    protocolRevision: _nc_protocolRevision,
+                    supportsImages: _nc_supportsImages,
+                    supportsEncryptedPosts: _nc_supportsEncryptedPosts
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_enabled: Bool?
+                var _nc_protocolRevision: String?
+                var _nc_supportsImages: Bool?
+                var _nc_supportsEncryptedPosts: Bool?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .enabled:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            try _d._decodeField(into: &_nc_enabled)
+                        }
+                    case .protocolRevision:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_protocolRevision)
+                        }
+                    case .supportsImages:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            try _d._decodeField(into: &_nc_supportsImages)
+                        }
+                    case .supportsEncryptedPosts:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_supportsEncryptedPosts = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Bool.self, name: "supportsEncryptedPosts", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_enabled else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("enabled", at: _d.codingPath)
+                }
+                guard let _nc_protocolRevision else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("protocolRevision", at: _d.codingPath)
+                }
+                guard let _nc_supportsImages else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("supportsImages", at: _d.codingPath)
+                }
+                return Self(
+                    enabled: _nc_enabled,
+                    protocolRevision: _nc_protocolRevision,
+                    supportsImages: _nc_supportsImages,
+                    supportsEncryptedPosts: _nc_supportsEncryptedPosts
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 3
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.supportsEncryptedPosts != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 111)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{67}enabled")
+            try encoder.encode(self.enabled)
+            encoder._appendPreformattedCBOR("\u{6e}supportsImages")
+            try encoder.encode(self.supportsImages)
+            encoder._appendPreformattedCBOR("\u{70}protocolRevision")
+            try encoder.encode(self.protocolRevision)
+            if let value = self.supportsEncryptedPosts {
+                encoder._appendPreformattedCBOR("\u{76}supportsEncryptedPosts")
+                try encoder.encode(value)
+            }
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let enabledValue = try self.enabled.toCBORValue()
@@ -310,7 +464,7 @@ extension ATProtoClient.Blue.Catbird.Circle {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdCircleGetCapabilities.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdCircleGetCapabilities.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdCircleGetCapabilities.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -323,6 +477,22 @@ extension BlueCatbirdCircleGetCapabilities.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdCircleGetCapabilities.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

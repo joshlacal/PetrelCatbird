@@ -299,6 +299,263 @@ public struct PlaceStreamChatMessage: ATProtocolCodable, ATProtocolValue, _Lexic
         }
     }
 
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_text: String?
+            var _nc_createdAt: ATProtocolDate?
+            var _nc_facets: [PlaceStreamRichtextFacet]?
+            var _nc_streamer: DID?
+            var _nc_reply: IndirectBox<ReplyRef>?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncSeen: UInt32 = 0
+            var _field: _NewCodableFields = ._petrelUnknown
+            var _ncUnknownKey: String?
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+                if _field == ._petrelUnknown {
+                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                }
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field {
+                case .text:
+                    if (_ncSeen & (1 << 0)) != 0 { return }
+                    _ncSeen |= 1 << 0
+                    _nc_text = try valueDecoder.decode(String.self)
+                case .createdAt:
+                    if (_ncSeen & (1 << 1)) != 0 { return }
+                    _ncSeen |= 1 << 1
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case .facets:
+                    if (_ncSeen & (1 << 2)) != 0 { return }
+                    _ncSeen |= 1 << 2
+                    _nc_facets = try _LexiconCBORHelpers.decodeOptionalLenient([PlaceStreamRichtextFacet].self, name: "facets", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .streamer:
+                    if (_ncSeen & (1 << 3)) != 0 { return }
+                    _ncSeen |= 1 << 3
+                    _nc_streamer = try valueDecoder.decode(DID.self)
+                case .reply:
+                    if (_ncSeen & (1 << 4)) != 0 { return }
+                    _ncSeen |= 1 << 4
+                    _nc_reply = try _LexiconCBORHelpers.decodeOptionalLenient(ReplyRef.self, name: "reply", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields).map(IndirectBox.init)
+                case ._petrelDollarType:
+                    break
+                case ._petrelUnknown:
+                    guard let _ncKey = _ncUnknownKey else {
+                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                    }
+                    if _ncExtraFields.index(forKey: _ncKey) == nil {
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+            }
+            guard let _nc_text else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("text", at: structDecoder.codingPath)
+            }
+            guard let _nc_createdAt else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
+            }
+            guard let _nc_streamer else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("streamer", at: structDecoder.codingPath)
+            }
+            return Self(
+                text: _nc_text,
+                createdAt: _nc_createdAt,
+                facets: _nc_facets,
+                streamer: _nc_streamer,
+                reply: _nc_reply,
+                extraFields: _ncExtraFields,
+                _petrelDirectStorage: ()
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    public static func _decodeDAGCBOR(
+        from decoder: inout CBORParserDecoder,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+            var _nc_text: String?
+            var _nc_createdAt: ATProtocolDate?
+            var _nc_facets: [PlaceStreamRichtextFacet]?
+            var _nc_streamer: DID?
+            var _nc_reply: IndirectBox<ReplyRef>?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncSeen: UInt32 = 0
+            if _c.hasMore {
+                spec: do {
+                    if try _d._trySpecField("\u{64}text", into: &_nc_text, cursor: &_c) {
+                        _ncSeen |= 1 << 0
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{65}$type", cursor: &_c) {
+                        try _d._skipUnknownValue(&_c)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{65}reply", cursor: &_c) {
+                        _ncSeen |= 1 << 4
+                        _nc_reply = try _LexiconCBORHelpers.decodeOptionalLenientFast(ReplyRef.self, name: "reply", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields).map(IndirectBox.init)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{66}facets", cursor: &_c) {
+                        _ncSeen |= 1 << 2
+                        _nc_facets = try _LexiconCBORHelpers.decodeOptionalLenientFast([PlaceStreamRichtextFacet].self, name: "facets", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{68}streamer", cursor: &_c) {
+                        _ncSeen |= 1 << 3
+                        _nc_streamer = try _d.decode(DID.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{69}createdAt", cursor: &_c) {
+                        _ncSeen |= 1 << 1
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                }
+            }
+            while _c.hasMore {
+                switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                case .text:
+                    if (_ncSeen & (1 << 0)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 0
+                        try _d._decodeField(into: &_nc_text)
+                    }
+                case .createdAt:
+                    if (_ncSeen & (1 << 1)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 1
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                    }
+                case .facets:
+                    if (_ncSeen & (1 << 2)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 2
+                        _nc_facets = try _LexiconCBORHelpers.decodeOptionalLenientFast([PlaceStreamRichtextFacet].self, name: "facets", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .streamer:
+                    if (_ncSeen & (1 << 3)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 3
+                        _nc_streamer = try _d.decode(DID.self)
+                    }
+                case .reply:
+                    if (_ncSeen & (1 << 4)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 4
+                        _nc_reply = try _LexiconCBORHelpers.decodeOptionalLenientFast(ReplyRef.self, name: "reply", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields).map(IndirectBox.init)
+                    }
+                case ._petrelDollarType:
+                    try _d._skipUnknownValue(&_c)
+                case ._petrelUnknown:
+                    try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                }
+                _c.hasMore = try _d._advanceObjectField(&_c)
+            }
+            guard let _nc_text else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("text", at: _d.codingPath)
+            }
+            guard let _nc_createdAt else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: _d.codingPath)
+            }
+            guard let _nc_streamer else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("streamer", at: _d.codingPath)
+            }
+            return Self(
+                text: _nc_text,
+                createdAt: _nc_createdAt,
+                facets: _nc_facets,
+                streamer: _nc_streamer,
+                reply: _nc_reply,
+                extraFields: _ncExtraFields,
+                _petrelDirectStorage: ()
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    internal func _encodeDAGCBORWithExtraFields(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields.text, value: self.text)
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            if let value = self._reply?.value {
+                try d.encode(field: _NewCodableFields.reply, value: value)
+            }
+            if let value = self.facets {
+                try d.encode(field: _NewCodableFields.facets, value: value)
+            }
+            try d.encode(field: _NewCodableFields.streamer, value: self.streamer)
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            for (key, value) in extraFields {
+                if hasValue(forField: key) { continue }
+                try d.encode(key: key, value: value)
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    public func _encodeDAGCBOR(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        if _slowPath(!extraFields.isEmpty) {
+            try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: nil)
+            return
+        }
+        var _mapCount = 4
+        _mapCount &+= (self.facets != nil ? 1 : 0)
+        _mapCount &+= (self._reply?.value != nil ? 1 : 0)
+        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 132)
+        encoder._appendPreformattedCBOR("\u{64}text")
+        try encoder.encode(self.text)
+        encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{19}place.stream.chat.message")
+        if let value = self._reply?.value {
+            encoder._appendPreformattedCBOR("\u{65}reply")
+            try encoder.encode(value)
+        }
+        if let value = self.facets {
+            encoder._appendPreformattedCBOR("\u{66}facets")
+            try encoder.encode(value)
+        }
+        encoder._appendPreformattedCBOR("\u{68}streamer")
+        try encoder.encode(self.streamer)
+        encoder._appendPreformattedCBOR("\u{69}createdAt")
+        try encoder.encode(self.createdAt)
+        encoder._endCanonicalMap()
+    }
+
     public func hash(into hasher: inout Hasher) {
         hasher.combine(self.text)
         hasher.combine(self.createdAt)
@@ -593,6 +850,195 @@ public struct PlaceStreamChatMessage: ATProtocolCodable, ATProtocolValue, _Lexic
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_root: ComAtprotoRepoStrongRef?
+                var _nc_parent: ComAtprotoRepoStrongRef?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .root:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_root = try valueDecoder.decode(ComAtprotoRepoStrongRef.self)
+                    case .parent:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_parent = try valueDecoder.decode(ComAtprotoRepoStrongRef.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            if (_ncSeen & (1 << 2)) != 0 { return }
+                            _ncSeen |= 1 << 2
+                            _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
+                        }
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                }
+                guard let _nc_root else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("root", at: structDecoder.codingPath)
+                }
+                guard let _nc_parent else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("parent", at: structDecoder.codingPath)
+                }
+                return Self(
+                    root: _nc_root,
+                    parent: _nc_parent,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_root: ComAtprotoRepoStrongRef?
+                var _nc_parent: ComAtprotoRepoStrongRef?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                if _c.hasMore {
+                    spec: do {
+                        if _d._tryMatchCanonicalCBORKey("\u{64}root", cursor: &_c) {
+                            _ncSeen |= 1 << 0
+                            _nc_root = try _d.decode(ComAtprotoRepoStrongRef.self)
+                            _c.hasMore = try _d._advanceObjectField(&_c)
+                            if !_c.hasMore { break spec }
+                        } else {
+                            break spec
+                        }
+                        if _d._tryMatchCanonicalCBORKey("\u{65}$type", cursor: &_c) {
+                            if !hidingTypeTag {
+                                _ncSeen |= 1 << 2
+                                _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                            } else {
+                                try _d._skipUnknownValue(&_c)
+                            }
+                            _c.hasMore = try _d._advanceObjectField(&_c)
+                            if !_c.hasMore { break spec }
+                        }
+                        if _d._tryMatchCanonicalCBORKey("\u{66}parent", cursor: &_c) {
+                            _ncSeen |= 1 << 1
+                            _nc_parent = try _d.decode(ComAtprotoRepoStrongRef.self)
+                            _c.hasMore = try _d._advanceObjectField(&_c)
+                            if !_c.hasMore { break spec }
+                        } else {
+                            break spec
+                        }
+                    }
+                }
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .root:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_root = try _d.decode(ComAtprotoRepoStrongRef.self)
+                        }
+                    case .parent:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_parent = try _d.decode(ComAtprotoRepoStrongRef.self)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 2)) == 0 {
+                            _ncSeen |= 1 << 2
+                            _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                        } else {
+                            try _d._skipUnknownValue(&_c)
+                        }
+                    case ._petrelUnknown:
+                        try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_root else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("root", at: _d.codingPath)
+                }
+                guard let _nc_parent else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("parent", at: _d.codingPath)
+                }
+                return Self(
+                    root: _nc_root,
+                    parent: _nc_parent,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        internal func _encodeDAGCBORWithExtraFields(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.root, value: self.root)
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
+                try d.encode(field: _NewCodableFields.parent, value: self.parent)
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            if _slowPath(!extraFields.isEmpty) {
+                try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: typeTag)
+                return
+            }
+            let _cborTag = typeTag ?? wireTypeTag
+            var _mapCount = 2
+            _mapCount &+= (_cborTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 74)
+            encoder._appendPreformattedCBOR("\u{64}root")
+            try encoder.encode(self.root)
+            if let _cborTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(_cborTag)
+            }
+            encoder._appendPreformattedCBOR("\u{66}parent")
+            try encoder.encode(self.parent)
+            encoder._endCanonicalMap()
+        }
+
         public func hash(into hasher: inout Hasher) {
             hasher.combine(self.root)
             hasher.combine(self.parent)
@@ -638,7 +1084,7 @@ public struct PlaceStreamChatMessage: ATProtocolCodable, ATProtocolValue, _Lexic
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamChatMessage: _LexiconObjectNewCodable {}
+extension PlaceStreamChatMessage: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension PlaceStreamChatMessage: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -656,8 +1102,24 @@ extension PlaceStreamChatMessage: _PetrelFastJSONCodable {
     }
 }
 
+extension PlaceStreamChatMessage: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamChatMessage.ReplyRef: _LexiconObjectNewCodable {}
+extension PlaceStreamChatMessage.ReplyRef: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension PlaceStreamChatMessage.ReplyRef: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -670,6 +1132,22 @@ extension PlaceStreamChatMessage.ReplyRef: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension PlaceStreamChatMessage.ReplyRef: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

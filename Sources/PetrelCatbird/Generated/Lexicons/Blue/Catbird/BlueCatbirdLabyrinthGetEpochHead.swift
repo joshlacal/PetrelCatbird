@@ -245,6 +245,157 @@ public struct BlueCatbirdLabyrinthGetEpochHead {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_epoch: BlueCatbirdLabyrinthDefs.EpochPublic?
+                var _nc_chain: [BlueCatbirdLabyrinthDefs.EpochPublic]?
+                var _nc_floorSeq: Int?
+                var _nc_receivedAt: ATProtocolDate?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .epoch:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_epoch = try valueDecoder.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self)
+                    case .chain:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_chain = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra([BlueCatbirdLabyrinthDefs.EpochPublic].self, name: "chain", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .floorSeq:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_floorSeq = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Int.self, name: "floorSeq", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .receivedAt:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_receivedAt = try valueDecoder.decode(ATProtocolDate.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_epoch else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("epoch", at: structDecoder.codingPath)
+                }
+                guard let _nc_receivedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("receivedAt", at: structDecoder.codingPath)
+                }
+                return Self(
+                    epoch: _nc_epoch,
+                    chain: _nc_chain,
+                    floorSeq: _nc_floorSeq,
+                    receivedAt: _nc_receivedAt
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_epoch: BlueCatbirdLabyrinthDefs.EpochPublic?
+                var _nc_chain: [BlueCatbirdLabyrinthDefs.EpochPublic]?
+                var _nc_floorSeq: Int?
+                var _nc_receivedAt: ATProtocolDate?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .epoch:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_epoch = try _d.decode(BlueCatbirdLabyrinthDefs.EpochPublic.self)
+                        }
+                    case .chain:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_chain = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast([BlueCatbirdLabyrinthDefs.EpochPublic].self, name: "chain", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .floorSeq:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_floorSeq = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "floorSeq", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .receivedAt:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_receivedAt = try _d.decode(ATProtocolDate.self)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_epoch else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("epoch", at: _d.codingPath)
+                }
+                guard let _nc_receivedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("receivedAt", at: _d.codingPath)
+                }
+                return Self(
+                    epoch: _nc_epoch,
+                    chain: _nc_chain,
+                    floorSeq: _nc_floorSeq,
+                    receivedAt: _nc_receivedAt
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 2
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.chain != nil ? 1 : 0)
+            _mapCount &+= (self.floorSeq != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 80)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            if let value = self.chain {
+                encoder._appendPreformattedCBOR("\u{65}chain")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{65}epoch")
+            try encoder.encode(self.epoch)
+            if let value = self.floorSeq {
+                encoder._appendPreformattedCBOR("\u{68}floorSeq")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{6a}receivedAt")
+            try encoder.encode(self.receivedAt)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let epochValue = try self.epoch.toCBORValue()
@@ -339,7 +490,7 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthGetEpochHead.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthGetEpochHead.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthGetEpochHead.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -352,6 +503,22 @@ extension BlueCatbirdLabyrinthGetEpochHead.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthGetEpochHead.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

@@ -316,6 +316,275 @@ public struct BlueCatbirdChatRegisterPushGateway {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_deviceId: BlueCatbirdChatDefs.DeviceId?
+                var _nc_keyId: BlueCatbirdChatDefs.KeyId?
+                var _nc_authGeneration: Int?
+                var _nc_gatewayUrl: URI?
+                var _nc_appId: String?
+                var _nc_pushKey: String?
+                var _nc_enabled: Bool?
+                var _nc_signedAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_signature: Bytes?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .deviceId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_deviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
+                    case .keyId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_keyId = try valueDecoder.decode(BlueCatbirdChatDefs.KeyId.self)
+                    case .authGeneration:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_authGeneration = try valueDecoder.decode(Int.self)
+                    case .gatewayUrl:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_gatewayUrl = try valueDecoder.decode(URI.self)
+                    case .appId:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_appId = try valueDecoder.decode(String.self)
+                    case .pushKey:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_pushKey = try valueDecoder.decode(String.self)
+                    case .enabled:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_enabled = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "enabled", from: &valueDecoder, strict: strict)
+                    case .signedAt:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_signedAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                    case .signature:
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
+                        _nc_signature = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_deviceId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("deviceId", at: structDecoder.codingPath)
+                }
+                guard let _nc_keyId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
+                }
+                guard let _nc_authGeneration else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("authGeneration", at: structDecoder.codingPath)
+                }
+                guard let _nc_gatewayUrl else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("gatewayUrl", at: structDecoder.codingPath)
+                }
+                guard let _nc_appId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("appId", at: structDecoder.codingPath)
+                }
+                guard let _nc_pushKey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("pushKey", at: structDecoder.codingPath)
+                }
+                guard let _nc_signedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signedAt", at: structDecoder.codingPath)
+                }
+                guard let _nc_signature else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signature", at: structDecoder.codingPath)
+                }
+                return Self(
+                    deviceId: _nc_deviceId,
+                    keyId: _nc_keyId,
+                    authGeneration: _nc_authGeneration,
+                    gatewayUrl: _nc_gatewayUrl,
+                    appId: _nc_appId,
+                    pushKey: _nc_pushKey,
+                    enabled: _nc_enabled,
+                    signedAt: _nc_signedAt,
+                    signature: _nc_signature
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_deviceId: BlueCatbirdChatDefs.DeviceId?
+                var _nc_keyId: BlueCatbirdChatDefs.KeyId?
+                var _nc_authGeneration: Int?
+                var _nc_gatewayUrl: URI?
+                var _nc_appId: String?
+                var _nc_pushKey: String?
+                var _nc_enabled: Bool?
+                var _nc_signedAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _nc_signature: Bytes?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .deviceId:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_deviceId = try _d.decode(BlueCatbirdChatDefs.DeviceId.self)
+                        }
+                    case .keyId:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_keyId = try _d.decode(BlueCatbirdChatDefs.KeyId.self)
+                        }
+                    case .authGeneration:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            try _d._decodeField(into: &_nc_authGeneration)
+                        }
+                    case .gatewayUrl:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_gatewayUrl = try _d.decode(URI.self)
+                        }
+                    case .appId:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            try _d._decodeField(into: &_nc_appId)
+                        }
+                    case .pushKey:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            try _d._decodeField(into: &_nc_pushKey)
+                        }
+                    case .enabled:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_enabled = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "enabled", from: &_d, strict: strict)
+                        }
+                    case .signedAt:
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_signedAt = try _d.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                        }
+                    case .signature:
+                        if (_ncSeen & (1 << 8)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 8
+                            _nc_signature = try _d.decode(Bytes.self)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_deviceId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("deviceId", at: _d.codingPath)
+                }
+                guard let _nc_keyId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("keyId", at: _d.codingPath)
+                }
+                guard let _nc_authGeneration else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("authGeneration", at: _d.codingPath)
+                }
+                guard let _nc_gatewayUrl else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("gatewayUrl", at: _d.codingPath)
+                }
+                guard let _nc_appId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("appId", at: _d.codingPath)
+                }
+                guard let _nc_pushKey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("pushKey", at: _d.codingPath)
+                }
+                guard let _nc_signedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signedAt", at: _d.codingPath)
+                }
+                guard let _nc_signature else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signature", at: _d.codingPath)
+                }
+                return Self(
+                    deviceId: _nc_deviceId,
+                    keyId: _nc_keyId,
+                    authGeneration: _nc_authGeneration,
+                    gatewayUrl: _nc_gatewayUrl,
+                    appId: _nc_appId,
+                    pushKey: _nc_pushKey,
+                    enabled: _nc_enabled,
+                    signedAt: _nc_signedAt,
+                    signature: _nc_signature
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 8
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.enabled != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 185)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{65}appId")
+            try encoder.encode(self.appId)
+            encoder._appendPreformattedCBOR("\u{65}keyId")
+            try encoder.encode(self.keyId)
+            if let value = self.enabled {
+                encoder._appendPreformattedCBOR("\u{67}enabled")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{67}pushKey")
+            try encoder.encode(self.pushKey)
+            encoder._appendPreformattedCBOR("\u{68}deviceId")
+            try encoder.encode(self.deviceId)
+            encoder._appendPreformattedCBOR("\u{68}signedAt")
+            try encoder.encode(self.signedAt)
+            encoder._appendPreformattedCBOR("\u{69}signature")
+            try encoder.encode(self.signature)
+            encoder._appendPreformattedCBOR("\u{6a}gatewayUrl")
+            try encoder.encode(self.gatewayUrl)
+            encoder._appendPreformattedCBOR("\u{6e}authGeneration")
+            try encoder.encode(self.authGeneration)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 9)
             let deviceIdValue = try self.deviceId.toCBORValue()
@@ -486,6 +755,92 @@ public struct BlueCatbirdChatRegisterPushGateway {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_registeredAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .registeredAt:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_registeredAt = try valueDecoder.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_registeredAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("registeredAt", at: structDecoder.codingPath)
+                }
+                return Self(
+                    registeredAt: _nc_registeredAt
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_registeredAt: BlueCatbirdChatDefs.CanonicalDatetime?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .registeredAt:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_registeredAt = try _d.decode(BlueCatbirdChatDefs.CanonicalDatetime.self)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_registeredAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("registeredAt", at: _d.codingPath)
+                }
+                return Self(
+                    registeredAt: _nc_registeredAt
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 1
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 28)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{6c}registeredAt")
+            try encoder.encode(self.registeredAt)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 1)
             let registeredAtValue = try self.registeredAt.toCBORValue()
@@ -599,7 +954,7 @@ extension ATProtoClient.Blue.Catbird.Chat {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatRegisterPushGateway.Input: _LexiconObjectNewCodable {}
+extension BlueCatbirdChatRegisterPushGateway.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdChatRegisterPushGateway.Input: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -617,8 +972,24 @@ extension BlueCatbirdChatRegisterPushGateway.Input: _PetrelFastJSONCodable {
     }
 }
 
+extension BlueCatbirdChatRegisterPushGateway.Input: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatRegisterPushGateway.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdChatRegisterPushGateway.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdChatRegisterPushGateway.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -631,6 +1002,22 @@ extension BlueCatbirdChatRegisterPushGateway.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatRegisterPushGateway.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

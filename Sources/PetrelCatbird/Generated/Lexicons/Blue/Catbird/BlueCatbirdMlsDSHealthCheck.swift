@@ -210,6 +210,161 @@ public struct BlueCatbirdMlsDSHealthCheck {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_did: String?
+                var _nc_version: String?
+                var _nc_uptime: Int?
+                var _nc_federationCapabilities: [String]?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .did:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_did = try valueDecoder.decode(String.self)
+                    case .version:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_version = try valueDecoder.decode(String.self)
+                    case .uptime:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_uptime = try valueDecoder.decode(Int.self)
+                    case .federationCapabilities:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_federationCapabilities = try valueDecoder.decode([String].self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_did else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("did", at: structDecoder.codingPath)
+                }
+                guard let _nc_version else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("version", at: structDecoder.codingPath)
+                }
+                guard let _nc_uptime else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("uptime", at: structDecoder.codingPath)
+                }
+                guard let _nc_federationCapabilities else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("federationCapabilities", at: structDecoder.codingPath)
+                }
+                return Self(
+                    did: _nc_did,
+                    version: _nc_version,
+                    uptime: _nc_uptime,
+                    federationCapabilities: _nc_federationCapabilities
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_did: String?
+                var _nc_version: String?
+                var _nc_uptime: Int?
+                var _nc_federationCapabilities: [String]?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .did:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            try _d._decodeField(into: &_nc_did)
+                        }
+                    case .version:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_version)
+                        }
+                    case .uptime:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            try _d._decodeField(into: &_nc_uptime)
+                        }
+                    case .federationCapabilities:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_federationCapabilities = try _d.decode([String].self)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_did else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("did", at: _d.codingPath)
+                }
+                guard let _nc_version else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("version", at: _d.codingPath)
+                }
+                guard let _nc_uptime else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("uptime", at: _d.codingPath)
+                }
+                guard let _nc_federationCapabilities else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("federationCapabilities", at: _d.codingPath)
+                }
+                return Self(
+                    did: _nc_did,
+                    version: _nc_version,
+                    uptime: _nc_uptime,
+                    federationCapabilities: _nc_federationCapabilities
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 4
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 90)
+            encoder._appendPreformattedCBOR("\u{63}did")
+            try encoder.encode(self.did)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{66}uptime")
+            try encoder.encode(self.uptime)
+            encoder._appendPreformattedCBOR("\u{67}version")
+            try encoder.encode(self.version)
+            encoder._appendPreformattedCBOR("\u{76}federationCapabilities")
+            try encoder.encode(self.federationCapabilities)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 4)
             let didValue = try self.did.toCBORValue()
@@ -288,7 +443,7 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSHealthCheck.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdMlsDSHealthCheck.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdMlsDSHealthCheck.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -301,6 +456,22 @@ extension BlueCatbirdMlsDSHealthCheck.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdMlsDSHealthCheck.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

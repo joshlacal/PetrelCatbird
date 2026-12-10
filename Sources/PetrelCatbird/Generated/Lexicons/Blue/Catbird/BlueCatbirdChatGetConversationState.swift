@@ -325,6 +325,223 @@ public struct BlueCatbirdChatGetConversationState {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_state: BlueCatbirdChatDefs.ConversationState?
+                var _nc_pendingResetRequests: [BlueCatbirdChatDefs.ResetRequestView]?
+                var _nc_pendingLeaveRequests: [BlueCatbirdChatDefs.LeaveRequestView]?
+                var _nc_accountDeletions: [BlueCatbirdChatDefs.AccountDeletedEntry]?
+                var _nc_pendingLeafRecoveryRequests: [BlueCatbirdChatDefs.LeafRecoveryView]?
+                var _nc_deletionsCursor: Int?
+                var _nc_pendingJoinRequestCount: Int?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .state:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_state = try valueDecoder.decode(BlueCatbirdChatDefs.ConversationState.self)
+                    case .pendingResetRequests:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_pendingResetRequests = try valueDecoder.decode([BlueCatbirdChatDefs.ResetRequestView].self)
+                    case .pendingLeaveRequests:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_pendingLeaveRequests = try valueDecoder.decode([BlueCatbirdChatDefs.LeaveRequestView].self)
+                    case .accountDeletions:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_accountDeletions = try valueDecoder.decode([BlueCatbirdChatDefs.AccountDeletedEntry].self)
+                    case .pendingLeafRecoveryRequests:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_pendingLeafRecoveryRequests = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra([BlueCatbirdChatDefs.LeafRecoveryView].self, name: "pendingLeafRecoveryRequests", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .deletionsCursor:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_deletionsCursor = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Int.self, name: "deletionsCursor", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .pendingJoinRequestCount:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_pendingJoinRequestCount = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Int.self, name: "pendingJoinRequestCount", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_state else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("state", at: structDecoder.codingPath)
+                }
+                guard let _nc_pendingResetRequests else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("pendingResetRequests", at: structDecoder.codingPath)
+                }
+                guard let _nc_pendingLeaveRequests else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("pendingLeaveRequests", at: structDecoder.codingPath)
+                }
+                guard let _nc_accountDeletions else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("accountDeletions", at: structDecoder.codingPath)
+                }
+                return Self(
+                    state: _nc_state,
+                    pendingResetRequests: _nc_pendingResetRequests,
+                    pendingLeaveRequests: _nc_pendingLeaveRequests,
+                    accountDeletions: _nc_accountDeletions,
+                    pendingLeafRecoveryRequests: _nc_pendingLeafRecoveryRequests,
+                    deletionsCursor: _nc_deletionsCursor,
+                    pendingJoinRequestCount: _nc_pendingJoinRequestCount
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_state: BlueCatbirdChatDefs.ConversationState?
+                var _nc_pendingResetRequests: [BlueCatbirdChatDefs.ResetRequestView]?
+                var _nc_pendingLeaveRequests: [BlueCatbirdChatDefs.LeaveRequestView]?
+                var _nc_accountDeletions: [BlueCatbirdChatDefs.AccountDeletedEntry]?
+                var _nc_pendingLeafRecoveryRequests: [BlueCatbirdChatDefs.LeafRecoveryView]?
+                var _nc_deletionsCursor: Int?
+                var _nc_pendingJoinRequestCount: Int?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .state:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_state = try _d.decode(BlueCatbirdChatDefs.ConversationState.self)
+                        }
+                    case .pendingResetRequests:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_pendingResetRequests = try _d.decode([BlueCatbirdChatDefs.ResetRequestView].self)
+                        }
+                    case .pendingLeaveRequests:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_pendingLeaveRequests = try _d.decode([BlueCatbirdChatDefs.LeaveRequestView].self)
+                        }
+                    case .accountDeletions:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_accountDeletions = try _d.decode([BlueCatbirdChatDefs.AccountDeletedEntry].self)
+                        }
+                    case .pendingLeafRecoveryRequests:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_pendingLeafRecoveryRequests = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast([BlueCatbirdChatDefs.LeafRecoveryView].self, name: "pendingLeafRecoveryRequests", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .deletionsCursor:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_deletionsCursor = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "deletionsCursor", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .pendingJoinRequestCount:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_pendingJoinRequestCount = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "pendingJoinRequestCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_state else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("state", at: _d.codingPath)
+                }
+                guard let _nc_pendingResetRequests else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("pendingResetRequests", at: _d.codingPath)
+                }
+                guard let _nc_pendingLeaveRequests else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("pendingLeaveRequests", at: _d.codingPath)
+                }
+                guard let _nc_accountDeletions else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("accountDeletions", at: _d.codingPath)
+                }
+                return Self(
+                    state: _nc_state,
+                    pendingResetRequests: _nc_pendingResetRequests,
+                    pendingLeaveRequests: _nc_pendingLeaveRequests,
+                    accountDeletions: _nc_accountDeletions,
+                    pendingLeafRecoveryRequests: _nc_pendingLeafRecoveryRequests,
+                    deletionsCursor: _nc_deletionsCursor,
+                    pendingJoinRequestCount: _nc_pendingJoinRequestCount
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 4
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.pendingLeafRecoveryRequests != nil ? 1 : 0)
+            _mapCount &+= (self.deletionsCursor != nil ? 1 : 0)
+            _mapCount &+= (self.pendingJoinRequestCount != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 214)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{65}state")
+            try encoder.encode(self.state)
+            if let value = self.deletionsCursor {
+                encoder._appendPreformattedCBOR("\u{6f}deletionsCursor")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{70}accountDeletions")
+            try encoder.encode(self.accountDeletions)
+            encoder._appendPreformattedCBOR("\u{74}pendingLeaveRequests")
+            try encoder.encode(self.pendingLeaveRequests)
+            encoder._appendPreformattedCBOR("\u{74}pendingResetRequests")
+            try encoder.encode(self.pendingResetRequests)
+            if let value = self.pendingJoinRequestCount {
+                encoder._appendPreformattedCBOR("\u{77}pendingJoinRequestCount")
+                try encoder.encode(value)
+            }
+            if let value = self.pendingLeafRecoveryRequests {
+                encoder._appendPreformattedCBOR("\u{78}\u{1b}pendingLeafRecoveryRequests")
+                try encoder.encode(value)
+            }
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 7)
             let stateValue = try self.state.toCBORValue()
@@ -443,7 +660,7 @@ extension ATProtoClient.Blue.Catbird.Chat {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatGetConversationState.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdChatGetConversationState.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdChatGetConversationState.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -456,6 +673,22 @@ extension BlueCatbirdChatGetConversationState.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatGetConversationState.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

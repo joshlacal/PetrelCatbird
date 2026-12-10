@@ -521,6 +521,573 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
         }
     }
 
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_formatVersion: Int?
+            var _nc_vdeviceId: Bytes?
+            var _nc_encryptedDeviceKeyPriv: Bytes?
+            var _nc_encryptedEpochStorageKeyPriv: Bytes?
+            var _nc_encryptedEpochRootKey: Bytes?
+            var _nc_encryptedEpochNumber: Bytes?
+            var _nc_deviceKeyPubkey: Bytes?
+            var _nc_epochStorageKeyPubkey: Bytes?
+            var _nc_epochStorageKeySig: Bytes?
+            var _nc_mechanism: String?
+            var _nc_passkeyWrappedCode: Bytes?
+            var _nc_passkeyCredentialId: Bytes?
+            var _nc_createdAt: ATProtocolDate?
+            var _nc_metadataSig: Bytes?
+            var _nc_lastUsedAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncSeen: UInt32 = 0
+            var _field: _NewCodableFields = ._petrelUnknown
+            var _ncUnknownKey: String?
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+                if _field == ._petrelUnknown {
+                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                }
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field {
+                case .formatVersion:
+                    if (_ncSeen & (1 << 0)) != 0 { return }
+                    _ncSeen |= 1 << 0
+                    _nc_formatVersion = try valueDecoder.decode(Int.self)
+                case .vdeviceId:
+                    if (_ncSeen & (1 << 1)) != 0 { return }
+                    _ncSeen |= 1 << 1
+                    _nc_vdeviceId = try valueDecoder.decode(Bytes.self)
+                case .encryptedDeviceKeyPriv:
+                    if (_ncSeen & (1 << 2)) != 0 { return }
+                    _ncSeen |= 1 << 2
+                    _nc_encryptedDeviceKeyPriv = try valueDecoder.decode(Bytes.self)
+                case .encryptedEpochStorageKeyPriv:
+                    if (_ncSeen & (1 << 3)) != 0 { return }
+                    _ncSeen |= 1 << 3
+                    _nc_encryptedEpochStorageKeyPriv = try valueDecoder.decode(Bytes.self)
+                case .encryptedEpochRootKey:
+                    if (_ncSeen & (1 << 4)) != 0 { return }
+                    _ncSeen |= 1 << 4
+                    _nc_encryptedEpochRootKey = try valueDecoder.decode(Bytes.self)
+                case .encryptedEpochNumber:
+                    if (_ncSeen & (1 << 5)) != 0 { return }
+                    _ncSeen |= 1 << 5
+                    _nc_encryptedEpochNumber = try valueDecoder.decode(Bytes.self)
+                case .deviceKeyPubkey:
+                    if (_ncSeen & (1 << 6)) != 0 { return }
+                    _ncSeen |= 1 << 6
+                    _nc_deviceKeyPubkey = try valueDecoder.decode(Bytes.self)
+                case .epochStorageKeyPubkey:
+                    if (_ncSeen & (1 << 7)) != 0 { return }
+                    _ncSeen |= 1 << 7
+                    _nc_epochStorageKeyPubkey = try valueDecoder.decode(Bytes.self)
+                case .epochStorageKeySig:
+                    if (_ncSeen & (1 << 8)) != 0 { return }
+                    _ncSeen |= 1 << 8
+                    _nc_epochStorageKeySig = try valueDecoder.decode(Bytes.self)
+                case .mechanism:
+                    if (_ncSeen & (1 << 9)) != 0 { return }
+                    _ncSeen |= 1 << 9
+                    _nc_mechanism = try valueDecoder.decode(String.self)
+                case .passkeyWrappedCode:
+                    if (_ncSeen & (1 << 10)) != 0 { return }
+                    _ncSeen |= 1 << 10
+                    _nc_passkeyWrappedCode = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "passkeyWrappedCode", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .passkeyCredentialId:
+                    if (_ncSeen & (1 << 11)) != 0 { return }
+                    _ncSeen |= 1 << 11
+                    _nc_passkeyCredentialId = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "passkeyCredentialId", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .createdAt:
+                    if (_ncSeen & (1 << 12)) != 0 { return }
+                    _ncSeen |= 1 << 12
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case .metadataSig:
+                    if (_ncSeen & (1 << 13)) != 0 { return }
+                    _ncSeen |= 1 << 13
+                    _nc_metadataSig = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "metadataSig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .lastUsedAt:
+                    if (_ncSeen & (1 << 14)) != 0 { return }
+                    _ncSeen |= 1 << 14
+                    _nc_lastUsedAt = try _LexiconCBORHelpers.decodeOptionalLenient(ATProtocolDate.self, name: "lastUsedAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case ._petrelDollarType:
+                    break
+                case ._petrelUnknown:
+                    guard let _ncKey = _ncUnknownKey else {
+                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                    }
+                    if _ncExtraFields.index(forKey: _ncKey) == nil {
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+            }
+            guard let _nc_formatVersion else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("formatVersion", at: structDecoder.codingPath)
+            }
+            guard let _nc_vdeviceId else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("vdeviceId", at: structDecoder.codingPath)
+            }
+            guard let _nc_encryptedDeviceKeyPriv else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("encryptedDeviceKeyPriv", at: structDecoder.codingPath)
+            }
+            guard let _nc_encryptedEpochStorageKeyPriv else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("encryptedEpochStorageKeyPriv", at: structDecoder.codingPath)
+            }
+            guard let _nc_encryptedEpochRootKey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("encryptedEpochRootKey", at: structDecoder.codingPath)
+            }
+            guard let _nc_encryptedEpochNumber else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("encryptedEpochNumber", at: structDecoder.codingPath)
+            }
+            guard let _nc_deviceKeyPubkey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("deviceKeyPubkey", at: structDecoder.codingPath)
+            }
+            guard let _nc_epochStorageKeyPubkey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("epochStorageKeyPubkey", at: structDecoder.codingPath)
+            }
+            guard let _nc_epochStorageKeySig else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("epochStorageKeySig", at: structDecoder.codingPath)
+            }
+            guard let _nc_mechanism else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("mechanism", at: structDecoder.codingPath)
+            }
+            guard let _nc_createdAt else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
+            }
+            return Self(
+                formatVersion: _nc_formatVersion,
+                vdeviceId: _nc_vdeviceId,
+                encryptedDeviceKeyPriv: _nc_encryptedDeviceKeyPriv,
+                encryptedEpochStorageKeyPriv: _nc_encryptedEpochStorageKeyPriv,
+                encryptedEpochRootKey: _nc_encryptedEpochRootKey,
+                encryptedEpochNumber: _nc_encryptedEpochNumber,
+                deviceKeyPubkey: _nc_deviceKeyPubkey,
+                epochStorageKeyPubkey: _nc_epochStorageKeyPubkey,
+                epochStorageKeySig: _nc_epochStorageKeySig,
+                mechanism: _nc_mechanism,
+                passkeyWrappedCode: _nc_passkeyWrappedCode,
+                passkeyCredentialId: _nc_passkeyCredentialId,
+                createdAt: _nc_createdAt,
+                metadataSig: _nc_metadataSig,
+                lastUsedAt: _nc_lastUsedAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    public static func _decodeDAGCBOR(
+        from decoder: inout CBORParserDecoder,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+            var _nc_formatVersion: Int?
+            var _nc_vdeviceId: Bytes?
+            var _nc_encryptedDeviceKeyPriv: Bytes?
+            var _nc_encryptedEpochStorageKeyPriv: Bytes?
+            var _nc_encryptedEpochRootKey: Bytes?
+            var _nc_encryptedEpochNumber: Bytes?
+            var _nc_deviceKeyPubkey: Bytes?
+            var _nc_epochStorageKeyPubkey: Bytes?
+            var _nc_epochStorageKeySig: Bytes?
+            var _nc_mechanism: String?
+            var _nc_passkeyWrappedCode: Bytes?
+            var _nc_passkeyCredentialId: Bytes?
+            var _nc_createdAt: ATProtocolDate?
+            var _nc_metadataSig: Bytes?
+            var _nc_lastUsedAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncSeen: UInt32 = 0
+            if _c.hasMore {
+                spec: do {
+                    if _d._tryMatchCanonicalCBORKey("\u{65}$type", cursor: &_c) {
+                        try _d._skipUnknownValue(&_c)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{69}createdAt", cursor: &_c) {
+                        _ncSeen |= 1 << 12
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if try _d._trySpecField("\u{69}mechanism", into: &_nc_mechanism, cursor: &_c) {
+                        _ncSeen |= 1 << 9
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{69}vdeviceId", cursor: &_c) {
+                        _ncSeen |= 1 << 1
+                        _nc_vdeviceId = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{6a}lastUsedAt", cursor: &_c) {
+                        _ncSeen |= 1 << 14
+                        _nc_lastUsedAt = try _LexiconCBORHelpers.decodeOptionalLenientFast(ATProtocolDate.self, name: "lastUsedAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{6b}metadataSig", cursor: &_c) {
+                        _ncSeen |= 1 << 13
+                        _nc_metadataSig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "metadataSig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if try _d._trySpecField("\u{6d}formatVersion", into: &_nc_formatVersion, cursor: &_c) {
+                        _ncSeen |= 1 << 0
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{6f}deviceKeyPubkey", cursor: &_c) {
+                        _ncSeen |= 1 << 6
+                        _nc_deviceKeyPubkey = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{72}epochStorageKeySig", cursor: &_c) {
+                        _ncSeen |= 1 << 8
+                        _nc_epochStorageKeySig = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{72}passkeyWrappedCode", cursor: &_c) {
+                        _ncSeen |= 1 << 10
+                        _nc_passkeyWrappedCode = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "passkeyWrappedCode", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{73}passkeyCredentialId", cursor: &_c) {
+                        _ncSeen |= 1 << 11
+                        _nc_passkeyCredentialId = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "passkeyCredentialId", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{74}encryptedEpochNumber", cursor: &_c) {
+                        _ncSeen |= 1 << 5
+                        _nc_encryptedEpochNumber = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{75}encryptedEpochRootKey", cursor: &_c) {
+                        _ncSeen |= 1 << 4
+                        _nc_encryptedEpochRootKey = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{75}epochStorageKeyPubkey", cursor: &_c) {
+                        _ncSeen |= 1 << 7
+                        _nc_epochStorageKeyPubkey = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{76}encryptedDeviceKeyPriv", cursor: &_c) {
+                        _ncSeen |= 1 << 2
+                        _nc_encryptedDeviceKeyPriv = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{78}\u{1c}encryptedEpochStorageKeyPriv", cursor: &_c) {
+                        _ncSeen |= 1 << 3
+                        _nc_encryptedEpochStorageKeyPriv = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                }
+            }
+            while _c.hasMore {
+                switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                case .formatVersion:
+                    if (_ncSeen & (1 << 0)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 0
+                        try _d._decodeField(into: &_nc_formatVersion)
+                    }
+                case .vdeviceId:
+                    if (_ncSeen & (1 << 1)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 1
+                        _nc_vdeviceId = try _d.decode(Bytes.self)
+                    }
+                case .encryptedDeviceKeyPriv:
+                    if (_ncSeen & (1 << 2)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 2
+                        _nc_encryptedDeviceKeyPriv = try _d.decode(Bytes.self)
+                    }
+                case .encryptedEpochStorageKeyPriv:
+                    if (_ncSeen & (1 << 3)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 3
+                        _nc_encryptedEpochStorageKeyPriv = try _d.decode(Bytes.self)
+                    }
+                case .encryptedEpochRootKey:
+                    if (_ncSeen & (1 << 4)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 4
+                        _nc_encryptedEpochRootKey = try _d.decode(Bytes.self)
+                    }
+                case .encryptedEpochNumber:
+                    if (_ncSeen & (1 << 5)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 5
+                        _nc_encryptedEpochNumber = try _d.decode(Bytes.self)
+                    }
+                case .deviceKeyPubkey:
+                    if (_ncSeen & (1 << 6)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 6
+                        _nc_deviceKeyPubkey = try _d.decode(Bytes.self)
+                    }
+                case .epochStorageKeyPubkey:
+                    if (_ncSeen & (1 << 7)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 7
+                        _nc_epochStorageKeyPubkey = try _d.decode(Bytes.self)
+                    }
+                case .epochStorageKeySig:
+                    if (_ncSeen & (1 << 8)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 8
+                        _nc_epochStorageKeySig = try _d.decode(Bytes.self)
+                    }
+                case .mechanism:
+                    if (_ncSeen & (1 << 9)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 9
+                        try _d._decodeField(into: &_nc_mechanism)
+                    }
+                case .passkeyWrappedCode:
+                    if (_ncSeen & (1 << 10)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 10
+                        _nc_passkeyWrappedCode = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "passkeyWrappedCode", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .passkeyCredentialId:
+                    if (_ncSeen & (1 << 11)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 11
+                        _nc_passkeyCredentialId = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "passkeyCredentialId", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .createdAt:
+                    if (_ncSeen & (1 << 12)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 12
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                    }
+                case .metadataSig:
+                    if (_ncSeen & (1 << 13)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 13
+                        _nc_metadataSig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "metadataSig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .lastUsedAt:
+                    if (_ncSeen & (1 << 14)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 14
+                        _nc_lastUsedAt = try _LexiconCBORHelpers.decodeOptionalLenientFast(ATProtocolDate.self, name: "lastUsedAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case ._petrelDollarType:
+                    try _d._skipUnknownValue(&_c)
+                case ._petrelUnknown:
+                    try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                }
+                _c.hasMore = try _d._advanceObjectField(&_c)
+            }
+            guard let _nc_formatVersion else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("formatVersion", at: _d.codingPath)
+            }
+            guard let _nc_vdeviceId else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("vdeviceId", at: _d.codingPath)
+            }
+            guard let _nc_encryptedDeviceKeyPriv else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("encryptedDeviceKeyPriv", at: _d.codingPath)
+            }
+            guard let _nc_encryptedEpochStorageKeyPriv else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("encryptedEpochStorageKeyPriv", at: _d.codingPath)
+            }
+            guard let _nc_encryptedEpochRootKey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("encryptedEpochRootKey", at: _d.codingPath)
+            }
+            guard let _nc_encryptedEpochNumber else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("encryptedEpochNumber", at: _d.codingPath)
+            }
+            guard let _nc_deviceKeyPubkey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("deviceKeyPubkey", at: _d.codingPath)
+            }
+            guard let _nc_epochStorageKeyPubkey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("epochStorageKeyPubkey", at: _d.codingPath)
+            }
+            guard let _nc_epochStorageKeySig else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("epochStorageKeySig", at: _d.codingPath)
+            }
+            guard let _nc_mechanism else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("mechanism", at: _d.codingPath)
+            }
+            guard let _nc_createdAt else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: _d.codingPath)
+            }
+            return Self(
+                formatVersion: _nc_formatVersion,
+                vdeviceId: _nc_vdeviceId,
+                encryptedDeviceKeyPriv: _nc_encryptedDeviceKeyPriv,
+                encryptedEpochStorageKeyPriv: _nc_encryptedEpochStorageKeyPriv,
+                encryptedEpochRootKey: _nc_encryptedEpochRootKey,
+                encryptedEpochNumber: _nc_encryptedEpochNumber,
+                deviceKeyPubkey: _nc_deviceKeyPubkey,
+                epochStorageKeyPubkey: _nc_epochStorageKeyPubkey,
+                epochStorageKeySig: _nc_epochStorageKeySig,
+                mechanism: _nc_mechanism,
+                passkeyWrappedCode: _nc_passkeyWrappedCode,
+                passkeyCredentialId: _nc_passkeyCredentialId,
+                createdAt: _nc_createdAt,
+                metadataSig: _nc_metadataSig,
+                lastUsedAt: _nc_lastUsedAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    internal func _encodeDAGCBORWithExtraFields(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            try d.encode(field: _NewCodableFields.mechanism, value: self.mechanism)
+            try d.encode(field: _NewCodableFields.vdeviceId, value: self.vdeviceId)
+            if let value = self.lastUsedAt {
+                try d.encode(field: _NewCodableFields.lastUsedAt, value: value)
+            }
+            if let value = self.metadataSig {
+                try d.encode(field: _NewCodableFields.metadataSig, value: value)
+            }
+            try d.encode(field: _NewCodableFields.formatVersion, value: self.formatVersion)
+            try d.encode(field: _NewCodableFields.deviceKeyPubkey, value: self.deviceKeyPubkey)
+            try d.encode(field: _NewCodableFields.epochStorageKeySig, value: self.epochStorageKeySig)
+            if let value = self.passkeyWrappedCode {
+                try d.encode(field: _NewCodableFields.passkeyWrappedCode, value: value)
+            }
+            if let value = self.passkeyCredentialId {
+                try d.encode(field: _NewCodableFields.passkeyCredentialId, value: value)
+            }
+            try d.encode(field: _NewCodableFields.encryptedEpochNumber, value: self.encryptedEpochNumber)
+            try d.encode(field: _NewCodableFields.encryptedEpochRootKey, value: self.encryptedEpochRootKey)
+            try d.encode(field: _NewCodableFields.epochStorageKeyPubkey, value: self.epochStorageKeyPubkey)
+            try d.encode(field: _NewCodableFields.encryptedDeviceKeyPriv, value: self.encryptedDeviceKeyPriv)
+            try d.encode(field: _NewCodableFields.encryptedEpochStorageKeyPriv, value: self.encryptedEpochStorageKeyPriv)
+            for (key, value) in extraFields {
+                if hasValue(forField: key) { continue }
+                try d.encode(key: key, value: value)
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    public func _encodeDAGCBOR(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        if _slowPath(!extraFields.isEmpty) {
+            try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: nil)
+            return
+        }
+        var _mapCount = 12
+        _mapCount &+= (self.passkeyWrappedCode != nil ? 1 : 0)
+        _mapCount &+= (self.passkeyCredentialId != nil ? 1 : 0)
+        _mapCount &+= (self.metadataSig != nil ? 1 : 0)
+        _mapCount &+= (self.lastUsedAt != nil ? 1 : 0)
+        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 463)
+        encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{24}blue.catbird.labyrinth.virtualDevice")
+        encoder._appendPreformattedCBOR("\u{69}createdAt")
+        try encoder.encode(self.createdAt)
+        encoder._appendPreformattedCBOR("\u{69}mechanism")
+        try encoder.encode(self.mechanism)
+        encoder._appendPreformattedCBOR("\u{69}vdeviceId")
+        try encoder.encode(self.vdeviceId)
+        if let value = self.lastUsedAt {
+            encoder._appendPreformattedCBOR("\u{6a}lastUsedAt")
+            try encoder.encode(value)
+        }
+        if let value = self.metadataSig {
+            encoder._appendPreformattedCBOR("\u{6b}metadataSig")
+            try encoder.encode(value)
+        }
+        encoder._appendPreformattedCBOR("\u{6d}formatVersion")
+        try encoder.encode(self.formatVersion)
+        encoder._appendPreformattedCBOR("\u{6f}deviceKeyPubkey")
+        try encoder.encode(self.deviceKeyPubkey)
+        encoder._appendPreformattedCBOR("\u{72}epochStorageKeySig")
+        try encoder.encode(self.epochStorageKeySig)
+        if let value = self.passkeyWrappedCode {
+            encoder._appendPreformattedCBOR("\u{72}passkeyWrappedCode")
+            try encoder.encode(value)
+        }
+        if let value = self.passkeyCredentialId {
+            encoder._appendPreformattedCBOR("\u{73}passkeyCredentialId")
+            try encoder.encode(value)
+        }
+        encoder._appendPreformattedCBOR("\u{74}encryptedEpochNumber")
+        try encoder.encode(self.encryptedEpochNumber)
+        encoder._appendPreformattedCBOR("\u{75}encryptedEpochRootKey")
+        try encoder.encode(self.encryptedEpochRootKey)
+        encoder._appendPreformattedCBOR("\u{75}epochStorageKeyPubkey")
+        try encoder.encode(self.epochStorageKeyPubkey)
+        encoder._appendPreformattedCBOR("\u{76}encryptedDeviceKeyPriv")
+        try encoder.encode(self.encryptedDeviceKeyPriv)
+        encoder._appendPreformattedCBOR("\u{78}\u{1c}encryptedEpochStorageKeyPriv")
+        try encoder.encode(self.encryptedEpochStorageKeyPriv)
+        encoder._endCanonicalMap()
+    }
+
     public func hash(into hasher: inout Hasher) {
         hasher.combine(self.formatVersion)
         hasher.combine(self.vdeviceId)
@@ -705,7 +1272,7 @@ public struct BlueCatbirdLabyrinthVirtualDevice: ATProtocolCodable, ATProtocolVa
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthVirtualDevice: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthVirtualDevice: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthVirtualDevice: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -718,6 +1285,22 @@ extension BlueCatbirdLabyrinthVirtualDevice: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthVirtualDevice: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }
