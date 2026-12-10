@@ -40,7 +40,7 @@ if let localPetrel = localPetrelPathIfAvailable() {
     // PetrelCatbird release must return to a version requirement; CI enforces that on tags.
     petrelDependency = .package(
         url: "https://github.com/joshlacal/Petrel.git",
-        revision: "77c4f254d31a9cb75a6d0d9bb2dd3e956fd91c33"
+        revision: "9b1e1e16025ab040af34f34dbd8b2179d09dade4"
     )
 }
 
