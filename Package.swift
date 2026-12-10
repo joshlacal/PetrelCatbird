@@ -36,10 +36,11 @@ let petrelDependency: Package.Dependency
 if let localPetrel = localPetrelPathIfAvailable() {
     petrelDependency = .package(path: localPetrel)
 } else {
-    // Require Petrel 3.0.x so tagged PetrelCatbird releases resolve cleanly by version.
+    // Petrel main after 3.0.0, pinned by revision until the next Petrel release. A tagged
+    // PetrelCatbird release must return to a version requirement; CI enforces that on tags.
     petrelDependency = .package(
         url: "https://github.com/joshlacal/Petrel.git",
-        .upToNextMinor(from: "3.0.0")
+        revision: "77c4f254d31a9cb75a6d0d9bb2dd3e956fd91c33"
     )
 }
 

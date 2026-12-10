@@ -1,13 +1,12 @@
 {
-  "originHash" : "549b62af892b4ec222d3d01cf661b34c687fe86e44fe1bca28c09e11abb6bdfc",
+  "originHash" : "70c27d791487b0d95dced58c7dd67e7aae38f4492706d981b283f5634c42b5b0",
   "pins" : [
     {
       "identity" : "petrel",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/joshlacal/Petrel.git",
       "state" : {
-        "revision" : "fa6d2a190bf12b85c8c89ac17d02846b2dfb95ed",
-        "version" : "3.0.0"
+        "revision" : "77c4f254d31a9cb75a6d0d9bb2dd3e956fd91c33"
       }
     },
     {
