@@ -4,4 +4,4 @@ Catbird-specific AT Protocol lexicon types and helpers, layered on the Petrel co
 
 ## Overview
 
-PetrelCatbird is a Swift package for iOS 18 and macOS 15, part of the Catbird / Petrel family. Source and issues live at [github.com/joshlacal/PetrelCatbird](https://github.com/joshlacal/PetrelCatbird).
+Import PetrelCatbird to use the generated Catbird client methods on iOS 18 or macOS 15 and later. Call ``PetrelCatbirdLexicons/register()`` once before decoding responses that embed Catbird records. The repository also provides Kotlin and Rust bindings. [Package and integration guide](https://github.com/joshlacal/PetrelCatbird)

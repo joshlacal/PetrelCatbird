@@ -1,5 +1,21 @@
 # Private contract generation
 
+## Current bindings
+
+The Swift overlay was regenerated for Petrel 3.1.0 at `56cbb312` (`3.1.0..<3.2.0`, `SIMDSerialization`). It includes the `deviceAdded` wake kind. The current remote Swift dependency and local checkout selection are in [Package.swift](Package.swift). Rust CI pins its generator separately with `PETREL_REF` and checks the generated Rust diff before testing the crate and its parity fixtures. [Rust workflow](.github/workflows/rust.yml)
+
+To regenerate from sibling checkouts, checkpoint affected files and run the following from `Petrel/` in its Python generator environment. Choose the revision for the projection you are updating.
+
+```sh
+python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language swift
+python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language kotlin
+python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language rust
+```
+
+Format the Swift output with SwiftFormat 0.64.0 (matching the Petrel 3.1.0 regeneration) from the `PetrelCatbird/` root so it picks up this package’s formatter configuration. Review the diff before testing. For a Rust-only change, use the Rust CI pin and check that a second generation leaves the Rust tree unchanged. [Formatter configuration](.swiftformat)
+
+The dated entries below record the inputs and results at each revision.
+
 ## Petrel 3.1.0 (2026-12-10)
 
 The Swift overlay is the projection generated for the Petrel 3.1 line: generated
@@ -202,7 +218,7 @@ The previous seed 2323 projection (signed `applicationSendBody.sendCounter`)
 had `blue.catbird.chat.defs.json` SHA-256
 `1c21d1b04555c800a0491e997b74e3185520b0634362e68a2a27e6b8babdb075`.
 
-## Reproduce
+## November receipt projection reproduction
 
 Checkpoint the affected repositories with jj before generation. Use Petrel's
 hash-locked Python 3.12 generator environment and SwiftFormat **0.61.1**:
