@@ -250,6 +250,184 @@ public struct BlueCatbirdLabyrinthGetSpaceMembership {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_space: SpaceRef?
+                var _nc_generation: String?
+                var _nc_user: DID?
+                var _nc_chatGeneration: Int?
+                var _nc_chatSeq: Int?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .space:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_space = try valueDecoder.decode(SpaceRef.self)
+                    case .generation:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_generation = try valueDecoder.decode(String.self)
+                    case .user:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_user = try valueDecoder.decode(DID.self)
+                    case .chatGeneration:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_chatGeneration = try valueDecoder.decode(Int.self)
+                    case .chatSeq:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_chatSeq = try valueDecoder.decode(Int.self)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_space else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("space", at: structDecoder.codingPath)
+                }
+                guard let _nc_generation else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
+                }
+                guard let _nc_user else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("user", at: structDecoder.codingPath)
+                }
+                guard let _nc_chatGeneration else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("chatGeneration", at: structDecoder.codingPath)
+                }
+                guard let _nc_chatSeq else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("chatSeq", at: structDecoder.codingPath)
+                }
+                return Self(
+                    space: _nc_space,
+                    generation: _nc_generation,
+                    user: _nc_user,
+                    chatGeneration: _nc_chatGeneration,
+                    chatSeq: _nc_chatSeq
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_space: SpaceRef?
+                var _nc_generation: String?
+                var _nc_user: DID?
+                var _nc_chatGeneration: Int?
+                var _nc_chatSeq: Int?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .space:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_space = try _d.decode(SpaceRef.self)
+                        }
+                    case .generation:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_generation)
+                        }
+                    case .user:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_user = try _d.decode(DID.self)
+                        }
+                    case .chatGeneration:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            try _d._decodeField(into: &_nc_chatGeneration)
+                        }
+                    case .chatSeq:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            try _d._decodeField(into: &_nc_chatSeq)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_space else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("space", at: _d.codingPath)
+                }
+                guard let _nc_generation else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("generation", at: _d.codingPath)
+                }
+                guard let _nc_user else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("user", at: _d.codingPath)
+                }
+                guard let _nc_chatGeneration else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("chatGeneration", at: _d.codingPath)
+                }
+                guard let _nc_chatSeq else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("chatSeq", at: _d.codingPath)
+                }
+                return Self(
+                    space: _nc_space,
+                    generation: _nc_generation,
+                    user: _nc_user,
+                    chatGeneration: _nc_chatGeneration,
+                    chatSeq: _nc_chatSeq
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 5
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 104)
+            encoder._appendPreformattedCBOR("\u{64}user")
+            try encoder.encode(self.user)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{65}space")
+            try encoder.encode(self.space)
+            encoder._appendPreformattedCBOR("\u{67}chatSeq")
+            try encoder.encode(self.chatSeq)
+            encoder._appendPreformattedCBOR("\u{6a}generation")
+            try encoder.encode(self.generation)
+            encoder._appendPreformattedCBOR("\u{6e}chatGeneration")
+            try encoder.encode(self.chatGeneration)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 5)
             let spaceValue = try self.space.toCBORValue()
@@ -346,7 +524,7 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthGetSpaceMembership.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthGetSpaceMembership.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthGetSpaceMembership.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -359,6 +537,22 @@ extension BlueCatbirdLabyrinthGetSpaceMembership.Output: _PetrelFastJSONCodable 
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthGetSpaceMembership.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

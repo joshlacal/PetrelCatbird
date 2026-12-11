@@ -166,6 +166,114 @@ public struct BlueCatbirdChatRedeemInviteLink {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_signedRequest: BlueCatbirdChatDefs.SignedInviteLinkRedemption?
+                var _nc_keyPackage: BlueCatbirdChatDefs.KeyPackageArtifact?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .signedRequest:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_signedRequest = try valueDecoder.decode(BlueCatbirdChatDefs.SignedInviteLinkRedemption.self)
+                    case .keyPackage:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_keyPackage = try _LexiconCBORHelpers.decodeOptionalNonNullable(BlueCatbirdChatDefs.KeyPackageArtifact.self, name: "keyPackage", from: &valueDecoder, strict: strict)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_signedRequest else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signedRequest", at: structDecoder.codingPath)
+                }
+                return Self(
+                    signedRequest: _nc_signedRequest,
+                    keyPackage: _nc_keyPackage
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_signedRequest: BlueCatbirdChatDefs.SignedInviteLinkRedemption?
+                var _nc_keyPackage: BlueCatbirdChatDefs.KeyPackageArtifact?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .signedRequest:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_signedRequest = try _d.decode(BlueCatbirdChatDefs.SignedInviteLinkRedemption.self)
+                        }
+                    case .keyPackage:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_keyPackage = try _LexiconCBORHelpers.decodeOptionalNonNullable(BlueCatbirdChatDefs.KeyPackageArtifact.self, name: "keyPackage", from: &_d, strict: strict)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_signedRequest else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signedRequest", at: _d.codingPath)
+                }
+                return Self(
+                    signedRequest: _nc_signedRequest,
+                    keyPackage: _nc_keyPackage
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 1
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.keyPackage != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 51)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            if let value = self.keyPackage {
+                encoder._appendPreformattedCBOR("\u{6a}keyPackage")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{6d}signedRequest")
+            try encoder.encode(self.signedRequest)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 2)
             let signedRequestValue = try self.signedRequest.toCBORValue()
@@ -458,6 +566,197 @@ public struct BlueCatbirdChatRedeemInviteLink {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_outcome: BlueCatbirdChatDefs.DefsRedeemInviteLinkOutcome?
+                var _nc_conversationId: BlueCatbirdChatDefs.OperationId?
+                var _nc_coordinates: BlueCatbirdChatDefs.ConversationCoordinates?
+                var _nc_entry: BlueCatbirdChatDefs.InviteLinkRedemptionEntry?
+                var _nc_recovery: BlueCatbirdChatDefs.LeafRecoveryView?
+                var _nc_joinRequest: BlueCatbirdChatDefs.JoinRequestView?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .outcome:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_outcome = try valueDecoder.decode(BlueCatbirdChatDefs.DefsRedeemInviteLinkOutcome.self)
+                    case .conversationId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_conversationId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                    case .coordinates:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_coordinates = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.ConversationCoordinates.self, name: "coordinates", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .entry:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_entry = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.InviteLinkRedemptionEntry.self, name: "entry", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .recovery:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_recovery = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.LeafRecoveryView.self, name: "recovery", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .joinRequest:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_joinRequest = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.JoinRequestView.self, name: "joinRequest", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_outcome else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("outcome", at: structDecoder.codingPath)
+                }
+                guard let _nc_conversationId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
+                }
+                return Self(
+                    outcome: _nc_outcome,
+                    conversationId: _nc_conversationId,
+                    coordinates: _nc_coordinates,
+                    entry: _nc_entry,
+                    recovery: _nc_recovery,
+                    joinRequest: _nc_joinRequest
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_outcome: BlueCatbirdChatDefs.DefsRedeemInviteLinkOutcome?
+                var _nc_conversationId: BlueCatbirdChatDefs.OperationId?
+                var _nc_coordinates: BlueCatbirdChatDefs.ConversationCoordinates?
+                var _nc_entry: BlueCatbirdChatDefs.InviteLinkRedemptionEntry?
+                var _nc_recovery: BlueCatbirdChatDefs.LeafRecoveryView?
+                var _nc_joinRequest: BlueCatbirdChatDefs.JoinRequestView?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .outcome:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_outcome = try _d.decode(BlueCatbirdChatDefs.DefsRedeemInviteLinkOutcome.self)
+                        }
+                    case .conversationId:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_conversationId = try _d.decode(BlueCatbirdChatDefs.OperationId.self)
+                        }
+                    case .coordinates:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_coordinates = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.ConversationCoordinates.self, name: "coordinates", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .entry:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_entry = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.InviteLinkRedemptionEntry.self, name: "entry", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .recovery:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_recovery = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.LeafRecoveryView.self, name: "recovery", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .joinRequest:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_joinRequest = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.JoinRequestView.self, name: "joinRequest", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_outcome else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("outcome", at: _d.codingPath)
+                }
+                guard let _nc_conversationId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("conversationId", at: _d.codingPath)
+                }
+                return Self(
+                    outcome: _nc_outcome,
+                    conversationId: _nc_conversationId,
+                    coordinates: _nc_coordinates,
+                    entry: _nc_entry,
+                    recovery: _nc_recovery,
+                    joinRequest: _nc_joinRequest
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 2
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.coordinates != nil ? 1 : 0)
+            _mapCount &+= (self.entry != nil ? 1 : 0)
+            _mapCount &+= (self.recovery != nil ? 1 : 0)
+            _mapCount &+= (self.joinRequest != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 132)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            if let value = self.entry {
+                encoder._appendPreformattedCBOR("\u{65}entry")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{67}outcome")
+            try encoder.encode(self.outcome)
+            if let value = self.recovery {
+                encoder._appendPreformattedCBOR("\u{68}recovery")
+                try encoder.encode(value)
+            }
+            if let value = self.coordinates {
+                encoder._appendPreformattedCBOR("\u{6b}coordinates")
+                try encoder.encode(value)
+            }
+            if let value = self.joinRequest {
+                encoder._appendPreformattedCBOR("\u{6b}joinRequest")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{6e}conversationId")
+            try encoder.encode(self.conversationId)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 6)
             let outcomeValue = try self.outcome.toCBORValue()
@@ -614,7 +913,7 @@ extension ATProtoClient.Blue.Catbird.Chat {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatRedeemInviteLink.Input: _LexiconObjectNewCodable {}
+extension BlueCatbirdChatRedeemInviteLink.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdChatRedeemInviteLink.Input: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -632,8 +931,24 @@ extension BlueCatbirdChatRedeemInviteLink.Input: _PetrelFastJSONCodable {
     }
 }
 
+extension BlueCatbirdChatRedeemInviteLink.Input: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatRedeemInviteLink.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdChatRedeemInviteLink.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdChatRedeemInviteLink.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -646,6 +961,22 @@ extension BlueCatbirdChatRedeemInviteLink.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatRedeemInviteLink.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

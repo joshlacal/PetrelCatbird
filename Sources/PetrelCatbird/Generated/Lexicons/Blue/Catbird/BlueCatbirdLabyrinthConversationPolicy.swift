@@ -265,6 +265,216 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
         }
     }
 
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_conversationId: String?
+            var _nc_generation: Int?
+            var _nc_sequencerDid: DID?
+            var _nc_publishPolicy: Bool?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncWireTypeTag: String?
+            var _ncSeen: UInt32 = 0
+            var _field: _NewCodableFields = ._petrelUnknown
+            var _ncUnknownKey: String?
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+                if _field == ._petrelUnknown {
+                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                }
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field {
+                case .conversationId:
+                    if (_ncSeen & (1 << 0)) != 0 { return }
+                    _ncSeen |= 1 << 0
+                    _nc_conversationId = try valueDecoder.decode(String.self)
+                case .generation:
+                    if (_ncSeen & (1 << 1)) != 0 { return }
+                    _ncSeen |= 1 << 1
+                    _nc_generation = try valueDecoder.decode(Int.self)
+                case .sequencerDid:
+                    if (_ncSeen & (1 << 2)) != 0 { return }
+                    _ncSeen |= 1 << 2
+                    _nc_sequencerDid = try valueDecoder.decode(DID.self)
+                case .publishPolicy:
+                    if (_ncSeen & (1 << 3)) != 0 { return }
+                    _ncSeen |= 1 << 3
+                    _nc_publishPolicy = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "publishPolicy", from: &valueDecoder, strict: strict)
+                case ._petrelDollarType:
+                    if !hidingTypeTag {
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
+                    }
+                case ._petrelUnknown:
+                    guard let _ncKey = _ncUnknownKey else {
+                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                    }
+                    if _ncExtraFields.index(forKey: _ncKey) == nil {
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+            }
+            guard let _nc_conversationId else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("conversationId", at: structDecoder.codingPath)
+            }
+            guard let _nc_generation else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("generation", at: structDecoder.codingPath)
+            }
+            guard let _nc_sequencerDid else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("sequencerDid", at: structDecoder.codingPath)
+            }
+            return Self(
+                conversationId: _nc_conversationId,
+                generation: _nc_generation,
+                sequencerDid: _nc_sequencerDid,
+                publishPolicy: _nc_publishPolicy,
+                extraFields: _ncExtraFields,
+                _wireTypeTag: _ncWireTypeTag
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @_optimize(size)
+    public static func _decodeDAGCBOR(
+        from decoder: inout CBORParserDecoder,
+        hidingTypeTag: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+            var _nc_conversationId: String?
+            var _nc_generation: Int?
+            var _nc_sequencerDid: DID?
+            var _nc_publishPolicy: Bool?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncWireTypeTag: String?
+            var _ncSeen: UInt32 = 0
+            while _c.hasMore {
+                switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                case .conversationId:
+                    if (_ncSeen & (1 << 0)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 0
+                        try _d._decodeField(into: &_nc_conversationId)
+                    }
+                case .generation:
+                    if (_ncSeen & (1 << 1)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 1
+                        try _d._decodeField(into: &_nc_generation)
+                    }
+                case .sequencerDid:
+                    if (_ncSeen & (1 << 2)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 2
+                        _nc_sequencerDid = try _d.decode(DID.self)
+                    }
+                case .publishPolicy:
+                    if (_ncSeen & (1 << 3)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 3
+                        _nc_publishPolicy = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "publishPolicy", from: &_d, strict: strict)
+                    }
+                case ._petrelDollarType:
+                    if !hidingTypeTag && (_ncSeen & (1 << 4)) == 0 {
+                        _ncSeen |= 1 << 4
+                        _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                    } else {
+                        try _d._skipUnknownValue(&_c)
+                    }
+                case ._petrelUnknown:
+                    try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                }
+                _c.hasMore = try _d._advanceObjectField(&_c)
+            }
+            guard let _nc_conversationId else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("conversationId", at: _d.codingPath)
+            }
+            guard let _nc_generation else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("generation", at: _d.codingPath)
+            }
+            guard let _nc_sequencerDid else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("sequencerDid", at: _d.codingPath)
+            }
+            return Self(
+                conversationId: _nc_conversationId,
+                generation: _nc_generation,
+                sequencerDid: _nc_sequencerDid,
+                publishPolicy: _nc_publishPolicy,
+                extraFields: _ncExtraFields,
+                _wireTypeTag: _ncWireTypeTag
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    internal func _encodeDAGCBORWithExtraFields(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag typeTag: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+            if let tag = typeTag ?? wireTypeTag {
+                try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+            }
+            try d.encode(field: _NewCodableFields.generation, value: self.generation)
+            try d.encode(field: _NewCodableFields.sequencerDid, value: self.sequencerDid)
+            if let value = self.publishPolicy {
+                try d.encode(field: _NewCodableFields.publishPolicy, value: value)
+            }
+            try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
+            for (key, value) in extraFields {
+                try d.encode(key: key, value: value)
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @_optimize(size)
+    public func _encodeDAGCBOR(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag typeTag: String?
+    ) throws(CodingError.Encoding) {
+        if _slowPath(!extraFields.isEmpty) {
+            try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: typeTag)
+            return
+        }
+        let _cborTag = typeTag ?? wireTypeTag
+        var _mapCount = 3
+        _mapCount &+= (_cborTag != nil ? 1 : 0)
+        _mapCount &+= (self.publishPolicy != nil ? 1 : 0)
+        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 137)
+        if let _cborTag {
+            encoder._appendPreformattedCBOR("\u{65}$type")
+            try encoder.encodeString(_cborTag)
+        }
+        encoder._appendPreformattedCBOR("\u{6a}generation")
+        try encoder.encode(self.generation)
+        encoder._appendPreformattedCBOR("\u{6c}sequencerDid")
+        try encoder.encode(self.sequencerDid)
+        if let value = self.publishPolicy {
+            encoder._appendPreformattedCBOR("\u{6d}publishPolicy")
+            try encoder.encode(value)
+        }
+        encoder._appendPreformattedCBOR("\u{6e}conversationId")
+        try encoder.encode(self.conversationId)
+        encoder._endCanonicalMap()
+    }
+
     public func hash(into hasher: inout Hasher) {
         hasher.combine(self.conversationId)
         hasher.combine(self.generation)
@@ -329,7 +539,7 @@ public struct BlueCatbirdLabyrinthConversationPolicy: ATProtocolCodable, ATProto
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthConversationPolicy: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthConversationPolicy: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthConversationPolicy: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -342,6 +552,22 @@ extension BlueCatbirdLabyrinthConversationPolicy: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthConversationPolicy: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

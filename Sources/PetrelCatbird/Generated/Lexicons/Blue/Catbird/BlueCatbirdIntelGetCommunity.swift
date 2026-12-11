@@ -307,6 +307,226 @@ public struct BlueCatbirdIntelGetCommunity {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_catalogVersion: String?
+                var _nc_community: BlueCatbirdIntelDefs.CommunitySummary?
+                var _nc_members: [BlueCatbirdIntelDefs.CommunityMemberRef]?
+                var _nc_samplePosts: [BlueCatbirdIntelDefs.PostSkeletonItem]?
+                var _nc_neighborCommunities: [BlueCatbirdIntelDefs.CommunitySummary]?
+                var _nc_defaultLineupCount: Int?
+                var _nc_boostedLineupCount: Int?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .catalogVersion:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_catalogVersion = try valueDecoder.decode(String.self)
+                    case .community:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_community = try valueDecoder.decode(BlueCatbirdIntelDefs.CommunitySummary.self)
+                    case .members:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_members = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunityMemberRef].self)
+                    case .samplePosts:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_samplePosts = try valueDecoder.decode([BlueCatbirdIntelDefs.PostSkeletonItem].self)
+                    case .neighborCommunities:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_neighborCommunities = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunitySummary].self)
+                    case .defaultLineupCount:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_defaultLineupCount = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Int.self, name: "defaultLineupCount", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .boostedLineupCount:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_boostedLineupCount = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Int.self, name: "boostedLineupCount", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_catalogVersion else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("catalogVersion", at: structDecoder.codingPath)
+                }
+                guard let _nc_community else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("community", at: structDecoder.codingPath)
+                }
+                guard let _nc_members else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("members", at: structDecoder.codingPath)
+                }
+                guard let _nc_samplePosts else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("samplePosts", at: structDecoder.codingPath)
+                }
+                guard let _nc_neighborCommunities else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("neighborCommunities", at: structDecoder.codingPath)
+                }
+                return Self(
+                    catalogVersion: _nc_catalogVersion,
+                    community: _nc_community,
+                    members: _nc_members,
+                    samplePosts: _nc_samplePosts,
+                    neighborCommunities: _nc_neighborCommunities,
+                    defaultLineupCount: _nc_defaultLineupCount,
+                    boostedLineupCount: _nc_boostedLineupCount
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_catalogVersion: String?
+                var _nc_community: BlueCatbirdIntelDefs.CommunitySummary?
+                var _nc_members: [BlueCatbirdIntelDefs.CommunityMemberRef]?
+                var _nc_samplePosts: [BlueCatbirdIntelDefs.PostSkeletonItem]?
+                var _nc_neighborCommunities: [BlueCatbirdIntelDefs.CommunitySummary]?
+                var _nc_defaultLineupCount: Int?
+                var _nc_boostedLineupCount: Int?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .catalogVersion:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            try _d._decodeField(into: &_nc_catalogVersion)
+                        }
+                    case .community:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_community = try _d.decode(BlueCatbirdIntelDefs.CommunitySummary.self)
+                        }
+                    case .members:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_members = try _d.decode([BlueCatbirdIntelDefs.CommunityMemberRef].self)
+                        }
+                    case .samplePosts:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_samplePosts = try _d.decode([BlueCatbirdIntelDefs.PostSkeletonItem].self)
+                        }
+                    case .neighborCommunities:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_neighborCommunities = try _d.decode([BlueCatbirdIntelDefs.CommunitySummary].self)
+                        }
+                    case .defaultLineupCount:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_defaultLineupCount = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "defaultLineupCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .boostedLineupCount:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_boostedLineupCount = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "boostedLineupCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_catalogVersion else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("catalogVersion", at: _d.codingPath)
+                }
+                guard let _nc_community else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("community", at: _d.codingPath)
+                }
+                guard let _nc_members else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("members", at: _d.codingPath)
+                }
+                guard let _nc_samplePosts else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("samplePosts", at: _d.codingPath)
+                }
+                guard let _nc_neighborCommunities else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("neighborCommunities", at: _d.codingPath)
+                }
+                return Self(
+                    catalogVersion: _nc_catalogVersion,
+                    community: _nc_community,
+                    members: _nc_members,
+                    samplePosts: _nc_samplePosts,
+                    neighborCommunities: _nc_neighborCommunities,
+                    defaultLineupCount: _nc_defaultLineupCount,
+                    boostedLineupCount: _nc_boostedLineupCount
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 5
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.defaultLineupCount != nil ? 1 : 0)
+            _mapCount &+= (self.boostedLineupCount != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 184)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._appendPreformattedCBOR("\u{67}members")
+            try encoder.encode(self.members)
+            encoder._appendPreformattedCBOR("\u{69}community")
+            try encoder.encode(self.community)
+            encoder._appendPreformattedCBOR("\u{6b}samplePosts")
+            try encoder.encode(self.samplePosts)
+            encoder._appendPreformattedCBOR("\u{6e}catalogVersion")
+            try encoder.encode(self.catalogVersion)
+            if let value = self.boostedLineupCount {
+                encoder._appendPreformattedCBOR("\u{72}boostedLineupCount")
+                try encoder.encode(value)
+            }
+            if let value = self.defaultLineupCount {
+                encoder._appendPreformattedCBOR("\u{72}defaultLineupCount")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{73}neighborCommunities")
+            try encoder.encode(self.neighborCommunities)
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 7)
             let catalogVersionValue = try self.catalogVersion.toCBORValue()
@@ -412,7 +632,7 @@ extension ATProtoClient.Blue.Catbird.Intel {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdIntelGetCommunity.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdIntelGetCommunity.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdIntelGetCommunity.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -425,6 +645,22 @@ extension BlueCatbirdIntelGetCommunity.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdIntelGetCommunity.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

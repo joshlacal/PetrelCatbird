@@ -331,6 +331,257 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_op: String?
+                var _nc_actorDid: DID?
+                var _nc_actorDeviceId: String?
+                var _nc_query: String?
+                var _nc_payload: Bytes?
+                var _nc_writeBody: String?
+                var _nc_writeSignature: String?
+                var _nc_readHeader: String?
+                var _nc_readSignature: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .op:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_op = try valueDecoder.decode(String.self)
+                    case .actorDid:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_actorDid = try valueDecoder.decode(DID.self)
+                    case .actorDeviceId:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_actorDeviceId = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "actorDeviceId", from: &valueDecoder, strict: strict)
+                    case .query:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_query = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "query", from: &valueDecoder, strict: strict)
+                    case .payload:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_payload = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bytes.self, name: "payload", from: &valueDecoder, strict: strict)
+                    case .writeBody:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_writeBody = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "writeBody", from: &valueDecoder, strict: strict)
+                    case .writeSignature:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_writeSignature = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "writeSignature", from: &valueDecoder, strict: strict)
+                    case .readHeader:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_readHeader = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "readHeader", from: &valueDecoder, strict: strict)
+                    case .readSignature:
+                        if (_ncSeen & (1 << 8)) != 0 { return }
+                        _ncSeen |= 1 << 8
+                        _nc_readSignature = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "readSignature", from: &valueDecoder, strict: strict)
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                guard let _nc_op else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("op", at: structDecoder.codingPath)
+                }
+                guard let _nc_actorDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("actorDid", at: structDecoder.codingPath)
+                }
+                return Self(
+                    op: _nc_op,
+                    actorDid: _nc_actorDid,
+                    actorDeviceId: _nc_actorDeviceId,
+                    query: _nc_query,
+                    payload: _nc_payload,
+                    writeBody: _nc_writeBody,
+                    writeSignature: _nc_writeSignature,
+                    readHeader: _nc_readHeader,
+                    readSignature: _nc_readSignature
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_op: String?
+                var _nc_actorDid: DID?
+                var _nc_actorDeviceId: String?
+                var _nc_query: String?
+                var _nc_payload: Bytes?
+                var _nc_writeBody: String?
+                var _nc_writeSignature: String?
+                var _nc_readHeader: String?
+                var _nc_readSignature: String?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .op:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            try _d._decodeField(into: &_nc_op)
+                        }
+                    case .actorDid:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_actorDid = try _d.decode(DID.self)
+                        }
+                    case .actorDeviceId:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_actorDeviceId = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "actorDeviceId", from: &_d, strict: strict)
+                        }
+                    case .query:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_query = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "query", from: &_d, strict: strict)
+                        }
+                    case .payload:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_payload = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bytes.self, name: "payload", from: &_d, strict: strict)
+                        }
+                    case .writeBody:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_writeBody = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "writeBody", from: &_d, strict: strict)
+                        }
+                    case .writeSignature:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_writeSignature = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "writeSignature", from: &_d, strict: strict)
+                        }
+                    case .readHeader:
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_readHeader = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "readHeader", from: &_d, strict: strict)
+                        }
+                    case .readSignature:
+                        if (_ncSeen & (1 << 8)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 8
+                            _nc_readSignature = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "readSignature", from: &_d, strict: strict)
+                        }
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_op else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("op", at: _d.codingPath)
+                }
+                guard let _nc_actorDid else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("actorDid", at: _d.codingPath)
+                }
+                return Self(
+                    op: _nc_op,
+                    actorDid: _nc_actorDid,
+                    actorDeviceId: _nc_actorDeviceId,
+                    query: _nc_query,
+                    payload: _nc_payload,
+                    writeBody: _nc_writeBody,
+                    writeSignature: _nc_writeSignature,
+                    readHeader: _nc_readHeader,
+                    readSignature: _nc_readSignature
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 2
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            _mapCount &+= (self.actorDeviceId != nil ? 1 : 0)
+            _mapCount &+= (self.query != nil ? 1 : 0)
+            _mapCount &+= (self.payload != nil ? 1 : 0)
+            _mapCount &+= (self.writeBody != nil ? 1 : 0)
+            _mapCount &+= (self.writeSignature != nil ? 1 : 0)
+            _mapCount &+= (self.readHeader != nil ? 1 : 0)
+            _mapCount &+= (self.readSignature != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 193)
+            encoder._appendPreformattedCBOR("\u{62}op")
+            try encoder.encode(self.op)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            if let value = self.query {
+                encoder._appendPreformattedCBOR("\u{65}query")
+                try encoder.encode(value)
+            }
+            if let value = self.payload {
+                encoder._appendPreformattedCBOR("\u{67}payload")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{68}actorDid")
+            try encoder.encode(self.actorDid)
+            if let value = self.writeBody {
+                encoder._appendPreformattedCBOR("\u{69}writeBody")
+                try encoder.encode(value)
+            }
+            if let value = self.readHeader {
+                encoder._appendPreformattedCBOR("\u{6a}readHeader")
+                try encoder.encode(value)
+            }
+            if let value = self.actorDeviceId {
+                encoder._appendPreformattedCBOR("\u{6d}actorDeviceId")
+                try encoder.encode(value)
+            }
+            if let value = self.readSignature {
+                encoder._appendPreformattedCBOR("\u{6d}readSignature")
+                try encoder.encode(value)
+            }
+            if let value = self.writeSignature {
+                encoder._appendPreformattedCBOR("\u{6e}writeSignature")
+                try encoder.encode(value)
+            }
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             var map = OrderedCBORMap(minimumCapacity: 9)
             let opValue = try self.op.toCBORValue()
@@ -495,6 +746,67 @@ public struct BlueCatbirdLabyrinthLabyrinthRelay {
             }
         }
 
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _field: _NewCodableFields = ._petrelUnknown
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                } andValue: { _ throws(CodingError.Decoding) in
+                    switch _field {
+                    case ._petrelDollarType:
+                        break
+                    case ._petrelUnknown:
+                        break
+                    }
+                }
+                return Self(
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag _: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case ._petrelDollarType:
+                        try _d._skipUnknownValue(&_c)
+                    case ._petrelUnknown:
+                        try _d._skipUnknownValue(&_c)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                return Self(
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            var _mapCount = 0
+            _mapCount &+= (typeTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 4)
+            if let typeTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(typeTag)
+            }
+            encoder._endCanonicalMap()
+        }
+
         public func toCBORValue() throws -> Any {
             let map = OrderedCBORMap()
             return map
@@ -596,7 +908,7 @@ extension ATProtoClient.Blue.Catbird.Labyrinth {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthLabyrinthRelay.Input: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthLabyrinthRelay.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthLabyrinthRelay.Input: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -614,8 +926,24 @@ extension BlueCatbirdLabyrinthLabyrinthRelay.Input: _PetrelFastJSONCodable {
     }
 }
 
+extension BlueCatbirdLabyrinthLabyrinthRelay.Input: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthLabyrinthRelay.Output: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthLabyrinthRelay.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthLabyrinthRelay.Output: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -628,6 +956,22 @@ extension BlueCatbirdLabyrinthLabyrinthRelay.Output: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthLabyrinthRelay.Output: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

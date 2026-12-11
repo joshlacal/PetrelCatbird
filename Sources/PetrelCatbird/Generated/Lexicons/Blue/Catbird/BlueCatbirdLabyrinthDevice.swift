@@ -414,6 +414,412 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
         }
     }
 
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+        from decoder: inout D,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            var _nc_deviceKeyPubkey: Bytes?
+            var _nc_epochStorageKeyPubkey: Bytes?
+            var _nc_epochStorageKeySig: Bytes?
+            var _nc_epochStorageAuthKeyPubkey: Bytes?
+            var _nc_epochStorageAuthKeySig: Bytes?
+            var _nc_virtual: Bool?
+            var _nc_chatBinding: BlueCatbirdLabyrinthDefs.TransportAttestation?
+            var _nc_revokedAt: ATProtocolDate?
+            var _nc_revocation: BlueCatbirdLabyrinthDefs.DeviceRevocation?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncSeen: UInt32 = 0
+            var _field: _NewCodableFields = ._petrelUnknown
+            var _ncUnknownKey: String?
+            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                _field = try fieldDecoder.decode(_NewCodableFields.self)
+                if _field == ._petrelUnknown {
+                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                }
+            } andValue: { valueDecoder throws(CodingError.Decoding) in
+                switch _field {
+                case .deviceKeyPubkey:
+                    if (_ncSeen & (1 << 0)) != 0 { return }
+                    _ncSeen |= 1 << 0
+                    _nc_deviceKeyPubkey = try valueDecoder.decode(Bytes.self)
+                case .epochStorageKeyPubkey:
+                    if (_ncSeen & (1 << 1)) != 0 { return }
+                    _ncSeen |= 1 << 1
+                    _nc_epochStorageKeyPubkey = try valueDecoder.decode(Bytes.self)
+                case .epochStorageKeySig:
+                    if (_ncSeen & (1 << 2)) != 0 { return }
+                    _ncSeen |= 1 << 2
+                    _nc_epochStorageKeySig = try valueDecoder.decode(Bytes.self)
+                case .epochStorageAuthKeyPubkey:
+                    if (_ncSeen & (1 << 3)) != 0 { return }
+                    _ncSeen |= 1 << 3
+                    _nc_epochStorageAuthKeyPubkey = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "epochStorageAuthKeyPubkey", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .epochStorageAuthKeySig:
+                    if (_ncSeen & (1 << 4)) != 0 { return }
+                    _ncSeen |= 1 << 4
+                    _nc_epochStorageAuthKeySig = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "epochStorageAuthKeySig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .virtual:
+                    if (_ncSeen & (1 << 5)) != 0 { return }
+                    _ncSeen |= 1 << 5
+                    _nc_virtual = try valueDecoder.decode(Bool.self)
+                case .chatBinding:
+                    if (_ncSeen & (1 << 6)) != 0 { return }
+                    _ncSeen |= 1 << 6
+                    _nc_chatBinding = try _LexiconCBORHelpers.decodeOptionalLenient(BlueCatbirdLabyrinthDefs.TransportAttestation.self, name: "chatBinding", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .revokedAt:
+                    if (_ncSeen & (1 << 7)) != 0 { return }
+                    _ncSeen |= 1 << 7
+                    _nc_revokedAt = try _LexiconCBORHelpers.decodeOptionalLenient(ATProtocolDate.self, name: "revokedAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .revocation:
+                    if (_ncSeen & (1 << 8)) != 0 { return }
+                    _ncSeen |= 1 << 8
+                    _nc_revocation = try _LexiconCBORHelpers.decodeOptionalLenient(BlueCatbirdLabyrinthDefs.DeviceRevocation.self, name: "revocation", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .createdAt:
+                    if (_ncSeen & (1 << 9)) != 0 { return }
+                    _ncSeen |= 1 << 9
+                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
+                case ._petrelDollarType:
+                    break
+                case ._petrelUnknown:
+                    guard let _ncKey = _ncUnknownKey else {
+                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                    }
+                    if _ncExtraFields.index(forKey: _ncKey) == nil {
+                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    } else {
+                        _PetrelPureDecodeScope.markImpure()
+                    }
+                }
+            }
+            guard let _nc_deviceKeyPubkey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("deviceKeyPubkey", at: structDecoder.codingPath)
+            }
+            guard let _nc_epochStorageKeyPubkey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("epochStorageKeyPubkey", at: structDecoder.codingPath)
+            }
+            guard let _nc_epochStorageKeySig else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("epochStorageKeySig", at: structDecoder.codingPath)
+            }
+            guard let _nc_virtual else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("virtual", at: structDecoder.codingPath)
+            }
+            guard let _nc_createdAt else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
+            }
+            return Self(
+                deviceKeyPubkey: _nc_deviceKeyPubkey,
+                epochStorageKeyPubkey: _nc_epochStorageKeyPubkey,
+                epochStorageKeySig: _nc_epochStorageKeySig,
+                epochStorageAuthKeyPubkey: _nc_epochStorageAuthKeyPubkey,
+                epochStorageAuthKeySig: _nc_epochStorageAuthKeySig,
+                virtual: _nc_virtual,
+                chatBinding: _nc_chatBinding,
+                revokedAt: _nc_revokedAt,
+                revocation: _nc_revocation,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    public static func _decodeDAGCBOR(
+        from decoder: inout CBORParserDecoder,
+        hidingTypeTag _: Bool
+    ) throws(CodingError.Decoding) -> Self {
+        let strict = _PetrelNewCodableStrictScope.isStrict
+        return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+            var _nc_deviceKeyPubkey: Bytes?
+            var _nc_epochStorageKeyPubkey: Bytes?
+            var _nc_epochStorageKeySig: Bytes?
+            var _nc_epochStorageAuthKeyPubkey: Bytes?
+            var _nc_epochStorageAuthKeySig: Bytes?
+            var _nc_virtual: Bool?
+            var _nc_chatBinding: BlueCatbirdLabyrinthDefs.TransportAttestation?
+            var _nc_revokedAt: ATProtocolDate?
+            var _nc_revocation: BlueCatbirdLabyrinthDefs.DeviceRevocation?
+            var _nc_createdAt: ATProtocolDate?
+            var _ncExtraFields: [String: ATProtoData] = [:]
+            var _ncSeen: UInt32 = 0
+            if _c.hasMore {
+                spec: do {
+                    if _d._tryMatchCanonicalCBORKey("\u{65}$type", cursor: &_c) {
+                        try _d._skipUnknownValue(&_c)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if try _d._trySpecField("\u{67}virtual", into: &_nc_virtual, cursor: &_c) {
+                        _ncSeen |= 1 << 5
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{69}createdAt", cursor: &_c) {
+                        _ncSeen |= 1 << 9
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{69}revokedAt", cursor: &_c) {
+                        _ncSeen |= 1 << 7
+                        _nc_revokedAt = try _LexiconCBORHelpers.decodeOptionalLenientFast(ATProtocolDate.self, name: "revokedAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{6a}revocation", cursor: &_c) {
+                        _ncSeen |= 1 << 8
+                        _nc_revocation = try _LexiconCBORHelpers.decodeOptionalLenientFast(BlueCatbirdLabyrinthDefs.DeviceRevocation.self, name: "revocation", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{6b}chatBinding", cursor: &_c) {
+                        _ncSeen |= 1 << 6
+                        _nc_chatBinding = try _LexiconCBORHelpers.decodeOptionalLenientFast(BlueCatbirdLabyrinthDefs.TransportAttestation.self, name: "chatBinding", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{6f}deviceKeyPubkey", cursor: &_c) {
+                        _ncSeen |= 1 << 0
+                        _nc_deviceKeyPubkey = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{72}epochStorageKeySig", cursor: &_c) {
+                        _ncSeen |= 1 << 2
+                        _nc_epochStorageKeySig = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{75}epochStorageKeyPubkey", cursor: &_c) {
+                        _ncSeen |= 1 << 1
+                        _nc_epochStorageKeyPubkey = try _d.decode(Bytes.self)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    } else {
+                        break spec
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{76}epochStorageAuthKeySig", cursor: &_c) {
+                        _ncSeen |= 1 << 4
+                        _nc_epochStorageAuthKeySig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "epochStorageAuthKeySig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{78}\u{19}epochStorageAuthKeyPubkey", cursor: &_c) {
+                        _ncSeen |= 1 << 3
+                        _nc_epochStorageAuthKeyPubkey = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "epochStorageAuthKeyPubkey", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                }
+            }
+            while _c.hasMore {
+                switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                case .deviceKeyPubkey:
+                    if (_ncSeen & (1 << 0)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 0
+                        _nc_deviceKeyPubkey = try _d.decode(Bytes.self)
+                    }
+                case .epochStorageKeyPubkey:
+                    if (_ncSeen & (1 << 1)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 1
+                        _nc_epochStorageKeyPubkey = try _d.decode(Bytes.self)
+                    }
+                case .epochStorageKeySig:
+                    if (_ncSeen & (1 << 2)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 2
+                        _nc_epochStorageKeySig = try _d.decode(Bytes.self)
+                    }
+                case .epochStorageAuthKeyPubkey:
+                    if (_ncSeen & (1 << 3)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 3
+                        _nc_epochStorageAuthKeyPubkey = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "epochStorageAuthKeyPubkey", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .epochStorageAuthKeySig:
+                    if (_ncSeen & (1 << 4)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 4
+                        _nc_epochStorageAuthKeySig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "epochStorageAuthKeySig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .virtual:
+                    if (_ncSeen & (1 << 5)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 5
+                        try _d._decodeField(into: &_nc_virtual)
+                    }
+                case .chatBinding:
+                    if (_ncSeen & (1 << 6)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 6
+                        _nc_chatBinding = try _LexiconCBORHelpers.decodeOptionalLenientFast(BlueCatbirdLabyrinthDefs.TransportAttestation.self, name: "chatBinding", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .revokedAt:
+                    if (_ncSeen & (1 << 7)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 7
+                        _nc_revokedAt = try _LexiconCBORHelpers.decodeOptionalLenientFast(ATProtocolDate.self, name: "revokedAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .revocation:
+                    if (_ncSeen & (1 << 8)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 8
+                        _nc_revocation = try _LexiconCBORHelpers.decodeOptionalLenientFast(BlueCatbirdLabyrinthDefs.DeviceRevocation.self, name: "revocation", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .createdAt:
+                    if (_ncSeen & (1 << 9)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 9
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                    }
+                case ._petrelDollarType:
+                    try _d._skipUnknownValue(&_c)
+                case ._petrelUnknown:
+                    try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                }
+                _c.hasMore = try _d._advanceObjectField(&_c)
+            }
+            guard let _nc_deviceKeyPubkey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("deviceKeyPubkey", at: _d.codingPath)
+            }
+            guard let _nc_epochStorageKeyPubkey else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("epochStorageKeyPubkey", at: _d.codingPath)
+            }
+            guard let _nc_epochStorageKeySig else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("epochStorageKeySig", at: _d.codingPath)
+            }
+            guard let _nc_virtual else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("virtual", at: _d.codingPath)
+            }
+            guard let _nc_createdAt else {
+                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: _d.codingPath)
+            }
+            return Self(
+                deviceKeyPubkey: _nc_deviceKeyPubkey,
+                epochStorageKeyPubkey: _nc_epochStorageKeyPubkey,
+                epochStorageKeySig: _nc_epochStorageKeySig,
+                epochStorageAuthKeyPubkey: _nc_epochStorageAuthKeyPubkey,
+                epochStorageAuthKeySig: _nc_epochStorageAuthKeySig,
+                virtual: _nc_virtual,
+                chatBinding: _nc_chatBinding,
+                revokedAt: _nc_revokedAt,
+                revocation: _nc_revocation,
+                createdAt: _nc_createdAt,
+                extraFields: _ncExtraFields
+            )
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @inline(never)
+    @_optimize(size)
+    internal func _encodeDAGCBORWithExtraFields(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
+            try d.encode(field: _NewCodableFields.virtual, value: self.virtual)
+            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+            if let value = self.revokedAt {
+                try d.encode(field: _NewCodableFields.revokedAt, value: value)
+            }
+            if let value = self.revocation {
+                try d.encode(field: _NewCodableFields.revocation, value: value)
+            }
+            if let value = self.chatBinding {
+                try d.encode(field: _NewCodableFields.chatBinding, value: value)
+            }
+            try d.encode(field: _NewCodableFields.deviceKeyPubkey, value: self.deviceKeyPubkey)
+            try d.encode(field: _NewCodableFields.epochStorageKeySig, value: self.epochStorageKeySig)
+            try d.encode(field: _NewCodableFields.epochStorageKeyPubkey, value: self.epochStorageKeyPubkey)
+            if let value = self.epochStorageAuthKeySig {
+                try d.encode(field: _NewCodableFields.epochStorageAuthKeySig, value: value)
+            }
+            if let value = self.epochStorageAuthKeyPubkey {
+                try d.encode(field: _NewCodableFields.epochStorageAuthKeyPubkey, value: value)
+            }
+            for (key, value) in extraFields {
+                if hasValue(forField: key) { continue }
+                try d.encode(key: key, value: value)
+            }
+        }
+    }
+
+    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    public func _encodeDAGCBOR(
+        to encoder: inout CBORDirectEncoder,
+        withTypeTag _: String?
+    ) throws(CodingError.Encoding) {
+        if _slowPath(!extraFields.isEmpty) {
+            try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: nil)
+            return
+        }
+        var _mapCount = 6
+        _mapCount &+= (self.epochStorageAuthKeyPubkey != nil ? 1 : 0)
+        _mapCount &+= (self.epochStorageAuthKeySig != nil ? 1 : 0)
+        _mapCount &+= (self.chatBinding != nil ? 1 : 0)
+        _mapCount &+= (self.revokedAt != nil ? 1 : 0)
+        _mapCount &+= (self.revocation != nil ? 1 : 0)
+        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 307)
+        encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{1d}blue.catbird.labyrinth.device")
+        encoder._appendPreformattedCBOR("\u{67}virtual")
+        try encoder.encode(self.virtual)
+        encoder._appendPreformattedCBOR("\u{69}createdAt")
+        try encoder.encode(self.createdAt)
+        if let value = self.revokedAt {
+            encoder._appendPreformattedCBOR("\u{69}revokedAt")
+            try encoder.encode(value)
+        }
+        if let value = self.revocation {
+            encoder._appendPreformattedCBOR("\u{6a}revocation")
+            try encoder.encode(value)
+        }
+        if let value = self.chatBinding {
+            encoder._appendPreformattedCBOR("\u{6b}chatBinding")
+            try encoder.encode(value)
+        }
+        encoder._appendPreformattedCBOR("\u{6f}deviceKeyPubkey")
+        try encoder.encode(self.deviceKeyPubkey)
+        encoder._appendPreformattedCBOR("\u{72}epochStorageKeySig")
+        try encoder.encode(self.epochStorageKeySig)
+        encoder._appendPreformattedCBOR("\u{75}epochStorageKeyPubkey")
+        try encoder.encode(self.epochStorageKeyPubkey)
+        if let value = self.epochStorageAuthKeySig {
+            encoder._appendPreformattedCBOR("\u{76}epochStorageAuthKeySig")
+            try encoder.encode(value)
+        }
+        if let value = self.epochStorageAuthKeyPubkey {
+            encoder._appendPreformattedCBOR("\u{78}\u{19}epochStorageAuthKeyPubkey")
+            try encoder.encode(value)
+        }
+        encoder._endCanonicalMap()
+    }
+
     public func hash(into hasher: inout Hasher) {
         hasher.combine(self.deviceKeyPubkey)
         hasher.combine(self.epochStorageKeyPubkey)
@@ -564,7 +970,7 @@ public struct BlueCatbirdLabyrinthDevice: ATProtocolCodable, ATProtocolValue, _L
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdLabyrinthDevice: _LexiconObjectNewCodable {}
+extension BlueCatbirdLabyrinthDevice: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdLabyrinthDevice: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
@@ -577,6 +983,22 @@ extension BlueCatbirdLabyrinthDevice: _PetrelFastJSONCodable {
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdLabyrinthDevice: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
         }
         return nil
     }

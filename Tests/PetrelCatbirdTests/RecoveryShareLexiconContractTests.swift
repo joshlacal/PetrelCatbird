@@ -26,6 +26,31 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
         XCTAssertEqual(Set(object.keys), ["vdeviceId", "fetchToken", "recipientPublicKey"])
     }
 
+    func testGetRecoveryShareDAGCBORUsesCanonicalByteStrings() throws {
+        let fetchToken = Data(repeating: 0x80, count: 32)
+        let publicKey = Data(repeating: 0xFF, count: 32)
+        // A canonical three-entry map. Keys are ordered by encoded length.
+        var wire = Data([0xA3, 0x69])
+        wire.append(contentsOf: "vdeviceId".utf8)
+        wire.append(0x50)
+        wire.append(Self.vdeviceId)
+        wire.append(0x6A)
+        wire.append(contentsOf: "fetchToken".utf8)
+        wire.append(contentsOf: [0x58, 0x20])
+        wire.append(fetchToken)
+        wire.append(0x72)
+        wire.append(contentsOf: "recipientPublicKey".utf8)
+        wire.append(contentsOf: [0x58, 0x20])
+        wire.append(publicKey)
+
+        let decoded: BlueCatbirdLabyrinthGetRecoveryShare.Input = try DAGCBOR.decode(wire)
+        XCTAssertEqual(decoded.vdeviceId.data, Self.vdeviceId)
+        XCTAssertEqual(decoded.fetchToken.data, fetchToken)
+        XCTAssertEqual(decoded.recipientPublicKey.data, publicKey)
+        XCTAssertNil(decoded.purpose)
+        XCTAssertEqual(try DAGCBOR.encode(decoded), wire)
+    }
+
     func testGetRecoveryShareOutputIsSealedNotPlain() throws {
         let json = try JSONSerialization.data(withJSONObject: [
             "vdeviceId": Self.bytes(Self.vdeviceId),

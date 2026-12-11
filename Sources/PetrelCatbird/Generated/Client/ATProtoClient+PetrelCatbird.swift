@@ -7,7 +7,7 @@ import Petrel
 public extension ATProtoClient.Blue {
     var catbird: Catbird { Catbird(networkService: networkService) }
 
-    public struct Catbird: Sendable {
+    struct Catbird: Sendable {
         public let networkService: NetworkService
         public init(networkService: NetworkService) {
             self.networkService = networkService
@@ -100,7 +100,7 @@ public extension ATProtoClient.Blue {
 public extension ATProtoClient {
     var place: Place { Place(networkService: networkService) }
 
-    public struct Place: Sendable {
+    struct Place: Sendable {
         public let networkService: NetworkService
         public init(networkService: NetworkService) {
             self.networkService = networkService
