@@ -24,7 +24,7 @@ concurrency:
 env:
   PETREL_LOCAL_INTEGRATION: '0'
   # Match the Petrel commit `rust/petrel-catbird` is generated and tested against in rust.yml.
-  PETREL_REF: ade9a61fe6704132dc98c7b8536df966da60894f
+  PETREL_REF: 0917105ec47cc4cea96dd53bc6425eb767fd9434
 
 jobs:
   build-site:
