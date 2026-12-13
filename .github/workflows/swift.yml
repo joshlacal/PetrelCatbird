@@ -25,7 +25,7 @@ jobs:
       SWIFTFORMAT_VERSION: '0.64.0'
       SWIFTFORMAT_MACOS_SHA256: '95ea62625d0b898a7af870293311ae6f09e4a3147ecd900593687e4b9ab2fd98'
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Show toolchain
@@ -89,7 +89,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Resolve and validate canonical Petrel pin
