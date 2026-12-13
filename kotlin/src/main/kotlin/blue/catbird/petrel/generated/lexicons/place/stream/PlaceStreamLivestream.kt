@@ -217,15 +217,43 @@ object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serializa
         PlaceStreamLivestreamTeleportCanceledReason.fromValue(decoder.decodeString())
 }
 
-    @Serializable
-    data class PlaceStreamLivestreamNotificationSettings(
-/** Whether this livestream should trigger a push notification to followers. */        @SerialName("pushNotification")
-        val pushNotification: Boolean? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.livestream#notificationSettings"
-        }
-    }
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamLivestreamNotificationSettingsSerializer::class)
+data class PlaceStreamLivestreamNotificationSettings(
+    /** Whether this livestream should trigger a push notification to followers. */
+    @SerialName("pushNotification")
+    val pushNotification: Boolean? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        pushNotification: Boolean? = null,
+    ) : this(
+        pushNotification,
+        emptyMap(),
+    )
 
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        pushNotification: Boolean? = this.pushNotification,
+    ): PlaceStreamLivestreamNotificationSettings = copy(
+        pushNotification = pushNotification,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.livestream#notificationSettings"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamLivestreamNotificationSettingsSerializer : ExtensibleLexiconSerializer<PlaceStreamLivestreamNotificationSettings>(
+"",
+    PlaceStreamLivestreamNotificationSettings.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
     @Serializable
     data class PlaceStreamLivestreamLivestreamView(
         @SerialName("uri")
@@ -281,32 +309,109 @@ object PlaceStreamLivestreamTeleportCanceledReasonSerializer : kotlinx.serializa
         }
     }
 
-    /**
-     * Record announcing a livestream is happening
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamLivestreamSerializer::class)
-    data class PlaceStreamLivestream(
-/** The title of the livestream, as it will be announced to followers. */        @SerialName("title")
-        val title: String,/** The URL where this stream can be found. This is primarily a hint for other Streamplace nodes to locate and replicate the stream. */        @SerialName("url")
-        val url: URI? = null,/** Client-declared timestamp when this livestream started. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,/** Client-declared timestamp when this livestream was last seen by the Streamplace station. */        @SerialName("lastSeenAt")
-        val lastSeenAt: ATProtocolDate? = null,/** Client-declared timestamp when this livestream ended. Ended livestreams are not supposed to start up again. */        @SerialName("endedAt")
-        val endedAt: ATProtocolDate? = null,/** Time in seconds after which this livestream should be automatically ended if idle. Zero means no timeout. */        @SerialName("idleTimeoutSeconds")
-        val idleTimeoutSeconds: Long? = null,/** The post that announced this livestream. */        @SerialName("post")
-        val post: ComAtprotoRepoStrongRef? = null,/** The source of the livestream, if available, in a User Agent format: `<product> / <product-version> <comment>` e.g. Streamplace/0.7.5 iOS */        @SerialName("agent")
-        val agent: String? = null,/** The primary URL where this livestream can be viewed, if available. */        @SerialName("canonicalUrl")
-        val canonicalUrl: URI? = null,        @SerialName("thumb")
-        val thumb: Blob? = null,        @SerialName("notificationSettings")
-        val notificationSettings: PlaceStreamLivestreamNotificationSettings? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.livestream"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamLivestreamSerializer : RecordTaggedSerializer<PlaceStreamLivestream>(
-        PlaceStreamLivestream.TYPE_IDENTIFIER,
-        PlaceStreamLivestream.generatedSerializer(),
+/** Record announcing a livestream is happening */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamLivestreamSerializer::class)
+data class PlaceStreamLivestream(
+    /** The title of the livestream, as it will be announced to followers. */
+    @SerialName("title")
+    val title: String,
+    /** The URL where this stream can be found. This is primarily a hint for other Streamplace nodes to locate and replicate the stream. */
+    @SerialName("url")
+    val url: URI? = null,
+    /** Client-declared timestamp when this livestream started. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Client-declared timestamp when this livestream was last seen by the Streamplace station. */
+    @SerialName("lastSeenAt")
+    val lastSeenAt: ATProtocolDate? = null,
+    /** Client-declared timestamp when this livestream ended. Ended livestreams are not supposed to start up again. */
+    @SerialName("endedAt")
+    val endedAt: ATProtocolDate? = null,
+    /** Time in seconds after which this livestream should be automatically ended if idle. Zero means no timeout. */
+    @SerialName("idleTimeoutSeconds")
+    val idleTimeoutSeconds: Long? = null,
+    /** The post that announced this livestream. */
+    @SerialName("post")
+    val post: ComAtprotoRepoStrongRef? = null,
+    /** The source of the livestream, if available, in a User Agent format: `<product> / <product-version> <comment>` e.g. Streamplace/0.7.5 iOS */
+    @SerialName("agent")
+    val agent: String? = null,
+    /** The primary URL where this livestream can be viewed, if available. */
+    @SerialName("canonicalUrl")
+    val canonicalUrl: URI? = null,
+    @SerialName("thumb")
+    val thumb: Blob? = null,
+    @SerialName("notificationSettings")
+    val notificationSettings: PlaceStreamLivestreamNotificationSettings? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        title: String,
+        url: URI? = null,
+        createdAt: ATProtocolDate,
+        lastSeenAt: ATProtocolDate? = null,
+        endedAt: ATProtocolDate? = null,
+        idleTimeoutSeconds: Long? = null,
+        post: ComAtprotoRepoStrongRef? = null,
+        agent: String? = null,
+        canonicalUrl: URI? = null,
+        thumb: Blob? = null,
+        notificationSettings: PlaceStreamLivestreamNotificationSettings? = null,
+    ) : this(
+        title,
+        url,
+        createdAt,
+        lastSeenAt,
+        endedAt,
+        idleTimeoutSeconds,
+        post,
+        agent,
+        canonicalUrl,
+        thumb,
+        notificationSettings,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        title: String = this.title,
+        url: URI? = this.url,
+        createdAt: ATProtocolDate = this.createdAt,
+        lastSeenAt: ATProtocolDate? = this.lastSeenAt,
+        endedAt: ATProtocolDate? = this.endedAt,
+        idleTimeoutSeconds: Long? = this.idleTimeoutSeconds,
+        post: ComAtprotoRepoStrongRef? = this.post,
+        agent: String? = this.agent,
+        canonicalUrl: URI? = this.canonicalUrl,
+        thumb: Blob? = this.thumb,
+        notificationSettings: PlaceStreamLivestreamNotificationSettings? = this.notificationSettings,
+    ): PlaceStreamLivestream = copy(
+        title = title,
+        url = url,
+        createdAt = createdAt,
+        lastSeenAt = lastSeenAt,
+        endedAt = endedAt,
+        idleTimeoutSeconds = idleTimeoutSeconds,
+        post = post,
+        agent = agent,
+        canonicalUrl = canonicalUrl,
+        thumb = thumb,
+        notificationSettings = notificationSettings,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.livestream"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamLivestreamSerializer : ExtensibleLexiconSerializer<PlaceStreamLivestream>(
+PlaceStreamLivestream.TYPE_IDENTIFIER,
+    PlaceStreamLivestream.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

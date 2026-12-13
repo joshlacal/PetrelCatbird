@@ -16,24 +16,55 @@ object BlueCatbirdLabyrinthCircleOwnerStateDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.circleOwnerState"
 }
 
-    /**
-     * Encrypted Circle owner membership, joinedAtVersion map, and pending ACL state in the personal mailbox Space for multi-device Circle owners. rkey = circleId. Ciphertext is DNDK-GCM sealed under the epoch root key and AAD-bound to account DID, collection, and rkey.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthCircleOwnerStateSerializer::class)
-    data class BlueCatbirdLabyrinthCircleOwnerState(
-/** DNDK-GCM sealed Circle owner state payload under the personal mailbox epoch root key. */        @SerialName("ciphertext")
-        val ciphertext: Bytes,/** Mailbox epoch sequence number whose root key derived the DNDK-GCM key. */        @SerialName("epoch")
-        val epoch: Long,/** Timestamp when this encrypted Circle owner state was written. */        @SerialName("updatedAt")
-        val updatedAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.circleOwnerState"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthCircleOwnerStateSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthCircleOwnerState>(
-        BlueCatbirdLabyrinthCircleOwnerState.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthCircleOwnerState.generatedSerializer(),
+/** Encrypted Circle owner membership, joinedAtVersion map, and pending ACL state in the personal mailbox Space for multi-device Circle owners. rkey = circleId. Ciphertext is DNDK-GCM sealed under the epoch root key and AAD-bound to account DID, collection, and rkey. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthCircleOwnerStateSerializer::class)
+data class BlueCatbirdLabyrinthCircleOwnerState(
+    /** DNDK-GCM sealed Circle owner state payload under the personal mailbox epoch root key. */
+    @SerialName("ciphertext")
+    val ciphertext: Bytes,
+    /** Mailbox epoch sequence number whose root key derived the DNDK-GCM key. */
+    @SerialName("epoch")
+    val epoch: Long,
+    /** Timestamp when this encrypted Circle owner state was written. */
+    @SerialName("updatedAt")
+    val updatedAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        ciphertext: Bytes,
+        epoch: Long,
+        updatedAt: ATProtocolDate,
+    ) : this(
+        ciphertext,
+        epoch,
+        updatedAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        ciphertext: Bytes = this.ciphertext,
+        epoch: Long = this.epoch,
+        updatedAt: ATProtocolDate = this.updatedAt,
+    ): BlueCatbirdLabyrinthCircleOwnerState = copy(
+        ciphertext = ciphertext,
+        epoch = epoch,
+        updatedAt = updatedAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.circleOwnerState"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthCircleOwnerStateSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthCircleOwnerState>(
+BlueCatbirdLabyrinthCircleOwnerState.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthCircleOwnerState.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

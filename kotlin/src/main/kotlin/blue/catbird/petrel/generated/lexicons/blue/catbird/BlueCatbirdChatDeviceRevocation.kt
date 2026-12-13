@@ -16,28 +16,83 @@ object BlueCatbirdChatDeviceRevocationDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.chat.deviceRevocation"
 }
 
-    /**
-     * Append-only signed device revocation record published to the user's repo via createRecord. Excludes a retired or revoked chat device from peer key-package directory verification without requiring deleteRecord permissions on blue.catbird.chat.device.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdChatDeviceRevocationSerializer::class)
-    data class BlueCatbirdChatDeviceRevocation(
-/** UUIDv4 device identifier of the revoked chat device (matches the record key). */        @SerialName("targetDeviceId")
-        val targetDeviceId: String,/** UUIDv4 device identifier of the device that signed this revocation (targetDeviceId for self-retirement or an active sibling device). */        @SerialName("actorDeviceId")
-        val actorDeviceId: String,/** MLS credential signature public key of actorDeviceId, matching its enrolled blue.catbird.chat.device record. */        @SerialName("signerPublicKey")
-        val signerPublicKey: Bytes,/** Detached Ed25519 signature over CATBIRD-CHAT-PDS-DEVICE-REVOCATION-V1\0 || dag_cbor({ actorDeviceId, createdAt, repoDid, targetDeviceId }). */        @SerialName("signature")
-        val signature: Bytes,/** Optional signature algorithm identifier ('ed25519' or 'p256'); defaults to 'ed25519'. */        @SerialName("algorithm")
-        val algorithm: String? = null,/** Optional revocation reason (for example 'retired' or 'revoked_by_sibling'). */        @SerialName("reason")
-        val reason: String? = null,/** Timestamp when this device revocation record was created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.chat.deviceRevocation"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdChatDeviceRevocationSerializer : RecordTaggedSerializer<BlueCatbirdChatDeviceRevocation>(
-        BlueCatbirdChatDeviceRevocation.TYPE_IDENTIFIER,
-        BlueCatbirdChatDeviceRevocation.generatedSerializer(),
+/** Append-only signed device revocation record published to the user's repo via createRecord. Excludes a retired or revoked chat device from peer key-package directory verification without requiring deleteRecord permissions on blue.catbird.chat.device. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdChatDeviceRevocationSerializer::class)
+data class BlueCatbirdChatDeviceRevocation(
+    /** UUIDv4 device identifier of the revoked chat device (matches the record key). */
+    @SerialName("targetDeviceId")
+    val targetDeviceId: String,
+    /** UUIDv4 device identifier of the device that signed this revocation (targetDeviceId for self-retirement or an active sibling device). */
+    @SerialName("actorDeviceId")
+    val actorDeviceId: String,
+    /** MLS credential signature public key of actorDeviceId, matching its enrolled blue.catbird.chat.device record. */
+    @SerialName("signerPublicKey")
+    val signerPublicKey: Bytes,
+    /** Detached Ed25519 signature over CATBIRD-CHAT-PDS-DEVICE-REVOCATION-V1\0 || dag_cbor({ actorDeviceId, createdAt, repoDid, targetDeviceId }). */
+    @SerialName("signature")
+    val signature: Bytes,
+    /** Optional signature algorithm identifier ('ed25519' or 'p256'); defaults to 'ed25519'. */
+    @SerialName("algorithm")
+    val algorithm: String? = null,
+    /** Optional revocation reason (for example 'retired' or 'revoked_by_sibling'). */
+    @SerialName("reason")
+    val reason: String? = null,
+    /** Timestamp when this device revocation record was created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        targetDeviceId: String,
+        actorDeviceId: String,
+        signerPublicKey: Bytes,
+        signature: Bytes,
+        algorithm: String? = null,
+        reason: String? = null,
+        createdAt: ATProtocolDate,
+    ) : this(
+        targetDeviceId,
+        actorDeviceId,
+        signerPublicKey,
+        signature,
+        algorithm,
+        reason,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        targetDeviceId: String = this.targetDeviceId,
+        actorDeviceId: String = this.actorDeviceId,
+        signerPublicKey: Bytes = this.signerPublicKey,
+        signature: Bytes = this.signature,
+        algorithm: String? = this.algorithm,
+        reason: String? = this.reason,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdChatDeviceRevocation = copy(
+        targetDeviceId = targetDeviceId,
+        actorDeviceId = actorDeviceId,
+        signerPublicKey = signerPublicKey,
+        signature = signature,
+        algorithm = algorithm,
+        reason = reason,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.chat.deviceRevocation"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdChatDeviceRevocationSerializer : ExtensibleLexiconSerializer<BlueCatbirdChatDeviceRevocation>(
+BlueCatbirdChatDeviceRevocation.TYPE_IDENTIFIER,
+    BlueCatbirdChatDeviceRevocation.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

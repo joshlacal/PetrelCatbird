@@ -16,36 +16,111 @@ object PlaceStreamChatMessageDefs {
     const val TYPE_IDENTIFIER = "place.stream.chat.message"
 }
 
-    @Serializable
-    data class PlaceStreamChatMessageReplyRef(
-        @SerialName("root")
-        val root: ComAtprotoRepoStrongRef,        @SerialName("parent")
-        val parent: ComAtprotoRepoStrongRef    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.chat.message#replyRef"
-        }
-    }
-
-    /**
-     * Record containing a Streamplace chat message.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamChatMessageSerializer::class)
-    data class PlaceStreamChatMessage(
-/** The primary message content. May be an empty string, if there are embeds. */        @SerialName("text")
-        val text: String,/** Client-declared timestamp when this message was originally created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,/** Annotations of text (mentions, URLs, etc) */        @SerialName("facets")
-        val facets: List<PlaceStreamRichtextFacet>? = null,/** The DID of the streamer whose chat this is. */        @SerialName("streamer")
-        val streamer: DID,        @SerialName("reply")
-        val reply: PlaceStreamChatMessageReplyRef? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.chat.message"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamChatMessageSerializer : RecordTaggedSerializer<PlaceStreamChatMessage>(
-        PlaceStreamChatMessage.TYPE_IDENTIFIER,
-        PlaceStreamChatMessage.generatedSerializer(),
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamChatMessageReplyRefSerializer::class)
+data class PlaceStreamChatMessageReplyRef(
+    @SerialName("root")
+    val root: ComAtprotoRepoStrongRef,
+    @SerialName("parent")
+    val parent: ComAtprotoRepoStrongRef,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        root: ComAtprotoRepoStrongRef,
+        parent: ComAtprotoRepoStrongRef,
+    ) : this(
+        root,
+        parent,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        root: ComAtprotoRepoStrongRef = this.root,
+        parent: ComAtprotoRepoStrongRef = this.parent,
+    ): PlaceStreamChatMessageReplyRef = copy(
+        root = root,
+        parent = parent,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.chat.message#replyRef"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamChatMessageReplyRefSerializer : ExtensibleLexiconSerializer<PlaceStreamChatMessageReplyRef>(
+"",
+    PlaceStreamChatMessageReplyRef.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+
+/** Record containing a Streamplace chat message. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamChatMessageSerializer::class)
+data class PlaceStreamChatMessage(
+    /** The primary message content. May be an empty string, if there are embeds. */
+    @SerialName("text")
+    val text: String,
+    /** Client-declared timestamp when this message was originally created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Annotations of text (mentions, URLs, etc) */
+    @SerialName("facets")
+    val facets: List<PlaceStreamRichtextFacet>? = null,
+    /** The DID of the streamer whose chat this is. */
+    @SerialName("streamer")
+    val streamer: DID,
+    @SerialName("reply")
+    val reply: PlaceStreamChatMessageReplyRef? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        text: String,
+        createdAt: ATProtocolDate,
+        facets: List<PlaceStreamRichtextFacet>? = null,
+        streamer: DID,
+        reply: PlaceStreamChatMessageReplyRef? = null,
+    ) : this(
+        text,
+        createdAt,
+        facets,
+        streamer,
+        reply,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        text: String = this.text,
+        createdAt: ATProtocolDate = this.createdAt,
+        facets: List<PlaceStreamRichtextFacet>? = this.facets,
+        streamer: DID = this.streamer,
+        reply: PlaceStreamChatMessageReplyRef? = this.reply,
+    ): PlaceStreamChatMessage = copy(
+        text = text,
+        createdAt = createdAt,
+        facets = facets,
+        streamer = streamer,
+        reply = reply,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.chat.message"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamChatMessageSerializer : ExtensibleLexiconSerializer<PlaceStreamChatMessage>(
+PlaceStreamChatMessage.TYPE_IDENTIFIER,
+    PlaceStreamChatMessage.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

@@ -16,24 +16,55 @@ object BlueCatbirdChatDeviceDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.chat.device"
 }
 
-    /**
-     * Per-device MLS signature key published to the user's repo. Used to verify that key packages served by the delivery service belong to an authorized device.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdChatDeviceSerializer::class)
-    data class BlueCatbirdChatDevice(
-/** The MLS credential signature public key for this device */        @SerialName("mlsSignaturePublicKey")
-        val mlsSignaturePublicKey: Bytes,/** Signature algorithm: 'ed25519' or 'p256' */        @SerialName("algorithm")
-        val algorithm: String,/** Timestamp when this device record was created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.chat.device"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdChatDeviceSerializer : RecordTaggedSerializer<BlueCatbirdChatDevice>(
-        BlueCatbirdChatDevice.TYPE_IDENTIFIER,
-        BlueCatbirdChatDevice.generatedSerializer(),
+/** Per-device MLS signature key published to the user's repo. Used to verify that key packages served by the delivery service belong to an authorized device. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdChatDeviceSerializer::class)
+data class BlueCatbirdChatDevice(
+    /** The MLS credential signature public key for this device */
+    @SerialName("mlsSignaturePublicKey")
+    val mlsSignaturePublicKey: Bytes,
+    /** Signature algorithm: 'ed25519' or 'p256' */
+    @SerialName("algorithm")
+    val algorithm: String,
+    /** Timestamp when this device record was created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        mlsSignaturePublicKey: Bytes,
+        algorithm: String,
+        createdAt: ATProtocolDate,
+    ) : this(
+        mlsSignaturePublicKey,
+        algorithm,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        mlsSignaturePublicKey: Bytes = this.mlsSignaturePublicKey,
+        algorithm: String = this.algorithm,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdChatDevice = copy(
+        mlsSignaturePublicKey = mlsSignaturePublicKey,
+        algorithm = algorithm,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.chat.device"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdChatDeviceSerializer : ExtensibleLexiconSerializer<BlueCatbirdChatDevice>(
+BlueCatbirdChatDevice.TYPE_IDENTIFIER,
+    BlueCatbirdChatDevice.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

@@ -21,14 +21,16 @@ object BlueCatbirdCircleGetFeedDefs {
         @SerialName("space")
         val space: SpaceRef? = null,        @SerialName("limit")
         val limit: Int? = null,        @SerialName("cursor")
-        val cursor: String? = null,// When absent or false the server omits encrypted posts (and encrypted thread nodes). Clients that understand blue.catbird.circle.post envelopes send true.        @SerialName("includeEncrypted")
-        val includeEncrypted: Boolean? = null    )
+        override val cursor: String? = null,// When absent or false the server omits encrypted posts (and encrypted thread nodes). Clients that understand blue.catbird.circle.post envelopes send true.        @SerialName("includeEncrypted")
+        val includeEncrypted: Boolean? = null    ) : XrpcCursorParameters<BlueCatbirdCircleGetFeedParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdCircleGetFeedParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdCircleGetFeedOutput(
         @SerialName("feed")
         val feed: List<BlueCatbirdCircleDefsFeedItem>,        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdCircleGetFeedError(val name: String, val description: String?) {
         object AuthRequired: BlueCatbirdCircleGetFeedError("AuthRequired", null)

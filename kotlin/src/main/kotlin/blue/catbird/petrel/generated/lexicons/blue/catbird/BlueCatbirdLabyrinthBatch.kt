@@ -16,24 +16,53 @@ object BlueCatbirdLabyrinthBatchDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.batch"
 }
 
-    /**
-     * Sender-encrypted messages for one conversation, stored once per conversation in the sender's repo inside the conversation space ([CB-15], [CB-20]). rkey = '<16-hex-first-seq>-<tid>' so listRecords(reverse=true) sorts strictly by MLS seq.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthBatchSerializer::class)
-    data class BlueCatbirdLabyrinthBatch(
-/** Conversation id. */        @SerialName("threadId")
-        val threadId: String,        @SerialName("items")
-        val items: List<BlueCatbirdLabyrinthDefsSealedMessage>,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.batch"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthBatchSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthBatch>(
-        BlueCatbirdLabyrinthBatch.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthBatch.generatedSerializer(),
+/** Sender-encrypted messages for one conversation, stored once per conversation in the sender's repo inside the conversation space ([CB-15], [CB-20]). rkey = '<16-hex-first-seq>-<tid>' so listRecords(reverse=true) sorts strictly by MLS seq. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthBatchSerializer::class)
+data class BlueCatbirdLabyrinthBatch(
+    /** Conversation id. */
+    @SerialName("threadId")
+    val threadId: String,
+    @SerialName("items")
+    val items: List<BlueCatbirdLabyrinthDefsSealedMessage>,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        threadId: String,
+        items: List<BlueCatbirdLabyrinthDefsSealedMessage>,
+        createdAt: ATProtocolDate,
+    ) : this(
+        threadId,
+        items,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        threadId: String = this.threadId,
+        items: List<BlueCatbirdLabyrinthDefsSealedMessage> = this.items,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdLabyrinthBatch = copy(
+        threadId = threadId,
+        items = items,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.batch"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthBatchSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthBatch>(
+BlueCatbirdLabyrinthBatch.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthBatch.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

@@ -16,11 +16,65 @@ object PlaceStreamMetadataContentRightsDefs {
     const val TYPE_IDENTIFIER = "place.stream.metadata.contentRights"
 }
 
-@Serializable
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamMetadataContentRightsSerializer::class)
 data class PlaceStreamMetadataContentRights(
-// Name of the creator of the work.    @SerialName("creator")
-    val creator: String? = null,// Copyright notice for the work.    @SerialName("copyrightNotice")
-    val copyrightNotice: String? = null,// Year of creation or publication.    @SerialName("copyrightYear")
-    val copyrightYear: Long? = null,// License URL or identifier.    @SerialName("license")
-    val license: String? = null,// Credit line for the work.    @SerialName("creditLine")
-    val creditLine: String? = null)
+    /** Name of the creator of the work. */
+    @SerialName("creator")
+    val creator: String? = null,
+    /** Copyright notice for the work. */
+    @SerialName("copyrightNotice")
+    val copyrightNotice: String? = null,
+    /** Year of creation or publication. */
+    @SerialName("copyrightYear")
+    val copyrightYear: Long? = null,
+    /** License URL or identifier. */
+    @SerialName("license")
+    val license: String? = null,
+    /** Credit line for the work. */
+    @SerialName("creditLine")
+    val creditLine: String? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        creator: String? = null,
+        copyrightNotice: String? = null,
+        copyrightYear: Long? = null,
+        license: String? = null,
+        creditLine: String? = null,
+    ) : this(
+        creator,
+        copyrightNotice,
+        copyrightYear,
+        license,
+        creditLine,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        creator: String? = this.creator,
+        copyrightNotice: String? = this.copyrightNotice,
+        copyrightYear: Long? = this.copyrightYear,
+        license: String? = this.license,
+        creditLine: String? = this.creditLine,
+    ): PlaceStreamMetadataContentRights = copy(
+        creator = creator,
+        copyrightNotice = copyrightNotice,
+        copyrightYear = copyrightYear,
+        license = license,
+        creditLine = creditLine,
+        extraFields = this.extraFields,
+    )
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamMetadataContentRightsSerializer : ExtensibleLexiconSerializer<PlaceStreamMetadataContentRights>(
+"",
+    PlaceStreamMetadataContentRights.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

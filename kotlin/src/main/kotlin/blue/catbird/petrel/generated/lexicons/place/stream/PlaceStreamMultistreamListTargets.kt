@@ -31,13 +31,15 @@ object PlaceStreamMultistreamListTargetsDefs {
     data class PlaceStreamMultistreamListTargetsParameters(
 // The number of targets to return.        @SerialName("limit")
         val limit: Int? = null,        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorParameters<PlaceStreamMultistreamListTargetsParameters> {
+        override fun withCursor(cursor: String?): PlaceStreamMultistreamListTargetsParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class PlaceStreamMultistreamListTargetsOutput(
         @SerialName("targets")
         val targets: List<PlaceStreamMultistreamDefsTargetView>,        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 /**
  * List a range of targets for rebroadcasting a Streamplace stream.

@@ -23,8 +23,6 @@ concurrency:
 
 env:
   PETREL_LOCAL_INTEGRATION: '0'
-  # Match the Petrel commit `rust/petrel-catbird` is generated and tested against in rust.yml.
-  PETREL_REF: 0917105ec47cc4cea96dd53bc6425eb767fd9434
 
 jobs:
   build-site:
@@ -42,10 +40,15 @@ jobs:
         with:
           path: PetrelCatbird
           persist-credentials: false
+      - name: Resolve canonical Petrel pin
+        id: petrel-pin
+        uses: ./PetrelCatbird/.github/actions/resolve-petrel-pin
+        with:
+          repo-path: PetrelCatbird
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           repository: joshlacal/Petrel
-          ref: ${{ env.PETREL_REF }}
+          ref: ${{ steps.petrel-pin.outputs.revision }}
           path: Petrel
           persist-credentials: false
       - name: Show Swift toolchain

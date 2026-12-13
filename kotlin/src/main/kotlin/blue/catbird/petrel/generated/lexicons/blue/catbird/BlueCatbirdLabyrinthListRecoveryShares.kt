@@ -36,14 +36,16 @@ object BlueCatbirdLabyrinthListRecoverySharesDefs {
 @Serializable
     data class BlueCatbirdLabyrinthListRecoverySharesParameters(
 // Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListRecoverySharesParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListRecoverySharesParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListRecoverySharesOutput(
         @SerialName("shares")
         val shares: List<BlueCatbirdLabyrinthListRecoverySharesShareView>,// Opaque cursor for the next page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdLabyrinthListRecoverySharesError(val name: String, val description: String?) {
         object ChatDeviceNotActive: BlueCatbirdLabyrinthListRecoverySharesError("ChatDeviceNotActive", null)

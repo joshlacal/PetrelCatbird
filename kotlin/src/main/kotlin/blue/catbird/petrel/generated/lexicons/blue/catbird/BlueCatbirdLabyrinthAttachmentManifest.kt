@@ -16,26 +16,68 @@ object BlueCatbirdLabyrinthAttachmentManifestDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.attachmentManifest"
 }
 
-    /**
-     * Ciphertext-only attachment manifest written into a conversation Space or personal mailbox Space BEFORE sending an MLS message referencing the blob (Gate 5). Committing this record with a standard ATProto blob ref promotes the uploaded encrypted blob from .staged to .space on the writer's PDS so com.atproto.sync.getBlob returns 404 while Space credential holders can read com.atproto.space.getBlob.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthAttachmentManifestSerializer::class)
-    data class BlueCatbirdLabyrinthAttachmentManifest(
-/** Opaque AES-256-GCM encrypted attachment blob reference. */        @SerialName("blob")
-        val blob: Blob,/** Raw SHA-256 digest of the encrypted blob bytes. */        @SerialName("sha256")
-        val sha256: Bytes,/** Exact byte length of the encrypted blob. */        @SerialName("ciphertextSize")
-        val ciphertextSize: Int,/** Optional non-sensitive category hint (default application/octet-stream). */        @SerialName("mimeTypeHint")
-        val mimeTypeHint: String? = null,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.attachmentManifest"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthAttachmentManifestSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthAttachmentManifest>(
-        BlueCatbirdLabyrinthAttachmentManifest.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthAttachmentManifest.generatedSerializer(),
+/** Ciphertext-only attachment manifest written into a conversation Space or personal mailbox Space BEFORE sending an MLS message referencing the blob (Gate 5). Committing this record with a standard ATProto blob ref promotes the uploaded encrypted blob from .staged to .space on the writer's PDS so com.atproto.sync.getBlob returns 404 while Space credential holders can read com.atproto.space.getBlob. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthAttachmentManifestSerializer::class)
+data class BlueCatbirdLabyrinthAttachmentManifest(
+    /** Opaque AES-256-GCM encrypted attachment blob reference. */
+    @SerialName("blob")
+    val blob: Blob,
+    /** Raw SHA-256 digest of the encrypted blob bytes. */
+    @SerialName("sha256")
+    val sha256: Bytes,
+    /** Exact byte length of the encrypted blob. */
+    @SerialName("ciphertextSize")
+    val ciphertextSize: Int,
+    /** Optional non-sensitive category hint (default application/octet-stream). */
+    @SerialName("mimeTypeHint")
+    val mimeTypeHint: String? = null,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        blob: Blob,
+        sha256: Bytes,
+        ciphertextSize: Int,
+        mimeTypeHint: String? = null,
+        createdAt: ATProtocolDate,
+    ) : this(
+        blob,
+        sha256,
+        ciphertextSize,
+        mimeTypeHint,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        blob: Blob = this.blob,
+        sha256: Bytes = this.sha256,
+        ciphertextSize: Int = this.ciphertextSize,
+        mimeTypeHint: String? = this.mimeTypeHint,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdLabyrinthAttachmentManifest = copy(
+        blob = blob,
+        sha256 = sha256,
+        ciphertextSize = ciphertextSize,
+        mimeTypeHint = mimeTypeHint,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.attachmentManifest"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthAttachmentManifestSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthAttachmentManifest>(
+BlueCatbirdLabyrinthAttachmentManifest.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthAttachmentManifest.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

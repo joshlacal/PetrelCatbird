@@ -16,24 +16,55 @@ object PlaceStreamKeyDefs {
     const val TYPE_IDENTIFIER = "place.stream.key"
 }
 
-    /**
-     * Record linking an atproto identity with a stream signing key
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamKeySerializer::class)
-    data class PlaceStreamKey(
-/** The did:key signing key for the stream. */        @SerialName("signingKey")
-        val signingKey: String,/** Client-declared timestamp when this key was created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,/** The name of the client that created this key. */        @SerialName("createdBy")
-        val createdBy: String? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.key"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamKeySerializer : RecordTaggedSerializer<PlaceStreamKey>(
-        PlaceStreamKey.TYPE_IDENTIFIER,
-        PlaceStreamKey.generatedSerializer(),
+/** Record linking an atproto identity with a stream signing key */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamKeySerializer::class)
+data class PlaceStreamKey(
+    /** The did:key signing key for the stream. */
+    @SerialName("signingKey")
+    val signingKey: String,
+    /** Client-declared timestamp when this key was created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** The name of the client that created this key. */
+    @SerialName("createdBy")
+    val createdBy: String? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        signingKey: String,
+        createdAt: ATProtocolDate,
+        createdBy: String? = null,
+    ) : this(
+        signingKey,
+        createdAt,
+        createdBy,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        signingKey: String = this.signingKey,
+        createdAt: ATProtocolDate = this.createdAt,
+        createdBy: String? = this.createdBy,
+    ): PlaceStreamKey = copy(
+        signingKey = signingKey,
+        createdAt = createdAt,
+        createdBy = createdBy,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.key"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamKeySerializer : ExtensibleLexiconSerializer<PlaceStreamKey>(
+PlaceStreamKey.TYPE_IDENTIFIER,
+    PlaceStreamKey.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

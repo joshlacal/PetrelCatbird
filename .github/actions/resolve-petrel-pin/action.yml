@@ -1,0 +1,31 @@
+name: Resolve canonical Petrel pin
+description: >-
+  Reads the canonical Petrel commit revision and semantic version from
+  Package.resolved and verifies alignment with Package.swift.
+
+inputs:
+  repo-path:
+    description: Path to the PetrelCatbird repository checkout
+    required: false
+    default: '.'
+
+outputs:
+  revision:
+    description: Canonical 40-character Petrel commit SHA from Package.resolved
+    value: ${{ steps.resolve.outputs.revision }}
+  version:
+    description: Canonical Petrel semantic version from Package.resolved
+    value: ${{ steps.resolve.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    - id: resolve
+      shell: bash
+      env:
+        REPO_PATH: ${{ inputs.repo-path }}
+      run: |
+        set -euo pipefail
+        python3 "$REPO_PATH/Scripts/resolve-petrel-pin.py" \
+          --repo "$REPO_PATH" \
+          --github-output "$GITHUB_OUTPUT"

@@ -20,14 +20,16 @@ object BlueCatbirdLabyrinthListEpochMembersDefs {
     data class BlueCatbirdLabyrinthListEpochMembersParameters(
 // Epoch number.        @SerialName("epochNumber")
         val epochNumber: Long,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListEpochMembersParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListEpochMembersParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListEpochMembersOutput(
         @SerialName("items")
         val items: List<JsonElement>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdLabyrinthListEpochMembersError(val name: String, val description: String?) {
         object EpochNotFound: BlueCatbirdLabyrinthListEpochMembersError("EpochNotFound", null)

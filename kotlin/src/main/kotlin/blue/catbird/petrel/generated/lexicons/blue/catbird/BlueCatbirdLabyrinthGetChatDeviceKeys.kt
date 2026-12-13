@@ -32,14 +32,16 @@ object BlueCatbirdLabyrinthGetChatDeviceKeysDefs {
     data class BlueCatbirdLabyrinthGetChatDeviceKeysParameters(
 // The account.        @SerialName("did")
         val did: DID,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthGetChatDeviceKeysParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthGetChatDeviceKeysParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthGetChatDeviceKeysOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthGetChatDeviceKeysChatDeviceKey>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 /**
  * Every chat device key the DID registered, revoked ones included with their revocation time on the server clock ([CB-27]). Directory endpoint: any authenticated chat device may call it. Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.

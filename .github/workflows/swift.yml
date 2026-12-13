@@ -6,27 +6,40 @@ on:
     tags: ['*.*.*']
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: swift-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   macos:
-    name: macOS build & test
+    name: macOS & iOS Simulator build & test
     runs-on: xcode-27
     env:
       # Petrel requires Swift tools 6.4, which ships with Xcode 27.
       DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+      PETREL_LOCAL_INTEGRATION: '0'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
       - name: Show toolchain
         run: xcodebuild -version && swift --version
-      - name: Build
+      - name: Build (macOS)
         run: swift build
-      - name: Test
+      - name: Test (macOS)
         run: swift test
-      - name: Verify tagged manifest dumps clean versioned URL dependencies
-        if: startsWith(github.ref, 'refs/tags/')
+      - name: Build (iOS Simulator)
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -scheme PetrelCatbird \
+            -destination 'generic/platform=iOS Simulator' \
+            -skipPackagePluginValidation \
+            -skipMacroValidation
+      - name: Verify manifest dumps clean versioned URL dependencies
         run: |
           set -euo pipefail
           PETREL_LOCAL_INTEGRATION=0 swift package dump-package | python3 -c '
@@ -35,20 +48,23 @@ jobs:
           deps = dump.get("dependencies", [])
           assert deps, "expected Petrel dependency"
           for dep in deps:
-              assert "fileSystem" not in dep, f"tagged manifest resolved fileSystem dep: {dep}"
+              assert "fileSystem" not in dep, f"manifest resolved fileSystem dep: {dep}"
               for sc in dep.get("sourceControl", []):
                   req = sc.get("requirement", {})
-                  assert "range" in req or "exact" in req, f"tagged manifest must use version requirement: {sc}"
-          print("Tagged manifest dump verified:", deps)
+                  assert "range" in req or "exact" in req, f"manifest must use version requirement: {sc}"
+          print("Manifest dump verified:", deps)
           '
 
   release-manifest:
-    name: Tagged manifest resolves for consumers
-    if: startsWith(github.ref, 'refs/tags/')
+    name: Release manifest & canonical Petrel pin
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - name: Verify tagged manifest declares versioned URL dependency
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Resolve and validate canonical Petrel pin
+        uses: ./.github/actions/resolve-petrel-pin
+      - name: Verify manifest declares versioned URL dependency
         run: |
           set -euo pipefail
           python3 - <<'PY'
@@ -63,8 +79,8 @@ jobs:
           assert re.search(
               r'url:\s*"https://github\.com/joshlacal/Petrel\.git",\s*(\.upToNextMinor\(from:|from:|exact:)',
               manifest,
-          ), "Tagged release must declare a semantic version requirement for Petrel (not revision/branch)."
+          ), "Release manifest must declare a semantic version requirement for Petrel (not revision/branch)."
           assert not re.search(r'url:\s*"https://github\.com/joshlacal/Petrel\.git",\s*(revision|branch):', manifest), \
-              "Tagged release must not pin Petrel by revision or branch."
+              "Release manifest must not pin Petrel by revision or branch."
           print("Release manifest check passed.")
           PY

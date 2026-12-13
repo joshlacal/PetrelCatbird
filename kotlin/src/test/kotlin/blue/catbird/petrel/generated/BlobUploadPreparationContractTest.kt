@@ -17,7 +17,7 @@ class BlobUploadPreparationContractTest {
 
     private fun body(
         mediaType: String = "image/png",
-        plaintextSize: Long = 16L,
+        plaintextSize: Int = 16,
     ): BlueCatbirdChatDefsBlobUploadPreparationBody {
         val bytes = Bytes(ByteArray(32) { 7 })
         return BlueCatbirdChatDefsBlobUploadPreparationBody(
@@ -39,7 +39,7 @@ class BlobUploadPreparationContractTest {
                 lifecycle = BlueCatbirdChatDefsDefsLifecycle.value_active,
             ),
             ciphertextSha256 = bytes,
-            ciphertextSize = plaintextSize + 16L,
+            ciphertextSize = plaintextSize + 16,
             mediaType = mediaType,
             plaintextSize = plaintextSize,
             purpose = BlueCatbirdChatDefsDefsBlobPurpose.value_attachment,
@@ -55,16 +55,16 @@ class BlobUploadPreparationContractTest {
         val decoded = json.decodeFromString<BlueCatbirdChatDefsBlobUploadPreparationBody>(encoded)
 
         assertEquals("image/png", decoded.mediaType)
-        assertEquals(16L, decoded.plaintextSize)
+        assertEquals(16, decoded.plaintextSize)
         assertEquals(3_000_000_000L, decoded.prior.generation)
         assertEquals(3_000_000_001L, decoded.prior.epoch)
         assertEquals(body, decoded)
         assertNotEquals(body, body(mediaType = "image/jpeg"))
-        assertNotEquals(body, body(plaintextSize = 17L))
+        assertNotEquals(body, body(plaintextSize = 17))
 
         val objectValue = json.parseToJsonElement(encoded).jsonObject
         assertEquals("image/png", objectValue.getValue("mediaType").jsonPrimitive.content)
-        assertEquals(16L, objectValue.getValue("plaintextSize").jsonPrimitive.content.toLong())
+        assertEquals(16, objectValue.getValue("plaintextSize").jsonPrimitive.content.toInt())
     }
 
     @Test

@@ -104,40 +104,156 @@ object PlaceStreamSegmentVideoCodecSerializer : kotlinx.serialization.KSerialize
         PlaceStreamSegmentVideoCodec.fromValue(decoder.decodeString())
 }
 
-    @Serializable
-    data class PlaceStreamSegmentAudio(
-        @SerialName("codec")
-        val codec: PlaceStreamSegmentAudioCodec,        @SerialName("rate")
-        val rate: Long,        @SerialName("channels")
-        val channels: Long    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.segment#audio"
-        }
-    }
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamSegmentAudioSerializer::class)
+data class PlaceStreamSegmentAudio(
+    @SerialName("codec")
+    val codec: PlaceStreamSegmentAudioCodec,
+    @SerialName("rate")
+    val rate: Long,
+    @SerialName("channels")
+    val channels: Long,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        codec: PlaceStreamSegmentAudioCodec,
+        rate: Long,
+        channels: Long,
+    ) : this(
+        codec,
+        rate,
+        channels,
+        emptyMap(),
+    )
 
-    @Serializable
-    data class PlaceStreamSegmentVideo(
-        @SerialName("codec")
-        val codec: PlaceStreamSegmentVideoCodec,        @SerialName("width")
-        val width: Long,        @SerialName("height")
-        val height: Long,        @SerialName("framerate")
-        val framerate: PlaceStreamSegmentFramerate? = null,        @SerialName("bframes")
-        val bframes: Boolean? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.segment#video"
-        }
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        codec: PlaceStreamSegmentAudioCodec = this.codec,
+        rate: Long = this.rate,
+        channels: Long = this.channels,
+    ): PlaceStreamSegmentAudio = copy(
+        codec = codec,
+        rate = rate,
+        channels = channels,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.segment#audio"
     }
+}
 
-    @Serializable
-    data class PlaceStreamSegmentFramerate(
-        @SerialName("num")
-        val num: Long,        @SerialName("den")
-        val den: Long    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.segment#framerate"
-        }
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamSegmentAudioSerializer : ExtensibleLexiconSerializer<PlaceStreamSegmentAudio>(
+"",
+    PlaceStreamSegmentAudio.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamSegmentVideoSerializer::class)
+data class PlaceStreamSegmentVideo(
+    @SerialName("codec")
+    val codec: PlaceStreamSegmentVideoCodec,
+    @SerialName("width")
+    val width: Long,
+    @SerialName("height")
+    val height: Long,
+    @SerialName("framerate")
+    val framerate: PlaceStreamSegmentFramerate? = null,
+    @SerialName("bframes")
+    val bframes: Boolean? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        codec: PlaceStreamSegmentVideoCodec,
+        width: Long,
+        height: Long,
+        framerate: PlaceStreamSegmentFramerate? = null,
+        bframes: Boolean? = null,
+    ) : this(
+        codec,
+        width,
+        height,
+        framerate,
+        bframes,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        codec: PlaceStreamSegmentVideoCodec = this.codec,
+        width: Long = this.width,
+        height: Long = this.height,
+        framerate: PlaceStreamSegmentFramerate? = this.framerate,
+        bframes: Boolean? = this.bframes,
+    ): PlaceStreamSegmentVideo = copy(
+        codec = codec,
+        width = width,
+        height = height,
+        framerate = framerate,
+        bframes = bframes,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.segment#video"
     }
+}
 
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamSegmentVideoSerializer : ExtensibleLexiconSerializer<PlaceStreamSegmentVideo>(
+"",
+    PlaceStreamSegmentVideo.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamSegmentFramerateSerializer::class)
+data class PlaceStreamSegmentFramerate(
+    @SerialName("num")
+    val num: Long,
+    @SerialName("den")
+    val den: Long,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        num: Long,
+        den: Long,
+    ) : this(
+        num,
+        den,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        num: Long = this.num,
+        den: Long = this.den,
+    ): PlaceStreamSegmentFramerate = copy(
+        num = num,
+        den = den,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.segment#framerate"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamSegmentFramerateSerializer : ExtensibleLexiconSerializer<PlaceStreamSegmentFramerate>(
+"",
+    PlaceStreamSegmentFramerate.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
     @Serializable
     data class PlaceStreamSegmentSegmentView(
         @SerialName("cid")
@@ -148,32 +264,105 @@ object PlaceStreamSegmentVideoCodecSerializer : kotlinx.serialization.KSerialize
         }
     }
 
-    /**
-     * Media file representing a segment of a livestream
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamSegmentSerializer::class)
-    data class PlaceStreamSegment(
-/** Unique identifier for the segment */        @SerialName("id")
-        val id: String,/** The DID of the signing key used for this segment */        @SerialName("signingKey")
-        val signingKey: String,/** When this segment started */        @SerialName("startTime")
-        val startTime: ATProtocolDate,/** The duration of the segment in nanoseconds */        @SerialName("duration")
-        val duration: Long? = null,        @SerialName("creator")
-        val creator: DID,        @SerialName("video")
-        val video: List<PlaceStreamSegmentVideo>? = null,        @SerialName("audio")
-        val audio: List<PlaceStreamSegmentAudio>? = null,/** The size of the segment in bytes */        @SerialName("size")
-        val size: Long? = null,        @SerialName("contentWarnings")
-        val contentWarnings: PlaceStreamMetadataContentWarnings? = null,        @SerialName("contentRights")
-        val contentRights: PlaceStreamMetadataContentRights? = null,        @SerialName("distributionPolicy")
-        val distributionPolicy: PlaceStreamMetadataDistributionPolicy? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.segment"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamSegmentSerializer : RecordTaggedSerializer<PlaceStreamSegment>(
-        PlaceStreamSegment.TYPE_IDENTIFIER,
-        PlaceStreamSegment.generatedSerializer(),
+/** Media file representing a segment of a livestream */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamSegmentSerializer::class)
+data class PlaceStreamSegment(
+    /** Unique identifier for the segment */
+    @SerialName("id")
+    val id: String,
+    /** The DID of the signing key used for this segment */
+    @SerialName("signingKey")
+    val signingKey: String,
+    /** When this segment started */
+    @SerialName("startTime")
+    val startTime: ATProtocolDate,
+    /** The duration of the segment in nanoseconds */
+    @SerialName("duration")
+    val duration: Long? = null,
+    @SerialName("creator")
+    val creator: DID,
+    @SerialName("video")
+    val video: List<PlaceStreamSegmentVideo>? = null,
+    @SerialName("audio")
+    val audio: List<PlaceStreamSegmentAudio>? = null,
+    /** The size of the segment in bytes */
+    @SerialName("size")
+    val size: Long? = null,
+    @SerialName("contentWarnings")
+    val contentWarnings: PlaceStreamMetadataContentWarnings? = null,
+    @SerialName("contentRights")
+    val contentRights: PlaceStreamMetadataContentRights? = null,
+    @SerialName("distributionPolicy")
+    val distributionPolicy: PlaceStreamMetadataDistributionPolicy? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        id: String,
+        signingKey: String,
+        startTime: ATProtocolDate,
+        duration: Long? = null,
+        creator: DID,
+        video: List<PlaceStreamSegmentVideo>? = null,
+        audio: List<PlaceStreamSegmentAudio>? = null,
+        size: Long? = null,
+        contentWarnings: PlaceStreamMetadataContentWarnings? = null,
+        contentRights: PlaceStreamMetadataContentRights? = null,
+        distributionPolicy: PlaceStreamMetadataDistributionPolicy? = null,
+    ) : this(
+        id,
+        signingKey,
+        startTime,
+        duration,
+        creator,
+        video,
+        audio,
+        size,
+        contentWarnings,
+        contentRights,
+        distributionPolicy,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        id: String = this.id,
+        signingKey: String = this.signingKey,
+        startTime: ATProtocolDate = this.startTime,
+        duration: Long? = this.duration,
+        creator: DID = this.creator,
+        video: List<PlaceStreamSegmentVideo>? = this.video,
+        audio: List<PlaceStreamSegmentAudio>? = this.audio,
+        size: Long? = this.size,
+        contentWarnings: PlaceStreamMetadataContentWarnings? = this.contentWarnings,
+        contentRights: PlaceStreamMetadataContentRights? = this.contentRights,
+        distributionPolicy: PlaceStreamMetadataDistributionPolicy? = this.distributionPolicy,
+    ): PlaceStreamSegment = copy(
+        id = id,
+        signingKey = signingKey,
+        startTime = startTime,
+        duration = duration,
+        creator = creator,
+        video = video,
+        audio = audio,
+        size = size,
+        contentWarnings = contentWarnings,
+        contentRights = contentRights,
+        distributionPolicy = distributionPolicy,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.segment"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamSegmentSerializer : ExtensibleLexiconSerializer<PlaceStreamSegment>(
+PlaceStreamSegment.TYPE_IDENTIFIER,
+    PlaceStreamSegment.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

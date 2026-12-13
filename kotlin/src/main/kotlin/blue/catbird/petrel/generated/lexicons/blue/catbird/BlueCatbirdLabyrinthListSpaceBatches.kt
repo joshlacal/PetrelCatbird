@@ -26,16 +26,18 @@ object BlueCatbirdLabyrinthListSpaceBatchesDefs {
         val since: ATProtocolDate? = null,// Only records the server received before this instant (serverOrder.receivedAt), exclusive.        @SerialName("until")
         val until: ATProtocolDate? = null,// Newest first: descending server seq. The cursor then continues toward older records.        @SerialName("reverse")
         val reverse: Boolean? = null,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
         val limit: Int? = null,// Immutable UUID identifying this conversation storage lifecycle. A recreated Space requires a new generation.        @SerialName("generation")
         val generation: String,// Current chat device UUID.        @SerialName("actorDeviceId")
-        val actorDeviceId: String    )
+        val actorDeviceId: String    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListSpaceBatchesParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListSpaceBatchesParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListSpaceBatchesOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthDefsSpaceBatchView>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdLabyrinthListSpaceBatchesError(val name: String, val description: String?) {
         object NotRecipient: BlueCatbirdLabyrinthListSpaceBatchesError("NotRecipient", null)

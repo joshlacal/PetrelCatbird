@@ -16,36 +16,90 @@ object PlaceStreamChatProfileDefs {
     const val TYPE_IDENTIFIER = "place.stream.chat.profile"
 }
 
-    /**
-     * Customizations for the color of a user's name in chat
-     */
-    @Serializable
-    data class PlaceStreamChatProfileColor(
-        @SerialName("red")
-        val red: Int,        @SerialName("green")
-        val green: Int,        @SerialName("blue")
-        val blue: Int    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.chat.profile#color"
-        }
-    }
-
-    /**
-     * Record containing customizations for a user's chat profile.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamChatProfileSerializer::class)
-    data class PlaceStreamChatProfile(
-        @SerialName("color")
-        val color: PlaceStreamChatProfileColor? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.chat.profile"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamChatProfileSerializer : RecordTaggedSerializer<PlaceStreamChatProfile>(
-        PlaceStreamChatProfile.TYPE_IDENTIFIER,
-        PlaceStreamChatProfile.generatedSerializer(),
+/** Customizations for the color of a user's name in chat */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamChatProfileColorSerializer::class)
+data class PlaceStreamChatProfileColor(
+    @SerialName("red")
+    val red: Int,
+    @SerialName("green")
+    val green: Int,
+    @SerialName("blue")
+    val blue: Int,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        red: Int,
+        green: Int,
+        blue: Int,
+    ) : this(
+        red,
+        green,
+        blue,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        red: Int = this.red,
+        green: Int = this.green,
+        blue: Int = this.blue,
+    ): PlaceStreamChatProfileColor = copy(
+        red = red,
+        green = green,
+        blue = blue,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.chat.profile#color"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamChatProfileColorSerializer : ExtensibleLexiconSerializer<PlaceStreamChatProfileColor>(
+"",
+    PlaceStreamChatProfileColor.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+
+/** Record containing customizations for a user's chat profile. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamChatProfileSerializer::class)
+data class PlaceStreamChatProfile(
+    @SerialName("color")
+    val color: PlaceStreamChatProfileColor? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        color: PlaceStreamChatProfileColor? = null,
+    ) : this(
+        color,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        color: PlaceStreamChatProfileColor? = this.color,
+    ): PlaceStreamChatProfile = copy(
+        color = color,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.chat.profile"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamChatProfileSerializer : ExtensibleLexiconSerializer<PlaceStreamChatProfile>(
+PlaceStreamChatProfile.TYPE_IDENTIFIER,
+    PlaceStreamChatProfile.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

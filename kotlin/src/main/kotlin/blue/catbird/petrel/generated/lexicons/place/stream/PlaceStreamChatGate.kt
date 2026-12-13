@@ -16,22 +16,41 @@ object PlaceStreamChatGateDefs {
     const val TYPE_IDENTIFIER = "place.stream.chat.gate"
 }
 
-    /**
-     * Record defining a single gated chat message.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamChatGateSerializer::class)
-    data class PlaceStreamChatGate(
-/** URI of the hidden chat message. */        @SerialName("hiddenMessage")
-        val hiddenMessage: ATProtocolURI    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.chat.gate"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamChatGateSerializer : RecordTaggedSerializer<PlaceStreamChatGate>(
-        PlaceStreamChatGate.TYPE_IDENTIFIER,
-        PlaceStreamChatGate.generatedSerializer(),
+/** Record defining a single gated chat message. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamChatGateSerializer::class)
+data class PlaceStreamChatGate(
+    /** URI of the hidden chat message. */
+    @SerialName("hiddenMessage")
+    val hiddenMessage: ATProtocolURI,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        hiddenMessage: ATProtocolURI,
+    ) : this(
+        hiddenMessage,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        hiddenMessage: ATProtocolURI = this.hiddenMessage,
+    ): PlaceStreamChatGate = copy(
+        hiddenMessage = hiddenMessage,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.chat.gate"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamChatGateSerializer : ExtensibleLexiconSerializer<PlaceStreamChatGate>(
+PlaceStreamChatGate.TYPE_IDENTIFIER,
+    PlaceStreamChatGate.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

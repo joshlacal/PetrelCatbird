@@ -28,15 +28,17 @@ object BlueCatbirdLabyrinthListThreadsDefs {
 @Serializable
     data class BlueCatbirdLabyrinthListThreadsParameters(
 // Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListThreadsParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListThreadsParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListThreadsOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthListThreadsThreadView>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Remote sequencer DSes whose conversations could not be listed this time; absent when the page is complete. Retry later for a complete list.        @SerialName("incomplete")
-        val incomplete: List<DID>? = null    )
+        override val cursor: String? = null,// Remote sequencer DSes whose conversations could not be listed this time; absent when the page is complete. Retry later for a complete list.        @SerialName("incomplete")
+        val incomplete: List<DID>? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdLabyrinthListThreadsError(val name: String, val description: String?) {
         object RelayUnavailable: BlueCatbirdLabyrinthListThreadsError("RelayUnavailable", null)

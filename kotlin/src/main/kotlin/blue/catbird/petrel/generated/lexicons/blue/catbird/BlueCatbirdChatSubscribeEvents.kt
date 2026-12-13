@@ -68,7 +68,26 @@ hostOverride: String? = null,
     // array-valued query params rely on (e.g. `?collections=a&collections=b`).
     val queryItems = parameters?.toQueryItems().orEmpty()
 
-    client.openSubscription(endpoint, queryItems, hostOverride, websocketClient) { frame ->
+    // Known message types decode straight from CBOR into the generated model. Every other
+    // frame, and any payload the direct decoder does not take, goes through `frame` below.
+    client.openSubscription<BlueCatbirdChatSubscribeEventsMessage>(
+        endpoint,
+        queryItems,
+        hostOverride,
+        websocketClient,
+        decodeDirect = { type, payload ->
+            when (type) {
+                "#eventEnvelope" -> BlueCatbirdChatDefsSubscriptionMessage.EventEnvelope(
+                    payload.decode(blue.catbird.petrel.generated.BlueCatbirdChatDefsEventEnvelope.serializer())
+                )
+                "#typingEvent" -> BlueCatbirdChatDefsSubscriptionMessage.TypingEvent(
+                    payload.decode(blue.catbird.petrel.generated.BlueCatbirdChatDefsTypingEvent.serializer())
+                )
+                else -> null
+            }
+        },
+        onDirect = { emit(it) },
+    ) { frame ->
         val decoded: BlueCatbirdChatSubscribeEventsMessage = when (frame) {
             is blue.catbird.petrel.runtime.subscription.CborFrame.Error ->
                 BlueCatbirdChatDefsSubscriptionMessageError(frame.name, frame.message)

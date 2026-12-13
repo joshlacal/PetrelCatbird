@@ -16,142 +16,589 @@ object BlueCatbirdLabyrinthDefsDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs"
 }
 
-    /**
-     * Public data of one mailbox epoch (SPEC §5.2-5.3). Everything needed to recompute and verify the epoch head.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsEpochPublic(
-/** epochSequenceID, starting at 0. */        @SerialName("epochNumber")
-        val epochNumber: Long,/** Hawk auth public key (X25519, 32 bytes). */        @SerialName("authPubkey")
-        val authPubkey: Bytes,/** Hawk encryption public key: X25519(32) || ML-KEM-768 ek(1184). */        @SerialName("encryptionPubkey")
-        val encryptionPubkey: Bytes,/** XEdDSA mailbox signing public key (32 bytes). */        @SerialName("signingPubkey")
-        val signingPubkey: Bytes,/** [Gate 3] SHA-256 over canonical sorted active epoch member deviceKeyPubkeys bound into epochHead. */        @SerialName("membersHash")
-        val membersHash: Bytes,/** Head of epoch N-1; absent for epoch 0. */        @SerialName("previousEpochHead")
-        val previousEpochHead: Bytes? = null,/** sha256 epoch head (SPEC §5.3, Gate 3 membersHash bound). */        @SerialName("epochHead")
-        val epochHead: Bytes,/** XEdDSA by this epoch's signing key over 'minos.unstructured_signature.epoch_self:' || head. */        @SerialName("selfSig")
-        val selfSig: Bytes,/** XEdDSA by the previous epoch's signing key over 'minos.unstructured_signature.epoch_prev:' || head. */        @SerialName("prevSig")
-        val prevSig: Bytes? = null,        @SerialName("attestation")
-        val attestation: BlueCatbirdLabyrinthDefsTransportAttestation    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#epochPublic"
-        }
-    }
+/** Public data of one mailbox epoch (SPEC §5.2-5.3). Everything needed to recompute and verify the epoch head. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsEpochPublicSerializer::class)
+data class BlueCatbirdLabyrinthDefsEpochPublic(
+    /** epochSequenceID, starting at 0. */
+    @SerialName("epochNumber")
+    val epochNumber: Long,
+    /** Hawk auth public key (X25519, 32 bytes). */
+    @SerialName("authPubkey")
+    val authPubkey: Bytes,
+    /** Hawk encryption public key: X25519(32) || ML-KEM-768 ek(1184). */
+    @SerialName("encryptionPubkey")
+    val encryptionPubkey: Bytes,
+    /** XEdDSA mailbox signing public key (32 bytes). */
+    @SerialName("signingPubkey")
+    val signingPubkey: Bytes,
+    /** [Gate 3] SHA-256 over canonical sorted active epoch member deviceKeyPubkeys bound into epochHead. */
+    @SerialName("membersHash")
+    val membersHash: Bytes,
+    /** Head of epoch N-1; absent for epoch 0. */
+    @SerialName("previousEpochHead")
+    val previousEpochHead: Bytes? = null,
+    /** sha256 epoch head (SPEC §5.3, Gate 3 membersHash bound). */
+    @SerialName("epochHead")
+    val epochHead: Bytes,
+    /** XEdDSA by this epoch's signing key over 'minos.unstructured_signature.epoch_self:' || head. */
+    @SerialName("selfSig")
+    val selfSig: Bytes,
+    /** XEdDSA by the previous epoch's signing key over 'minos.unstructured_signature.epoch_prev:' || head. */
+    @SerialName("prevSig")
+    val prevSig: Bytes? = null,
+    @SerialName("attestation")
+    val attestation: BlueCatbirdLabyrinthDefsTransportAttestation,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        epochNumber: Long,
+        authPubkey: Bytes,
+        encryptionPubkey: Bytes,
+        signingPubkey: Bytes,
+        membersHash: Bytes,
+        previousEpochHead: Bytes? = null,
+        epochHead: Bytes,
+        selfSig: Bytes,
+        prevSig: Bytes? = null,
+        attestation: BlueCatbirdLabyrinthDefsTransportAttestation,
+    ) : this(
+        epochNumber,
+        authPubkey,
+        encryptionPubkey,
+        signingPubkey,
+        membersHash,
+        previousEpochHead,
+        epochHead,
+        selfSig,
+        prevSig,
+        attestation,
+        emptyMap(),
+    )
 
-    /**
-     * [CB-18] Binds an epoch head to the account's MLS chat identity: Ed25519 by a chat device transport key over 'catbird.labyrinth.epoch_head_attest:' || did || ':' || head.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsTransportAttestation(
-/** Ed25519 public key of the attesting chat device. */        @SerialName("transportPubkey")
-        val transportPubkey: Bytes,/** Ed25519 signature. */        @SerialName("sig")
-        val sig: Bytes    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#transportAttestation"
-        }
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        epochNumber: Long = this.epochNumber,
+        authPubkey: Bytes = this.authPubkey,
+        encryptionPubkey: Bytes = this.encryptionPubkey,
+        signingPubkey: Bytes = this.signingPubkey,
+        membersHash: Bytes = this.membersHash,
+        previousEpochHead: Bytes? = this.previousEpochHead,
+        epochHead: Bytes = this.epochHead,
+        selfSig: Bytes = this.selfSig,
+        prevSig: Bytes? = this.prevSig,
+        attestation: BlueCatbirdLabyrinthDefsTransportAttestation = this.attestation,
+    ): BlueCatbirdLabyrinthDefsEpochPublic = copy(
+        epochNumber = epochNumber,
+        authPubkey = authPubkey,
+        encryptionPubkey = encryptionPubkey,
+        signingPubkey = signingPubkey,
+        membersHash = membersHash,
+        previousEpochHead = previousEpochHead,
+        epochHead = epochHead,
+        selfSig = selfSig,
+        prevSig = prevSig,
+        attestation = attestation,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#epochPublic"
     }
+}
 
-    /**
-     * Authenticated device revocation statement signed by a physical mailbox device over the target device key and revocation timestamp.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsDeviceRevocation(
-/** XEdDSA deviceKeyPubkey of the physical device that signed this revocation. */        @SerialName("revokedBy")
-        val revokedBy: Bytes,/** XEdDSA signature over the domain-separated (did, targetDeviceKey, revokedAt) revocation statement. */        @SerialName("sig")
-        val sig: Bytes    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#deviceRevocation"
-        }
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsEpochPublicSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsEpochPublic>(
+"",
+    BlueCatbirdLabyrinthDefsEpochPublic.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+/** [CB-18] Binds an epoch head to the account's MLS chat identity: Ed25519 by a chat device transport key over 'catbird.labyrinth.epoch_head_attest:' || did || ':' || head. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsTransportAttestationSerializer::class)
+data class BlueCatbirdLabyrinthDefsTransportAttestation(
+    /** Ed25519 public key of the attesting chat device. */
+    @SerialName("transportPubkey")
+    val transportPubkey: Bytes,
+    /** Ed25519 signature. */
+    @SerialName("sig")
+    val sig: Bytes,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        transportPubkey: Bytes,
+        sig: Bytes,
+    ) : this(
+        transportPubkey,
+        sig,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        transportPubkey: Bytes = this.transportPubkey,
+        sig: Bytes = this.sig,
+    ): BlueCatbirdLabyrinthDefsTransportAttestation = copy(
+        transportPubkey = transportPubkey,
+        sig = sig,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#transportAttestation"
     }
+}
 
-    /**
-     * Original sender device signature over the domain-separated canonical (threadId, messageId, archiveCommitment) tuple. Stored beside, never inside, the commitment input.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation(
-        @SerialName("senderDid")
-        val senderDid: DID,        @SerialName("senderDeviceId")
-        val senderDeviceId: String,        @SerialName("senderTransportPubkey")
-        val senderTransportPubkey: Bytes,        @SerialName("signature")
-        val signature: Bytes    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#originalSenderArchiveAttestation"
-        }
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsTransportAttestationSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsTransportAttestation>(
+"",
+    BlueCatbirdLabyrinthDefsTransportAttestation.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+/** Authenticated device revocation statement signed by a physical mailbox device over the target device key and revocation timestamp. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsDeviceRevocationSerializer::class)
+data class BlueCatbirdLabyrinthDefsDeviceRevocation(
+    /** XEdDSA deviceKeyPubkey of the physical device that signed this revocation. */
+    @SerialName("revokedBy")
+    val revokedBy: Bytes,
+    /** XEdDSA signature over the domain-separated (did, targetDeviceKey, revokedAt) revocation statement. */
+    @SerialName("sig")
+    val sig: Bytes,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        revokedBy: Bytes,
+        sig: Bytes,
+    ) : this(
+        revokedBy,
+        sig,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        revokedBy: Bytes = this.revokedBy,
+        sig: Bytes = this.sig,
+    ): BlueCatbirdLabyrinthDefsDeviceRevocation = copy(
+        revokedBy = revokedBy,
+        sig = sig,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#deviceRevocation"
     }
+}
 
-    /**
-     * [I13] Sequencer receipt signed by {sequencerDid}#mls-receipt-1 binding Labyrinth history items to live MLS applicationAad.archiveCommitment.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsSequencerReceipt(
-        @SerialName("conversationId")
-        val conversationId: String,        @SerialName("generation")
-        val generation: Long,        @SerialName("groupId")
-        val groupId: Bytes,        @SerialName("epoch")
-        val epoch: Long,        @SerialName("entryId")
-        val entryId: String,        @SerialName("seq")
-        val seq: Long,        @SerialName("senderDid")
-        val senderDid: DID,        @SerialName("senderDeviceId")
-        val senderDeviceId: String,        @SerialName("archiveCommitment")
-        val archiveCommitment: Bytes,        @SerialName("issuedAtMs")
-        val issuedAtMs: Long,        @SerialName("sequencerDid")
-        val sequencerDid: DID,        @SerialName("kid")
-        val kid: String,        @SerialName("signature")
-        val signature: Bytes,        @SerialName("originalSenderAttestation")
-        val originalSenderAttestation: BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#sequencerReceipt"
-        }
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsDeviceRevocationSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsDeviceRevocation>(
+"",
+    BlueCatbirdLabyrinthDefsDeviceRevocation.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+/** Original sender device signature over the domain-separated canonical (threadId, messageId, archiveCommitment) tuple. Stored beside, never inside, the commitment input. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestationSerializer::class)
+data class BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation(
+    @SerialName("senderDid")
+    val senderDid: DID,
+    @SerialName("senderDeviceId")
+    val senderDeviceId: String,
+    @SerialName("senderTransportPubkey")
+    val senderTransportPubkey: Bytes,
+    @SerialName("signature")
+    val signature: Bytes,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        senderDid: DID,
+        senderDeviceId: String,
+        senderTransportPubkey: Bytes,
+        signature: Bytes,
+    ) : this(
+        senderDid,
+        senderDeviceId,
+        senderTransportPubkey,
+        signature,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        senderDid: DID = this.senderDid,
+        senderDeviceId: String = this.senderDeviceId,
+        senderTransportPubkey: Bytes = this.senderTransportPubkey,
+        signature: Bytes = this.signature,
+    ): BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation = copy(
+        senderDid = senderDid,
+        senderDeviceId = senderDeviceId,
+        senderTransportPubkey = senderTransportPubkey,
+        signature = signature,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#originalSenderArchiveAttestation"
     }
+}
 
-    /**
-     * One v1.1 sender-encrypted message (SPEC §7.2, I13). frameNonce lives strictly inside MEK-encrypted signedEncMessage so archiveCommitment remains hiding. A redacted item ([CB-38]) keeps messageId, timestamp, mekId and senderTransportPubkey, carries redaction, and has an empty signedEncMessage.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsSealedMessage(
-/** Chat message id. */        @SerialName("messageId")
-        val messageId: String,/** Sequenced MLS entry seq from sequencerReceipt (I13). */        @SerialName("seq")
-        val seq: Long? = null,/** Milliseconds since Unix epoch. */        @SerialName("timestamp")
-        val timestamp: Long,/** 12-byte MEK id. */        @SerialName("mekId")
-        val mekId: Bytes,/** Sender chat device Ed25519 key. */        @SerialName("senderTransportPubkey")
-        val senderTransportPubkey: Bytes,/** Ed25519 sig(64) || suite-tagged AEAD ciphertext of the padded (frameNonce || canonicalPayloadBytes) frame; empty once redacted. */        @SerialName("signedEncMessage")
-        val signedEncMessage: Bytes,        @SerialName("sequencerReceipt")
-        val sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = null,/** Present when the author unsent the message ([CB-38]). */        @SerialName("redaction")
-        val redaction: BlueCatbirdLabyrinthDefsRedaction? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#sealedMessage"
-        }
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestationSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation>(
+"",
+    BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+/** [I13] Sequencer receipt signed by {sequencerDid}#mls-receipt-1 binding Labyrinth history items to live MLS applicationAad.archiveCommitment. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsSequencerReceiptSerializer::class)
+data class BlueCatbirdLabyrinthDefsSequencerReceipt(
+    @SerialName("conversationId")
+    val conversationId: String,
+    @SerialName("generation")
+    val generation: Long,
+    @SerialName("groupId")
+    val groupId: Bytes,
+    @SerialName("epoch")
+    val epoch: Long,
+    @SerialName("entryId")
+    val entryId: String,
+    @SerialName("seq")
+    val seq: Long,
+    @SerialName("senderDid")
+    val senderDid: DID,
+    @SerialName("senderDeviceId")
+    val senderDeviceId: String,
+    @SerialName("archiveCommitment")
+    val archiveCommitment: Bytes,
+    @SerialName("issuedAtMs")
+    val issuedAtMs: Long,
+    @SerialName("sequencerDid")
+    val sequencerDid: DID,
+    @SerialName("kid")
+    val kid: String,
+    @SerialName("signature")
+    val signature: Bytes,
+    @SerialName("originalSenderAttestation")
+    val originalSenderAttestation: BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        conversationId: String,
+        generation: Long,
+        groupId: Bytes,
+        epoch: Long,
+        entryId: String,
+        seq: Long,
+        senderDid: DID,
+        senderDeviceId: String,
+        archiveCommitment: Bytes,
+        issuedAtMs: Long,
+        sequencerDid: DID,
+        kid: String,
+        signature: Bytes,
+        originalSenderAttestation: BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation,
+    ) : this(
+        conversationId,
+        generation,
+        groupId,
+        epoch,
+        entryId,
+        seq,
+        senderDid,
+        senderDeviceId,
+        archiveCommitment,
+        issuedAtMs,
+        sequencerDid,
+        kid,
+        signature,
+        originalSenderAttestation,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        conversationId: String = this.conversationId,
+        generation: Long = this.generation,
+        groupId: Bytes = this.groupId,
+        epoch: Long = this.epoch,
+        entryId: String = this.entryId,
+        seq: Long = this.seq,
+        senderDid: DID = this.senderDid,
+        senderDeviceId: String = this.senderDeviceId,
+        archiveCommitment: Bytes = this.archiveCommitment,
+        issuedAtMs: Long = this.issuedAtMs,
+        sequencerDid: DID = this.sequencerDid,
+        kid: String = this.kid,
+        signature: Bytes = this.signature,
+        originalSenderAttestation: BlueCatbirdLabyrinthDefsOriginalSenderArchiveAttestation = this.originalSenderAttestation,
+    ): BlueCatbirdLabyrinthDefsSequencerReceipt = copy(
+        conversationId = conversationId,
+        generation = generation,
+        groupId = groupId,
+        epoch = epoch,
+        entryId = entryId,
+        seq = seq,
+        senderDid = senderDid,
+        senderDeviceId = senderDeviceId,
+        archiveCommitment = archiveCommitment,
+        issuedAtMs = issuedAtMs,
+        sequencerDid = sequencerDid,
+        kid = kid,
+        signature = signature,
+        originalSenderAttestation = originalSenderAttestation,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#sequencerReceipt"
     }
+}
 
-    /**
-     * One owner-encrypted message or delete-for-me tombstone (SPEC §7.1, [CB-37], [CB-38], I13). frameNonce lives strictly inside owner-encrypted ciphertext.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsOwnerMessage(
-/** Conversation id. */        @SerialName("threadId")
-        val threadId: String,/** Message id. */        @SerialName("messageId")
-        val messageId: String,/** Sequenced MLS entry seq when archived from a live conversation. */        @SerialName("seq")
-        val seq: Long? = null,/** ms since Unix epoch. */        @SerialName("timestamp")
-        val timestamp: Long,/** Epoch whose root key derived the message key. */        @SerialName("epochNumber")
-        val epochNumber: Long,/** Cipher version. Writers use 5 ([CB-37]: binds messageId and timestamp; content kind byte for delete-for-me tombstones); readers also accept 0, 2, 3 and 4 (SPEC §7.1). */        @SerialName("version")
-        val version: Int,/** Suite-tagged AEAD ciphertext of the padded frame (carrying frameNonce inside ciphertext when sequencerReceipt is present). */        @SerialName("encrypted")
-        val encrypted: Bytes,        @SerialName("sequencerReceipt")
-        val sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#ownerMessage"
-        }
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsSequencerReceiptSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsSequencerReceipt>(
+"",
+    BlueCatbirdLabyrinthDefsSequencerReceipt.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+/** One v1.1 sender-encrypted message (SPEC §7.2, I13). frameNonce lives strictly inside MEK-encrypted signedEncMessage so archiveCommitment remains hiding. A redacted item ([CB-38]) keeps messageId, timestamp, mekId and senderTransportPubkey, carries redaction, and has an empty signedEncMessage. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsSealedMessageSerializer::class)
+data class BlueCatbirdLabyrinthDefsSealedMessage(
+    /** Chat message id. */
+    @SerialName("messageId")
+    val messageId: String,
+    /** Sequenced MLS entry seq from sequencerReceipt (I13). */
+    @SerialName("seq")
+    val seq: Long? = null,
+    /** Milliseconds since Unix epoch. */
+    @SerialName("timestamp")
+    val timestamp: Long,
+    /** 12-byte MEK id. */
+    @SerialName("mekId")
+    val mekId: Bytes,
+    /** Sender chat device Ed25519 key. */
+    @SerialName("senderTransportPubkey")
+    val senderTransportPubkey: Bytes,
+    /** Ed25519 sig(64) || suite-tagged AEAD ciphertext of the padded (frameNonce || canonicalPayloadBytes) frame; empty once redacted. */
+    @SerialName("signedEncMessage")
+    val signedEncMessage: Bytes,
+    @SerialName("sequencerReceipt")
+    val sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = null,
+    /** Present when the author unsent the message ([CB-38]). */
+    @SerialName("redaction")
+    val redaction: BlueCatbirdLabyrinthDefsRedaction? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        messageId: String,
+        seq: Long? = null,
+        timestamp: Long,
+        mekId: Bytes,
+        senderTransportPubkey: Bytes,
+        signedEncMessage: Bytes,
+        sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = null,
+        redaction: BlueCatbirdLabyrinthDefsRedaction? = null,
+    ) : this(
+        messageId,
+        seq,
+        timestamp,
+        mekId,
+        senderTransportPubkey,
+        signedEncMessage,
+        sequencerReceipt,
+        redaction,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        messageId: String = this.messageId,
+        seq: Long? = this.seq,
+        timestamp: Long = this.timestamp,
+        mekId: Bytes = this.mekId,
+        senderTransportPubkey: Bytes = this.senderTransportPubkey,
+        signedEncMessage: Bytes = this.signedEncMessage,
+        sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = this.sequencerReceipt,
+        redaction: BlueCatbirdLabyrinthDefsRedaction? = this.redaction,
+    ): BlueCatbirdLabyrinthDefsSealedMessage = copy(
+        messageId = messageId,
+        seq = seq,
+        timestamp = timestamp,
+        mekId = mekId,
+        senderTransportPubkey = senderTransportPubkey,
+        signedEncMessage = signedEncMessage,
+        sequencerReceipt = sequencerReceipt,
+        redaction = redaction,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#sealedMessage"
     }
+}
 
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsMekRecipient(
-/** Recipient account. */        @SerialName("did")
-        val did: DID,/** Head of the recipient epoch the MEK is encrypted to. */        @SerialName("recipientEpochHead")
-        val recipientEpochHead: Bytes,/** hawk_encrypt output: 0x01 || eph(32) || kemCt(1088) || ct. */        @SerialName("ciphertext")
-        val ciphertext: Bytes    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#mekRecipient"
-        }
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsSealedMessageSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsSealedMessage>(
+"",
+    BlueCatbirdLabyrinthDefsSealedMessage.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+/** One owner-encrypted message or delete-for-me tombstone (SPEC §7.1, [CB-37], [CB-38], I13). frameNonce lives strictly inside owner-encrypted ciphertext. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsOwnerMessageSerializer::class)
+data class BlueCatbirdLabyrinthDefsOwnerMessage(
+    /** Conversation id. */
+    @SerialName("threadId")
+    val threadId: String,
+    /** Message id. */
+    @SerialName("messageId")
+    val messageId: String,
+    /** Sequenced MLS entry seq when archived from a live conversation. */
+    @SerialName("seq")
+    val seq: Long? = null,
+    /** ms since Unix epoch. */
+    @SerialName("timestamp")
+    val timestamp: Long,
+    /** Epoch whose root key derived the message key. */
+    @SerialName("epochNumber")
+    val epochNumber: Long,
+    /** Cipher version. Writers use 5 ([CB-37]: binds messageId and timestamp; content kind byte for delete-for-me tombstones); readers also accept 0, 2, 3 and 4 (SPEC §7.1). */
+    @SerialName("version")
+    val version: Int,
+    /** Suite-tagged AEAD ciphertext of the padded frame (carrying frameNonce inside ciphertext when sequencerReceipt is present). */
+    @SerialName("encrypted")
+    val encrypted: Bytes,
+    @SerialName("sequencerReceipt")
+    val sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        threadId: String,
+        messageId: String,
+        seq: Long? = null,
+        timestamp: Long,
+        epochNumber: Long,
+        version: Int,
+        encrypted: Bytes,
+        sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = null,
+    ) : this(
+        threadId,
+        messageId,
+        seq,
+        timestamp,
+        epochNumber,
+        version,
+        encrypted,
+        sequencerReceipt,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        threadId: String = this.threadId,
+        messageId: String = this.messageId,
+        seq: Long? = this.seq,
+        timestamp: Long = this.timestamp,
+        epochNumber: Long = this.epochNumber,
+        version: Int = this.version,
+        encrypted: Bytes = this.encrypted,
+        sequencerReceipt: BlueCatbirdLabyrinthDefsSequencerReceipt? = this.sequencerReceipt,
+    ): BlueCatbirdLabyrinthDefsOwnerMessage = copy(
+        threadId = threadId,
+        messageId = messageId,
+        seq = seq,
+        timestamp = timestamp,
+        epochNumber = epochNumber,
+        version = version,
+        encrypted = encrypted,
+        sequencerReceipt = sequencerReceipt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#ownerMessage"
     }
+}
 
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsOwnerMessageSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsOwnerMessage>(
+"",
+    BlueCatbirdLabyrinthDefsOwnerMessage.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsMekRecipientSerializer::class)
+data class BlueCatbirdLabyrinthDefsMekRecipient(
+    /** Recipient account. */
+    @SerialName("did")
+    val did: DID,
+    /** Head of the recipient epoch the MEK is encrypted to. */
+    @SerialName("recipientEpochHead")
+    val recipientEpochHead: Bytes,
+    /** hawk_encrypt output: 0x01 || eph(32) || kemCt(1088) || ct. */
+    @SerialName("ciphertext")
+    val ciphertext: Bytes,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        did: DID,
+        recipientEpochHead: Bytes,
+        ciphertext: Bytes,
+    ) : this(
+        did,
+        recipientEpochHead,
+        ciphertext,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        did: DID = this.did,
+        recipientEpochHead: Bytes = this.recipientEpochHead,
+        ciphertext: Bytes = this.ciphertext,
+    ): BlueCatbirdLabyrinthDefsMekRecipient = copy(
+        did = did,
+        recipientEpochHead = recipientEpochHead,
+        ciphertext = ciphertext,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#mekRecipient"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsMekRecipientSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsMekRecipient>(
+"",
+    BlueCatbirdLabyrinthDefsMekRecipient.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
     /**
      * The order mls-ds assigned to a record when it was written ([CB-27]). Readers bound a removed chat key by it instead of the sender's timestamp.
      */
@@ -166,22 +613,72 @@ object BlueCatbirdLabyrinthDefsDefs {
         }
     }
 
-    /**
-     * A redaction of a sender item. Two variants. (1) [CB-38] author unsend: transportPubkey and sig, Ed25519 by one of the author's chat device keys over 'catbird.labyrinth.redaction:did=' || did || ';message_id=' || messageId || ';thread_id=' || hex(threadId). (2) Server redaction for an account deletion (deleteAccountData / purgeAuthor): transportPubkey is absent; by is the redacting (sequencer) DS's DID, reason is 'accountDeleted', redactedAt is the server's, and sig, when present, is Ed25519 by that DS's redaction key over the UTF-8 string 'catbird.labyrinth.ds_redaction:by=' || by || ';did=' || author DID || ';message_id=' || messageId || ';reason=accountDeleted;redacted_at=' || redactedAt || ';thread_id=' || hex(utf8(threadId)). Readers show variant 2 as 'account deleted' only when sig verifies under the key of the conversation's sequencer DID, and otherwise as 'removed by server'; never as an author unsend.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthDefsRedaction(
-/** The author's chat device Ed25519 key. */        @SerialName("transportPubkey")
-        val transportPubkey: Bytes? = null,/** Ed25519 signature: by the author's chat device key (unsend) or by the DS redaction key (server redactions; optional there). */        @SerialName("sig")
-        val sig: Bytes? = null,/** Set by the server when it applied the redaction. */        @SerialName("redactedAt")
-        val redactedAt: ATProtocolDate? = null,/** Server redactions: the DID of the DS that applied it (the conversation's sequencer). */        @SerialName("by")
-        val `by`: DID? = null,/** Server redactions: why the server redacted the item. */        @SerialName("reason")
-        val reason: String? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#redaction"
-        }
-    }
+/** A redaction of a sender item. Two variants. (1) [CB-38] author unsend: transportPubkey and sig, Ed25519 by one of the author's chat device keys over 'catbird.labyrinth.redaction:did=' || did || ';message_id=' || messageId || ';thread_id=' || hex(threadId). (2) Server redaction for an account deletion (deleteAccountData / purgeAuthor): transportPubkey is absent; by is the redacting (sequencer) DS's DID, reason is 'accountDeleted', redactedAt is the server's, and sig, when present, is Ed25519 by that DS's redaction key over the UTF-8 string 'catbird.labyrinth.ds_redaction:by=' || by || ';did=' || author DID || ';message_id=' || messageId || ';reason=accountDeleted;redacted_at=' || redactedAt || ';thread_id=' || hex(utf8(threadId)). Readers show variant 2 as 'account deleted' only when sig verifies under the key of the conversation's sequencer DID, and otherwise as 'removed by server'; never as an author unsend. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDefsRedactionSerializer::class)
+data class BlueCatbirdLabyrinthDefsRedaction(
+    /** The author's chat device Ed25519 key. */
+    @SerialName("transportPubkey")
+    val transportPubkey: Bytes? = null,
+    /** Ed25519 signature: by the author's chat device key (unsend) or by the DS redaction key (server redactions; optional there). */
+    @SerialName("sig")
+    val sig: Bytes? = null,
+    /** Set by the server when it applied the redaction. */
+    @SerialName("redactedAt")
+    val redactedAt: ATProtocolDate? = null,
+    /** Server redactions: the DID of the DS that applied it (the conversation's sequencer). */
+    @SerialName("by")
+    val `by`: DID? = null,
+    /** Server redactions: why the server redacted the item. */
+    @SerialName("reason")
+    val reason: String? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        transportPubkey: Bytes? = null,
+        sig: Bytes? = null,
+        redactedAt: ATProtocolDate? = null,
+        `by`: DID? = null,
+        reason: String? = null,
+    ) : this(
+        transportPubkey,
+        sig,
+        redactedAt,
+        `by`,
+        reason,
+        emptyMap(),
+    )
 
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        transportPubkey: Bytes? = this.transportPubkey,
+        sig: Bytes? = this.sig,
+        redactedAt: ATProtocolDate? = this.redactedAt,
+        `by`: DID? = this.`by`,
+        reason: String? = this.reason,
+    ): BlueCatbirdLabyrinthDefsRedaction = copy(
+        transportPubkey = transportPubkey,
+        sig = sig,
+        redactedAt = redactedAt,
+        `by` = `by`,
+        reason = reason,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.defs#redaction"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDefsRedactionSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDefsRedaction>(
+"",
+    BlueCatbirdLabyrinthDefsRedaction.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
     /**
      * Authoritative tombstone overlay for an item in an immutable sender batch. Apply after verifying the source record.
      */

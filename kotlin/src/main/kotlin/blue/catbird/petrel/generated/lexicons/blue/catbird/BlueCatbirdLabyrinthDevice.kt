@@ -16,31 +16,103 @@ object BlueCatbirdLabyrinthDeviceDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.device"
 }
 
-    /**
-     * A device enrolled in the mailbox (SPEC §4), physical or virtual. Personal mailbox space. rkey = hex(deviceKeyPubkey). Immutable except that revokedAt is set once on revocation.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthDeviceSerializer::class)
-    data class BlueCatbirdLabyrinthDevice(
-/** XEdDSA device key (X25519 form). */        @SerialName("deviceKeyPubkey")
-        val deviceKeyPubkey: Bytes,/** Hawk encryption public key: X25519(32) || ML-KEM-768 ek(1184) (1,216 bytes, I16). */        @SerialName("epochStorageKeyPubkey")
-        val epochStorageKeyPubkey: Bytes,/** pk_sign(deviceKey, 0x32, epochStorageKeyPubkey) (100% PQ domain tag 0x32, I16). */        @SerialName("epochStorageKeySig")
-        val epochStorageKeySig: Bytes,/** Labyrinth HPKE auth key; absent for virtual devices. */        @SerialName("epochStorageAuthKeyPubkey")
-        val epochStorageAuthKeyPubkey: Bytes? = null,/** pk_sign(deviceKey, 0x31, epochStorageAuthKeyPubkey). */        @SerialName("epochStorageAuthKeySig")
-        val epochStorageAuthKeySig: Bytes? = null,/** True for a recovery (virtual) device, which has no epochStorageAuthKey. */        @SerialName("virtual")
-        val virtual: Boolean,/** [CB-36] Ed25519(chat key, "catbird.labyrinth.device_binding:" || did || ":" || deviceKeyPubkey) by the chat device that enrolled this physical device. Absent for virtual devices; a physical device without a valid binding to a current chat device is dropped at the next rotation. */        @SerialName("chatBinding")
-        val chatBinding: BlueCatbirdLabyrinthDefsTransportAttestation? = null,/** Set once when the device is revoked; the revoking device opens a new epoch that excludes it ([CB-11]). */        @SerialName("revokedAt")
-        val revokedAt: ATProtocolDate? = null,/** Cryptographic signature by the revoking physical device authenticating revokedAt. */        @SerialName("revocation")
-        val revocation: BlueCatbirdLabyrinthDefsDeviceRevocation? = null,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.device"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthDeviceSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthDevice>(
-        BlueCatbirdLabyrinthDevice.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthDevice.generatedSerializer(),
+/** A device enrolled in the mailbox (SPEC §4), physical or virtual. Personal mailbox space. rkey = hex(deviceKeyPubkey). Immutable except that revokedAt is set once on revocation. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthDeviceSerializer::class)
+data class BlueCatbirdLabyrinthDevice(
+    /** XEdDSA device key (X25519 form). */
+    @SerialName("deviceKeyPubkey")
+    val deviceKeyPubkey: Bytes,
+    /** Hawk encryption public key: X25519(32) || ML-KEM-768 ek(1184) (1,216 bytes, I16). */
+    @SerialName("epochStorageKeyPubkey")
+    val epochStorageKeyPubkey: Bytes,
+    /** pk_sign(deviceKey, 0x32, epochStorageKeyPubkey) (100% PQ domain tag 0x32, I16). */
+    @SerialName("epochStorageKeySig")
+    val epochStorageKeySig: Bytes,
+    /** Labyrinth HPKE auth key; absent for virtual devices. */
+    @SerialName("epochStorageAuthKeyPubkey")
+    val epochStorageAuthKeyPubkey: Bytes? = null,
+    /** pk_sign(deviceKey, 0x31, epochStorageAuthKeyPubkey). */
+    @SerialName("epochStorageAuthKeySig")
+    val epochStorageAuthKeySig: Bytes? = null,
+    /** True for a recovery (virtual) device, which has no epochStorageAuthKey. */
+    @SerialName("virtual")
+    val virtual: Boolean,
+    /** [CB-36] Ed25519(chat key, "catbird.labyrinth.device_binding:" || did || ":" || deviceKeyPubkey) by the chat device that enrolled this physical device. Absent for virtual devices; a physical device without a valid binding to a current chat device is dropped at the next rotation. */
+    @SerialName("chatBinding")
+    val chatBinding: BlueCatbirdLabyrinthDefsTransportAttestation? = null,
+    /** Set once when the device is revoked; the revoking device opens a new epoch that excludes it ([CB-11]). */
+    @SerialName("revokedAt")
+    val revokedAt: ATProtocolDate? = null,
+    /** Cryptographic signature by the revoking physical device authenticating revokedAt. */
+    @SerialName("revocation")
+    val revocation: BlueCatbirdLabyrinthDefsDeviceRevocation? = null,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        deviceKeyPubkey: Bytes,
+        epochStorageKeyPubkey: Bytes,
+        epochStorageKeySig: Bytes,
+        epochStorageAuthKeyPubkey: Bytes? = null,
+        epochStorageAuthKeySig: Bytes? = null,
+        virtual: Boolean,
+        chatBinding: BlueCatbirdLabyrinthDefsTransportAttestation? = null,
+        revokedAt: ATProtocolDate? = null,
+        revocation: BlueCatbirdLabyrinthDefsDeviceRevocation? = null,
+        createdAt: ATProtocolDate,
+    ) : this(
+        deviceKeyPubkey,
+        epochStorageKeyPubkey,
+        epochStorageKeySig,
+        epochStorageAuthKeyPubkey,
+        epochStorageAuthKeySig,
+        virtual,
+        chatBinding,
+        revokedAt,
+        revocation,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        deviceKeyPubkey: Bytes = this.deviceKeyPubkey,
+        epochStorageKeyPubkey: Bytes = this.epochStorageKeyPubkey,
+        epochStorageKeySig: Bytes = this.epochStorageKeySig,
+        epochStorageAuthKeyPubkey: Bytes? = this.epochStorageAuthKeyPubkey,
+        epochStorageAuthKeySig: Bytes? = this.epochStorageAuthKeySig,
+        virtual: Boolean = this.virtual,
+        chatBinding: BlueCatbirdLabyrinthDefsTransportAttestation? = this.chatBinding,
+        revokedAt: ATProtocolDate? = this.revokedAt,
+        revocation: BlueCatbirdLabyrinthDefsDeviceRevocation? = this.revocation,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdLabyrinthDevice = copy(
+        deviceKeyPubkey = deviceKeyPubkey,
+        epochStorageKeyPubkey = epochStorageKeyPubkey,
+        epochStorageKeySig = epochStorageKeySig,
+        epochStorageAuthKeyPubkey = epochStorageAuthKeyPubkey,
+        epochStorageAuthKeySig = epochStorageAuthKeySig,
+        virtual = virtual,
+        chatBinding = chatBinding,
+        revokedAt = revokedAt,
+        revocation = revocation,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.device"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthDeviceSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthDevice>(
+BlueCatbirdLabyrinthDevice.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthDevice.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

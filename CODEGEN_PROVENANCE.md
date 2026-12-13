@@ -2,9 +2,9 @@
 
 ## Current bindings
 
-The Swift overlay matches Petrel 3.2.0 (`3.2.0..<3.3.0`, `SIMDSerialization`). It includes the `deviceAdded` wake kind. The current remote Swift dependency and local checkout selection are in [Package.swift](Package.swift). Rust CI pins its generator separately with `PETREL_REF` and checks the generated Rust diff before testing the crate and its parity fixtures. [Rust workflow](.github/workflows/rust.yml)
+All three language overlays (Swift, Kotlin, and Rust) and published API docs resolve one canonical `Petrel` pin from [Package.resolved](Package.resolved) (currently `3.2.0`, revision `0917105ec47cc4cea96dd53bc6425eb767fd9434`), validated against the semantic version requirement in [Package.swift](Package.swift) (`3.2.0..<3.3.0`) by the shared [resolve-petrel-pin](.github/actions/resolve-petrel-pin/action.yml) composite action. No workflow hardcodes a `PETREL_REF` commit SHA: [Swift](.github/workflows/swift.yml), [Kotlin](.github/workflows/kotlin.yml), [Rust](.github/workflows/rust.yml), [Codegen freshness](.github/workflows/codegen.yml), and [Docs Pages](.github/workflows/docs-pages.yml) all consume the same verified `Petrel` revision.
 
-To regenerate from sibling checkouts, checkpoint affected files and run the following from `Petrel/` in its Python generator environment. Choose the revision for the projection you are updating.
+To regenerate from sibling checkouts (`../Petrel` checked out at the revision in `Package.resolved`), checkpoint affected files and run the following from `Petrel/` in its Python generator environment:
 
 ```sh
 python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language swift
@@ -12,21 +12,31 @@ python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --langu
 python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language rust
 ```
 
-Format the Swift output with SwiftFormat 0.64.0 (matching the Petrel 3.1.0 and 3.2.0 regenerations) from the `PetrelCatbird/` root so it picks up this package’s formatter configuration. Review the diff before testing. For a Rust-only change, use the Rust CI pin and check that a second generation leaves the Rust tree unchanged. [Formatter configuration](.swiftformat)
+Format the Swift output with SwiftFormat **0.64.0** from the `PetrelCatbird/` root so it picks up this package's bounded formatter configuration ([.swiftformat](.swiftformat)). CI enforces zero uncommitted diffs and zero untracked files across `Sources/PetrelCatbird/Generated`, `kotlin/src/main/kotlin/blue/catbird/petrel/generated`, and `rust/petrel-catbird/src/generated` on every pull request, `main` push, and `*.*.*` tag.
+
+## 3.x tag release gate
+
+Before cutting a `3.x` semver tag (so downstream consumers such as `Catbird` and `CatbirdMLSCore` can reference a semver tag instead of a raw commit SHA), ensure all five CI workflows are green on `main` for the candidate commit:
+
+1. **Swift (`swift.yml`)**: macOS `swift build` + `swift test`, iOS Simulator `xcodebuild build`, `PETREL_LOCAL_INTEGRATION=0 swift package dump-package` remote manifest check, and `release-manifest` + `resolve-petrel-pin` validation.
+2. **Kotlin (`kotlin.yml`)**: `./gradlew test --no-daemon` on JDK 17 against the sibling `Petrel` checkout at the canonical `Package.resolved` revision.
+3. **Rust (`rust.yml`)**: `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked`, and Jacquard 0.13 parity tests against the same canonical `Petrel` revision.
+4. **Codegen freshness (`codegen.yml`)**: `Petrel/run.py` for `swift`, `kotlin`, and `rust` plus SwiftFormat `0.64.0` producing zero diffs or untracked files.
+5. **Docs (`docs-pages.yml`)**: Swift DocC (`PETREL_LOCAL_INTEGRATION=0`) and `petrel-catbird` rustdoc built against the same canonical `Petrel` revision.
 
 The dated entries below record the inputs and results at each revision.
 
 ## Petrel 3.2.0 (2026-12-12)
 
-The package now requires Petrel `3.2.0..<3.3.0`. Petrel 3.2.0 moves to
-`swift-serialization-simd` 0.3 and keeps first-occurrence handling of repeated
-JSON keys. Regenerating with the generator of Petrel 3.2.0 reproduced the
-committed Swift tree byte for byte (SwiftFormat 0.64.0 and 0.61.1 alike) and the
-committed Rust tree byte for byte, so neither changed. Rust CI's `PETREL_REF`
-moves to the 3.2.0 tag (`0917105e`). The Kotlin projection was not regenerated: the 3.2.0
-generator adds the Kotlin parity changes (undeclared fields kept in
-`extraFields`, explicit-null inputs, pagination conformances), which change 66
-Kotlin files and need the Android build to verify them.
+The package requires Petrel `3.2.0..<3.3.0` (`0917105ec47cc4cea96dd53bc6425eb767fd9434`).
+Petrel 3.2.0 moves to `swift-serialization-simd` 0.3 and keeps first-occurrence
+handling of repeated JSON keys. Regenerating with the generator of Petrel 3.2.0
+reproduced the committed Swift tree byte for byte (SwiftFormat 0.64.0 and 0.61.1
+alike) and the committed Rust tree byte for byte. The Kotlin projection was
+subsequently regenerated against Petrel 3.2.0 (`0917105ec47cc4cea96dd53bc6425eb767fd9434`),
+updating 66 Kotlin files with the 3.2.0 parity changes (`extraFields` for undeclared
+fields, explicit-null inputs, pagination conformances), and verified with
+`./gradlew test --no-daemon` on JDK 17 alongside unified multi-language CI.
 
 ## Petrel 3.1.0 (2026-12-10)
 
