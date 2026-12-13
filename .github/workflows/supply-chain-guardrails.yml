@@ -48,7 +48,7 @@ jobs:
       - name: Require SHA-pinned actions
         run: |
           set -euo pipefail
-          unpinned="$(grep -nE '^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*[^.[:space:]][^@[:space:]]*@' .github/workflows/*.yml \
+          unpinned="$(grep -nE '^[[:space:]]*(-[[:space:]]*)?uses:[[:space:]]*[^.[:space:]][^@[:space:]]*@' .github/workflows/*.yml .github/actions/*/action.yml \
             | grep -vE 'uses:[[:space:]]*[^@[:space:]]+@[0-9a-f]{40}([[:space:]]|$)' || true)"
           if [[ -n "$unpinned" ]]; then
             echo "Pin these actions to a full commit SHA (add the version as a comment):" >&2
