@@ -11,7 +11,12 @@ name: Publish DocC and rustdoc site
 'on':
   push:
     branches: [main]
-  pull_request:
+    paths:
+      - 'Sources/**'
+      - 'rust/**'
+      - 'docs/**'
+      - 'Package.swift'
+      - '.github/workflows/docs-pages.yml'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +24,7 @@ permissions:
 
 concurrency:
   group: docs-pages-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: true
 
 env:
   PETREL_LOCAL_INTEGRATION: '0'

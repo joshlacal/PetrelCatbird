@@ -4,7 +4,19 @@ on:
   push:
     branches: [main]
     tags: ['*.*.*']
+    paths:
+      - 'kotlin/**'
+      - 'manifests/**'
+      - 'lexicons/**'
+      - '.github/actions/resolve-petrel-pin/**'
+      - '.github/workflows/kotlin.yml'
   pull_request:
+    paths:
+      - 'kotlin/**'
+      - 'manifests/**'
+      - 'lexicons/**'
+      - '.github/actions/resolve-petrel-pin/**'
+      - '.github/workflows/kotlin.yml'
 
 permissions:
   contents: read

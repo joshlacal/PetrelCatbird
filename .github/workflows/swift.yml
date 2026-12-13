@@ -4,7 +4,25 @@ on:
   push:
     branches: [main]
     tags: ['*.*.*']
+    paths:
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'Package.swift'
+      - 'Package.resolved'
+      - 'manifests/**'
+      - 'lexicons/**'
+      - '.github/actions/resolve-petrel-pin/**'
+      - '.github/workflows/swift.yml'
   pull_request:
+    paths:
+      - 'Sources/**'
+      - 'Tests/**'
+      - 'Package.swift'
+      - 'Package.resolved'
+      - 'manifests/**'
+      - 'lexicons/**'
+      - '.github/actions/resolve-petrel-pin/**'
+      - '.github/workflows/swift.yml'
 
 permissions:
   contents: read

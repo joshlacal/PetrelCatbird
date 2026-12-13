@@ -4,7 +4,19 @@ on:
   push:
     branches: [main]
     tags: ['*.*.*']
+    paths:
+      - 'rust/**'
+      - 'manifests/**'
+      - 'lexicons/**'
+      - '.github/actions/resolve-petrel-pin/**'
+      - '.github/workflows/rust.yml'
   pull_request:
+    paths:
+      - 'rust/**'
+      - 'manifests/**'
+      - 'lexicons/**'
+      - '.github/actions/resolve-petrel-pin/**'
+      - '.github/workflows/rust.yml'
 
 permissions:
   contents: read

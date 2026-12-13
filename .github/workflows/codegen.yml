@@ -4,7 +4,23 @@ on:
   push:
     branches: [main]
     tags: ['*.*.*']
+    paths:
+      - 'lexicons/**'
+      - 'manifests/**'
+      - 'Sources/**'
+      - 'kotlin/**'
+      - 'rust/**'
+      - '.github/actions/resolve-petrel-pin/**'
+      - '.github/workflows/codegen.yml'
   pull_request:
+    paths:
+      - 'lexicons/**'
+      - 'manifests/**'
+      - 'Sources/**'
+      - 'kotlin/**'
+      - 'rust/**'
+      - '.github/actions/resolve-petrel-pin/**'
+      - '.github/workflows/codegen.yml'
 
 permissions:
   contents: read
