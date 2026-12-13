@@ -46,7 +46,7 @@ jobs:
       - name: Install Petrel generator requirements
         run: |
           set -euo pipefail
-          python -m pip install -r Petrel/generator/requirements.txt
+          python -m pip install --require-hashes -r Petrel/generator/requirements-release.lock
       - name: Install checksum-pinned SwiftFormat 0.64.0
         run: |
           set -euo pipefail

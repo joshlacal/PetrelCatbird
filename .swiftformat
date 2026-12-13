@@ -9,3 +9,6 @@
 # whitespace hygiene: semantic simplification and argument rewriting are
 # quadratic on the complete private chat definition under SwiftFormat 0.61.1.
 --rules indent,linebreaks,consecutiveBlankLines,trailingSpace
+# File-level baseline ratchet (all current hand-written files pass; add paths
+# here only to grandfather legacy files, and remove them once formatted).
+--exclude .build
