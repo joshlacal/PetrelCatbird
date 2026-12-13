@@ -65,27 +65,75 @@ object BlueCatbirdCircleKeySenderUnionSerializer : kotlinx.serialization.KSerial
     }
 }
 
-    /**
-     * A wrapped Circle content key, authored by a member into their own permissioned repo. Each record carries one key version sealed to every current recipient.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdCircleKeySerializer::class)
-    data class BlueCatbirdCircleKey(
-/** Stable Circle identity this key belongs to. */        @SerialName("circleId")
-        val circleId: String,/** Monotonic content-key version within the Circle. Posts name the version they were encrypted under. */        @SerialName("keyVersion")
-        val keyVersion: Long,/** The enrolled sender that sealed this key, authenticated by its mailbox auth key. */        @SerialName("sender")
-        val sender: BlueCatbirdCircleKeySenderUnion,/** One sealed copy of the content key per recipient, sender included. At most 512 so the record stays under the 1 MB write cap. */        @SerialName("recipients")
-        val recipients: List<JsonElement>,/** Why this key version was minted. */        @SerialName("reason")
-        val reason: String,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.circle.key"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdCircleKeySerializer : RecordTaggedSerializer<BlueCatbirdCircleKey>(
-        BlueCatbirdCircleKey.TYPE_IDENTIFIER,
-        BlueCatbirdCircleKey.generatedSerializer(),
+/** A wrapped Circle content key, authored by a member into their own permissioned repo. Each record carries one key version sealed to every current recipient. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdCircleKeySerializer::class)
+data class BlueCatbirdCircleKey(
+    /** Stable Circle identity this key belongs to. */
+    @SerialName("circleId")
+    val circleId: String,
+    /** Monotonic content-key version within the Circle. Posts name the version they were encrypted under. */
+    @SerialName("keyVersion")
+    val keyVersion: Long,
+    /** The enrolled sender that sealed this key, authenticated by its mailbox auth key. */
+    @SerialName("sender")
+    val sender: BlueCatbirdCircleKeySenderUnion,
+    /** One sealed copy of the content key per recipient, sender included. At most 512 so the record stays under the 1 MB write cap. */
+    @SerialName("recipients")
+    val recipients: List<JsonElement>,
+    /** Why this key version was minted. */
+    @SerialName("reason")
+    val reason: String,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        circleId: String,
+        keyVersion: Long,
+        sender: BlueCatbirdCircleKeySenderUnion,
+        recipients: List<JsonElement>,
+        reason: String,
+        createdAt: ATProtocolDate,
+    ) : this(
+        circleId,
+        keyVersion,
+        sender,
+        recipients,
+        reason,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        circleId: String = this.circleId,
+        keyVersion: Long = this.keyVersion,
+        sender: BlueCatbirdCircleKeySenderUnion = this.sender,
+        recipients: List<JsonElement> = this.recipients,
+        reason: String = this.reason,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdCircleKey = copy(
+        circleId = circleId,
+        keyVersion = keyVersion,
+        sender = sender,
+        recipients = recipients,
+        reason = reason,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.circle.key"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdCircleKeySerializer : ExtensibleLexiconSerializer<BlueCatbirdCircleKey>(
+BlueCatbirdCircleKey.TYPE_IDENTIFIER,
+    BlueCatbirdCircleKey.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

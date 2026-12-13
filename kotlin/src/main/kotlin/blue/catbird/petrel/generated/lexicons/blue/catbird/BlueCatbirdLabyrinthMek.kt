@@ -78,55 +78,179 @@ object BlueCatbirdLabyrinthMekSenderUnionSerializer : kotlinx.serialization.KSer
     }
 }
 
-    /**
-     * An enrolled sender, authenticated by its mailbox auth key.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthMekLabyrinthSender(
-/** Sender account; must be the DID of the repo holding this record. */        @SerialName("did")
-        val did: DID,/** Head of the sender epoch whose auth key sealed the MEK. */        @SerialName("senderEpochHead")
-        val senderEpochHead: Bytes,/** The sender's epoch public data (head = senderEpochHead), so readers can authenticate MEKs from epochs the sender has since rotated past. */        @SerialName("senderEpoch")
-        val senderEpoch: BlueCatbirdLabyrinthDefsEpochPublic    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek#labyrinthSender"
-        }
-    }
-
-    /**
-     * A sender that is not enrolled, authenticated by its chat transport key.
-     */
-    @Serializable
-    data class BlueCatbirdLabyrinthMekTransportSender(
-/** Sender chat device Ed25519 key. */        @SerialName("transportPubkey")
-        val transportPubkey: Bytes,/** Ephemeral Hawk auth key (X25519). */        @SerialName("ephemeralAuthPubkey")
-        val ephemeralAuthPubkey: Bytes,/** Ed25519 over 'minos.structured_signature.mek_distribution.ephemeral_auth:k=<hex>;mek_id=<hex>'. */        @SerialName("sig")
-        val sig: Bytes    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek#transportSender"
-        }
-    }
-
-    /**
-     * A Message Encryption Key distribution (SPEC §7.3), written by the sender into its own repo inside the conversation space ([CB-15], [CB-21]). rkey = hex(mekId). One record carries the MEK for every roster member.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthMekSerializer::class)
-    data class BlueCatbirdLabyrinthMek(
-/** Conversation id. */        @SerialName("threadId")
-        val threadId: String,/** kdf(mek, MINOS_SALT, 'minos.kdf.mek.mek_id:recipient_roster_hash=' || hex(rosterHash), 12). */        @SerialName("mekId")
-        val mekId: Bytes,/** sha256('mek_recipient_list:' || sorted hex recipient epoch heads). */        @SerialName("rosterHash")
-        val rosterHash: Bytes,        @SerialName("sender")
-        val sender: BlueCatbirdLabyrinthMekSenderUnion,/** One entry per roster member, the sender included ([CB-16]). At most 512 so the record stays under the 1 MB write cap. */        @SerialName("recipients")
-        val recipients: List<BlueCatbirdLabyrinthDefsMekRecipient>,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthMekSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthMek>(
-        BlueCatbirdLabyrinthMek.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthMek.generatedSerializer(),
+/** An enrolled sender, authenticated by its mailbox auth key. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthMekLabyrinthSenderSerializer::class)
+data class BlueCatbirdLabyrinthMekLabyrinthSender(
+    /** Sender account; must be the DID of the repo holding this record. */
+    @SerialName("did")
+    val did: DID,
+    /** Head of the sender epoch whose auth key sealed the MEK. */
+    @SerialName("senderEpochHead")
+    val senderEpochHead: Bytes,
+    /** The sender's epoch public data (head = senderEpochHead), so readers can authenticate MEKs from epochs the sender has since rotated past. */
+    @SerialName("senderEpoch")
+    val senderEpoch: BlueCatbirdLabyrinthDefsEpochPublic,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        did: DID,
+        senderEpochHead: Bytes,
+        senderEpoch: BlueCatbirdLabyrinthDefsEpochPublic,
+    ) : this(
+        did,
+        senderEpochHead,
+        senderEpoch,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        did: DID = this.did,
+        senderEpochHead: Bytes = this.senderEpochHead,
+        senderEpoch: BlueCatbirdLabyrinthDefsEpochPublic = this.senderEpoch,
+    ): BlueCatbirdLabyrinthMekLabyrinthSender = copy(
+        did = did,
+        senderEpochHead = senderEpochHead,
+        senderEpoch = senderEpoch,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek#labyrinthSender"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthMekLabyrinthSenderSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthMekLabyrinthSender>(
+"",
+    BlueCatbirdLabyrinthMekLabyrinthSender.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+/** A sender that is not enrolled, authenticated by its chat transport key. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthMekTransportSenderSerializer::class)
+data class BlueCatbirdLabyrinthMekTransportSender(
+    /** Sender chat device Ed25519 key. */
+    @SerialName("transportPubkey")
+    val transportPubkey: Bytes,
+    /** Ephemeral Hawk auth key (X25519). */
+    @SerialName("ephemeralAuthPubkey")
+    val ephemeralAuthPubkey: Bytes,
+    /** Ed25519 over 'minos.structured_signature.mek_distribution.ephemeral_auth:k=<hex>;mek_id=<hex>'. */
+    @SerialName("sig")
+    val sig: Bytes,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        transportPubkey: Bytes,
+        ephemeralAuthPubkey: Bytes,
+        sig: Bytes,
+    ) : this(
+        transportPubkey,
+        ephemeralAuthPubkey,
+        sig,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        transportPubkey: Bytes = this.transportPubkey,
+        ephemeralAuthPubkey: Bytes = this.ephemeralAuthPubkey,
+        sig: Bytes = this.sig,
+    ): BlueCatbirdLabyrinthMekTransportSender = copy(
+        transportPubkey = transportPubkey,
+        ephemeralAuthPubkey = ephemeralAuthPubkey,
+        sig = sig,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek#transportSender"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthMekTransportSenderSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthMekTransportSender>(
+"",
+    BlueCatbirdLabyrinthMekTransportSender.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+
+/** A Message Encryption Key distribution (SPEC §7.3), written by the sender into its own repo inside the conversation space ([CB-15], [CB-21]). rkey = hex(mekId). One record carries the MEK for every roster member. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthMekSerializer::class)
+data class BlueCatbirdLabyrinthMek(
+    /** Conversation id. */
+    @SerialName("threadId")
+    val threadId: String,
+    /** kdf(mek, MINOS_SALT, 'minos.kdf.mek.mek_id:recipient_roster_hash=' || hex(rosterHash), 12). */
+    @SerialName("mekId")
+    val mekId: Bytes,
+    /** sha256('mek_recipient_list:' || sorted hex recipient epoch heads). */
+    @SerialName("rosterHash")
+    val rosterHash: Bytes,
+    @SerialName("sender")
+    val sender: BlueCatbirdLabyrinthMekSenderUnion,
+    /** One entry per roster member, the sender included ([CB-16]). At most 512 so the record stays under the 1 MB write cap. */
+    @SerialName("recipients")
+    val recipients: List<BlueCatbirdLabyrinthDefsMekRecipient>,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        threadId: String,
+        mekId: Bytes,
+        rosterHash: Bytes,
+        sender: BlueCatbirdLabyrinthMekSenderUnion,
+        recipients: List<BlueCatbirdLabyrinthDefsMekRecipient>,
+        createdAt: ATProtocolDate,
+    ) : this(
+        threadId,
+        mekId,
+        rosterHash,
+        sender,
+        recipients,
+        createdAt,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        threadId: String = this.threadId,
+        mekId: Bytes = this.mekId,
+        rosterHash: Bytes = this.rosterHash,
+        sender: BlueCatbirdLabyrinthMekSenderUnion = this.sender,
+        recipients: List<BlueCatbirdLabyrinthDefsMekRecipient> = this.recipients,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdLabyrinthMek = copy(
+        threadId = threadId,
+        mekId = mekId,
+        rosterHash = rosterHash,
+        sender = sender,
+        recipients = recipients,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.mek"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthMekSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthMek>(
+BlueCatbirdLabyrinthMek.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthMek.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

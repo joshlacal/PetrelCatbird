@@ -78,8 +78,42 @@ object PlaceStreamRichtextFacetFeaturesUnionSerializer : kotlinx.serialization.K
     }
 }
 
-@Serializable
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamRichtextFacetSerializer::class)
 data class PlaceStreamRichtextFacet(
     @SerialName("index")
-    val index: AppBskyRichtextFacetByteSlice,    @SerialName("features")
-    val features: List<PlaceStreamRichtextFacetFeaturesUnion>)
+    val index: AppBskyRichtextFacetByteSlice,
+    @SerialName("features")
+    val features: List<PlaceStreamRichtextFacetFeaturesUnion>,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        index: AppBskyRichtextFacetByteSlice,
+        features: List<PlaceStreamRichtextFacetFeaturesUnion>,
+    ) : this(
+        index,
+        features,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        index: AppBskyRichtextFacetByteSlice = this.index,
+        features: List<PlaceStreamRichtextFacetFeaturesUnion> = this.features,
+    ): PlaceStreamRichtextFacet = copy(
+        index = index,
+        features = features,
+        extraFields = this.extraFields,
+    )
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamRichtextFacetSerializer : ExtensibleLexiconSerializer<PlaceStreamRichtextFacet>(
+"",
+    PlaceStreamRichtextFacet.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

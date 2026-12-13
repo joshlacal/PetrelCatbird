@@ -60,37 +60,119 @@ object BlueCatbirdCircleMetadataEncryptionSchemeSerializer : kotlinx.serializati
         BlueCatbirdCircleMetadataEncryptionScheme.fromValue(decoder.decodeString())
 }
 
-    @Serializable
-    data class BlueCatbirdCircleMetadataEncryption(
-/** Encryption scheme identifier. */        @SerialName("scheme")
-        val scheme: BlueCatbirdCircleMetadataEncryptionScheme    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.circle.metadata#encryption"
-        }
-    }
-
-    /**
-     * Circle metadata, authored by the Space authority into its own permissioned repo. The only Catbird-specific record type in a Circle; posts and likes are unmodified Bluesky records.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdCircleMetadataSerializer::class)
-    data class BlueCatbirdCircleMetadata(
-/** Stable Circle identity, independent of the Space key. Survives migration to a different Space, which is the only identifier that does. */        @SerialName("circleId")
-        val circleId: String,        @SerialName("name")
-        val name: String,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,/** The Space this Circle's content was migrated from, if any. */        @SerialName("migratedFrom")
-        val migratedFrom: SpaceRef? = null,/** The Space this Circle's content was migrated to, if any. Set when the Circle has moved and this Space is retained read-only. */        @SerialName("migratedTo")
-        val migratedTo: SpaceRef? = null,/** Whether members added later can decrypt posts made before they joined. Only meaningful for encrypted Circles. */        @SerialName("historyForNewMembers")
-        val historyForNewMembers: Boolean? = null,/** Present only on encrypted Circles; absent on plaintext Circles. */        @SerialName("encryption")
-        val encryption: BlueCatbirdCircleMetadataEncryption? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.circle.metadata"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdCircleMetadataSerializer : RecordTaggedSerializer<BlueCatbirdCircleMetadata>(
-        BlueCatbirdCircleMetadata.TYPE_IDENTIFIER,
-        BlueCatbirdCircleMetadata.generatedSerializer(),
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdCircleMetadataEncryptionSerializer::class)
+data class BlueCatbirdCircleMetadataEncryption(
+    /** Encryption scheme identifier. */
+    @SerialName("scheme")
+    val scheme: BlueCatbirdCircleMetadataEncryptionScheme,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        scheme: BlueCatbirdCircleMetadataEncryptionScheme,
+    ) : this(
+        scheme,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        scheme: BlueCatbirdCircleMetadataEncryptionScheme = this.scheme,
+    ): BlueCatbirdCircleMetadataEncryption = copy(
+        scheme = scheme,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.circle.metadata#encryption"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdCircleMetadataEncryptionSerializer : ExtensibleLexiconSerializer<BlueCatbirdCircleMetadataEncryption>(
+"",
+    BlueCatbirdCircleMetadataEncryption.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
+
+/** Circle metadata, authored by the Space authority into its own permissioned repo. The only Catbird-specific record type in a Circle; posts and likes are unmodified Bluesky records. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdCircleMetadataSerializer::class)
+data class BlueCatbirdCircleMetadata(
+    /** Stable Circle identity, independent of the Space key. Survives migration to a different Space, which is the only identifier that does. */
+    @SerialName("circleId")
+    val circleId: String,
+    @SerialName("name")
+    val name: String,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** The Space this Circle's content was migrated from, if any. */
+    @SerialName("migratedFrom")
+    val migratedFrom: SpaceRef? = null,
+    /** The Space this Circle's content was migrated to, if any. Set when the Circle has moved and this Space is retained read-only. */
+    @SerialName("migratedTo")
+    val migratedTo: SpaceRef? = null,
+    /** Whether members added later can decrypt posts made before they joined. Only meaningful for encrypted Circles. */
+    @SerialName("historyForNewMembers")
+    val historyForNewMembers: Boolean? = null,
+    /** Present only on encrypted Circles; absent on plaintext Circles. */
+    @SerialName("encryption")
+    val encryption: BlueCatbirdCircleMetadataEncryption? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        circleId: String,
+        name: String,
+        createdAt: ATProtocolDate,
+        migratedFrom: SpaceRef? = null,
+        migratedTo: SpaceRef? = null,
+        historyForNewMembers: Boolean? = null,
+        encryption: BlueCatbirdCircleMetadataEncryption? = null,
+    ) : this(
+        circleId,
+        name,
+        createdAt,
+        migratedFrom,
+        migratedTo,
+        historyForNewMembers,
+        encryption,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        circleId: String = this.circleId,
+        name: String = this.name,
+        createdAt: ATProtocolDate = this.createdAt,
+        migratedFrom: SpaceRef? = this.migratedFrom,
+        migratedTo: SpaceRef? = this.migratedTo,
+        historyForNewMembers: Boolean? = this.historyForNewMembers,
+        encryption: BlueCatbirdCircleMetadataEncryption? = this.encryption,
+    ): BlueCatbirdCircleMetadata = copy(
+        circleId = circleId,
+        name = name,
+        createdAt = createdAt,
+        migratedFrom = migratedFrom,
+        migratedTo = migratedTo,
+        historyForNewMembers = historyForNewMembers,
+        encryption = encryption,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.circle.metadata"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdCircleMetadataSerializer : ExtensibleLexiconSerializer<BlueCatbirdCircleMetadata>(
+BlueCatbirdCircleMetadata.TYPE_IDENTIFIER,
+    BlueCatbirdCircleMetadata.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

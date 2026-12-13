@@ -16,24 +16,52 @@ object PlaceStreamMetadataConfigurationDefs {
     const val TYPE_IDENTIFIER = "place.stream.metadata.configuration"
 }
 
-    /**
-     * Default metadata record for livestream including content warnings, rights, and distribution policy
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamMetadataConfigurationSerializer::class)
-    data class PlaceStreamMetadataConfiguration(
-        @SerialName("contentWarnings")
-        val contentWarnings: PlaceStreamMetadataContentWarnings? = null,        @SerialName("contentRights")
-        val contentRights: PlaceStreamMetadataContentRights? = null,        @SerialName("distributionPolicy")
-        val distributionPolicy: PlaceStreamMetadataDistributionPolicy? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.metadata.configuration"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamMetadataConfigurationSerializer : RecordTaggedSerializer<PlaceStreamMetadataConfiguration>(
-        PlaceStreamMetadataConfiguration.TYPE_IDENTIFIER,
-        PlaceStreamMetadataConfiguration.generatedSerializer(),
+/** Default metadata record for livestream including content warnings, rights, and distribution policy */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamMetadataConfigurationSerializer::class)
+data class PlaceStreamMetadataConfiguration(
+    @SerialName("contentWarnings")
+    val contentWarnings: PlaceStreamMetadataContentWarnings? = null,
+    @SerialName("contentRights")
+    val contentRights: PlaceStreamMetadataContentRights? = null,
+    @SerialName("distributionPolicy")
+    val distributionPolicy: PlaceStreamMetadataDistributionPolicy? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        contentWarnings: PlaceStreamMetadataContentWarnings? = null,
+        contentRights: PlaceStreamMetadataContentRights? = null,
+        distributionPolicy: PlaceStreamMetadataDistributionPolicy? = null,
+    ) : this(
+        contentWarnings,
+        contentRights,
+        distributionPolicy,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        contentWarnings: PlaceStreamMetadataContentWarnings? = this.contentWarnings,
+        contentRights: PlaceStreamMetadataContentRights? = this.contentRights,
+        distributionPolicy: PlaceStreamMetadataDistributionPolicy? = this.distributionPolicy,
+    ): PlaceStreamMetadataConfiguration = copy(
+        contentWarnings = contentWarnings,
+        contentRights = contentRights,
+        distributionPolicy = distributionPolicy,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.metadata.configuration"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamMetadataConfigurationSerializer : ExtensibleLexiconSerializer<PlaceStreamMetadataConfiguration>(
+PlaceStreamMetadataConfiguration.TYPE_IDENTIFIER,
+    PlaceStreamMetadataConfiguration.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

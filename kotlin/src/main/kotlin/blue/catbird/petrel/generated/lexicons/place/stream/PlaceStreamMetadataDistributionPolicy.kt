@@ -16,8 +16,44 @@ object PlaceStreamMetadataDistributionPolicyDefs {
     const val TYPE_IDENTIFIER = "place.stream.metadata.distributionPolicy"
 }
 
-@Serializable
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamMetadataDistributionPolicySerializer::class)
 data class PlaceStreamMetadataDistributionPolicy(
-// Duration in seconds after which segments should be deleted. Each segment will expire N seconds after its creation time. -1 to allow indefinite archival.    @SerialName("deleteAfter")
-    val deleteAfter: Long? = null,// List of did:webs of the broadcasters you want to allow to distribute your content. "*" allows anyone. Starting a line with a "!" bans that broadcaster.    @SerialName("allowedBroadcasters")
-    val allowedBroadcasters: List<String>? = null)
+    /** Duration in seconds after which segments should be deleted. Each segment will expire N seconds after its creation time. -1 to allow indefinite archival. */
+    @SerialName("deleteAfter")
+    val deleteAfter: Long? = null,
+    /** List of did:webs of the broadcasters you want to allow to distribute your content. "*" allows anyone. Starting a line with a "!" bans that broadcaster. */
+    @SerialName("allowedBroadcasters")
+    val allowedBroadcasters: List<String>? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        deleteAfter: Long? = null,
+        allowedBroadcasters: List<String>? = null,
+    ) : this(
+        deleteAfter,
+        allowedBroadcasters,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        deleteAfter: Long? = this.deleteAfter,
+        allowedBroadcasters: List<String>? = this.allowedBroadcasters,
+    ): PlaceStreamMetadataDistributionPolicy = copy(
+        deleteAfter = deleteAfter,
+        allowedBroadcasters = allowedBroadcasters,
+        extraFields = this.extraFields,
+    )
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamMetadataDistributionPolicySerializer : ExtensibleLexiconSerializer<PlaceStreamMetadataDistributionPolicy>(
+"",
+    PlaceStreamMetadataDistributionPolicy.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

@@ -16,28 +16,81 @@ object BlueCatbirdLabyrinthEpochDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.epoch"
 }
 
-    /**
-     * One mailbox epoch (SPEC §5). rkey = epochNumber zero-padded to 12 digits; creating an existing rkey fails with RecordAlreadyExists, which is the race guard between devices ([CB-9]). Immutable once written.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthEpochSerializer::class)
-    data class BlueCatbirdLabyrinthEpoch(
-        @SerialName("public")
-        val `public`: BlueCatbirdLabyrinthDefsEpochPublic,/** encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0. */        @SerialName("encryptedPreviousEpochNumber")
-        val encryptedPreviousEpochNumber: Bytes? = null,/** encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0. */        @SerialName("encryptedPreviousEpochRootKey")
-        val encryptedPreviousEpochRootKey: Bytes? = null,/** deviceKeyPubkey of the device that opened the epoch (its epochStorageAuthKey authenticates the entropy). */        @SerialName("openedBy")
-        val openedBy: Bytes,/** Canonical sorted deviceKeyPubkey entries evicted up to and including this epoch. */        @SerialName("revocations")
-        val revocations: List<JsonElement>? = null,/** XEdDSA signature by openedBy over the epoch head and sorted revocations list. */        @SerialName("revocationsSig")
-        val revocationsSig: Bytes? = null,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.epoch"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthEpochSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthEpoch>(
-        BlueCatbirdLabyrinthEpoch.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthEpoch.generatedSerializer(),
+/** One mailbox epoch (SPEC §5). rkey = epochNumber zero-padded to 12 digits; creating an existing rkey fails with RecordAlreadyExists, which is the race guard between devices ([CB-9]). Immutable once written. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthEpochSerializer::class)
+data class BlueCatbirdLabyrinthEpoch(
+    @SerialName("public")
+    val `public`: BlueCatbirdLabyrinthDefsEpochPublic,
+    /** encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0. */
+    @SerialName("encryptedPreviousEpochNumber")
+    val encryptedPreviousEpochNumber: Bytes? = null,
+    /** encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0. */
+    @SerialName("encryptedPreviousEpochRootKey")
+    val encryptedPreviousEpochRootKey: Bytes? = null,
+    /** deviceKeyPubkey of the device that opened the epoch (its epochStorageAuthKey authenticates the entropy). */
+    @SerialName("openedBy")
+    val openedBy: Bytes,
+    /** Canonical sorted deviceKeyPubkey entries evicted up to and including this epoch. */
+    @SerialName("revocations")
+    val revocations: List<JsonElement>? = null,
+    /** XEdDSA signature by openedBy over the epoch head and sorted revocations list. */
+    @SerialName("revocationsSig")
+    val revocationsSig: Bytes? = null,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        `public`: BlueCatbirdLabyrinthDefsEpochPublic,
+        encryptedPreviousEpochNumber: Bytes? = null,
+        encryptedPreviousEpochRootKey: Bytes? = null,
+        openedBy: Bytes,
+        revocations: List<JsonElement>? = null,
+        revocationsSig: Bytes? = null,
+        createdAt: ATProtocolDate,
+    ) : this(
+        `public`,
+        encryptedPreviousEpochNumber,
+        encryptedPreviousEpochRootKey,
+        openedBy,
+        revocations,
+        revocationsSig,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        `public`: BlueCatbirdLabyrinthDefsEpochPublic = this.`public`,
+        encryptedPreviousEpochNumber: Bytes? = this.encryptedPreviousEpochNumber,
+        encryptedPreviousEpochRootKey: Bytes? = this.encryptedPreviousEpochRootKey,
+        openedBy: Bytes = this.openedBy,
+        revocations: List<JsonElement>? = this.revocations,
+        revocationsSig: Bytes? = this.revocationsSig,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdLabyrinthEpoch = copy(
+        `public` = `public`,
+        encryptedPreviousEpochNumber = encryptedPreviousEpochNumber,
+        encryptedPreviousEpochRootKey = encryptedPreviousEpochRootKey,
+        openedBy = openedBy,
+        revocations = revocations,
+        revocationsSig = revocationsSig,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.epoch"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthEpochSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthEpoch>(
+BlueCatbirdLabyrinthEpoch.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthEpoch.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

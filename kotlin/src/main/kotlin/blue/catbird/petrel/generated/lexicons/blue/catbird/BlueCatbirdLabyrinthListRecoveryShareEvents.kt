@@ -35,14 +35,16 @@ object BlueCatbirdLabyrinthListRecoveryShareEventsDefs {
 @Serializable
     data class BlueCatbirdLabyrinthListRecoveryShareEventsParameters(
 // Opaque cursor; returns events after it. Omit to start from the oldest retained event.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListRecoveryShareEventsParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListRecoveryShareEventsParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListRecoveryShareEventsOutput(
         @SerialName("events")
         val events: List<BlueCatbirdLabyrinthListRecoveryShareEventsEvent>,// Opaque cursor for the next page; also the resume point for later polls.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdLabyrinthListRecoveryShareEventsError(val name: String, val description: String?) {
         object ChatDeviceNotActive: BlueCatbirdLabyrinthListRecoveryShareEventsError("ChatDeviceNotActive", null)

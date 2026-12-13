@@ -20,13 +20,15 @@ object BlueCatbirdCircleListNotificationsDefs {
     data class BlueCatbirdCircleListNotificationsParameters(
         @SerialName("limit")
         val limit: Int? = null,        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorParameters<BlueCatbirdCircleListNotificationsParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdCircleListNotificationsParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdCircleListNotificationsOutput(
         @SerialName("notifications")
         val notifications: List<BlueCatbirdCircleDefsNotification>,        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdCircleListNotificationsError(val name: String, val description: String?) {
         object AuthRequired: BlueCatbirdCircleListNotificationsError("AuthRequired", null)

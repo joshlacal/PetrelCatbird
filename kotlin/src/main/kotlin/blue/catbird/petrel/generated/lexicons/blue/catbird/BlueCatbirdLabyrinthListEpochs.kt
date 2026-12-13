@@ -29,14 +29,16 @@ object BlueCatbirdLabyrinthListEpochsDefs {
 @Serializable
     data class BlueCatbirdLabyrinthListEpochsParameters(
 // Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListEpochsParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListEpochsParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListEpochsOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthListEpochsEpochView>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 /**
  * Every epoch, ascending by number. Mailbox endpoint: the caller is a chat device of the mailbox owner; every call reads or writes the caller DID's own mailbox. Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.

@@ -16,25 +16,62 @@ object PlaceStreamLiveViewerCountDefs {
     const val TYPE_IDENTIFIER = "place.stream.live.viewerCount"
 }
 
-    /**
-     * Current viewer count for a livestream on a particular server. Record keys are streamer_did::server_did by convention.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamLiveViewerCountSerializer::class)
-    data class PlaceStreamLiveViewerCount(
-/** The DID of the streamer to teleport to. */        @SerialName("streamer")
-        val streamer: DID,/** The DID of the server to get the view count for. */        @SerialName("server")
-        val server: DID,/** The current view count for the livestream. */        @SerialName("count")
-        val count: Long,/** The time the view count was last updated. */        @SerialName("updatedAt")
-        val updatedAt: ATProtocolDate? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.live.viewerCount"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamLiveViewerCountSerializer : RecordTaggedSerializer<PlaceStreamLiveViewerCount>(
-        PlaceStreamLiveViewerCount.TYPE_IDENTIFIER,
-        PlaceStreamLiveViewerCount.generatedSerializer(),
+/** Current viewer count for a livestream on a particular server. Record keys are streamer_did::server_did by convention. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamLiveViewerCountSerializer::class)
+data class PlaceStreamLiveViewerCount(
+    /** The DID of the streamer to teleport to. */
+    @SerialName("streamer")
+    val streamer: DID,
+    /** The DID of the server to get the view count for. */
+    @SerialName("server")
+    val server: DID,
+    /** The current view count for the livestream. */
+    @SerialName("count")
+    val count: Long,
+    /** The time the view count was last updated. */
+    @SerialName("updatedAt")
+    val updatedAt: ATProtocolDate? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        streamer: DID,
+        server: DID,
+        count: Long,
+        updatedAt: ATProtocolDate? = null,
+    ) : this(
+        streamer,
+        server,
+        count,
+        updatedAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        streamer: DID = this.streamer,
+        server: DID = this.server,
+        count: Long = this.count,
+        updatedAt: ATProtocolDate? = this.updatedAt,
+    ): PlaceStreamLiveViewerCount = copy(
+        streamer = streamer,
+        server = server,
+        count = count,
+        updatedAt = updatedAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.live.viewerCount"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamLiveViewerCountSerializer : ExtensibleLexiconSerializer<PlaceStreamLiveViewerCount>(
+PlaceStreamLiveViewerCount.TYPE_IDENTIFIER,
+    PlaceStreamLiveViewerCount.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

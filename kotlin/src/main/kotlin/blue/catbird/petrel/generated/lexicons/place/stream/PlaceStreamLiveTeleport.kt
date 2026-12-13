@@ -16,24 +16,55 @@ object PlaceStreamLiveTeleportDefs {
     const val TYPE_IDENTIFIER = "place.stream.live.teleport"
 }
 
-    /**
-     * Record defining a 'teleport', that is active during a certain time.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamLiveTeleportSerializer::class)
-    data class PlaceStreamLiveTeleport(
-/** The DID of the streamer to teleport to. */        @SerialName("streamer")
-        val streamer: DID,/** The time the teleport becomes active. */        @SerialName("startsAt")
-        val startsAt: ATProtocolDate,/** The time limit in seconds for the teleport. If not set, the teleport is permanent. Must be at least 60 seconds, and no more than 32,400 seconds (9 hours). */        @SerialName("durationSeconds")
-        val durationSeconds: Int? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.live.teleport"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamLiveTeleportSerializer : RecordTaggedSerializer<PlaceStreamLiveTeleport>(
-        PlaceStreamLiveTeleport.TYPE_IDENTIFIER,
-        PlaceStreamLiveTeleport.generatedSerializer(),
+/** Record defining a 'teleport', that is active during a certain time. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamLiveTeleportSerializer::class)
+data class PlaceStreamLiveTeleport(
+    /** The DID of the streamer to teleport to. */
+    @SerialName("streamer")
+    val streamer: DID,
+    /** The time the teleport becomes active. */
+    @SerialName("startsAt")
+    val startsAt: ATProtocolDate,
+    /** The time limit in seconds for the teleport. If not set, the teleport is permanent. Must be at least 60 seconds, and no more than 32,400 seconds (9 hours). */
+    @SerialName("durationSeconds")
+    val durationSeconds: Int? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        streamer: DID,
+        startsAt: ATProtocolDate,
+        durationSeconds: Int? = null,
+    ) : this(
+        streamer,
+        startsAt,
+        durationSeconds,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        streamer: DID = this.streamer,
+        startsAt: ATProtocolDate = this.startsAt,
+        durationSeconds: Int? = this.durationSeconds,
+    ): PlaceStreamLiveTeleport = copy(
+        streamer = streamer,
+        startsAt = startsAt,
+        durationSeconds = durationSeconds,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.live.teleport"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamLiveTeleportSerializer : ExtensibleLexiconSerializer<PlaceStreamLiveTeleport>(
+PlaceStreamLiveTeleport.TYPE_IDENTIFIER,
+    PlaceStreamLiveTeleport.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

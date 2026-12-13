@@ -16,27 +16,76 @@ object PlaceStreamBroadcastOriginDefs {
     const val TYPE_IDENTIFIER = "place.stream.broadcast.origin"
 }
 
-    /**
-     * Record indicating a livestream is published and available for replication at a given address. By convention, the record key is streamer::server
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamBroadcastOriginSerializer::class)
-    data class PlaceStreamBroadcastOrigin(
-/** DID of the streamer whose livestream is being published */        @SerialName("streamer")
-        val streamer: DID,/** did of the server that's currently rebroadcasting the livestream */        @SerialName("server")
-        val server: DID,/** did of the broadcaster that operates the server syndicating the livestream */        @SerialName("broadcaster")
-        val broadcaster: DID? = null,/** Periodically updated timestamp when this origin last saw a livestream */        @SerialName("updatedAt")
-        val updatedAt: ATProtocolDate,/** Iroh ticket that can be used to access the livestream from the server */        @SerialName("irohTicket")
-        val irohTicket: String? = null,/** URL of the websocket endpoint for the livestream */        @SerialName("websocketURL")
-        val websocketURL: URI? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.broadcast.origin"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamBroadcastOriginSerializer : RecordTaggedSerializer<PlaceStreamBroadcastOrigin>(
-        PlaceStreamBroadcastOrigin.TYPE_IDENTIFIER,
-        PlaceStreamBroadcastOrigin.generatedSerializer(),
+/** Record indicating a livestream is published and available for replication at a given address. By convention, the record key is streamer::server */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamBroadcastOriginSerializer::class)
+data class PlaceStreamBroadcastOrigin(
+    /** DID of the streamer whose livestream is being published */
+    @SerialName("streamer")
+    val streamer: DID,
+    /** did of the server that's currently rebroadcasting the livestream */
+    @SerialName("server")
+    val server: DID,
+    /** did of the broadcaster that operates the server syndicating the livestream */
+    @SerialName("broadcaster")
+    val broadcaster: DID? = null,
+    /** Periodically updated timestamp when this origin last saw a livestream */
+    @SerialName("updatedAt")
+    val updatedAt: ATProtocolDate,
+    /** Iroh ticket that can be used to access the livestream from the server */
+    @SerialName("irohTicket")
+    val irohTicket: String? = null,
+    /** URL of the websocket endpoint for the livestream */
+    @SerialName("websocketURL")
+    val websocketURL: URI? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        streamer: DID,
+        server: DID,
+        broadcaster: DID? = null,
+        updatedAt: ATProtocolDate,
+        irohTicket: String? = null,
+        websocketURL: URI? = null,
+    ) : this(
+        streamer,
+        server,
+        broadcaster,
+        updatedAt,
+        irohTicket,
+        websocketURL,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        streamer: DID = this.streamer,
+        server: DID = this.server,
+        broadcaster: DID? = this.broadcaster,
+        updatedAt: ATProtocolDate = this.updatedAt,
+        irohTicket: String? = this.irohTicket,
+        websocketURL: URI? = this.websocketURL,
+    ): PlaceStreamBroadcastOrigin = copy(
+        streamer = streamer,
+        server = server,
+        broadcaster = broadcaster,
+        updatedAt = updatedAt,
+        irohTicket = irohTicket,
+        websocketURL = websocketURL,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.broadcast.origin"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamBroadcastOriginSerializer : ExtensibleLexiconSerializer<PlaceStreamBroadcastOrigin>(
+PlaceStreamBroadcastOrigin.TYPE_IDENTIFIER,
+    PlaceStreamBroadcastOrigin.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

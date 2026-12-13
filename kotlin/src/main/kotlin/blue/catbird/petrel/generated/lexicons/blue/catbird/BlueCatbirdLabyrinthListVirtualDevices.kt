@@ -19,14 +19,16 @@ object BlueCatbirdLabyrinthListVirtualDevicesDefs {
 @Serializable
     data class BlueCatbirdLabyrinthListVirtualDevicesParameters(
 // Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListVirtualDevicesParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListVirtualDevicesParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListVirtualDevicesOutput(
         @SerialName("items")
         val items: List<JsonElement>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 /**
  * Every recovery bundle. Mailbox endpoint: the caller is a chat device of the mailbox owner; every call reads or writes the caller DID's own mailbox. Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.

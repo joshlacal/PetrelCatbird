@@ -16,25 +16,62 @@ object BlueCatbirdChatDeclarationDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.chat.declaration"
 }
 
-    /**
-     * A declaration of a Catbird secure chat account.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdChatDeclarationSerializer::class)
-    data class BlueCatbirdChatDeclaration(
-/** Incoming message consent policy: 'all', 'following', or 'none'. */        @SerialName("allowIncoming")
-        val allowIncoming: String,/** DID of the delivery service that serves this actor (e.g. did:web:chat.catbird.blue). */        @SerialName("deliveryService")
-        val deliveryService: DID,/** Secure chat protocol version. */        @SerialName("protocolVersion")
-        val protocolVersion: String,/** Timestamp when this declaration record was created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.chat.declaration"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdChatDeclarationSerializer : RecordTaggedSerializer<BlueCatbirdChatDeclaration>(
-        BlueCatbirdChatDeclaration.TYPE_IDENTIFIER,
-        BlueCatbirdChatDeclaration.generatedSerializer(),
+/** A declaration of a Catbird secure chat account. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdChatDeclarationSerializer::class)
+data class BlueCatbirdChatDeclaration(
+    /** Incoming message consent policy: 'all', 'following', or 'none'. */
+    @SerialName("allowIncoming")
+    val allowIncoming: String,
+    /** DID of the delivery service that serves this actor (e.g. did:web:chat.catbird.blue). */
+    @SerialName("deliveryService")
+    val deliveryService: DID,
+    /** Secure chat protocol version. */
+    @SerialName("protocolVersion")
+    val protocolVersion: String,
+    /** Timestamp when this declaration record was created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        allowIncoming: String,
+        deliveryService: DID,
+        protocolVersion: String,
+        createdAt: ATProtocolDate,
+    ) : this(
+        allowIncoming,
+        deliveryService,
+        protocolVersion,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        allowIncoming: String = this.allowIncoming,
+        deliveryService: DID = this.deliveryService,
+        protocolVersion: String = this.protocolVersion,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdChatDeclaration = copy(
+        allowIncoming = allowIncoming,
+        deliveryService = deliveryService,
+        protocolVersion = protocolVersion,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.chat.declaration"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdChatDeclarationSerializer : ExtensibleLexiconSerializer<BlueCatbirdChatDeclaration>(
+BlueCatbirdChatDeclaration.TYPE_IDENTIFIER,
+    BlueCatbirdChatDeclaration.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

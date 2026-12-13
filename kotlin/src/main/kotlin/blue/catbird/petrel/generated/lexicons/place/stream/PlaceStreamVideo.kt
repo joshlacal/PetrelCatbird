@@ -16,26 +16,68 @@ object PlaceStreamVideoDefs {
     const val TYPE_IDENTIFIER = "place.stream.video"
 }
 
-    /**
-     * Record representing a video on Streamplace
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamVideoSerializer::class)
-    data class PlaceStreamVideo(
-/** The title of the video. */        @SerialName("title")
-        val title: String,/** The duration of the video in nanoseconds. */        @SerialName("duration")
-        val duration: Long? = null,/** Client-declared timestamp when this video was created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,        @SerialName("thumb")
-        val thumb: Blob? = null,/** Optional description of the video. */        @SerialName("description")
-        val description: String? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.video"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamVideoSerializer : RecordTaggedSerializer<PlaceStreamVideo>(
-        PlaceStreamVideo.TYPE_IDENTIFIER,
-        PlaceStreamVideo.generatedSerializer(),
+/** Record representing a video on Streamplace */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamVideoSerializer::class)
+data class PlaceStreamVideo(
+    /** The title of the video. */
+    @SerialName("title")
+    val title: String,
+    /** The duration of the video in nanoseconds. */
+    @SerialName("duration")
+    val duration: Long? = null,
+    /** Client-declared timestamp when this video was created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    @SerialName("thumb")
+    val thumb: Blob? = null,
+    /** Optional description of the video. */
+    @SerialName("description")
+    val description: String? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        title: String,
+        duration: Long? = null,
+        createdAt: ATProtocolDate,
+        thumb: Blob? = null,
+        description: String? = null,
+    ) : this(
+        title,
+        duration,
+        createdAt,
+        thumb,
+        description,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        title: String = this.title,
+        duration: Long? = this.duration,
+        createdAt: ATProtocolDate = this.createdAt,
+        thumb: Blob? = this.thumb,
+        description: String? = this.description,
+    ): PlaceStreamVideo = copy(
+        title = title,
+        duration = duration,
+        createdAt = createdAt,
+        thumb = thumb,
+        description = description,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.video"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamVideoSerializer : ExtensibleLexiconSerializer<PlaceStreamVideo>(
+PlaceStreamVideo.TYPE_IDENTIFIER,
+    PlaceStreamVideo.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

@@ -70,15 +70,17 @@ object PlaceStreamServerListWebhooksParametersEventSerializer : kotlinx.serializ
     data class PlaceStreamServerListWebhooksParameters(
 // The number of webhooks to return.        @SerialName("limit")
         val limit: Int? = null,// An optional cursor for pagination.        @SerialName("cursor")
-        val cursor: String? = null,// Filter webhooks by active status.        @SerialName("active")
+        override val cursor: String? = null,// Filter webhooks by active status.        @SerialName("active")
         val active: Boolean? = null,// Filter webhooks that handle this event type.        @SerialName("event")
-        val event: PlaceStreamServerListWebhooksParametersEvent? = null    )
+        val event: PlaceStreamServerListWebhooksParametersEvent? = null    ) : XrpcCursorParameters<PlaceStreamServerListWebhooksParameters> {
+        override fun withCursor(cursor: String?): PlaceStreamServerListWebhooksParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class PlaceStreamServerListWebhooksOutput(
         @SerialName("webhooks")
         val webhooks: List<PlaceStreamServerDefsWebhook>,// A cursor for pagination, if there are more results.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class PlaceStreamServerListWebhooksError(val name: String, val description: String?) {
         object InvalidCursor: PlaceStreamServerListWebhooksError("InvalidCursor", "The provided cursor is invalid or expired.")

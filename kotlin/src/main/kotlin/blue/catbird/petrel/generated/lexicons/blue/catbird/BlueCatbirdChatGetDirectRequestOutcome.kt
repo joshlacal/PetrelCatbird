@@ -59,8 +59,6 @@ sealed class BlueCatbirdChatGetDirectRequestOutcomeError(val name: String, val d
     }
 
 /**
- * 
- *
  * Endpoint: blue.catbird.chat.getDirectRequestOutcome
  */
 suspend fun BlueCatbirdChatNamespace.getDirectRequestOutcome(

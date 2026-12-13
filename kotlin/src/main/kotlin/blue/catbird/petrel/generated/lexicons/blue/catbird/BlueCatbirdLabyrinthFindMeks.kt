@@ -33,14 +33,16 @@ object BlueCatbirdLabyrinthFindMeksDefs {
 // Conversation id.        @SerialName("threadId")
         val threadId: String,// mekId (lowercase hex).        @SerialName("mekId")
         val mekId: String,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthFindMeksParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthFindMeksParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthFindMeksOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthFindMeksAuthoredView>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdLabyrinthFindMeksError(val name: String, val description: String?) {
         object NotRecipient: BlueCatbirdLabyrinthFindMeksError("NotRecipient", null)

@@ -16,26 +16,68 @@ object BlueCatbirdLabyrinthEpochMemberDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.epochMember"
 }
 
-    /**
-     * Membership of one device in one epoch (SPEC §5.4-5.5). rkey = '<12-digit epoch>-<hex deviceKeyPubkey>'. Separate from the epoch record so adding a device never rewrites shared state. Immutable.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthEpochMemberSerializer::class)
-    data class BlueCatbirdLabyrinthEpochMember(
-/** Sequence number of the epoch. */        @SerialName("epochNumber")
-        val epochNumber: Long,/** The member device's deviceKeyPubkey. */        @SerialName("deviceKeyPubkey")
-        val deviceKeyPubkey: Bytes,/** HMAC(epochDeviceMacKey, deviceKeyPubkey). */        @SerialName("deviceMac")
-        val deviceMac: Bytes,/** hawk_encrypt_auth(epochStorageKey, openerAuth, distPsk, 'epoch__'||seq, entropy) (1,169 bytes, I16); present for devices that carried over when the epoch opened. */        @SerialName("encryptedEntropy")
-        val encryptedEntropy: Bytes? = null,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.epochMember"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthEpochMemberSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthEpochMember>(
-        BlueCatbirdLabyrinthEpochMember.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthEpochMember.generatedSerializer(),
+/** Membership of one device in one epoch (SPEC §5.4-5.5). rkey = '<12-digit epoch>-<hex deviceKeyPubkey>'. Separate from the epoch record so adding a device never rewrites shared state. Immutable. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthEpochMemberSerializer::class)
+data class BlueCatbirdLabyrinthEpochMember(
+    /** Sequence number of the epoch. */
+    @SerialName("epochNumber")
+    val epochNumber: Long,
+    /** The member device's deviceKeyPubkey. */
+    @SerialName("deviceKeyPubkey")
+    val deviceKeyPubkey: Bytes,
+    /** HMAC(epochDeviceMacKey, deviceKeyPubkey). */
+    @SerialName("deviceMac")
+    val deviceMac: Bytes,
+    /** hawk_encrypt_auth(epochStorageKey, openerAuth, distPsk, 'epoch__'||seq, entropy) (1,169 bytes, I16); present for devices that carried over when the epoch opened. */
+    @SerialName("encryptedEntropy")
+    val encryptedEntropy: Bytes? = null,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        epochNumber: Long,
+        deviceKeyPubkey: Bytes,
+        deviceMac: Bytes,
+        encryptedEntropy: Bytes? = null,
+        createdAt: ATProtocolDate,
+    ) : this(
+        epochNumber,
+        deviceKeyPubkey,
+        deviceMac,
+        encryptedEntropy,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        epochNumber: Long = this.epochNumber,
+        deviceKeyPubkey: Bytes = this.deviceKeyPubkey,
+        deviceMac: Bytes = this.deviceMac,
+        encryptedEntropy: Bytes? = this.encryptedEntropy,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdLabyrinthEpochMember = copy(
+        epochNumber = epochNumber,
+        deviceKeyPubkey = deviceKeyPubkey,
+        deviceMac = deviceMac,
+        encryptedEntropy = encryptedEntropy,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.epochMember"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthEpochMemberSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthEpochMember>(
+BlueCatbirdLabyrinthEpochMember.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthEpochMember.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

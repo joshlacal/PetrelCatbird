@@ -16,23 +16,48 @@ object PlaceStreamLiveRecommendationsDefs {
     const val TYPE_IDENTIFIER = "place.stream.live.recommendations"
 }
 
-    /**
-     * A list of recommended streamers, in order of preference
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamLiveRecommendationsSerializer::class)
-    data class PlaceStreamLiveRecommendations(
-/** Ordered list of recommended streamer DIDs */        @SerialName("streamers")
-        val streamers: List<DID>,/** Client-declared timestamp when this list was created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.live.recommendations"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamLiveRecommendationsSerializer : RecordTaggedSerializer<PlaceStreamLiveRecommendations>(
-        PlaceStreamLiveRecommendations.TYPE_IDENTIFIER,
-        PlaceStreamLiveRecommendations.generatedSerializer(),
+/** A list of recommended streamers, in order of preference */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamLiveRecommendationsSerializer::class)
+data class PlaceStreamLiveRecommendations(
+    /** Ordered list of recommended streamer DIDs */
+    @SerialName("streamers")
+    val streamers: List<DID>,
+    /** Client-declared timestamp when this list was created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        streamers: List<DID>,
+        createdAt: ATProtocolDate,
+    ) : this(
+        streamers,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        streamers: List<DID> = this.streamers,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): PlaceStreamLiveRecommendations = copy(
+        streamers = streamers,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.live.recommendations"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamLiveRecommendationsSerializer : ExtensibleLexiconSerializer<PlaceStreamLiveRecommendations>(
+PlaceStreamLiveRecommendations.TYPE_IDENTIFIER,
+    PlaceStreamLiveRecommendations.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

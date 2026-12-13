@@ -16,22 +16,41 @@ object PlaceStreamServerSettingsDefs {
     const val TYPE_IDENTIFIER = "place.stream.server.settings"
 }
 
-    /**
-     * Record containing user settings for a particular Streamplace node
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamServerSettingsSerializer::class)
-    data class PlaceStreamServerSettings(
-/** Whether this node may archive your livestream for improving the service */        @SerialName("debugRecording")
-        val debugRecording: Boolean? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.server.settings"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamServerSettingsSerializer : RecordTaggedSerializer<PlaceStreamServerSettings>(
-        PlaceStreamServerSettings.TYPE_IDENTIFIER,
-        PlaceStreamServerSettings.generatedSerializer(),
+/** Record containing user settings for a particular Streamplace node */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamServerSettingsSerializer::class)
+data class PlaceStreamServerSettings(
+    /** Whether this node may archive your livestream for improving the service */
+    @SerialName("debugRecording")
+    val debugRecording: Boolean? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        debugRecording: Boolean? = null,
+    ) : this(
+        debugRecording,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        debugRecording: Boolean? = this.debugRecording,
+    ): PlaceStreamServerSettings = copy(
+        debugRecording = debugRecording,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.server.settings"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamServerSettingsSerializer : ExtensibleLexiconSerializer<PlaceStreamServerSettings>(
+PlaceStreamServerSettings.TYPE_IDENTIFIER,
+    PlaceStreamServerSettings.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

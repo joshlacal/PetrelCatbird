@@ -33,14 +33,16 @@ object BlueCatbirdLabyrinthGetMemberDevicesDefs {
 // Conversation id.        @SerialName("threadId")
         val threadId: String,// The account.        @SerialName("did")
         val did: DID,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthGetMemberDevicesParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthGetMemberDevicesParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthGetMemberDevicesOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthGetMemberDevicesMemberDevice>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdLabyrinthGetMemberDevicesError(val name: String, val description: String?) {
         object ConversationNotFound: BlueCatbirdLabyrinthGetMemberDevicesError("ConversationNotFound", null)

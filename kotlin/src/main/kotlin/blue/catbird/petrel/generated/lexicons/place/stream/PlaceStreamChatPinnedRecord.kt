@@ -16,25 +16,62 @@ object PlaceStreamChatPinnedRecordDefs {
     const val TYPE_IDENTIFIER = "place.stream.chat.pinnedRecord"
 }
 
-    /**
-     * Record pinning a chat message for prominent display.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamChatPinnedRecordSerializer::class)
-    data class PlaceStreamChatPinnedRecord(
-/** AT-URI of the pinned chat message. */        @SerialName("pinnedMessage")
-        val pinnedMessage: ATProtocolURI,/** DID of the user who pinned the message. */        @SerialName("pinnedBy")
-        val pinnedBy: DID? = null,/** When this pin was created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,/** Optional expiration time. If set, the pin is considered inactive after this time. */        @SerialName("expiresAt")
-        val expiresAt: ATProtocolDate? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.chat.pinnedRecord"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamChatPinnedRecordSerializer : RecordTaggedSerializer<PlaceStreamChatPinnedRecord>(
-        PlaceStreamChatPinnedRecord.TYPE_IDENTIFIER,
-        PlaceStreamChatPinnedRecord.generatedSerializer(),
+/** Record pinning a chat message for prominent display. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamChatPinnedRecordSerializer::class)
+data class PlaceStreamChatPinnedRecord(
+    /** AT-URI of the pinned chat message. */
+    @SerialName("pinnedMessage")
+    val pinnedMessage: ATProtocolURI,
+    /** DID of the user who pinned the message. */
+    @SerialName("pinnedBy")
+    val pinnedBy: DID? = null,
+    /** When this pin was created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Optional expiration time. If set, the pin is considered inactive after this time. */
+    @SerialName("expiresAt")
+    val expiresAt: ATProtocolDate? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        pinnedMessage: ATProtocolURI,
+        pinnedBy: DID? = null,
+        createdAt: ATProtocolDate,
+        expiresAt: ATProtocolDate? = null,
+    ) : this(
+        pinnedMessage,
+        pinnedBy,
+        createdAt,
+        expiresAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        pinnedMessage: ATProtocolURI = this.pinnedMessage,
+        pinnedBy: DID? = this.pinnedBy,
+        createdAt: ATProtocolDate = this.createdAt,
+        expiresAt: ATProtocolDate? = this.expiresAt,
+    ): PlaceStreamChatPinnedRecord = copy(
+        pinnedMessage = pinnedMessage,
+        pinnedBy = pinnedBy,
+        createdAt = createdAt,
+        expiresAt = expiresAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.chat.pinnedRecord"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamChatPinnedRecordSerializer : ExtensibleLexiconSerializer<PlaceStreamChatPinnedRecord>(
+PlaceStreamChatPinnedRecord.TYPE_IDENTIFIER,
+    PlaceStreamChatPinnedRecord.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

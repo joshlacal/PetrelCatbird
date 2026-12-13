@@ -16,7 +16,36 @@ object PlaceStreamMetadataContentWarningsDefs {
     const val TYPE_IDENTIFIER = "place.stream.metadata.contentWarnings"
 }
 
-@Serializable
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamMetadataContentWarningsSerializer::class)
 data class PlaceStreamMetadataContentWarnings(
     @SerialName("warnings")
-    val warnings: List<String>? = null)
+    val warnings: List<String>? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        warnings: List<String>? = null,
+    ) : this(
+        warnings,
+        emptyMap(),
+    )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        warnings: List<String>? = this.warnings,
+    ): PlaceStreamMetadataContentWarnings = copy(
+        warnings = warnings,
+        extraFields = this.extraFields,
+    )
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamMetadataContentWarningsSerializer : ExtensibleLexiconSerializer<PlaceStreamMetadataContentWarnings>(
+"",
+    PlaceStreamMetadataContentWarnings.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)
