@@ -6,6 +6,9 @@ on:
     tags: ['*.*.*']
   pull_request:
 
+permissions:
+  contents: read
+
 concurrency:
   group: swift-${{ github.ref }}
   cancel-in-progress: true
@@ -14,17 +17,31 @@ jobs:
   macos:
     name: macOS build & test
     runs-on: xcode-27
+    timeout-minutes: 45
     env:
       # Petrel requires Swift tools 6.4, which ships with Xcode 27.
       DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
       - name: Show toolchain
         run: xcodebuild -version && swift --version
       - name: Build
         run: swift build
       - name: Test
         run: swift test
+      - name: Install SwiftLint and SwiftFormat if missing
+        run: |
+          set -euo pipefail
+          command -v swiftlint >/dev/null 2>&1 || brew install swiftlint
+          command -v swiftformat >/dev/null 2>&1 || brew install swiftformat
+          swiftlint version
+          swiftformat --version
+      - name: SwiftLint (new violations fail; existing ones are in the baseline)
+        run: swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
+      - name: SwiftFormat (hand-written Sources and Tests; Generated/ excluded)
+        run: swiftformat Sources Tests --exclude Sources/PetrelCatbird/Generated --lint
       - name: Verify tagged manifest dumps clean versioned URL dependencies
         if: startsWith(github.ref, 'refs/tags/')
         run: |
@@ -46,8 +63,11 @@ jobs:
     name: Tagged manifest resolves for consumers
     if: startsWith(github.ref, 'refs/tags/')
     runs-on: ubuntu-24.04
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
       - name: Verify tagged manifest declares versioned URL dependency
         run: |
           set -euo pipefail

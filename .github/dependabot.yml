@@ -1,0 +1,62 @@
+# Weekly dependency update pull requests, grouped to keep review load low.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "CI"
+
+  - package-ecosystem: swift
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    groups:
+      swift-packages:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Deps"
+
+  - package-ecosystem: cargo
+    directory: "/rust/petrel-catbird"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    groups:
+      petrel-catbird-crates:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Deps"
+
+  - package-ecosystem: cargo
+    directory: "/rust/parity"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    groups:
+      parity-crates:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Deps"
+
+  - package-ecosystem: gradle
+    directory: "/kotlin"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    groups:
+      gradle-packages:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Deps"

@@ -49,7 +49,7 @@ jobs:
       - name: Regenerate the Rust overlay and require a clean projection
         run: |
           set -euo pipefail
-          python -m pip install -r Petrel/generator/requirements.txt
+          python -m pip install --require-hashes -r Petrel/generator/requirements-release.lock
           (cd Petrel && python run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language rust)
           cd PetrelCatbird
           git diff --exit-code -- rust/petrel-catbird/src/generated
