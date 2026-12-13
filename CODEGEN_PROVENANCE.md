@@ -2,7 +2,7 @@
 
 ## Current bindings
 
-All three language overlays (Swift, Kotlin, and Rust) and published API docs resolve one canonical `Petrel` pin from [Package.resolved](Package.resolved) (currently `3.2.0`, revision `0917105ec47cc4cea96dd53bc6425eb767fd9434`), validated against the semantic version requirement in [Package.swift](Package.swift) (`3.2.0..<3.3.0`) by the shared [resolve-petrel-pin](.github/actions/resolve-petrel-pin/action.yml) composite action. No workflow hardcodes a `PETREL_REF` commit SHA: [Swift](.github/workflows/swift.yml), [Kotlin](.github/workflows/kotlin.yml), [Rust](.github/workflows/rust.yml), [Codegen freshness](.github/workflows/codegen.yml), and [Docs Pages](.github/workflows/docs-pages.yml) all consume the same verified `Petrel` revision.
+All three language overlays (Swift, Kotlin, and Rust) and published API docs resolve one canonical `Petrel` pin from [Package.resolved](Package.resolved) (currently `3.3.0`, revision `5e67a9da6379853b96a81febe3348ad337c07e5b`), validated against the semantic version requirement in [Package.swift](Package.swift) (`3.3.0..<3.4.0`) by the shared [resolve-petrel-pin](.github/actions/resolve-petrel-pin/action.yml) composite action. No workflow hardcodes a `PETREL_REF` commit SHA: [Swift](.github/workflows/swift.yml), [Kotlin](.github/workflows/kotlin.yml), [Rust](.github/workflows/rust.yml), [Codegen freshness](.github/workflows/codegen.yml), and [Docs Pages](.github/workflows/docs-pages.yml) all consume the same verified `Petrel` revision.
 
 To regenerate from sibling checkouts (`../Petrel` checked out at the revision in `Package.resolved`), checkpoint affected files and run the following from `Petrel/` in its Python generator environment:
 
@@ -25,6 +25,14 @@ Before cutting a `3.x` semver tag (so downstream consumers such as `Catbird` and
 5. **Docs (`docs-pages.yml`)**: Swift DocC (`PETREL_LOCAL_INTEGRATION=0`) and `petrel-catbird` rustdoc built against the same canonical `Petrel` revision.
 
 The dated entries below record the inputs and results at each revision.
+
+## Petrel 3.3.0 (2026-12-13)
+
+The package requires Petrel `3.3.0..<3.4.0` (`5e67a9da6379853b96a81febe3348ad337c07e5b`).
+Petrel 3.3.0 adds opt-in pinned-account selection mode on `ATProtoClient`, upgrades the
+gateway coordinator to a reader-writer gate with `pendingGatewayUpgrade` caching, and adds
+a bounded DNS resolution cache; overlay lexicon code generation templates are unchanged from
+Petrel 3.2.0.
 
 ## Petrel 3.2.0 (2026-12-12)
 
