@@ -16,22 +16,57 @@ object BlueCatbirdLabyrinthAuthorRedactionDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.authorRedaction"
 }
 
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthAuthorRedactionSerializer::class)
-    data class BlueCatbirdLabyrinthAuthorRedaction(
-        @SerialName("threadId")
-        val threadId: String,        @SerialName("messageId")
-        val messageId: String,        @SerialName("redaction")
-        val redaction: BlueCatbirdLabyrinthDefsRedaction,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.authorRedaction"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthAuthorRedactionSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthAuthorRedaction>(
-        BlueCatbirdLabyrinthAuthorRedaction.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthAuthorRedaction.generatedSerializer(),
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthAuthorRedactionSerializer::class)
+data class BlueCatbirdLabyrinthAuthorRedaction(
+    @SerialName("threadId")
+    val threadId: String,
+    @SerialName("messageId")
+    val messageId: String,
+    @SerialName("redaction")
+    val redaction: BlueCatbirdLabyrinthDefsRedaction,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        threadId: String,
+        messageId: String,
+        redaction: BlueCatbirdLabyrinthDefsRedaction,
+        createdAt: ATProtocolDate,
+    ) : this(
+        threadId,
+        messageId,
+        redaction,
+        createdAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        threadId: String = this.threadId,
+        messageId: String = this.messageId,
+        redaction: BlueCatbirdLabyrinthDefsRedaction = this.redaction,
+        createdAt: ATProtocolDate = this.createdAt,
+    ): BlueCatbirdLabyrinthAuthorRedaction = copy(
+        threadId = threadId,
+        messageId = messageId,
+        redaction = redaction,
+        createdAt = createdAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.authorRedaction"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthAuthorRedactionSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthAuthorRedaction>(
+BlueCatbirdLabyrinthAuthorRedaction.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthAuthorRedaction.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

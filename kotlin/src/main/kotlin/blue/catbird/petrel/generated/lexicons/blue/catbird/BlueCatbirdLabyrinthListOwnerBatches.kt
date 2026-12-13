@@ -36,14 +36,16 @@ object BlueCatbirdLabyrinthListOwnerBatchesDefs {
         val since: ATProtocolDate? = null,// Only records the server received before this instant (serverOrder.receivedAt), exclusive.        @SerialName("until")
         val until: ATProtocolDate? = null,// Newest first: descending server seq. The cursor then continues toward older records.        @SerialName("reverse")
         val reverse: Boolean? = null,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListOwnerBatchesParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListOwnerBatchesParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListOwnerBatchesOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthListOwnerBatchesOwnerBatchView>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 /**
  * Owner batches of one thread holding a message in [fromMs, untilMs) by sender timestamp and received in [since, until) by the server clock, in mailbox seq order (oldest first; newest first when reverse). Mailbox endpoint: the caller is a chat device of the mailbox owner; every call reads or writes the caller DID's own mailbox. Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.

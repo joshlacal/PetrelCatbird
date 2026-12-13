@@ -16,24 +16,55 @@ object BlueCatbirdLabyrinthInviteLinkSecretDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.inviteLinkSecret"
 }
 
-    /**
-     * Encrypted admin invite-link capability secret in the personal mailbox Space for multi-device invite link management. rkey = inviteLinkId. Plaintext holds { inviteLinkId, conversationId, sequencerDid, inviteSecret, createdAt }. Ciphertext is DNDK-GCM sealed under the personal mailbox epoch root key and AAD-bound to account DID, collection, and rkey.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdLabyrinthInviteLinkSecretSerializer::class)
-    data class BlueCatbirdLabyrinthInviteLinkSecret(
-/** DNDK-GCM sealed invite-link capability secret payload under the personal mailbox epoch root key. */        @SerialName("ciphertext")
-        val ciphertext: Bytes,/** Mailbox epoch sequence number whose root key derived the DNDK-GCM key. */        @SerialName("epoch")
-        val epoch: Long,/** Timestamp when this encrypted invite-link secret record was written. */        @SerialName("updatedAt")
-        val updatedAt: ATProtocolDate    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.inviteLinkSecret"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdLabyrinthInviteLinkSecretSerializer : RecordTaggedSerializer<BlueCatbirdLabyrinthInviteLinkSecret>(
-        BlueCatbirdLabyrinthInviteLinkSecret.TYPE_IDENTIFIER,
-        BlueCatbirdLabyrinthInviteLinkSecret.generatedSerializer(),
+/** Encrypted admin invite-link capability secret in the personal mailbox Space for multi-device invite link management. rkey = inviteLinkId. Plaintext holds { inviteLinkId, conversationId, sequencerDid, inviteSecret, createdAt }. Ciphertext is DNDK-GCM sealed under the personal mailbox epoch root key and AAD-bound to account DID, collection, and rkey. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdLabyrinthInviteLinkSecretSerializer::class)
+data class BlueCatbirdLabyrinthInviteLinkSecret(
+    /** DNDK-GCM sealed invite-link capability secret payload under the personal mailbox epoch root key. */
+    @SerialName("ciphertext")
+    val ciphertext: Bytes,
+    /** Mailbox epoch sequence number whose root key derived the DNDK-GCM key. */
+    @SerialName("epoch")
+    val epoch: Long,
+    /** Timestamp when this encrypted invite-link secret record was written. */
+    @SerialName("updatedAt")
+    val updatedAt: ATProtocolDate,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        ciphertext: Bytes,
+        epoch: Long,
+        updatedAt: ATProtocolDate,
+    ) : this(
+        ciphertext,
+        epoch,
+        updatedAt,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        ciphertext: Bytes = this.ciphertext,
+        epoch: Long = this.epoch,
+        updatedAt: ATProtocolDate = this.updatedAt,
+    ): BlueCatbirdLabyrinthInviteLinkSecret = copy(
+        ciphertext = ciphertext,
+        epoch = epoch,
+        updatedAt = updatedAt,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.labyrinth.inviteLinkSecret"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdLabyrinthInviteLinkSecretSerializer : ExtensibleLexiconSerializer<BlueCatbirdLabyrinthInviteLinkSecret>(
+BlueCatbirdLabyrinthInviteLinkSecret.TYPE_IDENTIFIER,
+    BlueCatbirdLabyrinthInviteLinkSecret.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

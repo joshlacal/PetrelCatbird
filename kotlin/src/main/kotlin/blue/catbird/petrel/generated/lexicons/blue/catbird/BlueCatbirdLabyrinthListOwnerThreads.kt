@@ -28,14 +28,16 @@ object BlueCatbirdLabyrinthListOwnerThreadsDefs {
 @Serializable
     data class BlueCatbirdLabyrinthListOwnerThreadsParameters(
 // Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthListOwnerThreadsParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthListOwnerThreadsParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthListOwnerThreadsOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthListOwnerThreadsThreadView>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 /**
  * Lookup by inbox: the threads of the caller's own owner archive (re-archived or delete-for-me history), in the order of each thread's first owner batch. Mailbox endpoint: the caller is a chat device of the mailbox owner. Common errors: NotAuthorized, AccountSessionExpired, DeviceRevoked, RateLimited, InvalidRequest, PayloadTooLarge, QuotaExceeded.

@@ -16,25 +16,62 @@ object PlaceStreamMultistreamTargetDefs {
     const val TYPE_IDENTIFIER = "place.stream.multistream.target"
 }
 
-    /**
-     * An external server for rebroadcasting a Streamplace stream
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamMultistreamTargetSerializer::class)
-    data class PlaceStreamMultistreamTarget(
-/** The rtmp:// or rtmps:// url of the target server. */        @SerialName("url")
-        val url: URI,/** Whether this target is currently active. */        @SerialName("active")
-        val active: Boolean,/** When this target was created. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,/** A user-friendly name for this target. */        @SerialName("name")
-        val name: String? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.multistream.target"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamMultistreamTargetSerializer : RecordTaggedSerializer<PlaceStreamMultistreamTarget>(
-        PlaceStreamMultistreamTarget.TYPE_IDENTIFIER,
-        PlaceStreamMultistreamTarget.generatedSerializer(),
+/** An external server for rebroadcasting a Streamplace stream */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamMultistreamTargetSerializer::class)
+data class PlaceStreamMultistreamTarget(
+    /** The rtmp:// or rtmps:// url of the target server. */
+    @SerialName("url")
+    val url: URI,
+    /** Whether this target is currently active. */
+    @SerialName("active")
+    val active: Boolean,
+    /** When this target was created. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** A user-friendly name for this target. */
+    @SerialName("name")
+    val name: String? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        url: URI,
+        active: Boolean,
+        createdAt: ATProtocolDate,
+        name: String? = null,
+    ) : this(
+        url,
+        active,
+        createdAt,
+        name,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        url: URI = this.url,
+        active: Boolean = this.active,
+        createdAt: ATProtocolDate = this.createdAt,
+        name: String? = this.name,
+    ): PlaceStreamMultistreamTarget = copy(
+        url = url,
+        active = active,
+        createdAt = createdAt,
+        name = name,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.multistream.target"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamMultistreamTargetSerializer : ExtensibleLexiconSerializer<PlaceStreamMultistreamTarget>(
+PlaceStreamMultistreamTarget.TYPE_IDENTIFIER,
+    PlaceStreamMultistreamTarget.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

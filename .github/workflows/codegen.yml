@@ -1,0 +1,82 @@
+name: Codegen freshness
+
+on:
+  push:
+    branches: [main]
+    tags: ['*.*.*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codegen-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  codegen:
+    name: Swift, Kotlin, and Rust codegen freshness
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      SWIFTFORMAT_VERSION: '0.64.0'
+      SWIFTFORMAT_LINUX_SHA256: '599eb5d2d8cf43e1128e79cd72f3bc2fec1b3189c3ac7593fbe732f2568fed36'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          path: PetrelCatbird
+          persist-credentials: false
+      - name: Resolve canonical Petrel pin
+        id: petrel-pin
+        uses: ./PetrelCatbird/.github/actions/resolve-petrel-pin
+        with:
+          repo-path: PetrelCatbird
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          repository: joshlacal/Petrel
+          ref: ${{ steps.petrel-pin.outputs.revision }}
+          path: Petrel
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Install Petrel generator requirements
+        run: |
+          set -euo pipefail
+          python -m pip install --require-hashes -r Petrel/generator/requirements-release.lock
+      - name: Install checksum-pinned SwiftFormat 0.64.0
+        run: |
+          set -euo pipefail
+          sf_dir="${RUNNER_TEMP}/swiftformat-${SWIFTFORMAT_VERSION}"
+          mkdir -p "$sf_dir"
+          archive="${sf_dir}/swiftformat_linux.zip"
+          curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --retry-all-errors \
+            -o "$archive" \
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat_linux.zip"
+          echo "${SWIFTFORMAT_LINUX_SHA256}  ${archive}" | sha256sum -c -
+          unzip -qq "$archive" -d "$sf_dir"
+          chmod +x "${sf_dir}/swiftformat_linux"
+          actual_version="$("${sf_dir}/swiftformat_linux" --version | tr -d '\r\n')"
+          test "$actual_version" = "$SWIFTFORMAT_VERSION"
+          echo "SWIFTFORMAT_BIN=${sf_dir}/swiftformat_linux" >> "$GITHUB_ENV"
+      - name: Regenerate Swift, Kotlin, and Rust projections and require zero diff
+        run: |
+          set -euo pipefail
+          (
+            cd Petrel
+            python run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language swift
+            python run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language kotlin
+            python run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language rust
+          )
+          cd PetrelCatbird
+          "$SWIFTFORMAT_BIN" Sources/PetrelCatbird/Generated
+          generated_paths=(
+            Sources/PetrelCatbird/Generated
+            kotlin/src/main/kotlin/blue/catbird/petrel/generated
+            rust/petrel-catbird/src/generated
+          )
+          git diff --exit-code -- "${generated_paths[@]}"
+          test -z "$(git status --porcelain --untracked-files=all -- "${generated_paths[@]}")"

@@ -23,16 +23,18 @@ object BlueCatbirdIntelListCommunitiesDefs {
         val macroCategory: String? = null,        @SerialName("sceneSlug")
         val sceneSlug: String? = null,        @SerialName("limit")
         val limit: Int? = null,        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorParameters<BlueCatbirdIntelListCommunitiesParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdIntelListCommunitiesParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdIntelListCommunitiesOutput(
         @SerialName("catalogVersion")
         val catalogVersion: String,        @SerialName("totalCount")
         val totalCount: Long,        @SerialName("cursor")
-        val cursor: String? = null,        @SerialName("scenes")
+        override val cursor: String? = null,        @SerialName("scenes")
         val scenes: List<BlueCatbirdIntelDefsSceneGroup>,        @SerialName("communities")
-        val communities: List<BlueCatbirdIntelDefsCommunitySummary>    )
+        val communities: List<BlueCatbirdIntelDefsCommunitySummary>    ) : XrpcCursorPage
 
 sealed class BlueCatbirdIntelListCommunitiesError(val name: String, val description: String?) {
         object AuthRequired: BlueCatbirdIntelListCommunitiesError("AuthRequired", null)

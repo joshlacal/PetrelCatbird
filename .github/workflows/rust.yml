@@ -3,6 +3,7 @@ name: Rust
 on:
   push:
     branches: [main]
+    tags: ['*.*.*']
   pull_request:
 
 permissions:
@@ -12,13 +13,9 @@ concurrency:
   group: rust-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  # The Petrel commit the overlay is generated against and builds with.
-  PETREL_REF: 0917105ec47cc4cea96dd53bc6425eb767fd9434
-
 jobs:
   rust:
-    name: Rust overlay, regeneration and Jacquard parity
+    name: Rust overlay and Jacquard parity
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -28,10 +25,15 @@ jobs:
         with:
           path: PetrelCatbird
           persist-credentials: false
+      - name: Resolve canonical Petrel pin
+        id: petrel-pin
+        uses: ./PetrelCatbird/.github/actions/resolve-petrel-pin
+        with:
+          repo-path: PetrelCatbird
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
         with:
           repository: joshlacal/Petrel
-          ref: ${{ env.PETREL_REF }}
+          ref: ${{ steps.petrel-pin.outputs.revision }}
           path: Petrel
           persist-credentials: false
       - name: Install checksum-pinned rustup
@@ -43,17 +45,6 @@ jobs:
           test -n "$channel"
           rustup toolchain install "$channel" --profile minimal --component clippy,rustfmt
           printf 'RUSTUP_TOOLCHAIN=%s\n' "$channel" >> "$GITHUB_ENV"
-      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
-        with:
-          python-version: '3.12'
-      - name: Regenerate the Rust overlay and require a clean projection
-        run: |
-          set -euo pipefail
-          python -m pip install --require-hashes -r Petrel/generator/requirements-release.lock
-          (cd Petrel && python run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language rust)
-          cd PetrelCatbird
-          git diff --exit-code -- rust/petrel-catbird/src/generated
-          test -z "$(git status --porcelain --untracked-files=all -- rust/petrel-catbird/src/generated)"
       - name: Format, lint and test petrel-catbird
         working-directory: PetrelCatbird/rust/petrel-catbird
         run: |

@@ -66,25 +66,62 @@ object PlaceStreamModerationPermissionPermissionsSerializer : kotlinx.serializat
         PlaceStreamModerationPermissionPermissions.fromValue(decoder.decodeString())
 }
 
-    /**
-     * Record granting moderation permissions to a user for this streamer's content.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = PlaceStreamModerationPermissionSerializer::class)
-    data class PlaceStreamModerationPermission(
-/** The DID of the user granted moderator permissions. */        @SerialName("moderator")
-        val moderator: DID,/** Array of permissions granted to this moderator. 'ban' covers blocks/bans (with optional expiration), 'hide' covers message gates, 'livestream.manage' allows updating livestream metadata. */        @SerialName("permissions")
-        val permissions: List<PlaceStreamModerationPermissionPermissions>,/** Client-declared timestamp when this moderator was added. */        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,/** Optional expiration time for this delegation. If set, the delegation is invalid after this time. */        @SerialName("expirationTime")
-        val expirationTime: ATProtocolDate? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "place.stream.moderation.permission"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object PlaceStreamModerationPermissionSerializer : RecordTaggedSerializer<PlaceStreamModerationPermission>(
-        PlaceStreamModerationPermission.TYPE_IDENTIFIER,
-        PlaceStreamModerationPermission.generatedSerializer(),
+/** Record granting moderation permissions to a user for this streamer's content. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = PlaceStreamModerationPermissionSerializer::class)
+data class PlaceStreamModerationPermission(
+    /** The DID of the user granted moderator permissions. */
+    @SerialName("moderator")
+    val moderator: DID,
+    /** Array of permissions granted to this moderator. 'ban' covers blocks/bans (with optional expiration), 'hide' covers message gates, 'livestream.manage' allows updating livestream metadata. */
+    @SerialName("permissions")
+    val permissions: List<PlaceStreamModerationPermissionPermissions>,
+    /** Client-declared timestamp when this moderator was added. */
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** Optional expiration time for this delegation. If set, the delegation is invalid after this time. */
+    @SerialName("expirationTime")
+    val expirationTime: ATProtocolDate? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        moderator: DID,
+        permissions: List<PlaceStreamModerationPermissionPermissions>,
+        createdAt: ATProtocolDate,
+        expirationTime: ATProtocolDate? = null,
+    ) : this(
+        moderator,
+        permissions,
+        createdAt,
+        expirationTime,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        moderator: DID = this.moderator,
+        permissions: List<PlaceStreamModerationPermissionPermissions> = this.permissions,
+        createdAt: ATProtocolDate = this.createdAt,
+        expirationTime: ATProtocolDate? = this.expirationTime,
+    ): PlaceStreamModerationPermission = copy(
+        moderator = moderator,
+        permissions = permissions,
+        createdAt = createdAt,
+        expirationTime = expirationTime,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "place.stream.moderation.permission"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object PlaceStreamModerationPermissionSerializer : ExtensibleLexiconSerializer<PlaceStreamModerationPermission>(
+PlaceStreamModerationPermission.TYPE_IDENTIFIER,
+    PlaceStreamModerationPermission.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

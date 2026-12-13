@@ -16,29 +16,88 @@ object BlueCatbirdCirclePostDefs {
     const val TYPE_IDENTIFIER = "blue.catbird.circle.post"
 }
 
-    /**
-     * An encrypted Circle post. The post body is ciphertext under the named Circle key version; only the reply reference and attachment blobs are visible to the service.
-     */
-    @OptIn(ExperimentalSerializationApi::class)
-    @KeepGeneratedSerializer
-    @Serializable(with = BlueCatbirdCirclePostSerializer::class)
-    data class BlueCatbirdCirclePost(
-/** Stable Circle identity this post belongs to. */        @SerialName("circleId")
-        val circleId: String,/** The Circle content-key version the ciphertext was encrypted under. */        @SerialName("keyVersion")
-        val keyVersion: Long,        @SerialName("createdAt")
-        val createdAt: ATProtocolDate,/** AEAD ciphertext of the post body. */        @SerialName("ciphertext")
-        val ciphertext: Bytes,/** Author signature over the ciphertext and its binding fields, verifiable by members. */        @SerialName("sig")
-        val sig: Bytes,/** Head of the author epoch whose key produced the signature. */        @SerialName("authorEpochHead")
-        val authorEpochHead: Bytes,        @SerialName("reply")
-        val reply: AppBskyFeedPostReplyRef? = null,/** Encrypted attachment blobs. Per-blob keys travel inside the ciphertext. */        @SerialName("attachments")
-        val attachments: List<JsonElement>? = null    ) {
-        companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.circle.post"
-        }
-    }
-
-    @OptIn(ExperimentalSerializationApi::class)
-    object BlueCatbirdCirclePostSerializer : RecordTaggedSerializer<BlueCatbirdCirclePost>(
-        BlueCatbirdCirclePost.TYPE_IDENTIFIER,
-        BlueCatbirdCirclePost.generatedSerializer(),
+/** An encrypted Circle post. The post body is ciphertext under the named Circle key version; only the reply reference and attachment blobs are visible to the service. */
+@OptIn(ExperimentalSerializationApi::class)
+@KeepGeneratedSerializer
+@Serializable(with = BlueCatbirdCirclePostSerializer::class)
+data class BlueCatbirdCirclePost(
+    /** Stable Circle identity this post belongs to. */
+    @SerialName("circleId")
+    val circleId: String,
+    /** The Circle content-key version the ciphertext was encrypted under. */
+    @SerialName("keyVersion")
+    val keyVersion: Long,
+    @SerialName("createdAt")
+    val createdAt: ATProtocolDate,
+    /** AEAD ciphertext of the post body. */
+    @SerialName("ciphertext")
+    val ciphertext: Bytes,
+    /** Author signature over the ciphertext and its binding fields, verifiable by members. */
+    @SerialName("sig")
+    val sig: Bytes,
+    /** Head of the author epoch whose key produced the signature. */
+    @SerialName("authorEpochHead")
+    val authorEpochHead: Bytes,
+    @SerialName("reply")
+    val reply: AppBskyFeedPostReplyRef? = null,
+    /** Encrypted attachment blobs. Per-blob keys travel inside the ciphertext. */
+    @SerialName("attachments")
+    val attachments: List<JsonElement>? = null,
+    /** Unrecognized wire properties retained when this value is read and edited. */
+    @Transient val extraFields: Map<String, JsonElement> = emptyMap(),
+) {
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    constructor(
+        circleId: String,
+        keyVersion: Long,
+        createdAt: ATProtocolDate,
+        ciphertext: Bytes,
+        sig: Bytes,
+        authorEpochHead: Bytes,
+        reply: AppBskyFeedPostReplyRef? = null,
+        attachments: List<JsonElement>? = null,
+    ) : this(
+        circleId,
+        keyVersion,
+        createdAt,
+        ciphertext,
+        sig,
+        authorEpochHead,
+        reply,
+        attachments,
+        emptyMap(),
     )
+
+    @Deprecated("Retained for binary compatibility", level = DeprecationLevel.HIDDEN)
+    fun copy(
+        circleId: String = this.circleId,
+        keyVersion: Long = this.keyVersion,
+        createdAt: ATProtocolDate = this.createdAt,
+        ciphertext: Bytes = this.ciphertext,
+        sig: Bytes = this.sig,
+        authorEpochHead: Bytes = this.authorEpochHead,
+        reply: AppBskyFeedPostReplyRef? = this.reply,
+        attachments: List<JsonElement>? = this.attachments,
+    ): BlueCatbirdCirclePost = copy(
+        circleId = circleId,
+        keyVersion = keyVersion,
+        createdAt = createdAt,
+        ciphertext = ciphertext,
+        sig = sig,
+        authorEpochHead = authorEpochHead,
+        reply = reply,
+        attachments = attachments,
+        extraFields = this.extraFields,
+    )
+    companion object {
+        const val TYPE_IDENTIFIER = "blue.catbird.circle.post"
+    }
+}
+
+@OptIn(ExperimentalSerializationApi::class)
+object BlueCatbirdCirclePostSerializer : ExtensibleLexiconSerializer<BlueCatbirdCirclePost>(
+BlueCatbirdCirclePost.TYPE_IDENTIFIER,
+    BlueCatbirdCirclePost.generatedSerializer(),
+    { it.extraFields },
+{ value, fields -> value.copy(extraFields = fields) },
+)

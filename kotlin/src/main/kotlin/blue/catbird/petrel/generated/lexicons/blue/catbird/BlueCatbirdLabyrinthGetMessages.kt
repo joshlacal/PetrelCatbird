@@ -33,14 +33,16 @@ object BlueCatbirdLabyrinthGetMessagesDefs {
 // Conversation id.        @SerialName("threadId")
         val threadId: String,// Message ids to look up (1 to 100).        @SerialName("messageIds")
         val messageIds: List<String>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
-        val limit: Int? = null    )
+        override val cursor: String? = null,// Page size (at most 100).        @SerialName("limit")
+        val limit: Int? = null    ) : XrpcCursorParameters<BlueCatbirdLabyrinthGetMessagesParameters> {
+        override fun withCursor(cursor: String?): BlueCatbirdLabyrinthGetMessagesParameters = copy(cursor = cursor)
+    }
 
     @Serializable
     data class BlueCatbirdLabyrinthGetMessagesOutput(
         @SerialName("items")
         val items: List<BlueCatbirdLabyrinthGetMessagesAuthoredView>,// Opaque cursor from the previous page.        @SerialName("cursor")
-        val cursor: String? = null    )
+        override val cursor: String? = null    ) : XrpcCursorPage
 
 sealed class BlueCatbirdLabyrinthGetMessagesError(val name: String, val description: String?) {
         object NotRecipient: BlueCatbirdLabyrinthGetMessagesError("NotRecipient", null)
