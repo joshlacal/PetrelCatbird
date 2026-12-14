@@ -317,13 +317,13 @@ struct InviteLinkContractTests {
 
         let secretJson = """
         {
-            "$type": "blue.catbird.labyrinth.inviteLinkSecret",
+            "$type": "blue.catbird.partridge.inviteLinkSecret",
             "ciphertext": {"$bytes": "\(bytes64)"},
             "epoch": 11,
             "updatedAt": "2026-12-02T12:00:00Z"
         }
         """.data(using: .utf8)!
-        let secretRec = try JSONDecoder().decode(BlueCatbirdLabyrinthInviteLinkSecret.self, from: secretJson)
+        let secretRec = try JSONDecoder().decode(BlueCatbirdPartridgeInviteLinkSecret.self, from: secretJson)
         #expect(secretRec.epoch == 11)
         #expect(secretRec.ciphertext.data.count == 64)
 

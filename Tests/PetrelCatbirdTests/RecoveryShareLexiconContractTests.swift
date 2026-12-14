@@ -3,7 +3,7 @@ import Petrel
 import PetrelCatbird
 import XCTest
 
-/// Contract for the five erasable recovery-share methods.
+/// Contract for the six erasable recovery-share methods (v2 hybrid PQ transit seal).
 final class RecoveryShareLexiconContractTests: XCTestCase {
     private static let vdeviceId = Data((0x00 ..< 0x10).map { UInt8($0) })
 
@@ -16,11 +16,11 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
         return try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
     }
 
-    func testGetRecoveryShareCarriesTheFetchTokenAndEphemeralKeyInTheBody() throws {
-        let input = BlueCatbirdLabyrinthGetRecoveryShare.Input(
+    func testGetRecoveryShareCarriesTheFetchTokenAndHybridPQKeyInTheBody() throws {
+        let input = BlueCatbirdPartridgeGetRecoveryShare.Input(
             vdeviceId: Bytes(data: Self.vdeviceId),
             fetchToken: Bytes(data: Data(repeating: 0x21, count: 32)),
-            recipientPublicKey: Bytes(data: Data(repeating: 0x22, count: 32))
+            recipientPublicKey: Bytes(data: Data(repeating: 0x22, count: 1216))
         )
         let object = try Self.jsonObject(input)
         XCTAssertEqual(Set(object.keys), ["vdeviceId", "fetchToken", "recipientPublicKey"])
@@ -28,7 +28,7 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
 
     func testGetRecoveryShareDAGCBORUsesCanonicalByteStrings() throws {
         let fetchToken = Data(repeating: 0x80, count: 32)
-        let publicKey = Data(repeating: 0xFF, count: 32)
+        let publicKey = Data(repeating: 0xFF, count: 1216)
         // A canonical three-entry map. Keys are ordered by encoded length.
         var wire = Data([0xA3, 0x69])
         wire.append(contentsOf: "vdeviceId".utf8)
@@ -40,10 +40,11 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
         wire.append(fetchToken)
         wire.append(0x72)
         wire.append(contentsOf: "recipientPublicKey".utf8)
-        wire.append(contentsOf: [0x58, 0x20])
+        // 1216 = 0x04C0 -> CBOR major type 2, 2-byte uint length (0x59 0x04 0xC0)
+        wire.append(contentsOf: [0x59, 0x04, 0xC0])
         wire.append(publicKey)
 
-        let decoded: BlueCatbirdLabyrinthGetRecoveryShare.Input = try DAGCBOR.decode(wire)
+        let decoded: BlueCatbirdPartridgeGetRecoveryShare.Input = try DAGCBOR.decode(wire)
         XCTAssertEqual(decoded.vdeviceId.data, Self.vdeviceId)
         XCTAssertEqual(decoded.fetchToken.data, fetchToken)
         XCTAssertEqual(decoded.recipientPublicKey.data, publicKey)
@@ -54,25 +55,39 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
     func testGetRecoveryShareOutputIsSealedNotPlain() throws {
         let json = try JSONSerialization.data(withJSONObject: [
             "vdeviceId": Self.bytes(Self.vdeviceId),
-            "enc": Self.bytes(Data(repeating: 0x31, count: 32)),
+            "enc": Self.bytes(Data(repeating: 0x31, count: 1120)),
             "sealedShare": Self.bytes(Data(repeating: 0x32, count: 48)),
         ])
-        let output = try JSONDecoder().decode(BlueCatbirdLabyrinthGetRecoveryShare.Output.self, from: json)
+        let output = try JSONDecoder().decode(BlueCatbirdPartridgeGetRecoveryShare.Output.self, from: json)
         XCTAssertEqual(output.vdeviceId.data, Self.vdeviceId)
-        XCTAssertEqual(output.enc.data, Data(repeating: 0x31, count: 32))
+        XCTAssertEqual(output.enc.data, Data(repeating: 0x31, count: 1120))
         XCTAssertEqual(output.sealedShare.data, Data(repeating: 0x32, count: 48))
         XCTAssertNil(try Self.jsonObject(output)["share"])
     }
 
+    func testGetRecoveryShareCapabilitiesAdvertisesV2HybridPQSuite() throws {
+        let json = try JSONSerialization.data(withJSONObject: [
+            "supported": true,
+            "version": 2,
+            "hpkeSuite": "HYBRID_MLKEM768_X25519_HKDF_SHA256_AES_256_GCM",
+            "keyId": "kek-2026-12",
+        ])
+        let output = try JSONDecoder().decode(BlueCatbirdPartridgeGetRecoveryShareCapabilities.Output.self, from: json)
+        XCTAssertTrue(output.supported)
+        XCTAssertEqual(output.version, 2)
+        XCTAssertEqual(output.hpkeSuite, "HYBRID_MLKEM768_X25519_HKDF_SHA256_AES_256_GCM")
+        XCTAssertEqual(output.keyId, "kek-2026-12")
+    }
+
     func testRecoveryShareMethodsExposeTypedErrors() {
-        XCTAssertEqual(BlueCatbirdLabyrinthGetRecoveryShare.Error.recoveryShareUnavailable.rawValue, "RecoveryShareUnavailable")
-        XCTAssertEqual(BlueCatbirdLabyrinthPutRecoveryShare.Error.recoveryShareConflict.rawValue, "RecoveryShareConflict")
-        XCTAssertEqual(BlueCatbirdLabyrinthPutRecoveryShare.Error.recoveryShareLimitReached.rawValue, "RecoveryShareLimitReached")
-        XCTAssertEqual(BlueCatbirdLabyrinthDeleteRecoveryShare.Error.recoveryShareNotFound.rawValue, "RecoveryShareNotFound")
+        XCTAssertEqual(BlueCatbirdPartridgeGetRecoveryShare.Error.recoveryShareUnavailable.rawValue, "RecoveryShareUnavailable")
+        XCTAssertEqual(BlueCatbirdPartridgePutRecoveryShare.Error.recoveryShareConflict.rawValue, "RecoveryShareConflict")
+        XCTAssertEqual(BlueCatbirdPartridgePutRecoveryShare.Error.recoveryShareLimitReached.rawValue, "RecoveryShareLimitReached")
+        XCTAssertEqual(BlueCatbirdPartridgeDeleteRecoveryShare.Error.recoveryShareNotFound.rawValue, "RecoveryShareNotFound")
     }
 
     func testPutRecoveryShareInputCarriesShareVerifierAndMechanism() throws {
-        let input = BlueCatbirdLabyrinthPutRecoveryShare.Input(
+        let input = BlueCatbirdPartridgePutRecoveryShare.Input(
             vdeviceId: Bytes(data: Self.vdeviceId),
             share: Bytes(data: Data(repeating: 0x41, count: 32)),
             fetchVerifier: Bytes(data: Data(repeating: 0x42, count: 32)),
@@ -92,7 +107,7 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
                 "signature": Self.bytes(Data(repeating: 0x51, count: 64)),
             ],
         ])
-        let decoded = try JSONDecoder().decode(BlueCatbirdLabyrinthDeleteRecoveryShare.Output.self, from: withReceipt)
+        let decoded = try JSONDecoder().decode(BlueCatbirdPartridgeDeleteRecoveryShare.Output.self, from: withReceipt)
         XCTAssertEqual(decoded.receipt?.keyId, "did:web:mlschat.catbird.blue#atproto")
         XCTAssertEqual(decoded.receipt?.signature.data, Data(repeating: 0x51, count: 64))
 
@@ -100,7 +115,7 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
             "vdeviceId": Self.bytes(Self.vdeviceId),
             "deletedAt": "2026-11-16T12:00:00.000Z",
         ])
-        let bare = try JSONDecoder().decode(BlueCatbirdLabyrinthDeleteRecoveryShare.Output.self, from: withoutReceipt)
+        let bare = try JSONDecoder().decode(BlueCatbirdPartridgeDeleteRecoveryShare.Output.self, from: withoutReceipt)
         XCTAssertNil(bare.receipt)
     }
 
@@ -113,7 +128,7 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
                 "fetchCount": 3,
             ]],
         ])
-        let list = try JSONDecoder().decode(BlueCatbirdLabyrinthListRecoveryShares.Output.self, from: shares)
+        let list = try JSONDecoder().decode(BlueCatbirdPartridgeListRecoveryShares.Output.self, from: shares)
         XCTAssertEqual(list.shares.count, 1)
         XCTAssertEqual(list.shares.first?.fetchCount, 3)
 
@@ -127,7 +142,7 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
             ]],
             "cursor": "e1",
         ])
-        let log = try JSONDecoder().decode(BlueCatbirdLabyrinthListRecoveryShareEvents.Output.self, from: events)
+        let log = try JSONDecoder().decode(BlueCatbirdPartridgeListRecoveryShareEvents.Output.self, from: events)
         XCTAssertEqual(log.events.count, 1)
         XCTAssertEqual(log.cursor, "e1")
         let event = try Self.jsonObject(XCTUnwrap(log.events.first))

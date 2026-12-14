@@ -3,7 +3,7 @@ pub mod bskychat;
 pub mod chat;
 pub mod circle;
 pub mod intel;
-pub mod labyrinth;
 pub mod mls_ds;
 pub mod onboarding;
+pub mod partridge;
 pub mod push;

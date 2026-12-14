@@ -19,7 +19,7 @@ object BlueCatbirdCircleKeyDefs {
 @Serializable(with = BlueCatbirdCircleKeySenderUnionSerializer::class)
 sealed interface BlueCatbirdCircleKeySenderUnion {
     @Serializable
-    data class LabyrinthSender(val value: blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender) : BlueCatbirdCircleKeySenderUnion
+    data class PartridgeSender(val value: blue.catbird.petrel.generated.BlueCatbirdPartridgeMekPartridgeSender) : BlueCatbirdCircleKeySenderUnion
 
     @Serializable
     data class Unexpected(val value: JsonElement) : BlueCatbirdCircleKeySenderUnion
@@ -33,11 +33,11 @@ object BlueCatbirdCircleKeySenderUnionSerializer : kotlinx.serialization.KSerial
         val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
             ?: throw kotlinx.serialization.SerializationException("BlueCatbirdCircleKeySenderUnion can only be serialized to JSON")
         when (value) {
-            is BlueCatbirdCircleKeySenderUnion.LabyrinthSender ->
+            is BlueCatbirdCircleKeySenderUnion.PartridgeSender ->
                 blue.catbird.petrel.core.types.encodeTypedUnionVariant(
                     jsonEncoder,
-                    "blue.catbird.labyrinth.mek#labyrinthSender",
-                    blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender.serializer(),
+                    "blue.catbird.partridge.mek#partridgeSender",
+                    blue.catbird.petrel.generated.BlueCatbirdPartridgeMekPartridgeSender.serializer(),
                     value.value
                 )
             is BlueCatbirdCircleKeySenderUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
@@ -57,8 +57,8 @@ object BlueCatbirdCircleKeySenderUnionSerializer : kotlinx.serialization.KSerial
         // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
         val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
         return when (type) {
-            "blue.catbird.labyrinth.mek#labyrinthSender" -> BlueCatbirdCircleKeySenderUnion.LabyrinthSender(
-                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdLabyrinthMekLabyrinthSender.serializer(), payload)
+            "blue.catbird.partridge.mek#partridgeSender" -> BlueCatbirdCircleKeySenderUnion.PartridgeSender(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdPartridgeMekPartridgeSender.serializer(), payload)
             )
             else -> BlueCatbirdCircleKeySenderUnion.Unexpected(element)
         }

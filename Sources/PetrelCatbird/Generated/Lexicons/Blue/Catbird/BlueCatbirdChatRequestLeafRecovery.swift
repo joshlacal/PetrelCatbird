@@ -491,6 +491,8 @@ public struct BlueCatbirdChatRequestLeafRecovery {
         case deviceBindingMismatch = "DeviceBindingMismatch"
         case protocolUpgradeRequired = "ProtocolUpgradeRequired"
         case rateLimited = "RateLimited"
+        /// Caller device is pending_approval or unattested and may not request add leaf recovery into existing conversations.
+        case deviceUnattested = "DeviceUnattested"
         public var description: String {
             return self.rawValue
         }

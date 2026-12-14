@@ -10,6 +10,1288 @@ public struct BlueCatbirdChatDefs {
     public static let typeIdentifier = "blue.catbird.chat.defs"
     public static let typeNSID = NSID(_validatedNSID: "blue.catbird.chat.defs", authority: "blue.catbird.chat", name: "defs")
 
+    /// Cryptographic admission proof signed by an existing MLS leaf of requesterDid currently in the conversation's ratchet tree (produced during approveDevice or QR device pairing). Signature is 64-byte Ed25519 under approverSigningPublicKey over domain 'CATBIRD-CHAT-SIBLING-LEAF-APPROVAL-V1\0' binding (requesterDid, requesterDeviceId, requesterSigningPublicKey, requesterAuthGeneration, approverDeviceId, issuedAt).
+    public struct SiblingLeafApproval: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
+        public static let typeIdentifier = "blue.catbird.chat.defs#siblingLeafApproval"
+
+        public let approverDeviceId: DeviceId
+        public let approverKeyId: KeyId
+        public let approverSigningPublicKey: Bytes
+        public let requesterDeviceId: DeviceId
+        public let requesterSigningPublicKey: Bytes
+        public let requesterAuthGeneration: Int
+        public let issuedAt: CanonicalDatetime
+        public let signature: Bytes
+        /// Wire fields this Lexicon revision does not declare. They are kept on decode and
+        /// written back on encode, so re-serializing data never drops them.
+        public let extraFields: [String: ATProtoData]
+        internal let wireTypeTag: String?
+
+        public init(
+            approverDeviceId: DeviceId,
+            approverKeyId: KeyId,
+            approverSigningPublicKey: Bytes,
+            requesterDeviceId: DeviceId,
+            requesterSigningPublicKey: Bytes,
+            requesterAuthGeneration: Int,
+            issuedAt: CanonicalDatetime,
+            signature: Bytes,
+            extraFields: [String: ATProtoData] = [:]
+        ) {
+            self.approverDeviceId = approverDeviceId
+            self.approverKeyId = approverKeyId
+            self.approverSigningPublicKey = approverSigningPublicKey
+            self.requesterDeviceId = requesterDeviceId
+            self.requesterSigningPublicKey = requesterSigningPublicKey
+            self.requesterAuthGeneration = requesterAuthGeneration
+            self.issuedAt = issuedAt
+            self.signature = signature
+            self.extraFields = extraFields
+            wireTypeTag = nil
+        }
+
+        internal init(
+            approverDeviceId: DeviceId,
+            approverKeyId: KeyId,
+            approverSigningPublicKey: Bytes,
+            requesterDeviceId: DeviceId,
+            requesterSigningPublicKey: Bytes,
+            requesterAuthGeneration: Int,
+            issuedAt: CanonicalDatetime,
+            signature: Bytes,
+            extraFields: [String: ATProtoData],
+            _wireTypeTag: String?
+        ) {
+            self.approverDeviceId = approverDeviceId
+            self.approverKeyId = approverKeyId
+            self.approverSigningPublicKey = approverSigningPublicKey
+            self.requesterDeviceId = requesterDeviceId
+            self.requesterSigningPublicKey = requesterSigningPublicKey
+            self.requesterAuthGeneration = requesterAuthGeneration
+            self.issuedAt = issuedAt
+            self.signature = signature
+            self.extraFields = extraFields
+            wireTypeTag = _wireTypeTag
+        }
+
+        public init(from decoder: Decoder) throws {
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict _: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            self.approverDeviceId = try container.decode(DeviceId.self, forKey: "approverDeviceId")
+            self.approverKeyId = try container.decode(KeyId.self, forKey: "approverKeyId")
+            self.approverSigningPublicKey = try container.decode(Bytes.self, forKey: "approverSigningPublicKey")
+            self.requesterDeviceId = try container.decode(DeviceId.self, forKey: "requesterDeviceId")
+            self.requesterSigningPublicKey = try container.decode(Bytes.self, forKey: "requesterSigningPublicKey")
+            self.requesterAuthGeneration = try container.decode(Int.self, forKey: "requesterAuthGeneration")
+            self.issuedAt = try container.decode(CanonicalDatetime.self, forKey: "issuedAt")
+            self.signature = try container.decode(Bytes.self, forKey: "signature")
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(self.approverDeviceId, forKey: .approverDeviceId)
+            try container.encode(self.approverKeyId, forKey: .approverKeyId)
+            try container.encode(self.approverSigningPublicKey, forKey: .approverSigningPublicKey)
+            try container.encode(self.requesterDeviceId, forKey: .requesterDeviceId)
+            try container.encode(self.requesterSigningPublicKey, forKey: .requesterSigningPublicKey)
+            try container.encode(self.requesterAuthGeneration, forKey: .requesterAuthGeneration)
+            try container.encode(self.issuedAt, forKey: .issuedAt)
+            try container.encode(self.signature, forKey: .signature)
+            if !extraFields.isEmpty {
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder)
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
+            case approverDeviceId
+            case approverKeyId
+            case approverSigningPublicKey
+            case requesterDeviceId
+            case requesterSigningPublicKey
+            case requesterAuthGeneration
+            case issuedAt
+            case signature
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            var staticString: StaticString {
+                switch self {
+                case .approverDeviceId: "approverDeviceId"
+                case .approverKeyId: "approverKeyId"
+                case .approverSigningPublicKey: "approverSigningPublicKey"
+                case .requesterDeviceId: "requesterDeviceId"
+                case .requesterSigningPublicKey: "requesterSigningPublicKey"
+                case .requesterAuthGeneration: "requesterAuthGeneration"
+                case .issuedAt: "issuedAt"
+                case .signature: "signature"
+                case ._petrelDollarType: "$type"
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
+                }
+            }
+
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.loadU64(_base) == 0x7441646575737369 { return Self.issuedAt }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x727574616E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x65727574616E6769)) == 0 { return Self.signature }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7265766F72707061) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x644979654B726576)) == 0 { return Self.approverKeyId }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7265766F72707061) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x6449656369766544)) == 0 { return Self.approverDeviceId }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "requesterDeviceId", count: 17) { return Self.requesterDeviceId }
+                    case 23:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "requesterAuthGeneration", count: 23) { return Self.requesterAuthGeneration }
+                    case 24:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "approverSigningPublicKey", count: 24) { return Self.approverSigningPublicKey }
+                    case 25:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "requesterSigningPublicKey", count: 25) { return Self.requesterSigningPublicKey }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 8:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "issuedAt", count: 8) { return Self.issuedAt }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "signature", count: 9) { return Self.signature }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "approverKeyId", count: 13) { return Self.approverKeyId }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "approverDeviceId", count: 16) { return Self.approverDeviceId }
+                    case 17:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "requesterDeviceId", count: 17) { return Self.requesterDeviceId }
+                    case 23:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "requesterAuthGeneration", count: 23) { return Self.requesterAuthGeneration }
+                    case 24:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "approverSigningPublicKey", count: 24) { return Self.approverSigningPublicKey }
+                    case 25:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "requesterSigningPublicKey", count: 25) { return Self.requesterSigningPublicKey }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_approverDeviceId: DeviceId?
+                var _nc_approverKeyId: KeyId?
+                var _nc_approverSigningPublicKey: Bytes?
+                var _nc_requesterDeviceId: DeviceId?
+                var _nc_requesterSigningPublicKey: Bytes?
+                var _nc_requesterAuthGeneration: Int?
+                var _nc_issuedAt: CanonicalDatetime?
+                var _nc_signature: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .approverDeviceId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_approverDeviceId = try valueDecoder.decode(DeviceId.self)
+                    case .approverKeyId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_approverKeyId = try valueDecoder.decode(KeyId.self)
+                    case .approverSigningPublicKey:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_approverSigningPublicKey = try valueDecoder.decode(Bytes.self)
+                    case .requesterDeviceId:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_requesterDeviceId = try valueDecoder.decode(DeviceId.self)
+                    case .requesterSigningPublicKey:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_requesterSigningPublicKey = try valueDecoder.decode(Bytes.self)
+                    case .requesterAuthGeneration:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_requesterAuthGeneration = try valueDecoder.decode(Int.self)
+                    case .issuedAt:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_issuedAt = try valueDecoder.decode(CanonicalDatetime.self)
+                    case .signature:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_signature = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            if (_ncSeen & (1 << 8)) != 0 { return }
+                            _ncSeen |= 1 << 8
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
+                        }
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                }
+                guard let _nc_approverDeviceId else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("approverDeviceId", at: structDecoder.codingPath)
+                }
+                guard let _nc_approverKeyId else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("approverKeyId", at: structDecoder.codingPath)
+                }
+                guard let _nc_approverSigningPublicKey else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("approverSigningPublicKey", at: structDecoder.codingPath)
+                }
+                guard let _nc_requesterDeviceId else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("requesterDeviceId", at: structDecoder.codingPath)
+                }
+                guard let _nc_requesterSigningPublicKey else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("requesterSigningPublicKey", at: structDecoder.codingPath)
+                }
+                guard let _nc_requesterAuthGeneration else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("requesterAuthGeneration", at: structDecoder.codingPath)
+                }
+                guard let _nc_issuedAt else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("issuedAt", at: structDecoder.codingPath)
+                }
+                guard let _nc_signature else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signature", at: structDecoder.codingPath)
+                }
+                return Self(
+                    approverDeviceId: _nc_approverDeviceId,
+                    approverKeyId: _nc_approverKeyId,
+                    approverSigningPublicKey: _nc_approverSigningPublicKey,
+                    requesterDeviceId: _nc_requesterDeviceId,
+                    requesterSigningPublicKey: _nc_requesterSigningPublicKey,
+                    requesterAuthGeneration: _nc_requesterAuthGeneration,
+                    issuedAt: _nc_issuedAt,
+                    signature: _nc_signature,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(307)
+                try d.encode(field: _NewCodableFields.approverDeviceId, value: self.approverDeviceId)
+                try d.encode(field: _NewCodableFields.approverKeyId, value: self.approverKeyId)
+                try d.encode(field: _NewCodableFields.approverSigningPublicKey, value: self.approverSigningPublicKey)
+                try d.encode(field: _NewCodableFields.requesterDeviceId, value: self.requesterDeviceId)
+                try d.encode(field: _NewCodableFields.requesterSigningPublicKey, value: self.requesterSigningPublicKey)
+                try d._encodePreformatted(",\"requesterAuthGeneration\":", value: self.requesterAuthGeneration)
+                try d.encode(field: _NewCodableFields.issuedAt, value: self.issuedAt)
+                try d.encode(field: _NewCodableFields.signature, value: self.signature)
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d._encodePreformatted(",\"$type\":", value: tag)
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_approverDeviceId: DeviceId?
+                var _nc_approverKeyId: KeyId?
+                var _nc_approverSigningPublicKey: Bytes?
+                var _nc_requesterDeviceId: DeviceId?
+                var _nc_requesterSigningPublicKey: Bytes?
+                var _nc_requesterAuthGeneration: Int?
+                var _nc_issuedAt: CanonicalDatetime?
+                var _nc_signature: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .approverDeviceId:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_approverDeviceId = try valueDecoder.decode(DeviceId.self)
+                    case .approverKeyId:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_approverKeyId = try valueDecoder.decode(KeyId.self)
+                    case .approverSigningPublicKey:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_approverSigningPublicKey = try valueDecoder.decode(Bytes.self)
+                    case .requesterDeviceId:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_requesterDeviceId = try valueDecoder.decode(DeviceId.self)
+                    case .requesterSigningPublicKey:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_requesterSigningPublicKey = try valueDecoder.decode(Bytes.self)
+                    case .requesterAuthGeneration:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_requesterAuthGeneration = try valueDecoder.decode(Int.self)
+                    case .issuedAt:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_issuedAt = try valueDecoder.decode(CanonicalDatetime.self)
+                    case .signature:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_signature = try valueDecoder.decode(Bytes.self)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            if (_ncSeen & (1 << 8)) != 0 { return }
+                            _ncSeen |= 1 << 8
+                            _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
+                        }
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                }
+                guard let _nc_approverDeviceId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("approverDeviceId", at: structDecoder.codingPath)
+                }
+                guard let _nc_approverKeyId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("approverKeyId", at: structDecoder.codingPath)
+                }
+                guard let _nc_approverSigningPublicKey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("approverSigningPublicKey", at: structDecoder.codingPath)
+                }
+                guard let _nc_requesterDeviceId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("requesterDeviceId", at: structDecoder.codingPath)
+                }
+                guard let _nc_requesterSigningPublicKey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("requesterSigningPublicKey", at: structDecoder.codingPath)
+                }
+                guard let _nc_requesterAuthGeneration else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("requesterAuthGeneration", at: structDecoder.codingPath)
+                }
+                guard let _nc_issuedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("issuedAt", at: structDecoder.codingPath)
+                }
+                guard let _nc_signature else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signature", at: structDecoder.codingPath)
+                }
+                return Self(
+                    approverDeviceId: _nc_approverDeviceId,
+                    approverKeyId: _nc_approverKeyId,
+                    approverSigningPublicKey: _nc_approverSigningPublicKey,
+                    requesterDeviceId: _nc_requesterDeviceId,
+                    requesterSigningPublicKey: _nc_requesterSigningPublicKey,
+                    requesterAuthGeneration: _nc_requesterAuthGeneration,
+                    issuedAt: _nc_issuedAt,
+                    signature: _nc_signature,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_approverDeviceId: DeviceId?
+                var _nc_approverKeyId: KeyId?
+                var _nc_approverSigningPublicKey: Bytes?
+                var _nc_requesterDeviceId: DeviceId?
+                var _nc_requesterSigningPublicKey: Bytes?
+                var _nc_requesterAuthGeneration: Int?
+                var _nc_issuedAt: CanonicalDatetime?
+                var _nc_signature: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .approverDeviceId:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_approverDeviceId = try _d.decode(DeviceId.self)
+                        }
+                    case .approverKeyId:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_approverKeyId = try _d.decode(KeyId.self)
+                        }
+                    case .approverSigningPublicKey:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_approverSigningPublicKey = try _d.decode(Bytes.self)
+                        }
+                    case .requesterDeviceId:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_requesterDeviceId = try _d.decode(DeviceId.self)
+                        }
+                    case .requesterSigningPublicKey:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_requesterSigningPublicKey = try _d.decode(Bytes.self)
+                        }
+                    case .requesterAuthGeneration:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            try _d._decodeField(into: &_nc_requesterAuthGeneration)
+                        }
+                    case .issuedAt:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_issuedAt = try _d.decode(CanonicalDatetime.self)
+                        }
+                    case .signature:
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_signature = try _d.decode(Bytes.self)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 8)) == 0 {
+                            _ncSeen |= 1 << 8
+                            _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                        } else {
+                            try _d._skipUnknownValue(&_c)
+                        }
+                    case ._petrelUnknown:
+                        try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_approverDeviceId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("approverDeviceId", at: _d.codingPath)
+                }
+                guard let _nc_approverKeyId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("approverKeyId", at: _d.codingPath)
+                }
+                guard let _nc_approverSigningPublicKey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("approverSigningPublicKey", at: _d.codingPath)
+                }
+                guard let _nc_requesterDeviceId else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("requesterDeviceId", at: _d.codingPath)
+                }
+                guard let _nc_requesterSigningPublicKey else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("requesterSigningPublicKey", at: _d.codingPath)
+                }
+                guard let _nc_requesterAuthGeneration else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("requesterAuthGeneration", at: _d.codingPath)
+                }
+                guard let _nc_issuedAt else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("issuedAt", at: _d.codingPath)
+                }
+                guard let _nc_signature else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("signature", at: _d.codingPath)
+                }
+                return Self(
+                    approverDeviceId: _nc_approverDeviceId,
+                    approverKeyId: _nc_approverKeyId,
+                    approverSigningPublicKey: _nc_approverSigningPublicKey,
+                    requesterDeviceId: _nc_requesterDeviceId,
+                    requesterSigningPublicKey: _nc_requesterSigningPublicKey,
+                    requesterAuthGeneration: _nc_requesterAuthGeneration,
+                    issuedAt: _nc_issuedAt,
+                    signature: _nc_signature,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        internal func _encodeDAGCBORWithExtraFields(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
+                try d.encode(field: _NewCodableFields.issuedAt, value: self.issuedAt)
+                try d.encode(field: _NewCodableFields.signature, value: self.signature)
+                try d.encode(field: _NewCodableFields.approverKeyId, value: self.approverKeyId)
+                try d.encode(field: _NewCodableFields.approverDeviceId, value: self.approverDeviceId)
+                try d.encode(field: _NewCodableFields.requesterDeviceId, value: self.requesterDeviceId)
+                try d.encode(field: _NewCodableFields.requesterAuthGeneration, value: self.requesterAuthGeneration)
+                try d.encode(field: _NewCodableFields.approverSigningPublicKey, value: self.approverSigningPublicKey)
+                try d.encode(field: _NewCodableFields.requesterSigningPublicKey, value: self.requesterSigningPublicKey)
+                for (key, value) in extraFields {
+                    try d.encode(key: key, value: value)
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            if _slowPath(!extraFields.isEmpty) {
+                try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: typeTag)
+                return
+            }
+            let _cborTag = typeTag ?? wireTypeTag
+            var _mapCount = 8
+            _mapCount &+= (_cborTag != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 271)
+            if let _cborTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(_cborTag)
+            }
+            encoder._appendPreformattedCBOR("\u{68}issuedAt")
+            try encoder.encode(self.issuedAt)
+            encoder._appendPreformattedCBOR("\u{69}signature")
+            try encoder.encode(self.signature)
+            encoder._appendPreformattedCBOR("\u{6d}approverKeyId")
+            try encoder.encode(self.approverKeyId)
+            encoder._appendPreformattedCBOR("\u{70}approverDeviceId")
+            try encoder.encode(self.approverDeviceId)
+            encoder._appendPreformattedCBOR("\u{71}requesterDeviceId")
+            try encoder.encode(self.requesterDeviceId)
+            encoder._appendPreformattedCBOR("\u{77}requesterAuthGeneration")
+            try encoder.encode(self.requesterAuthGeneration)
+            encoder._appendPreformattedCBOR("\u{78}\u{18}approverSigningPublicKey")
+            try encoder.encode(self.approverSigningPublicKey)
+            encoder._appendPreformattedCBOR("\u{78}\u{19}requesterSigningPublicKey")
+            try encoder.encode(self.requesterSigningPublicKey)
+            encoder._endCanonicalMap()
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(self.approverDeviceId)
+            hasher.combine(self.approverKeyId)
+            hasher.combine(self.approverSigningPublicKey)
+            hasher.combine(self.requesterDeviceId)
+            hasher.combine(self.requesterSigningPublicKey)
+            hasher.combine(self.requesterAuthGeneration)
+            hasher.combine(self.issuedAt)
+            hasher.combine(self.signature)
+            hasher.combine(extraFields)
+        }
+
+        public func isEqual(to other: any ATProtocolValue) -> Bool {
+            guard let other = other as? Self else { return false }
+            return self == other
+        }
+
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            if lhs.approverDeviceId != rhs.approverDeviceId {
+                return false
+            }
+            if lhs.approverKeyId != rhs.approverKeyId {
+                return false
+            }
+            if lhs.approverSigningPublicKey != rhs.approverSigningPublicKey {
+                return false
+            }
+            if lhs.requesterDeviceId != rhs.requesterDeviceId {
+                return false
+            }
+            if lhs.requesterSigningPublicKey != rhs.requesterSigningPublicKey {
+                return false
+            }
+            if lhs.requesterAuthGeneration != rhs.requesterAuthGeneration {
+                return false
+            }
+            if lhs.issuedAt != rhs.issuedAt {
+                return false
+            }
+            if lhs.signature != rhs.signature {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
+        }
+
+        public func toCBORValue() throws -> Any {
+            var map = OrderedCBORMap(minimumCapacity: 8)
+            let approverDeviceIdValue = try self.approverDeviceId.toCBORValue()
+            map.append(key: "approverDeviceId", value: approverDeviceIdValue)
+            let approverKeyIdValue = try self.approverKeyId.toCBORValue()
+            map.append(key: "approverKeyId", value: approverKeyIdValue)
+            let approverSigningPublicKeyValue = try self.approverSigningPublicKey.toCBORValue()
+            map.append(key: "approverSigningPublicKey", value: approverSigningPublicKeyValue)
+            let requesterDeviceIdValue = try self.requesterDeviceId.toCBORValue()
+            map.append(key: "requesterDeviceId", value: requesterDeviceIdValue)
+            let requesterSigningPublicKeyValue = try self.requesterSigningPublicKey.toCBORValue()
+            map.append(key: "requesterSigningPublicKey", value: requesterSigningPublicKeyValue)
+            let requesterAuthGenerationValue = try self.requesterAuthGeneration.toCBORValue()
+            map.append(key: "requesterAuthGeneration", value: requesterAuthGenerationValue)
+            let issuedAtValue = try self.issuedAt.toCBORValue()
+            map.append(key: "issuedAt", value: issuedAtValue)
+            let signatureValue = try self.signature.toCBORValue()
+            map.append(key: "signature", value: signatureValue)
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
+        }
+
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "approverDeviceId", "approverKeyId", "approverSigningPublicKey", "requesterDeviceId", "requesterSigningPublicKey", "requesterAuthGeneration", "issuedAt", "signature"]
+
+        private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
+            case approverDeviceId
+            case approverKeyId
+            case approverSigningPublicKey
+            case requesterDeviceId
+            case requesterSigningPublicKey
+            case requesterAuthGeneration
+            case issuedAt
+            case signature
+        }
+    }
+    /// Cryptographic admission proof carrying a verified non-genesis Partridge promotionSig signed by requesterDid's Partridge epoch signing key over 'PARTRIDGE-PROMOTE-V1:' || did || ':' || device_id || ':' || caller_signing_key(32) || head(32). Fulfillers verify promotionSig against requesterDid's CARv1-verified blue.catbird.partridge.mailboxKeys epoch chain.
+    public struct RecoveryChainProof: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
+        public static let typeIdentifier = "blue.catbird.chat.defs#recoveryChainProof"
+
+        public let epochNumber: Int
+        public let epochHead: Bytes
+        public let promotionSig: Bytes
+        /// Optional inline CARv1 repository inclusion proof for blue.catbird.partridge.mailboxKeys.
+        public let mailboxKeysProof: Bytes?
+        /// Wire fields this Lexicon revision does not declare. They are kept on decode and
+        /// written back on encode, so re-serializing data never drops them.
+        public let extraFields: [String: ATProtoData]
+        internal let wireTypeTag: String?
+
+        public init(
+            epochNumber: Int,
+            epochHead: Bytes,
+            promotionSig: Bytes,
+            mailboxKeysProof: Bytes? = nil,
+            extraFields: [String: ATProtoData] = [:]
+        ) {
+            self.epochNumber = epochNumber
+            self.epochHead = epochHead
+            self.promotionSig = promotionSig
+            self.mailboxKeysProof = mailboxKeysProof
+            self.extraFields = extraFields
+            wireTypeTag = nil
+        }
+
+        internal init(
+            epochNumber: Int,
+            epochHead: Bytes,
+            promotionSig: Bytes,
+            mailboxKeysProof: Bytes?,
+            extraFields: [String: ATProtoData],
+            _wireTypeTag: String?
+        ) {
+            self.epochNumber = epochNumber
+            self.epochHead = epochHead
+            self.promotionSig = promotionSig
+            self.mailboxKeysProof = mailboxKeysProof
+            self.extraFields = extraFields
+            wireTypeTag = _wireTypeTag
+        }
+
+        public init(from decoder: Decoder) throws {
+            let strict = decoder.isATProtoStrictDecoding
+            if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
+                self = try .init(
+                    _lexiconContainer: unionDecoder._baseContainer(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: true
+                )
+            } else {
+                self = try .init(
+                    _lexiconContainer: decoder.container(keyedBy: LexiconCodingKey.self),
+                    strict: strict,
+                    hidingTypeTag: false
+                )
+            }
+        }
+
+        public init(
+            _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
+            strict: Bool,
+            hidingTypeTag: Bool
+        ) throws {
+            var malformedFields: Swift.Set<String> = []
+            self.epochNumber = try container.decode(Int.self, forKey: "epochNumber")
+            self.epochHead = try container.decode(Bytes.self, forKey: "epochHead")
+            self.promotionSig = try container.decode(Bytes.self, forKey: "promotionSig")
+            do {
+                self.mailboxKeysProof = try container.decodeIfPresent(Bytes.self, forKey: "mailboxKeysProof", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("mailboxKeysProof", error)
+                self.mailboxKeysProof = nil
+                malformedFields.insert("mailboxKeysProof")
+            }
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
+            wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            try _encode(to: encoder, withTypeTag: nil)
+        }
+
+        public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(self.epochNumber, forKey: .epochNumber)
+            try container.encode(self.epochHead, forKey: .epochHead)
+            try container.encode(self.promotionSig, forKey: .promotionSig)
+            if let value = self.mailboxKeysProof {
+                try container.encode(value, forKey: .mailboxKeysProof)
+            }
+            if !extraFields.isEmpty {
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
+            }
+            if let tag = typeTag ?? wireTypeTag {
+                try container.encode(tag, forKey: .typeIdentifier)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
+            case epochNumber
+            case epochHead
+            case promotionSig
+            case mailboxKeysProof
+            case _petrelDollarType
+            case _petrelUnknown
+
+            @_transparent
+            var staticString: StaticString {
+                switch self {
+                case .epochNumber: "epochNumber"
+                case .epochHead: "epochHead"
+                case .promotionSig: "promotionSig"
+                case .mailboxKeysProof: "mailboxKeysProof"
+                case ._petrelDollarType: "$type"
+                // Decode-only classification: decode reads raw keys, and generated encoders never
+                // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
+                case ._petrelUnknown: "$petrelUnknownField"
+                }
+            }
+
+            @inline(never)
+            static func _fieldRawBytes(_ _base: UnsafePointer<UInt8>, count _count: Int) throws(CodingError.Decoding) -> _NewCodableFields {
+                #if _endian(little)
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x61654868636F7065) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x6461654868636F70)) == 0 { return Self.epochHead }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6D754E68636F7065) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x7265626D754E6863)) == 0 { return Self.epochNumber }
+                    case 12:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F69746F6D6F7270) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x6769536E6F69746F)) == 0 { return Self.promotionSig }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4B786F626C69616D) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x666F6F7250737965)) == 0 { return Self.mailboxKeysProof }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #else
+                    switch _count {
+                    case 5:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "epochHead", count: 9) { return Self.epochHead }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "epochNumber", count: 11) { return Self.epochNumber }
+                    case 12:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "promotionSig", count: 12) { return Self.promotionSig }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "mailboxKeysProof", count: 16) { return Self.mailboxKeysProof }
+                    default: break
+                    }
+                    return Self._petrelUnknown
+                #endif
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_epochNumber: Int?
+                var _nc_epochHead: Bytes?
+                var _nc_promotionSig: Bytes?
+                var _nc_mailboxKeysProof: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .epochNumber:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_epochNumber = try valueDecoder.decode(Int.self)
+                    case .epochHead:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_epochHead = try valueDecoder.decode(Bytes.self)
+                    case .promotionSig:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_promotionSig = try valueDecoder.decode(Bytes.self)
+                    case .mailboxKeysProof:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_mailboxKeysProof = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "mailboxKeysProof", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            if (_ncSeen & (1 << 4)) != 0 { return }
+                            _ncSeen |= 1 << 4
+                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
+                        }
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                }
+                guard let _nc_epochNumber else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("epochNumber", at: structDecoder.codingPath)
+                }
+                guard let _nc_epochHead else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("epochHead", at: structDecoder.codingPath)
+                }
+                guard let _nc_promotionSig else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("promotionSig", at: structDecoder.codingPath)
+                }
+                return Self(
+                    epochNumber: _nc_epochNumber,
+                    epochHead: _nc_epochHead,
+                    promotionSig: _nc_promotionSig,
+                    mailboxKeysProof: _nc_mailboxKeysProof,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(156)
+                try d._encodePreformatted("\"epochNumber\":", value: self.epochNumber)
+                try d.encode(field: _NewCodableFields.epochHead, value: self.epochHead)
+                try d.encode(field: _NewCodableFields.promotionSig, value: self.promotionSig)
+                if let value = self.mailboxKeysProof {
+                    try d.encode(field: _NewCodableFields.mailboxKeysProof, value: value)
+                }
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        if hasValue(forField: key) { continue }
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d._encodePreformatted(",\"$type\":", value: tag)
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
+            from decoder: inout D,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                var _nc_epochNumber: Int?
+                var _nc_epochHead: Bytes?
+                var _nc_promotionSig: Bytes?
+                var _nc_mailboxKeysProof: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                var _field: _NewCodableFields = ._petrelUnknown
+                var _ncUnknownKey: String?
+                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
+                    _field = try fieldDecoder.decode(_NewCodableFields.self)
+                    if _field == ._petrelUnknown {
+                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
+                    }
+                } andValue: { valueDecoder throws(CodingError.Decoding) in
+                    switch _field {
+                    case .epochNumber:
+                        if (_ncSeen & (1 << 0)) != 0 { return }
+                        _ncSeen |= 1 << 0
+                        _nc_epochNumber = try valueDecoder.decode(Int.self)
+                    case .epochHead:
+                        if (_ncSeen & (1 << 1)) != 0 { return }
+                        _ncSeen |= 1 << 1
+                        _nc_epochHead = try valueDecoder.decode(Bytes.self)
+                    case .promotionSig:
+                        if (_ncSeen & (1 << 2)) != 0 { return }
+                        _ncSeen |= 1 << 2
+                        _nc_promotionSig = try valueDecoder.decode(Bytes.self)
+                    case .mailboxKeysProof:
+                        if (_ncSeen & (1 << 3)) != 0 { return }
+                        _ncSeen |= 1 << 3
+                        _nc_mailboxKeysProof = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "mailboxKeysProof", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    case ._petrelDollarType:
+                        if !hidingTypeTag {
+                            if (_ncSeen & (1 << 4)) != 0 { return }
+                            _ncSeen |= 1 << 4
+                            _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
+                        }
+                    case ._petrelUnknown:
+                        guard let _ncKey = _ncUnknownKey else {
+                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
+                        }
+                        if _ncExtraFields.index(forKey: _ncKey) == nil {
+                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                        } else {
+                            _PetrelPureDecodeScope.markImpure()
+                        }
+                    }
+                }
+                guard let _nc_epochNumber else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("epochNumber", at: structDecoder.codingPath)
+                }
+                guard let _nc_epochHead else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("epochHead", at: structDecoder.codingPath)
+                }
+                guard let _nc_promotionSig else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("promotionSig", at: structDecoder.codingPath)
+                }
+                return Self(
+                    epochNumber: _nc_epochNumber,
+                    epochHead: _nc_epochHead,
+                    promotionSig: _nc_promotionSig,
+                    mailboxKeysProof: _nc_mailboxKeysProof,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func _decodeDAGCBOR(
+            from decoder: inout CBORParserDecoder,
+            hidingTypeTag: Bool
+        ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
+                var _nc_epochNumber: Int?
+                var _nc_epochHead: Bytes?
+                var _nc_promotionSig: Bytes?
+                var _nc_mailboxKeysProof: Bytes?
+                var _ncExtraFields: [String: ATProtoData] = [:]
+                var _ncWireTypeTag: String?
+                var _ncSeen: UInt32 = 0
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    case .epochNumber:
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            try _d._decodeField(into: &_nc_epochNumber)
+                        }
+                    case .epochHead:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_epochHead = try _d.decode(Bytes.self)
+                        }
+                    case .promotionSig:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_promotionSig = try _d.decode(Bytes.self)
+                        }
+                    case .mailboxKeysProof:
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_mailboxKeysProof = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "mailboxKeysProof", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 4)) == 0 {
+                            _ncSeen |= 1 << 4
+                            _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                        } else {
+                            try _d._skipUnknownValue(&_c)
+                        }
+                    case ._petrelUnknown:
+                        try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                    }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
+                }
+                guard let _nc_epochNumber else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("epochNumber", at: _d.codingPath)
+                }
+                guard let _nc_epochHead else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("epochHead", at: _d.codingPath)
+                }
+                guard let _nc_promotionSig else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("promotionSig", at: _d.codingPath)
+                }
+                return Self(
+                    epochNumber: _nc_epochNumber,
+                    epochHead: _nc_epochHead,
+                    promotionSig: _nc_promotionSig,
+                    mailboxKeysProof: _nc_mailboxKeysProof,
+                    extraFields: _ncExtraFields,
+                    _wireTypeTag: _ncWireTypeTag
+                )
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        internal func _encodeDAGCBORWithExtraFields(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
+                if let tag = typeTag ?? wireTypeTag {
+                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
+                }
+                try d.encode(field: _NewCodableFields.epochHead, value: self.epochHead)
+                try d.encode(field: _NewCodableFields.epochNumber, value: self.epochNumber)
+                try d.encode(field: _NewCodableFields.promotionSig, value: self.promotionSig)
+                if let value = self.mailboxKeysProof {
+                    try d.encode(field: _NewCodableFields.mailboxKeysProof, value: value)
+                }
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try d.encode(key: key, value: value)
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func _encodeDAGCBOR(
+            to encoder: inout CBORDirectEncoder,
+            withTypeTag typeTag: String?
+        ) throws(CodingError.Encoding) {
+            if _slowPath(!extraFields.isEmpty) {
+                try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: typeTag)
+                return
+            }
+            let _cborTag = typeTag ?? wireTypeTag
+            var _mapCount = 3
+            _mapCount &+= (_cborTag != nil ? 1 : 0)
+            _mapCount &+= (self.mailboxKeysProof != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 136)
+            if let _cborTag {
+                encoder._appendPreformattedCBOR("\u{65}$type")
+                try encoder.encodeString(_cborTag)
+            }
+            encoder._appendPreformattedCBOR("\u{69}epochHead")
+            try encoder.encode(self.epochHead)
+            encoder._appendPreformattedCBOR("\u{6b}epochNumber")
+            try encoder.encode(self.epochNumber)
+            encoder._appendPreformattedCBOR("\u{6c}promotionSig")
+            try encoder.encode(self.promotionSig)
+            if let value = self.mailboxKeysProof {
+                encoder._appendPreformattedCBOR("\u{70}mailboxKeysProof")
+                try encoder.encode(value)
+            }
+            encoder._endCanonicalMap()
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(self.epochNumber)
+            hasher.combine(self.epochHead)
+            hasher.combine(self.promotionSig)
+            if let value = self.mailboxKeysProof {
+                hasher.combine(value)
+            } else {
+                hasher.combine(nil as Int?)
+            }
+            hasher.combine(extraFields)
+        }
+
+        public func isEqual(to other: any ATProtocolValue) -> Bool {
+            guard let other = other as? Self else { return false }
+            return self == other
+        }
+
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            if lhs.epochNumber != rhs.epochNumber {
+                return false
+            }
+            if lhs.epochHead != rhs.epochHead {
+                return false
+            }
+            if lhs.promotionSig != rhs.promotionSig {
+                return false
+            }
+            if lhs.mailboxKeysProof != rhs.mailboxKeysProof {
+                return false
+            }
+            return lhs.extraFields == rhs.extraFields
+        }
+
+        public func toCBORValue() throws -> Any {
+            var map = OrderedCBORMap(minimumCapacity: 4)
+            let epochNumberValue = try self.epochNumber.toCBORValue()
+            map.append(key: "epochNumber", value: epochNumberValue)
+            let epochHeadValue = try self.epochHead.toCBORValue()
+            map.append(key: "epochHead", value: epochHeadValue)
+            let promotionSigValue = try self.promotionSig.toCBORValue()
+            map.append(key: "promotionSig", value: promotionSigValue)
+            if let value = self.mailboxKeysProof {
+                let mailboxKeysProofValue = try value.toCBORValue()
+                map.append(key: "mailboxKeysProof", value: mailboxKeysProofValue)
+            }
+            if extraFields.isEmpty, wireTypeTag == nil {
+                return map
+            }
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
+        }
+
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "epochNumber", "epochHead", "promotionSig", "mailboxKeysProof"]
+
+        /// Whether this value writes the wire field `name` itself. An extra field of the
+        /// same name (a malformed value kept from decoding) is written only when it is not.
+        internal func hasValue(forField name: String) -> Bool {
+            switch name {
+            case "epochNumber": return true
+            case "epochHead": return true
+            case "promotionSig": return true
+            case "mailboxKeysProof": return self.mailboxKeysProof != nil
+            default: return false
+            }
+        }
+
+        private enum CodingKeys: String, CodingKey {
+            case typeIdentifier = "$type"
+            case epochNumber
+            case epochHead
+            case promotionSig
+            case mailboxKeysProof
+        }
+    }
     public struct ConversationCoordinates: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.chat.defs#conversationCoordinates"
 
@@ -6320,6 +7602,7 @@ public struct BlueCatbirdChatDefs {
         public let deviceName: String?
         public let lastActiveAt: CanonicalDatetime?
         public let dormantAt: CanonicalDatetime?
+        public let verificationTier: DefsDeviceVerificationTier
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
@@ -6338,6 +7621,7 @@ public struct BlueCatbirdChatDefs {
             deviceName: String? = nil,
             lastActiveAt: CanonicalDatetime? = nil,
             dormantAt: CanonicalDatetime? = nil,
+            verificationTier: DefsDeviceVerificationTier,
             extraFields: [String: ATProtoData] = [:]
         ) {
             self.deviceId = deviceId
@@ -6352,6 +7636,7 @@ public struct BlueCatbirdChatDefs {
             self.deviceName = deviceName
             self.lastActiveAt = lastActiveAt
             self.dormantAt = dormantAt
+            self.verificationTier = verificationTier
             self.extraFields = extraFields
             wireTypeTag = nil
         }
@@ -6369,6 +7654,7 @@ public struct BlueCatbirdChatDefs {
             deviceName: String?,
             lastActiveAt: CanonicalDatetime?,
             dormantAt: CanonicalDatetime?,
+            verificationTier: DefsDeviceVerificationTier,
             extraFields: [String: ATProtoData],
             _wireTypeTag: String?
         ) {
@@ -6384,6 +7670,7 @@ public struct BlueCatbirdChatDefs {
             self.deviceName = deviceName
             self.lastActiveAt = lastActiveAt
             self.dormantAt = dormantAt
+            self.verificationTier = verificationTier
             self.extraFields = extraFields
             wireTypeTag = _wireTypeTag
         }
@@ -6444,6 +7731,7 @@ public struct BlueCatbirdChatDefs {
                 self.dormantAt = nil
                 malformedFields.insert("dormantAt")
             }
+            self.verificationTier = try container.decode(DefsDeviceVerificationTier.self, forKey: "verificationTier")
             self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
             wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
@@ -6472,6 +7760,7 @@ public struct BlueCatbirdChatDefs {
             if let value = self.dormantAt {
                 try container.encode(value, forKey: .dormantAt)
             }
+            try container.encode(self.verificationTier, forKey: .verificationTier)
             if !extraFields.isEmpty {
                 try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
             }
@@ -6494,6 +7783,7 @@ public struct BlueCatbirdChatDefs {
             case deviceName
             case lastActiveAt
             case dormantAt
+            case verificationTier
             case _petrelDollarType
             case _petrelUnknown
 
@@ -6512,6 +7802,7 @@ public struct BlueCatbirdChatDefs {
                 case .deviceName: "deviceName"
                 case .lastActiveAt: "lastActiveAt"
                 case .dormantAt: "dormantAt"
+                case .verificationTier: "verificationTier"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -6549,6 +7840,8 @@ public struct BlueCatbirdChatDefs {
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x697463417473616C) | (_NewCodableMacroSupport.loadU64(_base, offset: 4) ^ 0x7441657669746341)) == 0 { return Self.lastActiveAt }
                     case 14:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x656E654768747561) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x6E6F69746172656E)) == 0 { return Self.authGeneration }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6163696669726576) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x726569546E6F6974)) == 0 { return Self.verificationTier }
                     case 18:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "signaturePublicKey", count: 18) { return Self.signaturePublicKey }
                     case 20:
@@ -6577,6 +7870,8 @@ public struct BlueCatbirdChatDefs {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "lastActiveAt", count: 12) { return Self.lastActiveAt }
                     case 14:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "authGeneration", count: 14) { return Self.authGeneration }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "verificationTier", count: 16) { return Self.verificationTier }
                     case 18:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "signaturePublicKey", count: 18) { return Self.signaturePublicKey }
                     case 20:
@@ -6611,6 +7906,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_deviceName: String?
                 var _nc_lastActiveAt: CanonicalDatetime?
                 var _nc_dormantAt: CanonicalDatetime?
+                var _nc_verificationTier: DefsDeviceVerificationTier?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -6671,10 +7967,14 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 11)) != 0 { return }
                         _ncSeen |= 1 << 11
                         _nc_dormantAt = try _LexiconNewCodableHelpers.decodeOptionalLenient(CanonicalDatetime.self, name: "dormantAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    case .verificationTier:
+                        if (_ncSeen & (1 << 12)) != 0 { return }
+                        _ncSeen |= 1 << 12
+                        _nc_verificationTier = try valueDecoder.decode(DefsDeviceVerificationTier.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 12)) != 0 { return }
-                            _ncSeen |= 1 << 12
+                            if (_ncSeen & (1 << 13)) != 0 { return }
+                            _ncSeen |= 1 << 13
                             _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -6715,6 +8015,9 @@ public struct BlueCatbirdChatDefs {
                 guard let _nc_reservedPackageCount else {
                     try _LexiconNewCodableHelpers.throwMissingRequiredField("reservedPackageCount", at: structDecoder.codingPath)
                 }
+                guard let _nc_verificationTier else {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("verificationTier", at: structDecoder.codingPath)
+                }
                 return Self(
                     deviceId: _nc_deviceId,
                     keyId: _nc_keyId,
@@ -6728,6 +8031,7 @@ public struct BlueCatbirdChatDefs {
                     deviceName: _nc_deviceName,
                     lastActiveAt: _nc_lastActiveAt,
                     dormantAt: _nc_dormantAt,
+                    verificationTier: _nc_verificationTier,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -6740,7 +8044,7 @@ public struct BlueCatbirdChatDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(377)
+                d._reserveCompactCapacity(409)
                 try d.encode(field: _NewCodableFields.deviceId, value: self.deviceId)
                 try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
                 try d.encode(field: _NewCodableFields.signaturePublicKey, value: self.signaturePublicKey)
@@ -6759,6 +8063,7 @@ public struct BlueCatbirdChatDefs {
                 if let value = self.dormantAt {
                     try d.encode(field: _NewCodableFields.dormantAt, value: value)
                 }
+                try d.encode(field: _NewCodableFields.verificationTier, value: self.verificationTier)
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
                         if hasValue(forField: key) { continue }
@@ -6792,6 +8097,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_deviceName: String?
                 var _nc_lastActiveAt: CanonicalDatetime?
                 var _nc_dormantAt: CanonicalDatetime?
+                var _nc_verificationTier: DefsDeviceVerificationTier?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -6852,10 +8158,14 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 11)) != 0 { return }
                         _ncSeen |= 1 << 11
                         _nc_dormantAt = try _LexiconCBORHelpers.decodeOptionalLenient(CanonicalDatetime.self, name: "dormantAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    case .verificationTier:
+                        if (_ncSeen & (1 << 12)) != 0 { return }
+                        _ncSeen |= 1 << 12
+                        _nc_verificationTier = try valueDecoder.decode(DefsDeviceVerificationTier.self)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 12)) != 0 { return }
-                            _ncSeen |= 1 << 12
+                            if (_ncSeen & (1 << 13)) != 0 { return }
+                            _ncSeen |= 1 << 13
                             _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -6896,6 +8206,9 @@ public struct BlueCatbirdChatDefs {
                 guard let _nc_reservedPackageCount else {
                     try _LexiconCBORHelpers.throwMissingRequiredField("reservedPackageCount", at: structDecoder.codingPath)
                 }
+                guard let _nc_verificationTier else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("verificationTier", at: structDecoder.codingPath)
+                }
                 return Self(
                     deviceId: _nc_deviceId,
                     keyId: _nc_keyId,
@@ -6909,6 +8222,7 @@ public struct BlueCatbirdChatDefs {
                     deviceName: _nc_deviceName,
                     lastActiveAt: _nc_lastActiveAt,
                     dormantAt: _nc_dormantAt,
+                    verificationTier: _nc_verificationTier,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -6935,6 +8249,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_deviceName: String?
                 var _nc_lastActiveAt: CanonicalDatetime?
                 var _nc_dormantAt: CanonicalDatetime?
+                var _nc_verificationTier: DefsDeviceVerificationTier?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -7024,9 +8339,16 @@ public struct BlueCatbirdChatDefs {
                             _ncSeen |= 1 << 11
                             _nc_dormantAt = try _LexiconCBORHelpers.decodeOptionalLenientFast(CanonicalDatetime.self, name: "dormantAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
-                    case ._petrelDollarType:
-                        if !hidingTypeTag && (_ncSeen & (1 << 12)) == 0 {
+                    case .verificationTier:
+                        if (_ncSeen & (1 << 12)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
                             _ncSeen |= 1 << 12
+                            _nc_verificationTier = try _d.decode(DefsDeviceVerificationTier.self)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 13)) == 0 {
+                            _ncSeen |= 1 << 13
                             _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
                         } else {
                             try _d._skipUnknownValue(&_c)
@@ -7063,6 +8385,9 @@ public struct BlueCatbirdChatDefs {
                 guard let _nc_reservedPackageCount else {
                     try _LexiconCBORHelpers.throwMissingRequiredField("reservedPackageCount", at: _d.codingPath)
                 }
+                guard let _nc_verificationTier else {
+                    try _LexiconCBORHelpers.throwMissingRequiredField("verificationTier", at: _d.codingPath)
+                }
                 return Self(
                     deviceId: _nc_deviceId,
                     keyId: _nc_keyId,
@@ -7076,6 +8401,7 @@ public struct BlueCatbirdChatDefs {
                     deviceName: _nc_deviceName,
                     lastActiveAt: _nc_lastActiveAt,
                     dormantAt: _nc_dormantAt,
+                    verificationTier: _nc_verificationTier,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -7108,6 +8434,7 @@ public struct BlueCatbirdChatDefs {
                     try d.encode(field: _NewCodableFields.lastActiveAt, value: value)
                 }
                 try d.encode(field: _NewCodableFields.authGeneration, value: self.authGeneration)
+                try d.encode(field: _NewCodableFields.verificationTier, value: self.verificationTier)
                 try d.encode(field: _NewCodableFields.signaturePublicKey, value: self.signaturePublicKey)
                 try d.encode(field: _NewCodableFields.reservedPackageCount, value: self.reservedPackageCount)
                 try d.encode(field: _NewCodableFields.availablePackageCount, value: self.availablePackageCount)
@@ -7129,12 +8456,12 @@ public struct BlueCatbirdChatDefs {
                 return
             }
             let _cborTag = typeTag ?? wireTypeTag
-            var _mapCount = 9
+            var _mapCount = 10
             _mapCount &+= (_cborTag != nil ? 1 : 0)
             _mapCount &+= (self.deviceName != nil ? 1 : 0)
             _mapCount &+= (self.lastActiveAt != nil ? 1 : 0)
             _mapCount &+= (self.dormantAt != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 325)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 353)
             if let _cborTag {
                 encoder._appendPreformattedCBOR("\u{65}$type")
                 try encoder.encodeString(_cborTag)
@@ -7163,6 +8490,8 @@ public struct BlueCatbirdChatDefs {
             }
             encoder._appendPreformattedCBOR("\u{6e}authGeneration")
             try encoder.encode(self.authGeneration)
+            encoder._appendPreformattedCBOR("\u{70}verificationTier")
+            try encoder.encode(self.verificationTier)
             encoder._appendPreformattedCBOR("\u{72}signaturePublicKey")
             try encoder.encode(self.signaturePublicKey)
             encoder._appendPreformattedCBOR("\u{74}reservedPackageCount")
@@ -7197,6 +8526,7 @@ public struct BlueCatbirdChatDefs {
             } else {
                 hasher.combine(nil as Int?)
             }
+            hasher.combine(self.verificationTier)
             hasher.combine(extraFields)
         }
 
@@ -7242,11 +8572,14 @@ public struct BlueCatbirdChatDefs {
             if lhs.dormantAt != rhs.dormantAt {
                 return false
             }
+            if lhs.verificationTier != rhs.verificationTier {
+                return false
+            }
             return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 12)
+            var map = OrderedCBORMap(minimumCapacity: 13)
             let deviceIdValue = try self.deviceId.toCBORValue()
             map.append(key: "deviceId", value: deviceIdValue)
             let keyIdValue = try self.keyId.toCBORValue()
@@ -7277,13 +8610,15 @@ public struct BlueCatbirdChatDefs {
                 let dormantAtValue = try value.toCBORValue()
                 map.append(key: "dormantAt", value: dormantAtValue)
             }
+            let verificationTierValue = try self.verificationTier.toCBORValue()
+            map.append(key: "verificationTier", value: verificationTierValue)
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
             return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
-        private static let knownFieldKeys: Swift.Set<String> = ["$type", "deviceId", "keyId", "signaturePublicKey", "authGeneration", "status", "createdAt", "updatedAt", "availablePackageCount", "reservedPackageCount", "deviceName", "lastActiveAt", "dormantAt"]
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "deviceId", "keyId", "signaturePublicKey", "authGeneration", "status", "createdAt", "updatedAt", "availablePackageCount", "reservedPackageCount", "deviceName", "lastActiveAt", "dormantAt", "verificationTier"]
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
@@ -7301,6 +8636,7 @@ public struct BlueCatbirdChatDefs {
             case "deviceName": return self.deviceName != nil
             case "lastActiveAt": return self.lastActiveAt != nil
             case "dormantAt": return self.dormantAt != nil
+            case "verificationTier": return true
             default: return false
             }
         }
@@ -7319,6 +8655,7 @@ public struct BlueCatbirdChatDefs {
             case deviceName
             case lastActiveAt
             case dormantAt
+            case verificationTier
         }
     }
     public struct OwnDeviceView: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -7766,6 +9103,7 @@ public struct BlueCatbirdChatDefs {
         public let keyId: KeyId
         public let capability: DeviceCapability
         public let availablePackageCount: Int
+        public let verificationTier: DefsDeviceVerificationTier?
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
@@ -7777,6 +9115,7 @@ public struct BlueCatbirdChatDefs {
             keyId: KeyId,
             capability: DeviceCapability,
             availablePackageCount: Int,
+            verificationTier: DefsDeviceVerificationTier? = nil,
             extraFields: [String: ATProtoData] = [:]
         ) {
             self.userDid = userDid
@@ -7784,6 +9123,7 @@ public struct BlueCatbirdChatDefs {
             self.keyId = keyId
             self.capability = capability
             self.availablePackageCount = availablePackageCount
+            self.verificationTier = verificationTier
             self.extraFields = extraFields
             wireTypeTag = nil
         }
@@ -7794,6 +9134,7 @@ public struct BlueCatbirdChatDefs {
             keyId: KeyId,
             capability: DeviceCapability,
             availablePackageCount: Int,
+            verificationTier: DefsDeviceVerificationTier?,
             extraFields: [String: ATProtoData],
             _wireTypeTag: String?
         ) {
@@ -7802,6 +9143,7 @@ public struct BlueCatbirdChatDefs {
             self.keyId = keyId
             self.capability = capability
             self.availablePackageCount = availablePackageCount
+            self.verificationTier = verificationTier
             self.extraFields = extraFields
             wireTypeTag = _wireTypeTag
         }
@@ -7825,15 +9167,24 @@ public struct BlueCatbirdChatDefs {
 
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
-            strict _: Bool,
+            strict: Bool,
             hidingTypeTag: Bool
         ) throws {
+            var malformedFields: Swift.Set<String> = []
             self.userDid = try container.decode(BareDid.self, forKey: "userDid")
             self.deviceId = try container.decode(DeviceId.self, forKey: "deviceId")
             self.keyId = try container.decode(KeyId.self, forKey: "keyId")
             self.capability = try container.decode(DeviceCapability.self, forKey: "capability")
             self.availablePackageCount = try container.decode(Int.self, forKey: "availablePackageCount")
-            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            do {
+                self.verificationTier = try container.decodeIfPresent(DefsDeviceVerificationTier.self, forKey: "verificationTier", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("verificationTier", error)
+                self.verificationTier = nil
+                malformedFields.insert("verificationTier")
+            }
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
             wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
@@ -7848,8 +9199,11 @@ public struct BlueCatbirdChatDefs {
             try container.encode(self.keyId, forKey: .keyId)
             try container.encode(self.capability, forKey: .capability)
             try container.encode(self.availablePackageCount, forKey: .availablePackageCount)
+            if let value = self.verificationTier {
+                try container.encode(value, forKey: .verificationTier)
+            }
             if !extraFields.isEmpty {
-                try ATProtoData.encodeExtraFields(extraFields, to: encoder)
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
             }
             if let tag = typeTag ?? wireTypeTag {
                 try container.encode(tag, forKey: .typeIdentifier)
@@ -7863,6 +9217,7 @@ public struct BlueCatbirdChatDefs {
             case keyId
             case capability
             case availablePackageCount
+            case verificationTier
             case _petrelDollarType
             case _petrelUnknown
 
@@ -7874,6 +9229,7 @@ public struct BlueCatbirdChatDefs {
                 case .keyId: "keyId"
                 case .capability: "capability"
                 case .availablePackageCount: "availablePackageCount"
+                case .verificationTier: "verificationTier"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -7897,6 +9253,8 @@ public struct BlueCatbirdChatDefs {
                         if _NewCodableMacroSupport.loadU64(_base) == 0x6449656369766564 { return Self.deviceId }
                     case 10:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x696C696261706163) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x7974696C69626170)) == 0 { return Self.capability }
+                    case 16:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6163696669726576) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x726569546E6F6974)) == 0 { return Self.verificationTier }
                     case 21:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "availablePackageCount", count: 21) { return Self.availablePackageCount }
                     default: break
@@ -7913,6 +9271,8 @@ public struct BlueCatbirdChatDefs {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "deviceId", count: 8) { return Self.deviceId }
                     case 10:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "capability", count: 10) { return Self.capability }
+                    case 16:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "verificationTier", count: 16) { return Self.verificationTier }
                     case 21:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "availablePackageCount", count: 21) { return Self.availablePackageCount }
                     default: break
@@ -7929,12 +9289,14 @@ public struct BlueCatbirdChatDefs {
             from decoder: inout D,
             hidingTypeTag: Bool
         ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var _nc_userDid: BareDid?
                 var _nc_deviceId: DeviceId?
                 var _nc_keyId: KeyId?
                 var _nc_capability: DeviceCapability?
                 var _nc_availablePackageCount: Int?
+                var _nc_verificationTier: DefsDeviceVerificationTier?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -7967,10 +9329,14 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 4)) != 0 { return }
                         _ncSeen |= 1 << 4
                         _nc_availablePackageCount = try valueDecoder.decode(Int.self)
+                    case .verificationTier:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_verificationTier = try _LexiconNewCodableHelpers.decodeOptionalLenient(DefsDeviceVerificationTier.self, name: "verificationTier", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 5)) != 0 { return }
-                            _ncSeen |= 1 << 5
+                            if (_ncSeen & (1 << 6)) != 0 { return }
+                            _ncSeen |= 1 << 6
                             _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -8005,6 +9371,7 @@ public struct BlueCatbirdChatDefs {
                     keyId: _nc_keyId,
                     capability: _nc_capability,
                     availablePackageCount: _nc_availablePackageCount,
+                    verificationTier: _nc_verificationTier,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -8017,14 +9384,18 @@ public struct BlueCatbirdChatDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(175)
+                d._reserveCompactCapacity(207)
                 try d.encode(field: _NewCodableFields.userDid, value: self.userDid)
                 try d.encode(field: _NewCodableFields.deviceId, value: self.deviceId)
                 try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
                 try d.encode(field: _NewCodableFields.capability, value: self.capability)
                 try d._encodePreformatted(",\"availablePackageCount\":", value: self.availablePackageCount)
+                if let value = self.verificationTier {
+                    try d.encode(field: _NewCodableFields.verificationTier, value: value)
+                }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
+                        if hasValue(forField: key) { continue }
                         try d.encode(key: key, value: value)
                     }
                 }
@@ -8041,12 +9412,14 @@ public struct BlueCatbirdChatDefs {
             from decoder: inout D,
             hidingTypeTag: Bool
         ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var _nc_userDid: BareDid?
                 var _nc_deviceId: DeviceId?
                 var _nc_keyId: KeyId?
                 var _nc_capability: DeviceCapability?
                 var _nc_availablePackageCount: Int?
+                var _nc_verificationTier: DefsDeviceVerificationTier?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -8079,10 +9452,14 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 4)) != 0 { return }
                         _ncSeen |= 1 << 4
                         _nc_availablePackageCount = try valueDecoder.decode(Int.self)
+                    case .verificationTier:
+                        if (_ncSeen & (1 << 5)) != 0 { return }
+                        _ncSeen |= 1 << 5
+                        _nc_verificationTier = try _LexiconCBORHelpers.decodeOptionalLenient(DefsDeviceVerificationTier.self, name: "verificationTier", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 5)) != 0 { return }
-                            _ncSeen |= 1 << 5
+                            if (_ncSeen & (1 << 6)) != 0 { return }
+                            _ncSeen |= 1 << 6
                             _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -8117,6 +9494,7 @@ public struct BlueCatbirdChatDefs {
                     keyId: _nc_keyId,
                     capability: _nc_capability,
                     availablePackageCount: _nc_availablePackageCount,
+                    verificationTier: _nc_verificationTier,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -8129,12 +9507,14 @@ public struct BlueCatbirdChatDefs {
             from decoder: inout CBORParserDecoder,
             hidingTypeTag: Bool
         ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_userDid: BareDid?
                 var _nc_deviceId: DeviceId?
                 var _nc_keyId: KeyId?
                 var _nc_capability: DeviceCapability?
                 var _nc_availablePackageCount: Int?
+                var _nc_verificationTier: DefsDeviceVerificationTier?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -8175,9 +9555,16 @@ public struct BlueCatbirdChatDefs {
                             _ncSeen |= 1 << 4
                             try _d._decodeField(into: &_nc_availablePackageCount)
                         }
-                    case ._petrelDollarType:
-                        if !hidingTypeTag && (_ncSeen & (1 << 5)) == 0 {
+                    case .verificationTier:
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
                             _ncSeen |= 1 << 5
+                            _nc_verificationTier = try _LexiconCBORHelpers.decodeOptionalLenientFast(DefsDeviceVerificationTier.self, name: "verificationTier", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 6)) == 0 {
+                            _ncSeen |= 1 << 6
                             _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
                         } else {
                             try _d._skipUnknownValue(&_c)
@@ -8208,6 +9595,7 @@ public struct BlueCatbirdChatDefs {
                     keyId: _nc_keyId,
                     capability: _nc_capability,
                     availablePackageCount: _nc_availablePackageCount,
+                    verificationTier: _nc_verificationTier,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -8229,8 +9617,12 @@ public struct BlueCatbirdChatDefs {
                 try d.encode(field: _NewCodableFields.userDid, value: self.userDid)
                 try d.encode(field: _NewCodableFields.deviceId, value: self.deviceId)
                 try d.encode(field: _NewCodableFields.capability, value: self.capability)
+                if let value = self.verificationTier {
+                    try d.encode(field: _NewCodableFields.verificationTier, value: value)
+                }
                 try d.encode(field: _NewCodableFields.availablePackageCount, value: self.availablePackageCount)
                 for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
                     try d.encode(key: key, value: value)
                 }
             }
@@ -8249,7 +9641,8 @@ public struct BlueCatbirdChatDefs {
             let _cborTag = typeTag ?? wireTypeTag
             var _mapCount = 5
             _mapCount &+= (_cborTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 151)
+            _mapCount &+= (self.verificationTier != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 179)
             if let _cborTag {
                 encoder._appendPreformattedCBOR("\u{65}$type")
                 try encoder.encodeString(_cborTag)
@@ -8262,6 +9655,10 @@ public struct BlueCatbirdChatDefs {
             try encoder.encode(self.deviceId)
             encoder._appendPreformattedCBOR("\u{6a}capability")
             try encoder.encode(self.capability)
+            if let value = self.verificationTier {
+                encoder._appendPreformattedCBOR("\u{70}verificationTier")
+                try encoder.encode(value)
+            }
             encoder._appendPreformattedCBOR("\u{75}availablePackageCount")
             try encoder.encode(self.availablePackageCount)
             encoder._endCanonicalMap()
@@ -8273,6 +9670,11 @@ public struct BlueCatbirdChatDefs {
             hasher.combine(self.keyId)
             hasher.combine(self.capability)
             hasher.combine(self.availablePackageCount)
+            if let value = self.verificationTier {
+                hasher.combine(value)
+            } else {
+                hasher.combine(nil as Int?)
+            }
             hasher.combine(extraFields)
         }
 
@@ -8297,11 +9699,14 @@ public struct BlueCatbirdChatDefs {
             if lhs.availablePackageCount != rhs.availablePackageCount {
                 return false
             }
+            if lhs.verificationTier != rhs.verificationTier {
+                return false
+            }
             return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 5)
+            var map = OrderedCBORMap(minimumCapacity: 6)
             let userDidValue = try self.userDid.toCBORValue()
             map.append(key: "userDid", value: userDidValue)
             let deviceIdValue = try self.deviceId.toCBORValue()
@@ -8312,13 +9717,31 @@ public struct BlueCatbirdChatDefs {
             map.append(key: "capability", value: capabilityValue)
             let availablePackageCountValue = try self.availablePackageCount.toCBORValue()
             map.append(key: "availablePackageCount", value: availablePackageCountValue)
+            if let value = self.verificationTier {
+                let verificationTierValue = try value.toCBORValue()
+                map.append(key: "verificationTier", value: verificationTierValue)
+            }
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
-            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
-        private static let knownFieldKeys: Swift.Set<String> = ["$type", "userDid", "deviceId", "keyId", "capability", "availablePackageCount"]
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "userDid", "deviceId", "keyId", "capability", "availablePackageCount", "verificationTier"]
+
+        /// Whether this value writes the wire field `name` itself. An extra field of the
+        /// same name (a malformed value kept from decoding) is written only when it is not.
+        internal func hasValue(forField name: String) -> Bool {
+            switch name {
+            case "userDid": return true
+            case "deviceId": return true
+            case "keyId": return true
+            case "capability": return true
+            case "availablePackageCount": return true
+            case "verificationTier": return self.verificationTier != nil
+            default: return false
+            }
+        }
 
         private enum CodingKeys: String, CodingKey {
             case typeIdentifier = "$type"
@@ -8327,6 +9750,7 @@ public struct BlueCatbirdChatDefs {
             case keyId
             case capability
             case availablePackageCount
+            case verificationTier
         }
     }
     /// Exact immutable provenance of the creation or admin policy transition that inserted this pending participant. The transition ID and inviter device must equal that signed transition; acceptance repeats this object byte-for-byte.
@@ -9349,7 +10773,7 @@ public struct BlueCatbirdChatDefs {
         public let status: DefsParticipantStatus
         public let invitationProvenance: InvitationProvenance?
         public let leafCount: Int
-        public let labyrinthHead: LabyrinthHead?
+        public let partridgeHead: PartridgeHead?
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
@@ -9361,7 +10785,7 @@ public struct BlueCatbirdChatDefs {
             status: DefsParticipantStatus,
             invitationProvenance: InvitationProvenance? = nil,
             leafCount: Int,
-            labyrinthHead: LabyrinthHead? = nil,
+            partridgeHead: PartridgeHead? = nil,
             extraFields: [String: ATProtoData] = [:]
         ) {
             self.userDid = userDid
@@ -9369,7 +10793,7 @@ public struct BlueCatbirdChatDefs {
             self.status = status
             self.invitationProvenance = invitationProvenance
             self.leafCount = leafCount
-            self.labyrinthHead = labyrinthHead
+            self.partridgeHead = partridgeHead
             self.extraFields = extraFields
             wireTypeTag = nil
         }
@@ -9380,7 +10804,7 @@ public struct BlueCatbirdChatDefs {
             status: DefsParticipantStatus,
             invitationProvenance: InvitationProvenance?,
             leafCount: Int,
-            labyrinthHead: LabyrinthHead?,
+            partridgeHead: PartridgeHead?,
             extraFields: [String: ATProtoData],
             _wireTypeTag: String?
         ) {
@@ -9389,7 +10813,7 @@ public struct BlueCatbirdChatDefs {
             self.status = status
             self.invitationProvenance = invitationProvenance
             self.leafCount = leafCount
-            self.labyrinthHead = labyrinthHead
+            self.partridgeHead = partridgeHead
             self.extraFields = extraFields
             wireTypeTag = _wireTypeTag
         }
@@ -9430,12 +10854,12 @@ public struct BlueCatbirdChatDefs {
             }
             self.leafCount = try container.decode(Int.self, forKey: "leafCount")
             do {
-                self.labyrinthHead = try container.decodeIfPresent(LabyrinthHead.self, forKey: "labyrinthHead", rejectingNull: strict)
+                self.partridgeHead = try container.decodeIfPresent(PartridgeHead.self, forKey: "partridgeHead", rejectingNull: strict)
             } catch {
                 guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("labyrinthHead", error)
-                self.labyrinthHead = nil
-                malformedFields.insert("labyrinthHead")
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("partridgeHead", error)
+                self.partridgeHead = nil
+                malformedFields.insert("partridgeHead")
             }
             self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
             wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
@@ -9454,8 +10878,8 @@ public struct BlueCatbirdChatDefs {
                 try container.encode(value, forKey: .invitationProvenance)
             }
             try container.encode(self.leafCount, forKey: .leafCount)
-            if let value = self.labyrinthHead {
-                try container.encode(value, forKey: .labyrinthHead)
+            if let value = self.partridgeHead {
+                try container.encode(value, forKey: .partridgeHead)
             }
             if !extraFields.isEmpty {
                 try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
@@ -9472,7 +10896,7 @@ public struct BlueCatbirdChatDefs {
             case status
             case invitationProvenance
             case leafCount
-            case labyrinthHead
+            case partridgeHead
             case _petrelDollarType
             case _petrelUnknown
 
@@ -9484,7 +10908,7 @@ public struct BlueCatbirdChatDefs {
                 case .status: "status"
                 case .invitationProvenance: "invitationProvenance"
                 case .leafCount: "leafCount"
-                case .labyrinthHead: "labyrinthHead"
+                case .partridgeHead: "partridgeHead"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -9507,7 +10931,7 @@ public struct BlueCatbirdChatDefs {
                     case 9:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E756F436661656C) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x746E756F43666165)) == 0 { return Self.leafCount }
                     case 13:
-                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x746E69727962616C) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6461654868746E69)) == 0 { return Self.labyrinthHead }
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6764697274726170) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6461654865676469)) == 0 { return Self.partridgeHead }
                     case 20:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "invitationProvenance", count: 20) { return Self.invitationProvenance }
                     default: break
@@ -9526,7 +10950,7 @@ public struct BlueCatbirdChatDefs {
                     case 9:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "leafCount", count: 9) { return Self.leafCount }
                     case 13:
-                        if _NewCodableMacroSupport.rawBytesEqual(_base, "labyrinthHead", count: 13) { return Self.labyrinthHead }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "partridgeHead", count: 13) { return Self.partridgeHead }
                     case 20:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "invitationProvenance", count: 20) { return Self.invitationProvenance }
                     default: break
@@ -9550,7 +10974,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_status: DefsParticipantStatus?
                 var _nc_invitationProvenance: InvitationProvenance?
                 var _nc_leafCount: Int?
-                var _nc_labyrinthHead: LabyrinthHead?
+                var _nc_partridgeHead: PartridgeHead?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -9583,10 +11007,10 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 4)) != 0 { return }
                         _ncSeen |= 1 << 4
                         _nc_leafCount = try valueDecoder.decode(Int.self)
-                    case .labyrinthHead:
+                    case .partridgeHead:
                         if (_ncSeen & (1 << 5)) != 0 { return }
                         _ncSeen |= 1 << 5
-                        _nc_labyrinthHead = try _LexiconNewCodableHelpers.decodeOptionalLenient(LabyrinthHead.self, name: "labyrinthHead", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _nc_partridgeHead = try _LexiconNewCodableHelpers.decodeOptionalLenient(PartridgeHead.self, name: "partridgeHead", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
                             if (_ncSeen & (1 << 6)) != 0 { return }
@@ -9622,7 +11046,7 @@ public struct BlueCatbirdChatDefs {
                     status: _nc_status,
                     invitationProvenance: _nc_invitationProvenance,
                     leafCount: _nc_leafCount,
-                    labyrinthHead: _nc_labyrinthHead,
+                    partridgeHead: _nc_partridgeHead,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -9643,8 +11067,8 @@ public struct BlueCatbirdChatDefs {
                     try d.encode(field: _NewCodableFields.invitationProvenance, value: value)
                 }
                 try d._encodePreformatted(",\"leafCount\":", value: self.leafCount)
-                if let value = self.labyrinthHead {
-                    try d.encode(field: _NewCodableFields.labyrinthHead, value: value)
+                if let value = self.partridgeHead {
+                    try d.encode(field: _NewCodableFields.partridgeHead, value: value)
                 }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -9672,7 +11096,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_status: DefsParticipantStatus?
                 var _nc_invitationProvenance: InvitationProvenance?
                 var _nc_leafCount: Int?
-                var _nc_labyrinthHead: LabyrinthHead?
+                var _nc_partridgeHead: PartridgeHead?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -9705,10 +11129,10 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 4)) != 0 { return }
                         _ncSeen |= 1 << 4
                         _nc_leafCount = try valueDecoder.decode(Int.self)
-                    case .labyrinthHead:
+                    case .partridgeHead:
                         if (_ncSeen & (1 << 5)) != 0 { return }
                         _ncSeen |= 1 << 5
-                        _nc_labyrinthHead = try _LexiconCBORHelpers.decodeOptionalLenient(LabyrinthHead.self, name: "labyrinthHead", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _nc_partridgeHead = try _LexiconCBORHelpers.decodeOptionalLenient(PartridgeHead.self, name: "partridgeHead", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
                             if (_ncSeen & (1 << 6)) != 0 { return }
@@ -9744,7 +11168,7 @@ public struct BlueCatbirdChatDefs {
                     status: _nc_status,
                     invitationProvenance: _nc_invitationProvenance,
                     leafCount: _nc_leafCount,
-                    labyrinthHead: _nc_labyrinthHead,
+                    partridgeHead: _nc_partridgeHead,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -9764,7 +11188,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_status: DefsParticipantStatus?
                 var _nc_invitationProvenance: InvitationProvenance?
                 var _nc_leafCount: Int?
-                var _nc_labyrinthHead: LabyrinthHead?
+                var _nc_partridgeHead: PartridgeHead?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -9805,12 +11229,12 @@ public struct BlueCatbirdChatDefs {
                             _ncSeen |= 1 << 4
                             try _d._decodeField(into: &_nc_leafCount)
                         }
-                    case .labyrinthHead:
+                    case .partridgeHead:
                         if (_ncSeen & (1 << 5)) != 0 {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 5
-                            _nc_labyrinthHead = try _LexiconCBORHelpers.decodeOptionalLenientFast(LabyrinthHead.self, name: "labyrinthHead", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                            _nc_partridgeHead = try _LexiconCBORHelpers.decodeOptionalLenientFast(PartridgeHead.self, name: "partridgeHead", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
                     case ._petrelDollarType:
                         if !hidingTypeTag && (_ncSeen & (1 << 6)) == 0 {
@@ -9842,7 +11266,7 @@ public struct BlueCatbirdChatDefs {
                     status: _nc_status,
                     invitationProvenance: _nc_invitationProvenance,
                     leafCount: _nc_leafCount,
-                    labyrinthHead: _nc_labyrinthHead,
+                    partridgeHead: _nc_partridgeHead,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -9864,8 +11288,8 @@ public struct BlueCatbirdChatDefs {
                 try d.encode(field: _NewCodableFields.status, value: self.status)
                 try d.encode(field: _NewCodableFields.userDid, value: self.userDid)
                 try d.encode(field: _NewCodableFields.leafCount, value: self.leafCount)
-                if let value = self.labyrinthHead {
-                    try d.encode(field: _NewCodableFields.labyrinthHead, value: value)
+                if let value = self.partridgeHead {
+                    try d.encode(field: _NewCodableFields.partridgeHead, value: value)
                 }
                 if let value = self.invitationProvenance {
                     try d.encode(field: _NewCodableFields.invitationProvenance, value: value)
@@ -9891,7 +11315,7 @@ public struct BlueCatbirdChatDefs {
             var _mapCount = 4
             _mapCount &+= (_cborTag != nil ? 1 : 0)
             _mapCount &+= (self.invitationProvenance != nil ? 1 : 0)
-            _mapCount &+= (self.labyrinthHead != nil ? 1 : 0)
+            _mapCount &+= (self.partridgeHead != nil ? 1 : 0)
             try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 171)
             encoder._appendPreformattedCBOR("\u{64}role")
             try encoder.encode(self.role)
@@ -9905,8 +11329,8 @@ public struct BlueCatbirdChatDefs {
             try encoder.encode(self.userDid)
             encoder._appendPreformattedCBOR("\u{69}leafCount")
             try encoder.encode(self.leafCount)
-            if let value = self.labyrinthHead {
-                encoder._appendPreformattedCBOR("\u{6d}labyrinthHead")
+            if let value = self.partridgeHead {
+                encoder._appendPreformattedCBOR("\u{6d}partridgeHead")
                 try encoder.encode(value)
             }
             if let value = self.invitationProvenance {
@@ -9926,7 +11350,7 @@ public struct BlueCatbirdChatDefs {
                 hasher.combine(nil as Int?)
             }
             hasher.combine(self.leafCount)
-            if let value = self.labyrinthHead {
+            if let value = self.partridgeHead {
                 hasher.combine(value)
             } else {
                 hasher.combine(nil as Int?)
@@ -9955,7 +11379,7 @@ public struct BlueCatbirdChatDefs {
             if lhs.leafCount != rhs.leafCount {
                 return false
             }
-            if lhs.labyrinthHead != rhs.labyrinthHead {
+            if lhs.partridgeHead != rhs.partridgeHead {
                 return false
             }
             return lhs.extraFields == rhs.extraFields
@@ -9975,9 +11399,9 @@ public struct BlueCatbirdChatDefs {
             }
             let leafCountValue = try self.leafCount.toCBORValue()
             map.append(key: "leafCount", value: leafCountValue)
-            if let value = self.labyrinthHead {
-                let labyrinthHeadValue = try value.toCBORValue()
-                map.append(key: "labyrinthHead", value: labyrinthHeadValue)
+            if let value = self.partridgeHead {
+                let partridgeHeadValue = try value.toCBORValue()
+                map.append(key: "partridgeHead", value: partridgeHeadValue)
             }
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
@@ -9985,7 +11409,7 @@ public struct BlueCatbirdChatDefs {
             return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
-        private static let knownFieldKeys: Swift.Set<String> = ["$type", "userDid", "role", "status", "invitationProvenance", "leafCount", "labyrinthHead"]
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "userDid", "role", "status", "invitationProvenance", "leafCount", "partridgeHead"]
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
@@ -9996,7 +11420,7 @@ public struct BlueCatbirdChatDefs {
             case "status": return true
             case "invitationProvenance": return self.invitationProvenance != nil
             case "leafCount": return true
-            case "labyrinthHead": return self.labyrinthHead != nil
+            case "partridgeHead": return self.partridgeHead != nil
             default: return false
             }
         }
@@ -10008,12 +11432,12 @@ public struct BlueCatbirdChatDefs {
             case status
             case invitationProvenance
             case leafCount
-            case labyrinthHead
+            case partridgeHead
         }
     }
-    /// The participant's latest Labyrinth epoch head in the mls-ds head directory (blue.catbird.labyrinth.getEpochHead serves the full record). attestationKeyId is the chat device keyId whose key attested the head. Absent when the participant has published no head.
-    public struct LabyrinthHead: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
-        public static let typeIdentifier = "blue.catbird.chat.defs#labyrinthHead"
+    /// The participant's latest Partridge epoch head in the mls-ds head directory (blue.catbird.partridge.getEpochHead serves the full record). attestationKeyId is the chat device keyId whose key attested the head. Absent when the participant has published no head.
+    public struct PartridgeHead: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
+        public static let typeIdentifier = "blue.catbird.chat.defs#partridgeHead"
 
         public let epochNumber: Int
         public let epochHead: Bytes
@@ -55465,6 +56889,8 @@ public struct BlueCatbirdChatDefs {
         public let recoveryKind: DefsLeafRecoveryKind
         public let idempotencyKey: OperationId
         public let signedAt: CanonicalDatetime
+        /// Cryptographic admission certificate required when recoveryKind is 'add'. Carries either a siblingLeafApproval signed by an existing same-DID MLS leaf or a recoveryChainProof carrying a verified Partridge promotionSig.
+        public let admissionProof: LeafRecoveryRequestBodyAdmissionProofUnion?
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
@@ -55481,6 +56907,7 @@ public struct BlueCatbirdChatDefs {
             recoveryKind: DefsLeafRecoveryKind,
             idempotencyKey: OperationId,
             signedAt: CanonicalDatetime,
+            admissionProof: LeafRecoveryRequestBodyAdmissionProofUnion? = nil,
             extraFields: [String: ATProtoData] = [:]
         ) {
             self.signatureDomain = signatureDomain
@@ -55493,6 +56920,7 @@ public struct BlueCatbirdChatDefs {
             self.recoveryKind = recoveryKind
             self.idempotencyKey = idempotencyKey
             self.signedAt = signedAt
+            self.admissionProof = admissionProof
             self.extraFields = extraFields
             wireTypeTag = nil
         }
@@ -55508,6 +56936,7 @@ public struct BlueCatbirdChatDefs {
             recoveryKind: DefsLeafRecoveryKind,
             idempotencyKey: OperationId,
             signedAt: CanonicalDatetime,
+            admissionProof: LeafRecoveryRequestBodyAdmissionProofUnion?,
             extraFields: [String: ATProtoData],
             _wireTypeTag: String?
         ) {
@@ -55521,6 +56950,7 @@ public struct BlueCatbirdChatDefs {
             self.recoveryKind = recoveryKind
             self.idempotencyKey = idempotencyKey
             self.signedAt = signedAt
+            self.admissionProof = admissionProof
             self.extraFields = extraFields
             wireTypeTag = _wireTypeTag
         }
@@ -55544,9 +56974,10 @@ public struct BlueCatbirdChatDefs {
 
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
-            strict _: Bool,
+            strict: Bool,
             hidingTypeTag: Bool
         ) throws {
+            var malformedFields: Swift.Set<String> = []
             self.signatureDomain = try container.decode(String.self, forKey: "signatureDomain")
             self.recoveryRequestId = try container.decode(OperationId.self, forKey: "recoveryRequestId")
             self.actorDid = try container.decode(BareDid.self, forKey: "actorDid")
@@ -55557,7 +56988,15 @@ public struct BlueCatbirdChatDefs {
             self.recoveryKind = try container.decode(DefsLeafRecoveryKind.self, forKey: "recoveryKind")
             self.idempotencyKey = try container.decode(OperationId.self, forKey: "idempotencyKey")
             self.signedAt = try container.decode(CanonicalDatetime.self, forKey: "signedAt")
-            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys)
+            do {
+                self.admissionProof = try container.decodeIfPresent(LeafRecoveryRequestBodyAdmissionProofUnion.self, forKey: "admissionProof", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("admissionProof", error)
+                self.admissionProof = nil
+                malformedFields.insert("admissionProof")
+            }
+            self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
             wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
@@ -55577,8 +57016,11 @@ public struct BlueCatbirdChatDefs {
             try container.encode(self.recoveryKind, forKey: .recoveryKind)
             try container.encode(self.idempotencyKey, forKey: .idempotencyKey)
             try container.encode(self.signedAt, forKey: .signedAt)
+            if let value = self.admissionProof {
+                try container.encode(value, forKey: .admissionProof)
+            }
             if !extraFields.isEmpty {
-                try ATProtoData.encodeExtraFields(extraFields, to: encoder)
+                try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
             }
             if let tag = typeTag ?? wireTypeTag {
                 try container.encode(tag, forKey: .typeIdentifier)
@@ -55597,6 +57039,7 @@ public struct BlueCatbirdChatDefs {
             case recoveryKind
             case idempotencyKey
             case signedAt
+            case admissionProof
             case _petrelDollarType
             case _petrelUnknown
 
@@ -55613,6 +57056,7 @@ public struct BlueCatbirdChatDefs {
                 case .recoveryKind: "recoveryKind"
                 case .idempotencyKey: "idempotencyKey"
                 case .signedAt: "signedAt"
+                case .admissionProof: "admissionProof"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -55647,6 +57091,8 @@ public struct BlueCatbirdChatDefs {
                             if _NewCodableMacroSupport.loadU64(_base, offset: 6) == 0x6E6F69746172656E { return Self.authGeneration }
                         case 0x65746F706D656469:
                             if _NewCodableMacroSupport.loadU64(_base, offset: 6) == 0x79654B79636E6574 { return Self.idempotencyKey }
+                        case 0x6F697373696D6461:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 6) == 0x666F6F72506E6F69 { return Self.admissionProof }
                         default: break
                         }
                     case 15:
@@ -55672,6 +57118,7 @@ public struct BlueCatbirdChatDefs {
                     case 14:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "authGeneration", count: 14) { return Self.authGeneration }
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "idempotencyKey", count: 14) { return Self.idempotencyKey }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "admissionProof", count: 14) { return Self.admissionProof }
                     case 15:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "signatureDomain", count: 15) { return Self.signatureDomain }
                     case 17:
@@ -55690,6 +57137,7 @@ public struct BlueCatbirdChatDefs {
             from decoder: inout D,
             hidingTypeTag: Bool
         ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var _nc_signatureDomain: String?
                 var _nc_recoveryRequestId: OperationId?
@@ -55701,6 +57149,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_recoveryKind: DefsLeafRecoveryKind?
                 var _nc_idempotencyKey: OperationId?
                 var _nc_signedAt: CanonicalDatetime?
+                var _nc_admissionProof: LeafRecoveryRequestBodyAdmissionProofUnion?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -55753,10 +57202,14 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 9)) != 0 { return }
                         _ncSeen |= 1 << 9
                         _nc_signedAt = try valueDecoder.decode(CanonicalDatetime.self)
+                    case .admissionProof:
+                        if (_ncSeen & (1 << 10)) != 0 { return }
+                        _ncSeen |= 1 << 10
+                        _nc_admissionProof = try _LexiconNewCodableHelpers.decodeOptionalLenient(LeafRecoveryRequestBodyAdmissionProofUnion.self, name: "admissionProof", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 10)) != 0 { return }
-                            _ncSeen |= 1 << 10
+                            if (_ncSeen & (1 << 11)) != 0 { return }
+                            _ncSeen |= 1 << 11
                             _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -55811,6 +57264,7 @@ public struct BlueCatbirdChatDefs {
                     recoveryKind: _nc_recoveryKind,
                     idempotencyKey: _nc_idempotencyKey,
                     signedAt: _nc_signedAt,
+                    admissionProof: _nc_admissionProof,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -55823,7 +57277,7 @@ public struct BlueCatbirdChatDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(315)
+                d._reserveCompactCapacity(345)
                 try d._encodePreformatted("\"signatureDomain\":", value: self.signatureDomain)
                 try d.encode(field: _NewCodableFields.recoveryRequestId, value: self.recoveryRequestId)
                 try d.encode(field: _NewCodableFields.actorDid, value: self.actorDid)
@@ -55834,8 +57288,12 @@ public struct BlueCatbirdChatDefs {
                 try d.encode(field: _NewCodableFields.recoveryKind, value: self.recoveryKind)
                 try d.encode(field: _NewCodableFields.idempotencyKey, value: self.idempotencyKey)
                 try d.encode(field: _NewCodableFields.signedAt, value: self.signedAt)
+                if let value = self.admissionProof {
+                    try d.encode(field: _NewCodableFields.admissionProof, value: value)
+                }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
+                        if hasValue(forField: key) { continue }
                         try d.encode(key: key, value: value)
                     }
                 }
@@ -55852,6 +57310,7 @@ public struct BlueCatbirdChatDefs {
             from decoder: inout D,
             hidingTypeTag: Bool
         ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
             return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 var _nc_signatureDomain: String?
                 var _nc_recoveryRequestId: OperationId?
@@ -55863,6 +57322,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_recoveryKind: DefsLeafRecoveryKind?
                 var _nc_idempotencyKey: OperationId?
                 var _nc_signedAt: CanonicalDatetime?
+                var _nc_admissionProof: LeafRecoveryRequestBodyAdmissionProofUnion?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -55915,10 +57375,14 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 9)) != 0 { return }
                         _ncSeen |= 1 << 9
                         _nc_signedAt = try valueDecoder.decode(CanonicalDatetime.self)
+                    case .admissionProof:
+                        if (_ncSeen & (1 << 10)) != 0 { return }
+                        _ncSeen |= 1 << 10
+                        _nc_admissionProof = try _LexiconCBORHelpers.decodeOptionalLenient(LeafRecoveryRequestBodyAdmissionProofUnion.self, name: "admissionProof", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 10)) != 0 { return }
-                            _ncSeen |= 1 << 10
+                            if (_ncSeen & (1 << 11)) != 0 { return }
+                            _ncSeen |= 1 << 11
                             _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -55973,6 +57437,7 @@ public struct BlueCatbirdChatDefs {
                     recoveryKind: _nc_recoveryKind,
                     idempotencyKey: _nc_idempotencyKey,
                     signedAt: _nc_signedAt,
+                    admissionProof: _nc_admissionProof,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -55985,6 +57450,7 @@ public struct BlueCatbirdChatDefs {
             from decoder: inout CBORParserDecoder,
             hidingTypeTag: Bool
         ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_signatureDomain: String?
                 var _nc_recoveryRequestId: OperationId?
@@ -55996,6 +57462,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_recoveryKind: DefsLeafRecoveryKind?
                 var _nc_idempotencyKey: OperationId?
                 var _nc_signedAt: CanonicalDatetime?
+                var _nc_admissionProof: LeafRecoveryRequestBodyAdmissionProofUnion?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -56071,9 +57538,16 @@ public struct BlueCatbirdChatDefs {
                             _ncSeen |= 1 << 9
                             _nc_signedAt = try _d.decode(CanonicalDatetime.self)
                         }
-                    case ._petrelDollarType:
-                        if !hidingTypeTag && (_ncSeen & (1 << 10)) == 0 {
+                    case .admissionProof:
+                        if (_ncSeen & (1 << 10)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
                             _ncSeen |= 1 << 10
+                            _nc_admissionProof = try _LexiconCBORHelpers.decodeOptionalLenientFast(LeafRecoveryRequestBodyAdmissionProofUnion.self, name: "admissionProof", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 11)) == 0 {
+                            _ncSeen |= 1 << 11
                             _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
                         } else {
                             try _d._skipUnknownValue(&_c)
@@ -56124,6 +57598,7 @@ public struct BlueCatbirdChatDefs {
                     recoveryKind: _nc_recoveryKind,
                     idempotencyKey: _nc_idempotencyKey,
                     signedAt: _nc_signedAt,
+                    admissionProof: _nc_admissionProof,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -56147,11 +57622,15 @@ public struct BlueCatbirdChatDefs {
                 try d.encode(field: _NewCodableFields.signedAt, value: self.signedAt)
                 try d.encode(field: _NewCodableFields.recoveryKind, value: self.recoveryKind)
                 try d.encode(field: _NewCodableFields.actorDeviceId, value: self.actorDeviceId)
+                if let value = self.admissionProof {
+                    try d.encode(field: _NewCodableFields.admissionProof, value: value)
+                }
                 try d.encode(field: _NewCodableFields.authGeneration, value: self.authGeneration)
                 try d.encode(field: _NewCodableFields.idempotencyKey, value: self.idempotencyKey)
                 try d.encode(field: _NewCodableFields.signatureDomain, value: self.signatureDomain)
                 try d.encode(field: _NewCodableFields.recoveryRequestId, value: self.recoveryRequestId)
                 for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
                     try d.encode(key: key, value: value)
                 }
             }
@@ -56170,7 +57649,8 @@ public struct BlueCatbirdChatDefs {
             let _cborTag = typeTag ?? wireTypeTag
             var _mapCount = 10
             _mapCount &+= (_cborTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 271)
+            _mapCount &+= (self.admissionProof != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 297)
             if let _cborTag {
                 encoder._appendPreformattedCBOR("\u{65}$type")
                 try encoder.encodeString(_cborTag)
@@ -56187,6 +57667,10 @@ public struct BlueCatbirdChatDefs {
             try encoder.encode(self.recoveryKind)
             encoder._appendPreformattedCBOR("\u{6d}actorDeviceId")
             try encoder.encode(self.actorDeviceId)
+            if let value = self.admissionProof {
+                encoder._appendPreformattedCBOR("\u{6e}admissionProof")
+                try encoder.encode(value)
+            }
             encoder._appendPreformattedCBOR("\u{6e}authGeneration")
             try encoder.encode(self.authGeneration)
             encoder._appendPreformattedCBOR("\u{6e}idempotencyKey")
@@ -56209,6 +57693,11 @@ public struct BlueCatbirdChatDefs {
             hasher.combine(self.recoveryKind)
             hasher.combine(self.idempotencyKey)
             hasher.combine(self.signedAt)
+            if let value = self.admissionProof {
+                hasher.combine(value)
+            } else {
+                hasher.combine(nil as Int?)
+            }
             hasher.combine(extraFields)
         }
 
@@ -56248,11 +57737,14 @@ public struct BlueCatbirdChatDefs {
             if lhs.signedAt != rhs.signedAt {
                 return false
             }
+            if lhs.admissionProof != rhs.admissionProof {
+                return false
+            }
             return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 10)
+            var map = OrderedCBORMap(minimumCapacity: 11)
             let signatureDomainValue = try self.signatureDomain.toCBORValue()
             map.append(key: "signatureDomain", value: signatureDomainValue)
             let recoveryRequestIdValue = try self.recoveryRequestId.toCBORValue()
@@ -56273,13 +57765,36 @@ public struct BlueCatbirdChatDefs {
             map.append(key: "idempotencyKey", value: idempotencyKeyValue)
             let signedAtValue = try self.signedAt.toCBORValue()
             map.append(key: "signedAt", value: signedAtValue)
+            if let value = self.admissionProof {
+                let admissionProofValue = try value.toCBORValue()
+                map.append(key: "admissionProof", value: admissionProofValue)
+            }
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
-            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map))
+            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
-        private static let knownFieldKeys: Swift.Set<String> = ["$type", "signatureDomain", "recoveryRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "recoveryKind", "idempotencyKey", "signedAt"]
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "signatureDomain", "recoveryRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "recoveryKind", "idempotencyKey", "signedAt", "admissionProof"]
+
+        /// Whether this value writes the wire field `name` itself. An extra field of the
+        /// same name (a malformed value kept from decoding) is written only when it is not.
+        internal func hasValue(forField name: String) -> Bool {
+            switch name {
+            case "signatureDomain": return true
+            case "recoveryRequestId": return true
+            case "actorDid": return true
+            case "actorDeviceId": return true
+            case "keyId": return true
+            case "authGeneration": return true
+            case "prior": return true
+            case "recoveryKind": return true
+            case "idempotencyKey": return true
+            case "signedAt": return true
+            case "admissionProof": return self.admissionProof != nil
+            default: return false
+            }
+        }
 
         private enum CodingKeys: String, CodingKey {
             case typeIdentifier = "$type"
@@ -56293,6 +57808,7 @@ public struct BlueCatbirdChatDefs {
             case recoveryKind
             case idempotencyKey
             case signedAt
+            case admissionProof
         }
     }
     public struct LeafRecoveryCancellationBody: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
@@ -58165,6 +59681,8 @@ public struct BlueCatbirdChatDefs {
         public let inviteLinkId: OperationId?
         /// Present iff this joinAdd recovery was promoted from an approvalRequired join request via resolveJoinRequest(approve).
         public let joinRequestId: OperationId?
+        /// Requester's admission certificate copied from signedRequest.body.admissionProof when recoveryKind is 'add'. Fulfillers MUST verify it matches signedRequest.body.admissionProof and verifies cryptographically before committing an Add.
+        public let admissionProof: LeafRecoveryViewAdmissionProofUnion?
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
@@ -58185,6 +59703,7 @@ public struct BlueCatbirdChatDefs {
             boundGeneration: Int? = nil,
             inviteLinkId: OperationId? = nil,
             joinRequestId: OperationId? = nil,
+            admissionProof: LeafRecoveryViewAdmissionProofUnion? = nil,
             extraFields: [String: ATProtoData] = [:]
         ) {
             self.recoveryRequestId = recoveryRequestId
@@ -58201,6 +59720,7 @@ public struct BlueCatbirdChatDefs {
             self.boundGeneration = boundGeneration
             self.inviteLinkId = inviteLinkId
             self.joinRequestId = joinRequestId
+            self.admissionProof = admissionProof
             self.extraFields = extraFields
             wireTypeTag = nil
         }
@@ -58220,6 +59740,7 @@ public struct BlueCatbirdChatDefs {
             boundGeneration: Int?,
             inviteLinkId: OperationId?,
             joinRequestId: OperationId?,
+            admissionProof: LeafRecoveryViewAdmissionProofUnion?,
             extraFields: [String: ATProtoData],
             _wireTypeTag: String?
         ) {
@@ -58237,6 +59758,7 @@ public struct BlueCatbirdChatDefs {
             self.boundGeneration = boundGeneration
             self.inviteLinkId = inviteLinkId
             self.joinRequestId = joinRequestId
+            self.admissionProof = admissionProof
             self.extraFields = extraFields
             wireTypeTag = _wireTypeTag
         }
@@ -58306,6 +59828,14 @@ public struct BlueCatbirdChatDefs {
                 self.joinRequestId = nil
                 malformedFields.insert("joinRequestId")
             }
+            do {
+                self.admissionProof = try container.decodeIfPresent(LeafRecoveryViewAdmissionProofUnion.self, forKey: "admissionProof", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("admissionProof", error)
+                self.admissionProof = nil
+                malformedFields.insert("admissionProof")
+            }
             self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
             wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
@@ -58338,6 +59868,9 @@ public struct BlueCatbirdChatDefs {
             if let value = self.joinRequestId {
                 try container.encode(value, forKey: .joinRequestId)
             }
+            if let value = self.admissionProof {
+                try container.encode(value, forKey: .admissionProof)
+            }
             if !extraFields.isEmpty {
                 try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
             }
@@ -58362,6 +59895,7 @@ public struct BlueCatbirdChatDefs {
             case boundGeneration
             case inviteLinkId
             case joinRequestId
+            case admissionProof
             case _petrelDollarType
             case _petrelUnknown
 
@@ -58382,6 +59916,7 @@ public struct BlueCatbirdChatDefs {
                 case .boundGeneration: "boundGeneration"
                 case .inviteLinkId: "inviteLinkId"
                 case .joinRequestId: "joinRequestId"
+                case .admissionProof: "admissionProof"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -58426,7 +59961,13 @@ public struct BlueCatbirdChatDefs {
                         default: break
                         }
                     case 14:
-                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x61737265766E6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x64496E6F69746173)) == 0 { return Self.conversationId }
+                        switch _NewCodableMacroSupport.loadU64(_base) {
+                        case 0x61737265766E6F63:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 6) == 0x64496E6F69746173 { return Self.conversationId }
+                        case 0x6F697373696D6461:
+                            if _NewCodableMacroSupport.loadU64(_base, offset: 6) == 0x666F6F72506E6F69 { return Self.admissionProof }
+                        default: break
+                        }
                     case 15:
                         switch _NewCodableMacroSupport.loadU64(_base) {
                         case 0x6F6F43646E756F62:
@@ -58466,6 +60007,7 @@ public struct BlueCatbirdChatDefs {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "joinRequestId", count: 13) { return Self.joinRequestId }
                     case 14:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "conversationId", count: 14) { return Self.conversationId }
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "admissionProof", count: 14) { return Self.admissionProof }
                     case 15:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "boundCoordinate", count: 15) { return Self.boundCoordinate }
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "boundGeneration", count: 15) { return Self.boundGeneration }
@@ -58502,6 +60044,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_boundGeneration: Int?
                 var _nc_inviteLinkId: OperationId?
                 var _nc_joinRequestId: OperationId?
+                var _nc_admissionProof: LeafRecoveryViewAdmissionProofUnion?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -58570,10 +60113,14 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 13)) != 0 { return }
                         _ncSeen |= 1 << 13
                         _nc_joinRequestId = try _LexiconNewCodableHelpers.decodeOptionalLenient(OperationId.self, name: "joinRequestId", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    case .admissionProof:
+                        if (_ncSeen & (1 << 14)) != 0 { return }
+                        _ncSeen |= 1 << 14
+                        _nc_admissionProof = try _LexiconNewCodableHelpers.decodeOptionalLenient(LeafRecoveryViewAdmissionProofUnion.self, name: "admissionProof", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 14)) != 0 { return }
-                            _ncSeen |= 1 << 14
+                            if (_ncSeen & (1 << 15)) != 0 { return }
+                            _ncSeen |= 1 << 15
                             _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -58632,6 +60179,7 @@ public struct BlueCatbirdChatDefs {
                     boundGeneration: _nc_boundGeneration,
                     inviteLinkId: _nc_inviteLinkId,
                     joinRequestId: _nc_joinRequestId,
+                    admissionProof: _nc_admissionProof,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -58644,7 +60192,7 @@ public struct BlueCatbirdChatDefs {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(445)
+                d._reserveCompactCapacity(475)
                 try d.encode(field: _NewCodableFields.recoveryRequestId, value: self.recoveryRequestId)
                 try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
                 try d.encode(field: _NewCodableFields.requesterDid, value: self.requesterDid)
@@ -58666,6 +60214,9 @@ public struct BlueCatbirdChatDefs {
                 }
                 if let value = self.joinRequestId {
                     try d.encode(field: _NewCodableFields.joinRequestId, value: value)
+                }
+                if let value = self.admissionProof {
+                    try d.encode(field: _NewCodableFields.admissionProof, value: value)
                 }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
@@ -58702,6 +60253,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_boundGeneration: Int?
                 var _nc_inviteLinkId: OperationId?
                 var _nc_joinRequestId: OperationId?
+                var _nc_admissionProof: LeafRecoveryViewAdmissionProofUnion?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -58770,10 +60322,14 @@ public struct BlueCatbirdChatDefs {
                         if (_ncSeen & (1 << 13)) != 0 { return }
                         _ncSeen |= 1 << 13
                         _nc_joinRequestId = try _LexiconCBORHelpers.decodeOptionalLenient(OperationId.self, name: "joinRequestId", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    case .admissionProof:
+                        if (_ncSeen & (1 << 14)) != 0 { return }
+                        _ncSeen |= 1 << 14
+                        _nc_admissionProof = try _LexiconCBORHelpers.decodeOptionalLenient(LeafRecoveryViewAdmissionProofUnion.self, name: "admissionProof", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 14)) != 0 { return }
-                            _ncSeen |= 1 << 14
+                            if (_ncSeen & (1 << 15)) != 0 { return }
+                            _ncSeen |= 1 << 15
                             _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -58832,6 +60388,7 @@ public struct BlueCatbirdChatDefs {
                     boundGeneration: _nc_boundGeneration,
                     inviteLinkId: _nc_inviteLinkId,
                     joinRequestId: _nc_joinRequestId,
+                    admissionProof: _nc_admissionProof,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -58860,6 +60417,7 @@ public struct BlueCatbirdChatDefs {
                 var _nc_boundGeneration: Int?
                 var _nc_inviteLinkId: OperationId?
                 var _nc_joinRequestId: OperationId?
+                var _nc_admissionProof: LeafRecoveryViewAdmissionProofUnion?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -58963,9 +60521,16 @@ public struct BlueCatbirdChatDefs {
                             _ncSeen |= 1 << 13
                             _nc_joinRequestId = try _LexiconCBORHelpers.decodeOptionalLenientFast(OperationId.self, name: "joinRequestId", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
-                    case ._petrelDollarType:
-                        if !hidingTypeTag && (_ncSeen & (1 << 14)) == 0 {
+                    case .admissionProof:
+                        if (_ncSeen & (1 << 14)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
                             _ncSeen |= 1 << 14
+                            _nc_admissionProof = try _LexiconCBORHelpers.decodeOptionalLenientFast(LeafRecoveryViewAdmissionProofUnion.self, name: "admissionProof", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 15)) == 0 {
+                            _ncSeen |= 1 << 15
                             _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
                         } else {
                             try _d._skipUnknownValue(&_c)
@@ -59020,6 +60585,7 @@ public struct BlueCatbirdChatDefs {
                     boundGeneration: _nc_boundGeneration,
                     inviteLinkId: _nc_inviteLinkId,
                     joinRequestId: _nc_joinRequestId,
+                    admissionProof: _nc_admissionProof,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -59052,6 +60618,9 @@ public struct BlueCatbirdChatDefs {
                 if let value = self.signedRequest {
                     try d.encode(field: _NewCodableFields.signedRequest, value: value)
                 }
+                if let value = self.admissionProof {
+                    try d.encode(field: _NewCodableFields.admissionProof, value: value)
+                }
                 try d.encode(field: _NewCodableFields.conversationId, value: self.conversationId)
                 try d.encode(field: _NewCodableFields.boundCoordinate, value: self.boundCoordinate)
                 if let value = self.boundGeneration {
@@ -59083,7 +60652,8 @@ public struct BlueCatbirdChatDefs {
             _mapCount &+= (self.boundGeneration != nil ? 1 : 0)
             _mapCount &+= (self.inviteLinkId != nil ? 1 : 0)
             _mapCount &+= (self.joinRequestId != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 385)
+            _mapCount &+= (self.admissionProof != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 411)
             if let _cborTag {
                 encoder._appendPreformattedCBOR("\u{65}$type")
                 try encoder.encodeString(_cborTag)
@@ -59110,6 +60680,10 @@ public struct BlueCatbirdChatDefs {
             }
             if let value = self.signedRequest {
                 encoder._appendPreformattedCBOR("\u{6d}signedRequest")
+                try encoder.encode(value)
+            }
+            if let value = self.admissionProof {
+                encoder._appendPreformattedCBOR("\u{6e}admissionProof")
                 try encoder.encode(value)
             }
             encoder._appendPreformattedCBOR("\u{6e}conversationId")
@@ -59154,6 +60728,11 @@ public struct BlueCatbirdChatDefs {
                 hasher.combine(nil as Int?)
             }
             if let value = self.joinRequestId {
+                hasher.combine(value)
+            } else {
+                hasher.combine(nil as Int?)
+            }
+            if let value = self.admissionProof {
                 hasher.combine(value)
             } else {
                 hasher.combine(nil as Int?)
@@ -59209,11 +60788,14 @@ public struct BlueCatbirdChatDefs {
             if lhs.joinRequestId != rhs.joinRequestId {
                 return false
             }
+            if lhs.admissionProof != rhs.admissionProof {
+                return false
+            }
             return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 14)
+            var map = OrderedCBORMap(minimumCapacity: 15)
             let recoveryRequestIdValue = try self.recoveryRequestId.toCBORValue()
             map.append(key: "recoveryRequestId", value: recoveryRequestIdValue)
             let conversationIdValue = try self.conversationId.toCBORValue()
@@ -59250,13 +60832,17 @@ public struct BlueCatbirdChatDefs {
                 let joinRequestIdValue = try value.toCBORValue()
                 map.append(key: "joinRequestId", value: joinRequestIdValue)
             }
+            if let value = self.admissionProof {
+                let admissionProofValue = try value.toCBORValue()
+                map.append(key: "admissionProof", value: admissionProofValue)
+            }
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
             return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
-        private static let knownFieldKeys: Swift.Set<String> = ["$type", "recoveryRequestId", "conversationId", "requesterDid", "requesterDeviceId", "recoveryKind", "boundCoordinate", "reservation", "status", "requestedAt", "expiresAt", "signedRequest", "boundGeneration", "inviteLinkId", "joinRequestId"]
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "recoveryRequestId", "conversationId", "requesterDid", "requesterDeviceId", "recoveryKind", "boundCoordinate", "reservation", "status", "requestedAt", "expiresAt", "signedRequest", "boundGeneration", "inviteLinkId", "joinRequestId", "admissionProof"]
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
@@ -59276,6 +60862,7 @@ public struct BlueCatbirdChatDefs {
             case "boundGeneration": return self.boundGeneration != nil
             case "inviteLinkId": return self.inviteLinkId != nil
             case "joinRequestId": return self.joinRequestId != nil
+            case "admissionProof": return self.admissionProof != nil
             default: return false
             }
         }
@@ -59296,6 +60883,7 @@ public struct BlueCatbirdChatDefs {
             case boundGeneration
             case inviteLinkId
             case joinRequestId
+            case admissionProof
         }
     }
     /// Open advisory with no terminalTransitionId, terminalRevocationId, or terminalAt field.
@@ -86226,7 +87814,7 @@ public struct BlueCatbirdChatDefs {
             case entry
         }
     }
-    /// [I13] Sequencer receipt signed by {sequencerDid}#mls-receipt-1 binding live MLS applicationAad.archiveCommitment to Labyrinth history.
+    /// [I13] Sequencer receipt signed by {sequencerDid}#mls-receipt-1 binding live MLS applicationAad.archiveCommitment to Partridge history.
     public struct SequencerReceipt: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.chat.defs#sequencerReceipt"
 
@@ -98285,7 +99873,7 @@ public struct BlueCatbirdChatDefs {
             case revocationProof
         }
     }
-    /// Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon. The signed request with which a device of deletedDid called blue.catbird.labyrinth.deleteAccountData. writeBody is the exact labyrinthWriteBody JSON bytes the device sent, {operationId, actorDeviceId, endpointNsid, payloadSha256, signedAt}, never re-encoded. payloadBytes is the exact HTTP JSON body whose SHA-256 equals writeBody.payloadSha256; readers parse it as an empty object and do not trust only the hash. signature is the device's 64-byte Ed25519 signature over UTF8(CATBIRD-LABYRINTH-WRITE\0) followed by writeBody. endpointNsid is blue.catbird.labyrinth.deleteAccountData, actorDeviceId names the signing device of deletedDid, and signedAt is the device-signed deletion instant. Every direct, relayed and mirrored copy of the entry carries the same bytes. Historical entries without payloadBytes decode but do not meet the client deletion-proof gate.
+    /// Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon. The signed request with which a device of deletedDid called blue.catbird.partridge.deleteAccountData. writeBody is the exact partridgeWriteBody JSON bytes the device sent, {operationId, actorDeviceId, endpointNsid, payloadSha256, signedAt}, never re-encoded. payloadBytes is the exact HTTP JSON body whose SHA-256 equals writeBody.payloadSha256; readers parse it as an empty object and do not trust only the hash. signature is the device's 64-byte Ed25519 signature over UTF8(CATBIRD-PARTRIDGE-WRITE\0) followed by writeBody. endpointNsid is blue.catbird.partridge.deleteAccountData, actorDeviceId names the signing device of deletedDid, and signedAt is the device-signed deletion instant. Every direct, relayed and mirrored copy of the entry carries the same bytes. Historical entries without payloadBytes decode but do not meet the client deletion-proof gate.
     public struct AccountDeletionActorWrite: ATProtocolCodable, ATProtocolValue, _LexiconObjectCodable {
         public static let typeIdentifier = "blue.catbird.chat.defs#accountDeletionActorWrite"
 
@@ -153629,6 +155217,128 @@ public struct BlueCatbirdChatDefs {
     /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
     /// before this build knows it: such a value decodes as `.unknown` and is written back
     /// unchanged, instead of failing the object that holds it.
+    public enum DefsDeviceVerificationTier: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
+        case value_verified
+        case value_unattested
+        /// A value this build does not know (a newer peer added it), kept verbatim.
+        case unknown(String)
+
+        /// Never returns `nil`: a value this build does not know is `.unknown`. The
+        /// initializer stays failable to keep the shape of `RawRepresentable`.
+        public init?(rawValue: String) {
+            self = Self.parse(rawValue)
+        }
+
+        public var rawValue: String {
+            switch self {
+            case .value_verified: return "verified"
+            case .value_unattested: return "unattested"
+            case let .unknown(value): return value
+            }
+        }
+
+        internal static func parse(_ value: String) -> Self {
+            switch value {
+            case "verified": return .value_verified
+            case "unattested": return .value_unattested
+            default: return .unknown(value)
+            }
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.singleValueContainer()
+            self = try Self.parse(container.decode(String.self))
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            var container = encoder.singleValueContainer()
+            try container.encode(rawValue)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableVisitor: DecodingStringVisitor {
+            typealias DecodedValue = DefsDeviceVerificationTier
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> DefsDeviceVerificationTier {
+                return buffer.span.withUnsafeBufferPointer { _buf -> DefsDeviceVerificationTier in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 8:
+                            if _NewCodableMacroSupport.loadU64(_base) == 0x6465696669726576 { return DefsDeviceVerificationTier.value_verified }
+                        case 10:
+                            if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7473657474616E75) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6465747365747461)) == 0 { return DefsDeviceVerificationTier.value_unattested }
+                        default: break
+                        }
+                        return DefsDeviceVerificationTier.unknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 8:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "verified", count: 8) { return DefsDeviceVerificationTier.value_verified }
+                        case 10:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "unattested", count: 10) { return DefsDeviceVerificationTier.value_unattested }
+                        default: break
+                        }
+                        return DefsDeviceVerificationTier.unknown(String(copying: buffer))
+                    #endif
+                }
+            }
+
+            internal func visitString(_ string: String) throws(CodingError.Decoding) -> DefsDeviceVerificationTier {
+                DefsDeviceVerificationTier.parse(string)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> DefsDeviceVerificationTier {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeString(rawValue)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> DefsDeviceVerificationTier {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> DefsDeviceVerificationTier {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeString(rawValue)
+        }
+
+        /// Values are equal when their wire strings are, so `.unknown` holding a known
+        /// value equals that value's case.
+        public static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.rawValue == rhs.rawValue
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            hasher.combine(rawValue)
+        }
+
+        public func isEqual(to other: any ATProtocolValue) -> Bool {
+            guard let otherValue = other as? DefsDeviceVerificationTier else { return false }
+            return self == otherValue
+        }
+
+        public func toCBORValue() throws -> Any {
+            return rawValue
+        }
+    }
+
+    /// A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+    /// before this build knows it: such a value decodes as `.unknown` and is written back
+    /// unchanged, instead of failing the object that holds it.
     public enum DefsPackageStatus: RawRepresentable, Codable, Hashable, ATProtocolCodable, ATProtocolValue, QueryParameterConvertible, Sendable {
         case value_available
         case value_reserved
@@ -157735,6 +159445,494 @@ public struct BlueCatbirdChatDefs {
 
         public func toCBORValue() throws -> Any {
             return rawValue
+        }
+    }
+
+    public indirect enum LeafRecoveryRequestBodyAdmissionProofUnion: Codable, ATProtocolCodable, ATProtocolValue, Sendable, Equatable {
+        case blueCatbirdChatDefsSiblingLeafApproval(BlueCatbirdChatDefs.SiblingLeafApproval)
+        case blueCatbirdChatDefsRecoveryChainProof(BlueCatbirdChatDefs.RecoveryChainProof)
+        public init(_ value: BlueCatbirdChatDefs.SiblingLeafApproval) {
+            self = .blueCatbirdChatDefsSiblingLeafApproval(value)
+        }
+        public init(_ value: BlueCatbirdChatDefs.RecoveryChainProof) {
+            self = .blueCatbirdChatDefsRecoveryChainProof(value)
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: LexiconCodingKey.self)
+            let typeValue = try container.decode(String.self, forKey: "$type")
+
+            switch typeValue {
+            case "blue.catbird.chat.defs#siblingLeafApproval":
+                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdChatDefs.SiblingLeafApproval.self, from: container, decoder: decoder)
+                self = .blueCatbirdChatDefsSiblingLeafApproval(value)
+            case "blue.catbird.chat.defs#recoveryChainProof":
+                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdChatDefs.RecoveryChainProof.self, from: container, decoder: decoder)
+                self = .blueCatbirdChatDefsRecoveryChainProof(value)
+            default:
+                throw DecodingError.dataCorruptedError(
+                    forKey: "$type",
+                    in: container,
+                    debugDescription: "'\(typeValue)' is not a member of this closed union"
+                )
+            }
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#siblingLeafApproval", to: encoder)
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#recoveryChainProof", to: encoder)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal enum _NewCodableTypeTag {
+            case blueCatbirdChatDefsSiblingLeafApproval
+            case blueCatbirdChatDefsRecoveryChainProof
+            case _petrelUnknown(String)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableTypeTagVisitor: DecodingStringVisitor {
+            typealias DecodedValue = _NewCodableTypeTag
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
+                return buffer.span.withUnsafeBufferPointer { _buf -> _NewCodableTypeTag in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 41:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.chat.defs#recoveryChainProof", count: 41) { return _NewCodableTypeTag.blueCatbirdChatDefsRecoveryChainProof }
+                        case 42:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.chat.defs#siblingLeafApproval", count: 42) { return _NewCodableTypeTag.blueCatbirdChatDefsSiblingLeafApproval }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 41:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.chat.defs#recoveryChainProof", count: 41) { return _NewCodableTypeTag.blueCatbirdChatDefsRecoveryChainProof }
+                        case 42:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.chat.defs#siblingLeafApproval", count: 42) { return _NewCodableTypeTag.blueCatbirdChatDefsSiblingLeafApproval }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
+                    #endif
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> LeafRecoveryRequestBodyAdmissionProofUnion {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
+                    try d.decodeString(_NewCodableTypeTagVisitor())
+                }) else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "LeafRecoveryRequestBodyAdmissionProofUnion: missing '$type'")
+                }
+                if case let ._petrelUnknown(typeValue) = tag {
+                    throw CodingError.dataCorrupted(
+                        at: structDecoder.codingPath,
+                        debugDescription: "'\(typeValue)' is not a member of this closed union"
+                    )
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
+                    switch tag {
+                    case .blueCatbirdChatDefsSiblingLeafApproval:
+                        return .blueCatbirdChatDefsSiblingLeafApproval(
+                            try _LexiconUnionNewCoding.decodeMember(BlueCatbirdChatDefs.SiblingLeafApproval.self, from: &d)
+                        )
+                    case .blueCatbirdChatDefsRecoveryChainProof:
+                        return .blueCatbirdChatDefsRecoveryChainProof(
+                            try _LexiconUnionNewCoding.decodeMember(BlueCatbirdChatDefs.RecoveryChainProof.self, from: &d)
+                        )
+                    case ._petrelUnknown:
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "LeafRecoveryRequestBodyAdmissionProofUnion: unexpected unknown tag")
+                    }
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#siblingLeafApproval", to: &encoder)
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#recoveryChainProof", to: &encoder)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> LeafRecoveryRequestBodyAdmissionProofUnion {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
+                    try d.decodeString(_NewCodableTypeTagVisitor())
+                }) else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "LeafRecoveryRequestBodyAdmissionProofUnion: missing '$type'")
+                }
+                if case let ._petrelUnknown(typeValue) = tag {
+                    throw CodingError.dataCorrupted(
+                        at: structDecoder.codingPath,
+                        debugDescription: "'\(typeValue)' is not a member of this closed union"
+                    )
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
+                    switch tag {
+                    case .blueCatbirdChatDefsSiblingLeafApproval:
+                        return .blueCatbirdChatDefsSiblingLeafApproval(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdChatDefs.SiblingLeafApproval.self, from: &d)
+                        )
+                    case .blueCatbirdChatDefsRecoveryChainProof:
+                        return .blueCatbirdChatDefsRecoveryChainProof(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdChatDefs.RecoveryChainProof.self, from: &d)
+                        )
+                    case ._petrelUnknown:
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "LeafRecoveryRequestBodyAdmissionProofUnion: unexpected unknown tag")
+                    }
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> LeafRecoveryRequestBodyAdmissionProofUnion {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
+                    try d.decodeString(_NewCodableTypeTagVisitor())
+                }) else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "LeafRecoveryRequestBodyAdmissionProofUnion: missing '$type'")
+                }
+                if case let ._petrelUnknown(typeValue) = tag {
+                    throw CodingError.dataCorrupted(
+                        at: structDecoder.codingPath,
+                        debugDescription: "'\(typeValue)' is not a member of this closed union"
+                    )
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
+                    switch tag {
+                    case .blueCatbirdChatDefsSiblingLeafApproval:
+                        return .blueCatbirdChatDefsSiblingLeafApproval(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdChatDefs.SiblingLeafApproval.self, from: &d)
+                        )
+                    case .blueCatbirdChatDefsRecoveryChainProof:
+                        return .blueCatbirdChatDefsRecoveryChainProof(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdChatDefs.RecoveryChainProof.self, from: &d)
+                        )
+                    case ._petrelUnknown:
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "LeafRecoveryRequestBodyAdmissionProofUnion: unexpected unknown tag")
+                    }
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                try _LexiconUnionCBORCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#siblingLeafApproval", to: &encoder)
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                try _LexiconUnionCBORCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#recoveryChainProof", to: &encoder)
+            }
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                hasher.combine("blue.catbird.chat.defs#siblingLeafApproval")
+                hasher.combine(value)
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                hasher.combine("blue.catbird.chat.defs#recoveryChainProof")
+                hasher.combine(value)
+            }
+        }
+
+        public static func == (lhs: LeafRecoveryRequestBodyAdmissionProofUnion, rhs: LeafRecoveryRequestBodyAdmissionProofUnion) -> Bool {
+            switch (lhs, rhs) {
+            case (.blueCatbirdChatDefsSiblingLeafApproval(let lhsValue),
+                  .blueCatbirdChatDefsSiblingLeafApproval(let rhsValue)):
+                return lhsValue == rhsValue
+            case (.blueCatbirdChatDefsRecoveryChainProof(let lhsValue),
+                  .blueCatbirdChatDefsRecoveryChainProof(let rhsValue)):
+                return lhsValue == rhsValue
+            default:
+                return false
+            }
+        }
+
+        public func isEqual(to other: any ATProtocolValue) -> Bool {
+            guard let other = other as? LeafRecoveryRequestBodyAdmissionProofUnion else { return false }
+            return self == other
+        }
+
+        // DAG-CBOR encoding with field ordering: `$type` first, then the variant's
+        // own entries in order (see OrderedCBORMap.unionVariant).
+        public func toCBORValue() throws -> Any {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "blue.catbird.chat.defs#siblingLeafApproval",
+                    payload: value.toCBORValue()
+                )
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "blue.catbird.chat.defs#recoveryChainProof",
+                    payload: value.toCBORValue()
+                )
+            }
+        }
+    }
+
+    public indirect enum LeafRecoveryViewAdmissionProofUnion: Codable, ATProtocolCodable, ATProtocolValue, Sendable, Equatable {
+        case blueCatbirdChatDefsSiblingLeafApproval(BlueCatbirdChatDefs.SiblingLeafApproval)
+        case blueCatbirdChatDefsRecoveryChainProof(BlueCatbirdChatDefs.RecoveryChainProof)
+        public init(_ value: BlueCatbirdChatDefs.SiblingLeafApproval) {
+            self = .blueCatbirdChatDefsSiblingLeafApproval(value)
+        }
+        public init(_ value: BlueCatbirdChatDefs.RecoveryChainProof) {
+            self = .blueCatbirdChatDefsRecoveryChainProof(value)
+        }
+
+        public init(from decoder: Decoder) throws {
+            let container = try decoder.container(keyedBy: LexiconCodingKey.self)
+            let typeValue = try container.decode(String.self, forKey: "$type")
+
+            switch typeValue {
+            case "blue.catbird.chat.defs#siblingLeafApproval":
+                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdChatDefs.SiblingLeafApproval.self, from: container, decoder: decoder)
+                self = .blueCatbirdChatDefsSiblingLeafApproval(value)
+            case "blue.catbird.chat.defs#recoveryChainProof":
+                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdChatDefs.RecoveryChainProof.self, from: container, decoder: decoder)
+                self = .blueCatbirdChatDefsRecoveryChainProof(value)
+            default:
+                throw DecodingError.dataCorruptedError(
+                    forKey: "$type",
+                    in: container,
+                    debugDescription: "'\(typeValue)' is not a member of this closed union"
+                )
+            }
+        }
+
+        public func encode(to encoder: Encoder) throws {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#siblingLeafApproval", to: encoder)
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#recoveryChainProof", to: encoder)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal enum _NewCodableTypeTag {
+            case blueCatbirdChatDefsSiblingLeafApproval
+            case blueCatbirdChatDefsRecoveryChainProof
+            case _petrelUnknown(String)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        internal struct _NewCodableTypeTagVisitor: DecodingStringVisitor {
+            typealias DecodedValue = _NewCodableTypeTag
+            init() {}
+
+            internal func visitUTF8Bytes(_ buffer: UTF8Span) throws(CodingError.Decoding) -> _NewCodableTypeTag {
+                return buffer.span.withUnsafeBufferPointer { _buf -> _NewCodableTypeTag in
+                    let _count = _buf.count
+                    let _base = _buf.baseAddress ?? _NewCodableMacroSupport._emptyPtr
+                    #if _endian(little)
+                        switch _count {
+                        case 41:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.chat.defs#recoveryChainProof", count: 41) { return _NewCodableTypeTag.blueCatbirdChatDefsRecoveryChainProof }
+                        case 42:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.chat.defs#siblingLeafApproval", count: 42) { return _NewCodableTypeTag.blueCatbirdChatDefsSiblingLeafApproval }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
+                    #else
+                        switch _count {
+                        case 41:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.chat.defs#recoveryChainProof", count: 41) { return _NewCodableTypeTag.blueCatbirdChatDefsRecoveryChainProof }
+                        case 42:
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.chat.defs#siblingLeafApproval", count: 42) { return _NewCodableTypeTag.blueCatbirdChatDefsSiblingLeafApproval }
+                        default: break
+                        }
+                        return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
+                    #endif
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> LeafRecoveryViewAdmissionProofUnion {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
+                    try d.decodeString(_NewCodableTypeTagVisitor())
+                }) else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "LeafRecoveryViewAdmissionProofUnion: missing '$type'")
+                }
+                if case let ._petrelUnknown(typeValue) = tag {
+                    throw CodingError.dataCorrupted(
+                        at: structDecoder.codingPath,
+                        debugDescription: "'\(typeValue)' is not a member of this closed union"
+                    )
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
+                    switch tag {
+                    case .blueCatbirdChatDefsSiblingLeafApproval:
+                        return .blueCatbirdChatDefsSiblingLeafApproval(
+                            try _LexiconUnionNewCoding.decodeMember(BlueCatbirdChatDefs.SiblingLeafApproval.self, from: &d)
+                        )
+                    case .blueCatbirdChatDefsRecoveryChainProof:
+                        return .blueCatbirdChatDefsRecoveryChainProof(
+                            try _LexiconUnionNewCoding.decodeMember(BlueCatbirdChatDefs.RecoveryChainProof.self, from: &d)
+                        )
+                    case ._petrelUnknown:
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "LeafRecoveryViewAdmissionProofUnion: unexpected unknown tag")
+                    }
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#siblingLeafApproval", to: &encoder)
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#recoveryChainProof", to: &encoder)
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @inline(never)
+        @_optimize(size)
+        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> LeafRecoveryViewAdmissionProofUnion {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
+                    try d.decodeString(_NewCodableTypeTagVisitor())
+                }) else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "LeafRecoveryViewAdmissionProofUnion: missing '$type'")
+                }
+                if case let ._petrelUnknown(typeValue) = tag {
+                    throw CodingError.dataCorrupted(
+                        at: structDecoder.codingPath,
+                        debugDescription: "'\(typeValue)' is not a member of this closed union"
+                    )
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
+                    switch tag {
+                    case .blueCatbirdChatDefsSiblingLeafApproval:
+                        return .blueCatbirdChatDefsSiblingLeafApproval(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdChatDefs.SiblingLeafApproval.self, from: &d)
+                        )
+                    case .blueCatbirdChatDefsRecoveryChainProof:
+                        return .blueCatbirdChatDefsRecoveryChainProof(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdChatDefs.RecoveryChainProof.self, from: &d)
+                        )
+                    case ._petrelUnknown:
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "LeafRecoveryViewAdmissionProofUnion: unexpected unknown tag")
+                    }
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> LeafRecoveryViewAdmissionProofUnion {
+            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
+                    try d.decodeString(_NewCodableTypeTagVisitor())
+                }) else {
+                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "LeafRecoveryViewAdmissionProofUnion: missing '$type'")
+                }
+                if case let ._petrelUnknown(typeValue) = tag {
+                    throw CodingError.dataCorrupted(
+                        at: structDecoder.codingPath,
+                        debugDescription: "'\(typeValue)' is not a member of this closed union"
+                    )
+                }
+                return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
+                    switch tag {
+                    case .blueCatbirdChatDefsSiblingLeafApproval:
+                        return .blueCatbirdChatDefsSiblingLeafApproval(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdChatDefs.SiblingLeafApproval.self, from: &d)
+                        )
+                    case .blueCatbirdChatDefsRecoveryChainProof:
+                        return .blueCatbirdChatDefsRecoveryChainProof(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdChatDefs.RecoveryChainProof.self, from: &d)
+                        )
+                    case ._petrelUnknown:
+                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "LeafRecoveryViewAdmissionProofUnion: unexpected unknown tag")
+                    }
+                }
+            }
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                try _LexiconUnionCBORCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#siblingLeafApproval", to: &encoder)
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                try _LexiconUnionCBORCoding.encodeMember(value, typeTag: "blue.catbird.chat.defs#recoveryChainProof", to: &encoder)
+            }
+        }
+
+        public func hash(into hasher: inout Hasher) {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                hasher.combine("blue.catbird.chat.defs#siblingLeafApproval")
+                hasher.combine(value)
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                hasher.combine("blue.catbird.chat.defs#recoveryChainProof")
+                hasher.combine(value)
+            }
+        }
+
+        public static func == (lhs: LeafRecoveryViewAdmissionProofUnion, rhs: LeafRecoveryViewAdmissionProofUnion) -> Bool {
+            switch (lhs, rhs) {
+            case (.blueCatbirdChatDefsSiblingLeafApproval(let lhsValue),
+                  .blueCatbirdChatDefsSiblingLeafApproval(let rhsValue)):
+                return lhsValue == rhsValue
+            case (.blueCatbirdChatDefsRecoveryChainProof(let lhsValue),
+                  .blueCatbirdChatDefsRecoveryChainProof(let rhsValue)):
+                return lhsValue == rhsValue
+            default:
+                return false
+            }
+        }
+
+        public func isEqual(to other: any ATProtocolValue) -> Bool {
+            guard let other = other as? LeafRecoveryViewAdmissionProofUnion else { return false }
+            return self == other
+        }
+
+        // DAG-CBOR encoding with field ordering: `$type` first, then the variant's
+        // own entries in order (see OrderedCBORMap.unionVariant).
+        public func toCBORValue() throws -> Any {
+            switch self {
+            case .blueCatbirdChatDefsSiblingLeafApproval(let value):
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "blue.catbird.chat.defs#siblingLeafApproval",
+                    payload: value.toCBORValue()
+                )
+            case .blueCatbirdChatDefsRecoveryChainProof(let value):
+                return try OrderedCBORMap.unionVariant(
+                    typeIdentifier: "blue.catbird.chat.defs#recoveryChainProof",
+                    payload: value.toCBORValue()
+                )
+            }
         }
     }
 
@@ -173544,6 +175742,41 @@ extension BlueCatbirdChatDefs.DefsDeviceStatus: _PetrelFastDAGCBORCodable {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatDefs.DefsDeviceVerificationTier: PetrelJSONCodable, PetrelCBORCodable {}
+
+extension BlueCatbirdChatDefs.DefsDeviceVerificationTier: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatDefs.DefsDeviceVerificationTier: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatDefs.DefsPackageStatus: PetrelJSONCodable, PetrelCBORCodable {}
 
 extension BlueCatbirdChatDefs.DefsPackageStatus: _PetrelFastJSONCodable {
@@ -173843,6 +176076,76 @@ extension BlueCatbirdChatDefs.DefsLeafRecoveryKind: _PetrelFastJSONCodable {
 }
 
 extension BlueCatbirdChatDefs.DefsLeafRecoveryKind: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatDefs.SiblingLeafApproval: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+
+extension BlueCatbirdChatDefs.SiblingLeafApproval: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatDefs.SiblingLeafApproval: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatDefs.RecoveryChainProof: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+
+extension BlueCatbirdChatDefs.RecoveryChainProof: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatDefs.RecoveryChainProof: _PetrelFastDAGCBORCodable {
     public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
@@ -174489,9 +176792,9 @@ extension BlueCatbirdChatDefs.ParticipantView: _PetrelFastDAGCBORCodable {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatDefs.LabyrinthHead: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdChatDefs.PartridgeHead: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
-extension BlueCatbirdChatDefs.LabyrinthHead: _PetrelFastJSONCodable {
+extension BlueCatbirdChatDefs.PartridgeHead: _PetrelFastJSONCodable {
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelJSON.decodeNewCodable(Self.self, from: data)
@@ -174507,7 +176810,7 @@ extension BlueCatbirdChatDefs.LabyrinthHead: _PetrelFastJSONCodable {
     }
 }
 
-extension BlueCatbirdChatDefs.LabyrinthHead: _PetrelFastDAGCBORCodable {
+extension BlueCatbirdChatDefs.PartridgeHead: _PetrelFastDAGCBORCodable {
     public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
@@ -177289,6 +179592,41 @@ extension BlueCatbirdChatDefs.ResetRequestView: _PetrelFastDAGCBORCodable {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatDefs.LeafRecoveryRequestBodyAdmissionProofUnion: PetrelJSONCodable, PetrelCBORCodable {}
+
+extension BlueCatbirdChatDefs.LeafRecoveryRequestBodyAdmissionProofUnion: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatDefs.LeafRecoveryRequestBodyAdmissionProofUnion: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdChatDefs.LeafRecoveryRequestBody: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdChatDefs.LeafRecoveryRequestBody: _PetrelFastJSONCodable {
@@ -177378,6 +179716,41 @@ extension BlueCatbirdChatDefs.LeafRecoveryFulfillmentBody: _PetrelFastJSONCodabl
 }
 
 extension BlueCatbirdChatDefs.LeafRecoveryFulfillmentBody: _PetrelFastDAGCBORCodable {
+    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelDAGCBOR.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+@available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+extension BlueCatbirdChatDefs.LeafRecoveryViewAdmissionProofUnion: PetrelJSONCodable, PetrelCBORCodable {}
+
+extension BlueCatbirdChatDefs.LeafRecoveryViewAdmissionProofUnion: _PetrelFastJSONCodable {
+    public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+        }
+        return nil
+    }
+
+    public func _petrelFastEncodeJSON() throws -> Data? {
+        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
+            return try PetrelJSON.encodeNewCodable(self)
+        }
+        return nil
+    }
+}
+
+extension BlueCatbirdChatDefs.LeafRecoveryViewAdmissionProofUnion: _PetrelFastDAGCBORCodable {
     public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
             return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)

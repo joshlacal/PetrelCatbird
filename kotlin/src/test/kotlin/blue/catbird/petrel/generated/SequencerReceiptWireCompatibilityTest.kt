@@ -161,6 +161,7 @@ class SequencerReceiptWireCompatibilityTest {
             "signaturePublicKey": {"${'$'}bytes": "AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA="},
             "authGeneration": 1,
             "status": "pending_approval",
+            "verificationTier": "verified",
             "createdAt": "2026-11-13T12:00:00.000Z",
             "updatedAt": "2026-11-13T12:00:00.000Z",
             "availablePackageCount": 10,
@@ -172,6 +173,7 @@ class SequencerReceiptWireCompatibilityTest {
         """.trimIndent()
         val deviceView = json.decodeFromString<BlueCatbirdChatDefsDeviceView>(deviceJson)
         assertEquals("Josh Pixel 9", deviceView.deviceName)
+        assertEquals("verified", deviceView.verificationTier.value)
         assertNotNull(deviceView.lastActiveAt)
         assertNotNull(deviceView.dormantAt)
 
@@ -182,7 +184,7 @@ class SequencerReceiptWireCompatibilityTest {
             "updatedAt": "2026-11-13T12:10:00Z"
         }
         """.trimIndent()
-        val readState = json.decodeFromString<BlueCatbirdLabyrinthReadState>(readStateJson)
+        val readState = json.decodeFromString<BlueCatbirdPartridgeReadState>(readStateJson)
         assertEquals(5000000000L, readState.epoch)
 
         val circleStateJson = """
@@ -192,7 +194,7 @@ class SequencerReceiptWireCompatibilityTest {
             "updatedAt": "2026-11-13T12:15:00Z"
         }
         """.trimIndent()
-        val circleState = json.decodeFromString<BlueCatbirdLabyrinthCircleOwnerState>(circleStateJson)
+        val circleState = json.decodeFromString<BlueCatbirdPartridgeCircleOwnerState>(circleStateJson)
         assertEquals(5000000001L, circleState.epoch)
     }
 }

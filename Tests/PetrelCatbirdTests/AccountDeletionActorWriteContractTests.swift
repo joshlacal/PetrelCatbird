@@ -7,7 +7,7 @@ import XCTest
 /// repository proof of that device's key as optional, declared fields.
 final class AccountDeletionActorWriteContractTests: XCTestCase {
     private static let writeBody = Data(
-        #"{"operationId":"7b6f1e0a-2c3d-4e5f-8a9b-0c1d2e3f4a5b","actorDeviceId":"0f1e2d3c-4b5a-4968-8776-655443322110","endpointNsid":"blue.catbird.labyrinth.deleteAccountData","payloadSha256":"RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o","signedAt":"2026-11-16T12:00:00.000Z"}"#.utf8
+        #"{"operationId":"7b6f1e0a-2c3d-4e5f-8a9b-0c1d2e3f4a5b","actorDeviceId":"0f1e2d3c-4b5a-4968-8776-655443322110","endpointNsid":"blue.catbird.partridge.deleteAccountData","payloadSha256":"RBNvo1WzZ4oRRq0W9-hknpT7T8If536DEMBg9hyq_4o","signedAt":"2026-11-16T12:00:00.000Z"}"#.utf8
     )
     private static let deviceSignature = Data((0x40 ..< 0x80).map { UInt8($0) })
     private static let keyProof = Data([0x3a, 0xa2, 0x65, 0x72, 0x6f, 0x6f, 0x74, 0x73])
@@ -70,7 +70,7 @@ final class AccountDeletionActorWriteContractTests: XCTestCase {
     }
 
     func testOnlyExplicitConfirmationDistinguishesCompletedErasureFromLegacySuccess() throws {
-        typealias Output = BlueCatbirdLabyrinthDeleteAccountData.Output
+        typealias Output = BlueCatbirdPartridgeDeleteAccountData.Output
         let decoder = JSONDecoder()
         let legacy = try decoder.decode(Output.self, from: Data("{}".utf8))
         let future = try decoder.decode(Output.self, from: Data(#"{"erasureCompletion":"queued"}"#.utf8))
@@ -79,7 +79,7 @@ final class AccountDeletionActorWriteContractTests: XCTestCase {
         XCTAssertNil(legacy.erasureCompletion)
         XCTAssertNotEqual(future.erasureCompletion, "confirmed")
         XCTAssertEqual(completed.erasureCompletion, "confirmed")
-        XCTAssertEqual(BlueCatbirdLabyrinthDeleteAccountData.Error.peerErasurePending.rawValue, "PeerErasurePending")
-        XCTAssertEqual(BlueCatbirdLabyrinthDeleteAccountData.Error.peerErasureUnverified.rawValue, "PeerErasureUnverified")
+        XCTAssertEqual(BlueCatbirdPartridgeDeleteAccountData.Error.peerErasurePending.rawValue, "PeerErasurePending")
+        XCTAssertEqual(BlueCatbirdPartridgeDeleteAccountData.Error.peerErasureUnverified.rawValue, "PeerErasureUnverified")
     }
 }

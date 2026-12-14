@@ -7,13 +7,12 @@ import kotlin.test.assertNotNull
 
 class SpaceDeletionContractTest {
     @Test
-    fun deletedGenerationHasDistinctTypedErrorMetadata() {
-        val meks = BlueCatbirdLabyrinthFindMeksError.SpaceDeleted
-        val attachment = BlueCatbirdLabyrinthGetAttachmentBlobError.SpaceDeleted
-        assertEquals("SpaceDeleted", meks.name)
-        assertEquals(meks.name, attachment.name)
-        assertNotNull(meks.description)
-        assertEquals(meks.description, attachment.description)
-        assertNotEquals(BlueCatbirdLabyrinthGetAttachmentBlobError.NotFound.name, attachment.name)
+    fun partridgeAndChatCutoverErrorMetadataIsTyped() {
+        val notBound = BlueCatbirdPartridgePublishEpochHeadError.PartridgeDeviceNotBound
+        val unattested = BlueCatbirdChatRequestLeafRecoveryError.DeviceUnattested
+        assertEquals("PartridgeDeviceNotBound", notBound.name)
+        assertEquals("DeviceUnattested", unattested.name)
+        assertNotNull(unattested.description)
+        assertNotEquals(notBound.name, unattested.name)
     }
 }

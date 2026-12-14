@@ -342,6 +342,130 @@ object BlueCatbirdChatDefsApplicationFrameBodySerializer : kotlinx.serialization
     }
 }
 
+@Serializable(with = BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion {
+    @Serializable
+    data class SiblingLeafApproval(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSiblingLeafApproval) : BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion
+
+    @Serializable
+    data class RecoveryChainProof(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryChainProof) : BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion
+}
+
+object BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion.SiblingLeafApproval ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#siblingLeafApproval",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsSiblingLeafApproval.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion.RecoveryChainProof ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryChainProof",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryChainProof.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#siblingLeafApproval" -> BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion.SiblingLeafApproval(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSiblingLeafApproval.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#recoveryChainProof" -> BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion.RecoveryChainProof(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryChainProof.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion {
+    @Serializable
+    data class SiblingLeafApproval(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSiblingLeafApproval) : BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion
+
+    @Serializable
+    data class RecoveryChainProof(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryChainProof) : BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion
+}
+
+object BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion.SiblingLeafApproval ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#siblingLeafApproval",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsSiblingLeafApproval.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion.RecoveryChainProof ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#recoveryChainProof",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryChainProof.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#siblingLeafApproval" -> BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion.SiblingLeafApproval(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSiblingLeafApproval.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#recoveryChainProof" -> BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion.RecoveryChainProof(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsRecoveryChainProof.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion.Unexpected(element)
+        }
+    }
+}
+
 @Serializable(with = BlueCatbirdChatDefsRecoveryWorkViewSerializer::class)
 sealed interface BlueCatbirdChatDefsRecoveryWorkView {
     @Serializable
@@ -4088,6 +4212,52 @@ object BlueCatbirdChatDefsDefsDeviceStatusSerializer : kotlinx.serialization.KSe
  * unchanged, instead of failing the object that holds it. Values are equal when their
  * wire strings are.
  */
+@Serializable(with = BlueCatbirdChatDefsDefsDeviceVerificationTierSerializer::class)
+sealed class BlueCatbirdChatDefsDefsDeviceVerificationTier(val value: String) {
+    object value_verified : BlueCatbirdChatDefsDefsDeviceVerificationTier("verified")
+    object value_unattested : BlueCatbirdChatDefsDefsDeviceVerificationTier("unattested")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsDefsDeviceVerificationTier(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsDefsDeviceVerificationTier && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsDefsDeviceVerificationTier> by lazy {
+            listOf(value_verified, value_unattested)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsDefsDeviceVerificationTier = when (value) {
+            "verified" -> value_verified
+            "unattested" -> value_unattested
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsDefsDeviceVerificationTierSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsDefsDeviceVerificationTier> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsDefsDeviceVerificationTier", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsDefsDeviceVerificationTier) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsDefsDeviceVerificationTier =
+        BlueCatbirdChatDefsDefsDeviceVerificationTier.fromValue(decoder.decodeString())
+}
+
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
 @Serializable(with = BlueCatbirdChatDefsDefsPackageStatusSerializer::class)
 sealed class BlueCatbirdChatDefsDefsPackageStatus(val value: String) {
     object value_available : BlueCatbirdChatDefsDefsPackageStatus("available")
@@ -5611,6 +5781,40 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
      */
     typealias BlueCatbirdChatDefsKeyId = String
 
+    /**
+     * Cryptographic admission proof signed by an existing MLS leaf of requesterDid currently in the conversation's ratchet tree (produced during approveDevice or QR device pairing). Signature is 64-byte Ed25519 under approverSigningPublicKey over domain 'CATBIRD-CHAT-SIBLING-LEAF-APPROVAL-V1\0' binding (requesterDid, requesterDeviceId, requesterSigningPublicKey, requesterAuthGeneration, approverDeviceId, issuedAt).
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsSiblingLeafApproval(
+        @SerialName("approverDeviceId")
+        val approverDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("approverKeyId")
+        val approverKeyId: BlueCatbirdChatDefsKeyId,        @SerialName("approverSigningPublicKey")
+        val approverSigningPublicKey: Bytes,        @SerialName("requesterDeviceId")
+        val requesterDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("requesterSigningPublicKey")
+        val requesterSigningPublicKey: Bytes,        @SerialName("requesterAuthGeneration")
+        val requesterAuthGeneration: Long,        @SerialName("issuedAt")
+        val issuedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#siblingLeafApproval"
+        }
+    }
+
+    /**
+     * Cryptographic admission proof carrying a verified non-genesis Partridge promotionSig signed by requesterDid's Partridge epoch signing key over 'PARTRIDGE-PROMOTE-V1:' || did || ':' || device_id || ':' || caller_signing_key(32) || head(32). Fulfillers verify promotionSig against requesterDid's CARv1-verified blue.catbird.partridge.mailboxKeys epoch chain.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsRecoveryChainProof(
+        @SerialName("epochNumber")
+        val epochNumber: Long,        @SerialName("epochHead")
+        val epochHead: Bytes,        @SerialName("promotionSig")
+        val promotionSig: Bytes,/** Optional inline CARv1 repository inclusion proof for blue.catbird.partridge.mailboxKeys. */        @SerialName("mailboxKeysProof")
+        val mailboxKeysProof: Bytes? = null    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#recoveryChainProof"
+        }
+    }
+
     @Serializable
     data class BlueCatbirdChatDefsConversationCoordinates(
         @SerialName("conversationId")
@@ -5779,7 +5983,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val reservedPackageCount: Int,        @SerialName("deviceName")
         val deviceName: String? = null,        @SerialName("lastActiveAt")
         val lastActiveAt: BlueCatbirdChatDefsCanonicalDatetime? = null,        @SerialName("dormantAt")
-        val dormantAt: BlueCatbirdChatDefsCanonicalDatetime? = null    ) {
+        val dormantAt: BlueCatbirdChatDefsCanonicalDatetime? = null,        @SerialName("verificationTier")
+        val verificationTier: BlueCatbirdChatDefsDefsDeviceVerificationTier    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#deviceView"
         }
@@ -5802,7 +6007,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val deviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
         val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("capability")
         val capability: BlueCatbirdChatDefsDeviceCapability,        @SerialName("availablePackageCount")
-        val availablePackageCount: Int    ) {
+        val availablePackageCount: Int,        @SerialName("verificationTier")
+        val verificationTier: BlueCatbirdChatDefsDefsDeviceVerificationTier? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#addressableDevice"
         }
@@ -5847,24 +6053,24 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val role: BlueCatbirdChatDefsDefsMemberRole,        @SerialName("status")
         val status: BlueCatbirdChatDefsDefsParticipantStatus,        @SerialName("invitationProvenance")
         val invitationProvenance: BlueCatbirdChatDefsInvitationProvenance? = null,        @SerialName("leafCount")
-        val leafCount: Int,        @SerialName("labyrinthHead")
-        val labyrinthHead: BlueCatbirdChatDefsLabyrinthHead? = null    ) {
+        val leafCount: Int,        @SerialName("partridgeHead")
+        val partridgeHead: BlueCatbirdChatDefsPartridgeHead? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#participantView"
         }
     }
 
     /**
-     * The participant's latest Labyrinth epoch head in the mls-ds head directory (blue.catbird.labyrinth.getEpochHead serves the full record). attestationKeyId is the chat device keyId whose key attested the head. Absent when the participant has published no head.
+     * The participant's latest Partridge epoch head in the mls-ds head directory (blue.catbird.partridge.getEpochHead serves the full record). attestationKeyId is the chat device keyId whose key attested the head. Absent when the participant has published no head.
      */
     @Serializable
-    data class BlueCatbirdChatDefsLabyrinthHead(
+    data class BlueCatbirdChatDefsPartridgeHead(
         @SerialName("epochNumber")
         val epochNumber: Long,        @SerialName("epochHead")
         val epochHead: Bytes,        @SerialName("attestationKeyId")
         val attestationKeyId: String    ) {
         companion object {
-            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#labyrinthHead"
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#partridgeHead"
         }
     }
 
@@ -7009,7 +7215,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val prior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("recoveryKind")
         val recoveryKind: BlueCatbirdChatDefsDefsLeafRecoveryKind,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
-        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime,/** Cryptographic admission certificate required when recoveryKind is 'add'. Carries either a siblingLeafApproval signed by an existing same-DID MLS leaf or a recoveryChainProof carrying a verified Partridge promotionSig. */        @SerialName("admissionProof")
+        val admissionProof: BlueCatbirdChatDefsLeafRecoveryRequestBodyAdmissionProofUnion? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryRequestBody"
         }
@@ -7073,7 +7280,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val signedRequest: BlueCatbirdChatDefsSignedLeafRecoveryRequest? = null,/** Present iff recoveryKind is joinAdd. Equals boundCoordinate.generation and scopes this recovery to (conversationId, generation) so sibling stateVersion and epoch increments within the same generation do not supersede it. */        @SerialName("boundGeneration")
         val boundGeneration: Long? = null,/** Present iff recoveryKind is joinAdd. Identifies the active invite link whose redemption or approval authorized this recovery. */        @SerialName("inviteLinkId")
         val inviteLinkId: BlueCatbirdChatDefsOperationId? = null,/** Present iff this joinAdd recovery was promoted from an approvalRequired join request via resolveJoinRequest(approve). */        @SerialName("joinRequestId")
-        val joinRequestId: BlueCatbirdChatDefsOperationId? = null    ) {
+        val joinRequestId: BlueCatbirdChatDefsOperationId? = null,/** Requester's admission certificate copied from signedRequest.body.admissionProof when recoveryKind is 'add'. Fulfillers MUST verify it matches signedRequest.body.admissionProof and verifies cryptographically before committing an Add. */        @SerialName("admissionProof")
+        val admissionProof: BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryView"
         }
@@ -7736,7 +7944,7 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
     }
 
     /**
-     * [I13] Sequencer receipt signed by {sequencerDid}#mls-receipt-1 binding live MLS applicationAad.archiveCommitment to Labyrinth history.
+     * [I13] Sequencer receipt signed by {sequencerDid}#mls-receipt-1 binding live MLS applicationAad.archiveCommitment to Partridge history.
      */
     @Serializable
     data class BlueCatbirdChatDefsSequencerReceipt(
@@ -8001,7 +8209,7 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
     }
 
     /**
-     * Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon. The signed request with which a device of deletedDid called blue.catbird.labyrinth.deleteAccountData. writeBody is the exact labyrinthWriteBody JSON bytes the device sent, {operationId, actorDeviceId, endpointNsid, payloadSha256, signedAt}, never re-encoded. payloadBytes is the exact HTTP JSON body whose SHA-256 equals writeBody.payloadSha256; readers parse it as an empty object and do not trust only the hash. signature is the device's 64-byte Ed25519 signature over UTF8(CATBIRD-LABYRINTH-WRITE\0) followed by writeBody. endpointNsid is blue.catbird.labyrinth.deleteAccountData, actorDeviceId names the signing device of deletedDid, and signedAt is the device-signed deletion instant. Every direct, relayed and mirrored copy of the entry carries the same bytes. Historical entries without payloadBytes decode but do not meet the client deletion-proof gate.
+     * Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon. The signed request with which a device of deletedDid called blue.catbird.partridge.deleteAccountData. writeBody is the exact partridgeWriteBody JSON bytes the device sent, {operationId, actorDeviceId, endpointNsid, payloadSha256, signedAt}, never re-encoded. payloadBytes is the exact HTTP JSON body whose SHA-256 equals writeBody.payloadSha256; readers parse it as an empty object and do not trust only the hash. signature is the device's 64-byte Ed25519 signature over UTF8(CATBIRD-PARTRIDGE-WRITE\0) followed by writeBody. endpointNsid is blue.catbird.partridge.deleteAccountData, actorDeviceId names the signing device of deletedDid, and signedAt is the device-signed deletion instant. Every direct, relayed and mirrored copy of the entry carries the same bytes. Historical entries without payloadBytes decode but do not meet the client deletion-proof gate.
      */
     @Serializable
     data class BlueCatbirdChatDefsAccountDeletionActorWrite(

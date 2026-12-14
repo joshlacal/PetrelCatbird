@@ -3,7 +3,7 @@ use petrel_catbird::generated::blue::catbird::chat::{
     list_join_requests, list_own_join_requests, redeem_invite_link, resolve_join_request,
     revoke_invite_link, withdraw_join_request,
 };
-use petrel_catbird::generated::blue::catbird::labyrinth::invite_link_secret;
+use petrel_catbird::generated::blue::catbird::partridge::invite_link_secret;
 use petrel_catbird::generated::blue::catbird::push::deliver::WakePayloadWakeKind;
 use petrel_core::{FromValue, Value};
 

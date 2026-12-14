@@ -313,19 +313,19 @@ impl<'de> serde::Deserialize<'de> for Key {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum KeySender {
-    LabyrinthSender(Box<crate::generated::blue::catbird::labyrinth::mek::LabyrinthSender>),
+    PartridgeSender(Box<crate::generated::blue::catbird::partridge::mek::PartridgeSender>),
 }
 
 impl petrel_core::ToValue for KeySender {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         match self {
-            Self::LabyrinthSender(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.labyrinth.mek#labyrinthSender"),
+            Self::PartridgeSender(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.partridge.mek#partridgeSender"),
         }
     }
 
     fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         match self {
-            Self::LabyrinthSender(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.labyrinth.mek#labyrinthSender", serializer),
+            Self::PartridgeSender(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.partridge.mek#partridgeSender", serializer),
         }
     }
 }
@@ -333,7 +333,7 @@ impl petrel_core::ToValue for KeySender {
 impl KeySender {
     fn decode_member(value: petrel_core::Value, strict: bool) -> Result<Self, petrel_core::DecodeError> {
         match petrel_core::unknown::type_of(&value)? {
-            "blue.catbird.labyrinth.mek#labyrinthSender" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::LabyrinthSender),
+            "blue.catbird.partridge.mek#partridgeSender" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::PartridgeSender),
             other => Err(petrel_core::DecodeError::UnknownType(other.to_owned())),
         }
     }
@@ -345,7 +345,7 @@ impl petrel_core::serde_bridge::StreamLenientUnion for KeySender {
         access: A,
     ) -> Result<Self, A::Error> {
         match &*tag {
-            "blue.catbird.labyrinth.mek#labyrinthSender" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::LabyrinthSender),
+            "blue.catbird.partridge.mek#partridgeSender" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::PartridgeSender),
             _ => Err(serde::de::Error::custom(petrel_core::DecodeError::UnknownType(tag.into_owned()))),
         }
     }
@@ -355,8 +355,8 @@ impl petrel_core::serde_bridge::StreamLenientUnion for KeySender {
         access: A,
     ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, A::Error> {
         match &*tag {
-            "blue.catbird.labyrinth.mek#labyrinthSender" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
-                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::LabyrinthSender(member)),
+            "blue.catbird.partridge.mek#partridgeSender" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::PartridgeSender(member)),
                 Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
             }),
             _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(petrel_core::serde_bridge::LenientOpt::Degraded),
@@ -385,10 +385,10 @@ impl petrel_core::FromValue for KeySender {
             Err(err) => return Err((err, value)),
         };
         match tag {
-            "blue.catbird.labyrinth.mek#labyrinthSender" => {
+            "blue.catbird.partridge.mek#partridgeSender" => {
                 let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
                 match petrel_core::FromValue::try_from_value(untagged) {
-                    Ok(member) => Ok(Self::LabyrinthSender(member)),
+                    Ok(member) => Ok(Self::PartridgeSender(member)),
                     Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
                 }
             }

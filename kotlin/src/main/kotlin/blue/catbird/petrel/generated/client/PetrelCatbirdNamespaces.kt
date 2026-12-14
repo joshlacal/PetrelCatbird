@@ -17,9 +17,9 @@ class BlueCatbirdNamespace(val client: ATProtoClient) {
     val bskychat: BlueCatbirdBskychatNamespace get() = BlueCatbirdBskychatNamespace(client)
     val chat: BlueCatbirdChatNamespace get() = BlueCatbirdChatNamespace(client)
     val intel: BlueCatbirdIntelNamespace get() = BlueCatbirdIntelNamespace(client)
-    val labyrinth: BlueCatbirdLabyrinthNamespace get() = BlueCatbirdLabyrinthNamespace(client)
     val mlsDS: BlueCatbirdMlsDSNamespace get() = BlueCatbirdMlsDSNamespace(client)
     val onboarding: BlueCatbirdOnboardingNamespace get() = BlueCatbirdOnboardingNamespace(client)
+    val partridge: BlueCatbirdPartridgeNamespace get() = BlueCatbirdPartridgeNamespace(client)
     val push: BlueCatbirdPushNamespace get() = BlueCatbirdPushNamespace(client)
 }
 
@@ -35,13 +35,13 @@ class BlueCatbirdChatNamespace(val client: ATProtoClient) {
 class BlueCatbirdIntelNamespace(val client: ATProtoClient) {
 }
 
-class BlueCatbirdLabyrinthNamespace(val client: ATProtoClient) {
-}
-
 class BlueCatbirdMlsDSNamespace(val client: ATProtoClient) {
 }
 
 class BlueCatbirdOnboardingNamespace(val client: ATProtoClient) {
+}
+
+class BlueCatbirdPartridgeNamespace(val client: ATProtoClient) {
 }
 
 class BlueCatbirdPushNamespace(val client: ATProtoClient) {
