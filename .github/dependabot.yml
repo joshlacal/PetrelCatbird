@@ -25,29 +25,7 @@ updates:
     commit-message:
       prefix: "Deps"
 
-  - package-ecosystem: cargo
-    directory: "/rust/petrel-catbird"
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 1
-    groups:
-      petrel-catbird-crates:
-        patterns: ["*"]
-    commit-message:
-      prefix: "Deps"
-
-  - package-ecosystem: cargo
-    directory: "/rust/parity"
-    schedule:
-      interval: weekly
-      day: monday
-    open-pull-requests-limit: 1
-    groups:
-      parity-crates:
-        patterns: ["*"]
-    commit-message:
-      prefix: "Deps"
+  # Cargo entries (/rust/petrel-catbird, /rust/parity) omitted: their Cargo.toml files use ../../../Petrel/rust/... path deps unavailable in Dependabot's isolated checkout.
 
   - package-ecosystem: gradle
     directory: "/kotlin"
