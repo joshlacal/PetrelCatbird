@@ -70,7 +70,7 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
             "supported": true,
             "version": 2,
             "hpkeSuite": "HYBRID_MLKEM768_X25519_HKDF_SHA256_AES_256_GCM",
-            "keyId": "kek-2026-12",
+            "keyId": "kek-2026-12"
         ])
         let output = try JSONDecoder().decode(BlueCatbirdPartridgeGetRecoveryShareCapabilities.Output.self, from: json)
         XCTAssertTrue(output.supported)

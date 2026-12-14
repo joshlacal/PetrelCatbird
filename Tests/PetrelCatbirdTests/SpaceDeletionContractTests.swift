@@ -25,8 +25,8 @@ struct SpaceDeletionContractTests {
             "selfSig": ["$bytes": b64],
             "attestation": [
                 "transportPubkey": ["$bytes": b32],
-                "sig": ["$bytes": b64],
-            ],
+                "sig": ["$bytes": b64]
+            ]
         ]
         let missing = try JSONSerialization.data(withJSONObject: ["epoch": epochObj])
         #expect(throws: (any Swift.Error).self) {
@@ -34,7 +34,7 @@ struct SpaceDeletionContractTests {
         }
         let valid = try JSONSerialization.data(withJSONObject: [
             "epoch": epochObj,
-            "promotionSig": ["$bytes": b64],
+            "promotionSig": ["$bytes": b64]
         ])
         let decoded = try JSONDecoder().decode(BlueCatbirdPartridgePublishEpochHead.Input.self, from: valid)
         #expect(decoded.promotionSig.data.count == 64)
@@ -49,7 +49,7 @@ struct SpaceDeletionContractTests {
             "signingPublicKey": ["$bytes": b32],
             "createdAt": "2026-12-14T10:00:00Z",
             "status": "active",
-            "verificationTier": "verified",
+            "verificationTier": "verified"
         ])
         let key = try JSONDecoder().decode(BlueCatbirdPartridgeGetChatDeviceKeys.ChatDeviceKey.self, from: keyJson)
         #expect(key.deviceId == devId)
@@ -69,10 +69,10 @@ struct SpaceDeletionContractTests {
             "epochStorageKeySig": ["$bytes": b64],
             "mechanism": "passkey",
             "rpId": "passkey.catbird.blue",
-            "createdAt": "2026-12-14T10:00:00Z",
+            "createdAt": "2026-12-14T10:00:00Z"
         ])
-        let vd = try JSONDecoder().decode(BlueCatbirdPartridgeVirtualDevice.self, from: vdJson)
-        #expect(vd.rpId == "passkey.catbird.blue")
+        let virtualDevice = try JSONDecoder().decode(BlueCatbirdPartridgeVirtualDevice.self, from: vdJson)
+        #expect(virtualDevice.rpId == "passkey.catbird.blue")
     }
 
     @Test
@@ -85,7 +85,7 @@ struct SpaceDeletionContractTests {
             "epoch": 1,
             "groupContextHash": ["$bytes": b32],
             "confirmationTag": ["$bytes": b32],
-            "lifecycle": "active",
+            "lifecycle": "active"
         ]
         let siblingBodyJson = try JSONSerialization.data(withJSONObject: [
             "signatureDomain": "CATBIRD-CHAT-LEAF-RECOVERY-REQUEST\u{0000}",
@@ -107,8 +107,8 @@ struct SpaceDeletionContractTests {
                 "requesterSigningPublicKey": ["$bytes": b32],
                 "requesterAuthGeneration": 1,
                 "issuedAt": "2026-12-14T10:00:00.000Z",
-                "signature": ["$bytes": b64],
-            ],
+                "signature": ["$bytes": b64]
+            ]
         ])
         let body = try JSONDecoder().decode(BlueCatbirdChatDefs.LeafRecoveryRequestBody.self, from: siblingBodyJson)
         guard case let .blueCatbirdChatDefsSiblingLeafApproval(proof) = body.admissionProof else {
