@@ -318,6 +318,8 @@ pub enum Error {
     DeviceBindingMismatch,
     ProtocolUpgradeRequired,
     RateLimited,
+    /// Caller device is pending_approval or unattested and may not request add leaf recovery into existing conversations.
+    DeviceUnattested,
     /// An error name not declared in the lexicon, kept verbatim.
     Unknown(String),
 }
@@ -344,6 +346,7 @@ impl petrel_core::DeclaredXrpcError for Error {
             "DeviceBindingMismatch" => Self::DeviceBindingMismatch,
             "ProtocolUpgradeRequired" => Self::ProtocolUpgradeRequired,
             "RateLimited" => Self::RateLimited,
+            "DeviceUnattested" => Self::DeviceUnattested,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -369,6 +372,7 @@ impl petrel_core::DeclaredXrpcError for Error {
             Self::DeviceBindingMismatch => "DeviceBindingMismatch",
             Self::ProtocolUpgradeRequired => "ProtocolUpgradeRequired",
             Self::RateLimited => "RateLimited",
+            Self::DeviceUnattested => "DeviceUnattested",
             Self::Unknown(name) => name.as_str(),
         }
     }

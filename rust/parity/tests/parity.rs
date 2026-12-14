@@ -39,24 +39,12 @@ use petrel_catbird::generated::blue::catbird::{
         submit_transition::Error as SubmitTransitionError,
     },
     circle::defs::CircleSummary,
-    labyrinth::{
-        defs::SpaceBatchView,
-        delete_account_data::Output as DeleteAccountDataOutput,
-        delete_space_generation::{
-            Input as DeleteSpaceGenerationInput, Output as DeleteSpaceGenerationOutput,
-        },
-        find_meks::Error as FindMeksError,
-        get_attachment_blob::Error as GetAttachmentBlobError,
-        get_space_membership::Output as GetSpaceMembershipOutput,
-        get_thread_storage::Output as GetThreadStorageOutput,
-        list_space_batches::Parameters as ListSpaceBatchesParams,
-    },
     mls_ds::get_convo_events::ConvoEventEntry,
+    partridge::{defs::SpaceBatchView, delete_account_data::Output as DeleteAccountDataOutput},
 };
 use petrel_catbird_parity::{
-    assert_error_wire, assert_json_eq_allowing_unpadded_bytes, assert_raw_output_passthrough,
-    assert_rejects_petrel, load_fixture_text, load_golden_cbor, load_golden_json, load_golden_meta,
-    roundtrip_petrel,
+    assert_error_wire, assert_json_eq_allowing_unpadded_bytes, assert_rejects_petrel,
+    load_fixture_text, load_golden_cbor, load_golden_json, load_golden_meta, roundtrip_petrel,
 };
 use petrel_core::{ToQueryParams, Value};
 
@@ -162,10 +150,17 @@ fn parity_blue_catbird_chat_surface() {
         true,
     );
 
-    roundtrip_petrel::<ParticipantView>(
+    let raw_with_head = load_fixture_text(
         "blue.catbird.chat.defs",
         "participant_view_with_labyrinth_head",
-        true,
+    )
+    .replace("\"labyrinthHead\"", "\"partridgeHead\"");
+    let pv_with_head: ParticipantView = petrel_core::from_json(raw_with_head.as_bytes()).unwrap();
+    assert!(pv_with_head.partridge_head.is_some());
+    let pv_cbor = petrel_core::to_dag_cbor(&pv_with_head).unwrap();
+    assert_eq!(
+        petrel_core::from_dag_cbor::<ParticipantView>(&pv_cbor).unwrap(),
+        pv_with_head
     );
     roundtrip_petrel::<ParticipantView>(
         "blue.catbird.chat.defs",
@@ -374,34 +369,6 @@ fn parity_com_atproto_space_surface() {
 
 #[test]
 fn parity_conversation_space_contract() {
-    roundtrip_petrel::<GetThreadStorageOutput>(
-        "blue.catbird.labyrinth.getThreadStorage",
-        "output_space",
-        true,
-    );
-    roundtrip_petrel::<GetThreadStorageOutput>(
-        "blue.catbird.labyrinth.getThreadStorage",
-        "output_legacy_mlsds",
-        true,
-    );
-
-    let lsb_params = ListSpaceBatchesParams::new(
-        "conversation".into(),
-        "a4c334f4-1581-4f8c-9767-e6e7e23e70e2".into(),
-        "a4c334f4-1581-4f8c-9767-e6e7e23e70e2".into(),
-    );
-    let mut lsb_pairs = Vec::new();
-    lsb_params.to_query_params(&mut lsb_pairs);
-    assert!(lsb_pairs.contains(&("threadId", "conversation".to_owned())));
-    assert!(lsb_pairs.contains(&(
-        "generation",
-        "a4c334f4-1581-4f8c-9767-e6e7e23e70e2".to_owned()
-    )));
-    assert!(lsb_pairs.contains(&(
-        "actorDeviceId",
-        "a4c334f4-1581-4f8c-9767-e6e7e23e70e2".to_owned()
-    )));
-
     // SpaceBatchView has `"cid": {"type": "string", "format": "cid"}`.
     // Per ATProto Lexicon spec, format:"cid" is a CBOR text string (`CidString`),
     // whereas Jacquard 0.13 erroneously encodes it as CBOR tag 42 (`Value::Link`).
@@ -442,35 +409,6 @@ fn parity_conversation_space_contract() {
     assert_rejects_petrel::<SpaceBatchView>(
         "blue.catbird.labyrinth.defs",
         "space_batch_view_missing_redactions",
-    );
-    roundtrip_petrel::<GetSpaceMembershipOutput>(
-        "blue.catbird.labyrinth.getSpaceMembership",
-        "output_valid",
-        true,
-    );
-    roundtrip_petrel::<DeleteSpaceGenerationInput>(
-        "blue.catbird.labyrinth.deleteSpaceGeneration",
-        "input_valid",
-        true,
-    );
-    assert_rejects_petrel::<DeleteSpaceGenerationInput>(
-        "blue.catbird.labyrinth.deleteSpaceGeneration",
-        "input_missing_generation",
-    );
-    roundtrip_petrel::<DeleteSpaceGenerationOutput>(
-        "blue.catbird.labyrinth.deleteSpaceGeneration",
-        "output_valid",
-        true,
-    );
-    assert_error_wire::<FindMeksError>(
-        "blue.catbird.labyrinth.findMeks",
-        "error_space_deleted",
-        true,
-    );
-    assert_error_wire::<GetAttachmentBlobError>(
-        "blue.catbird.labyrinth.getAttachmentBlob",
-        "error_space_deleted",
-        true,
     );
 }
 
@@ -515,15 +453,6 @@ fn parity_get_convo_events_contract() {
 fn parity_open_union_and_site_standard() {
     roundtrip_petrel::<Document>("site.standard.document", "open_union_unknown_content", true);
     roundtrip_petrel::<Rgb>("site.standard.theme.color", "rgb_valid", true);
-}
-
-#[test]
-fn parity_labyrinth_relay_raw_passthrough() {
-    let bytes: petrel_core::Bytes = assert_raw_output_passthrough(
-        "blue.catbird.labyrinth.labyrinthRelay",
-        "raw_json_passthrough",
-    );
-    assert_eq!(bytes.0.as_slice(), br#"{"threads":[],"cursor":"3l2b"}"#);
 }
 
 #[test]

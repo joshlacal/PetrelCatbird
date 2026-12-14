@@ -19,6 +19,604 @@ pub type BareDid = petrel_core::Did;
 /// Base64url without padding SHA-256 thumbprint of the exact raw 32-byte Ed25519 public key.
 pub type KeyId = String;
 
+/// Cryptographic admission proof signed by an existing MLS leaf of requesterDid currently in the conversation's ratchet tree (produced during approveDevice or QR device pairing). Signature is 64-byte Ed25519 under approverSigningPublicKey over domain 'CATBIRD-CHAT-SIBLING-LEAF-APPROVAL-V1\0' binding (requesterDid, requesterDeviceId, requesterSigningPublicKey, requesterAuthGeneration, approverDeviceId, issuedAt).
+#[derive(Debug, Clone, PartialEq)]
+pub struct SiblingLeafApproval {
+    pub approver_device_id: DeviceId,
+    pub approver_key_id: KeyId,
+    pub approver_signing_public_key: petrel_core::Bytes,
+    pub requester_device_id: DeviceId,
+    pub requester_signing_public_key: petrel_core::Bytes,
+    pub requester_auth_generation: i64,
+    pub issued_at: CanonicalDatetime,
+    pub signature: petrel_core::Bytes,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl SiblingLeafApproval {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#siblingLeafApproval";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["approverDeviceId", "approverKeyId", "approverSigningPublicKey", "requesterDeviceId", "requesterSigningPublicKey", "requesterAuthGeneration", "issuedAt", "signature"];
+
+    pub fn new(approver_device_id: DeviceId, approver_key_id: KeyId, approver_signing_public_key: petrel_core::Bytes, requester_device_id: DeviceId, requester_signing_public_key: petrel_core::Bytes, requester_auth_generation: i64, issued_at: CanonicalDatetime, signature: petrel_core::Bytes) -> Self {
+        Self {
+            approver_device_id,
+            approver_key_id,
+            approver_signing_public_key,
+            requester_device_id,
+            requester_signing_public_key,
+            requester_auth_generation,
+            issued_at,
+            signature,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("approverDeviceId", &self.approver_device_id)?;
+        writer.field("approverKeyId", &self.approver_key_id)?;
+        writer.field("approverSigningPublicKey", &self.approver_signing_public_key)?;
+        writer.field("requesterDeviceId", &self.requester_device_id)?;
+        writer.field("requesterSigningPublicKey", &self.requester_signing_public_key)?;
+        writer.field("requesterAuthGeneration", &self.requester_auth_generation)?;
+        writer.field("issuedAt", &self.issued_at)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for SiblingLeafApproval {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("approverDeviceId", &self.approver_device_id)?;
+        writer.field("approverKeyId", &self.approver_key_id)?;
+        writer.field("approverSigningPublicKey", &self.approver_signing_public_key)?;
+        writer.field("requesterDeviceId", &self.requester_device_id)?;
+        writer.field("requesterSigningPublicKey", &self.requester_signing_public_key)?;
+        writer.field("requesterAuthGeneration", &self.requester_auth_generation)?;
+        writer.field("issuedAt", &self.issued_at)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 8usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 9;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl SiblingLeafApproval {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "approverDeviceId", &self.approver_device_id)?;
+        petrel_core::serde_bridge::ser_field(map, "approverKeyId", &self.approver_key_id)?;
+        petrel_core::serde_bridge::ser_field(map, "approverSigningPublicKey", &self.approver_signing_public_key)?;
+        petrel_core::serde_bridge::ser_field(map, "issuedAt", &self.issued_at)?;
+        petrel_core::serde_bridge::ser_field(map, "requesterAuthGeneration", &self.requester_auth_generation)?;
+        petrel_core::serde_bridge::ser_field(map, "requesterDeviceId", &self.requester_device_id)?;
+        petrel_core::serde_bridge::ser_field(map, "requesterSigningPublicKey", &self.requester_signing_public_key)?;
+        petrel_core::serde_bridge::ser_field(map, "signature", &self.signature)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            approver_device_id: reader.required("approverDeviceId")?,
+            approver_key_id: reader.required("approverKeyId")?,
+            approver_signing_public_key: reader.required("approverSigningPublicKey")?,
+            requester_device_id: reader.required("requesterDeviceId")?,
+            requester_signing_public_key: reader.required("requesterSigningPublicKey")?,
+            requester_auth_generation: reader.required("requesterAuthGeneration")?,
+            issued_at: reader.required("issuedAt")?,
+            signature: reader.required("signature")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for SiblingLeafApproval {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        let mut f_6 = None;
+        let mut f_7 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "approverDeviceId" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "approverDeviceId", &mut state)?;
+                }
+                "approverKeyId" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "approverKeyId", &mut state)?;
+                }
+                "approverSigningPublicKey" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "approverSigningPublicKey", &mut state)?;
+                }
+                "requesterDeviceId" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "requesterDeviceId", &mut state)?;
+                }
+                "requesterSigningPublicKey" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "requesterSigningPublicKey", &mut state)?;
+                }
+                "requesterAuthGeneration" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "requesterAuthGeneration", &mut state)?;
+                }
+                "issuedAt" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_required_field(&mut access, "issuedAt", &mut state)?;
+                }
+                "signature" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_required_field(&mut access, "signature", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 255_u64) != 255_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "approverDeviceId", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "approverKeyId", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "approverSigningPublicKey", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "requesterDeviceId", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "requesterSigningPublicKey", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "requesterAuthGeneration", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "issuedAt", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "signature", f_7.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            approver_device_id: f_0.ok_or_else(|| serde::de::Error::missing_field("approverDeviceId"))?,
+            approver_key_id: f_1.ok_or_else(|| serde::de::Error::missing_field("approverKeyId"))?,
+            approver_signing_public_key: f_2.ok_or_else(|| serde::de::Error::missing_field("approverSigningPublicKey"))?,
+            requester_device_id: f_3.ok_or_else(|| serde::de::Error::missing_field("requesterDeviceId"))?,
+            requester_signing_public_key: f_4.ok_or_else(|| serde::de::Error::missing_field("requesterSigningPublicKey"))?,
+            requester_auth_generation: f_5.ok_or_else(|| serde::de::Error::missing_field("requesterAuthGeneration"))?,
+            issued_at: f_6.ok_or_else(|| serde::de::Error::missing_field("issuedAt"))?,
+            signature: f_7.ok_or_else(|| serde::de::Error::missing_field("signature"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for SiblingLeafApproval {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for SiblingLeafApproval {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for SiblingLeafApproval {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for SiblingLeafApproval {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SiblingLeafApproval {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+/// Cryptographic admission proof carrying a verified non-genesis Partridge promotionSig signed by requesterDid's Partridge epoch signing key over 'PARTRIDGE-PROMOTE-V1:' || did || ':' || device_id || ':' || caller_signing_key(32) || head(32). Fulfillers verify promotionSig against requesterDid's CARv1-verified blue.catbird.partridge.mailboxKeys epoch chain.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RecoveryChainProof {
+    pub epoch_number: i64,
+    pub epoch_head: petrel_core::Bytes,
+    pub promotion_sig: petrel_core::Bytes,
+    /// Optional inline CARv1 repository inclusion proof for blue.catbird.partridge.mailboxKeys.
+    pub mailbox_keys_proof: Option<petrel_core::Bytes>,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl RecoveryChainProof {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#recoveryChainProof";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["epochNumber", "epochHead", "promotionSig", "mailboxKeysProof"];
+
+    pub fn new(epoch_number: i64, epoch_head: petrel_core::Bytes, promotion_sig: petrel_core::Bytes) -> Self {
+        Self {
+            epoch_number,
+            epoch_head,
+            promotion_sig,
+            mailbox_keys_proof: None,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `mailbox_keys_proof` and removes any degraded raw `"mailboxKeysProof"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_mailbox_keys_proof(&mut self) {
+        self.mailbox_keys_proof = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "mailboxKeysProof");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("epochNumber", &self.epoch_number)?;
+        writer.field("epochHead", &self.epoch_head)?;
+        writer.field("promotionSig", &self.promotion_sig)?;
+        writer.optional("mailboxKeysProof", &self.mailbox_keys_proof)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for RecoveryChainProof {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("epochNumber", &self.epoch_number)?;
+        writer.field("epochHead", &self.epoch_head)?;
+        writer.field("promotionSig", &self.promotion_sig)?;
+        writer.optional("mailboxKeysProof", &self.mailbox_keys_proof)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 3usize + usize::from(self.mailbox_keys_proof.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 4 + usize::from(self.mailbox_keys_proof.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl RecoveryChainProof {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "epochHead", &self.epoch_head)?;
+        petrel_core::serde_bridge::ser_field(map, "epochNumber", &self.epoch_number)?;
+        petrel_core::serde_bridge::ser_optional(map, "mailboxKeysProof", &self.mailbox_keys_proof)?;
+        petrel_core::serde_bridge::ser_field(map, "promotionSig", &self.promotion_sig)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            epoch_number: reader.required("epochNumber")?,
+            epoch_head: reader.required("epochHead")?,
+            promotion_sig: reader.required("promotionSig")?,
+            mailbox_keys_proof: reader.optional("mailboxKeysProof")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for RecoveryChainProof {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "epochNumber" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "epochNumber", &mut state)?;
+                }
+                "epochHead" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "epochHead", &mut state)?;
+                }
+                "promotionSig" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "promotionSig", &mut state)?;
+                }
+                "mailboxKeysProof" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "mailboxKeysProof", 3, &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 7_u64) != 7_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "epochNumber", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "epochHead", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "promotionSig", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "mailboxKeysProof", f_3.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            epoch_number: f_0.ok_or_else(|| serde::de::Error::missing_field("epochNumber"))?,
+            epoch_head: f_1.ok_or_else(|| serde::de::Error::missing_field("epochHead"))?,
+            promotion_sig: f_2.ok_or_else(|| serde::de::Error::missing_field("promotionSig"))?,
+            mailbox_keys_proof: f_3,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for RecoveryChainProof {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for RecoveryChainProof {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for RecoveryChainProof {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for RecoveryChainProof {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for RecoveryChainProof {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct ConversationCoordinates {
     pub conversation_id: OperationId,
@@ -2822,14 +3420,15 @@ pub struct DeviceView {
     pub device_name: Option<String>,
     pub last_active_at: Option<CanonicalDatetime>,
     pub dormant_at: Option<CanonicalDatetime>,
+    pub verification_tier: DeviceVerificationTier,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl DeviceView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#deviceView";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["deviceId", "keyId", "signaturePublicKey", "authGeneration", "status", "createdAt", "updatedAt", "availablePackageCount", "reservedPackageCount", "deviceName", "lastActiveAt", "dormantAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["deviceId", "keyId", "signaturePublicKey", "authGeneration", "status", "createdAt", "updatedAt", "availablePackageCount", "reservedPackageCount", "deviceName", "lastActiveAt", "dormantAt", "verificationTier"];
 
-    pub fn new(device_id: DeviceId, key_id: KeyId, signature_public_key: petrel_core::Bytes, auth_generation: i64, status: DeviceStatus, created_at: CanonicalDatetime, updated_at: CanonicalDatetime, available_package_count: i64, reserved_package_count: i64) -> Self {
+    pub fn new(device_id: DeviceId, key_id: KeyId, signature_public_key: petrel_core::Bytes, auth_generation: i64, status: DeviceStatus, created_at: CanonicalDatetime, updated_at: CanonicalDatetime, available_package_count: i64, reserved_package_count: i64, verification_tier: DeviceVerificationTier) -> Self {
         Self {
             device_id,
             key_id,
@@ -2843,6 +3442,7 @@ impl DeviceView {
             device_name: None,
             last_active_at: None,
             dormant_at: None,
+            verification_tier,
             extra_data: None,
         }
     }
@@ -2893,6 +3493,7 @@ impl DeviceView {
         writer.optional("deviceName", &self.device_name)?;
         writer.optional("lastActiveAt", &self.last_active_at)?;
         writer.optional("dormantAt", &self.dormant_at)?;
+        writer.field("verificationTier", &self.verification_tier)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -2913,6 +3514,7 @@ impl petrel_core::ToValue for DeviceView {
         writer.optional("deviceName", &self.device_name)?;
         writer.optional("lastActiveAt", &self.last_active_at)?;
         writer.optional("dormantAt", &self.dormant_at)?;
+        writer.field("verificationTier", &self.verification_tier)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -2924,7 +3526,7 @@ impl petrel_core::ToValue for DeviceView {
                 serializer,
             );
         }
-        let len = 9usize + usize::from(self.device_name.is_some()) + usize::from(self.last_active_at.is_some()) + usize::from(self.dormant_at.is_some());
+        let len = 10usize + usize::from(self.device_name.is_some()) + usize::from(self.last_active_at.is_some()) + usize::from(self.dormant_at.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -2945,7 +3547,7 @@ impl petrel_core::ToValue for DeviceView {
                 serializer,
             );
         }
-        let len = 10 + usize::from(self.device_name.is_some()) + usize::from(self.last_active_at.is_some()) + usize::from(self.dormant_at.is_some());
+        let len = 11 + usize::from(self.device_name.is_some()) + usize::from(self.last_active_at.is_some()) + usize::from(self.dormant_at.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -2973,6 +3575,7 @@ impl DeviceView {
         petrel_core::serde_bridge::ser_field(map, "signaturePublicKey", &self.signature_public_key)?;
         petrel_core::serde_bridge::ser_field(map, "status", &self.status)?;
         petrel_core::serde_bridge::ser_field(map, "updatedAt", &self.updated_at)?;
+        petrel_core::serde_bridge::ser_field(map, "verificationTier", &self.verification_tier)?;
         Ok(())
     }
 
@@ -2992,6 +3595,7 @@ impl DeviceView {
             device_name: reader.optional("deviceName")?,
             last_active_at: reader.optional("lastActiveAt")?,
             dormant_at: reader.optional("dormantAt")?,
+            verification_tier: reader.required("verificationTier")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -3019,6 +3623,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for DeviceView {
         let mut f_9 = None;
         let mut f_10 = None;
         let mut f_11 = None;
+        let mut f_12 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -3107,6 +3712,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for DeviceView {
                     seen_mask |= 1_u64 << 11;
                     f_11 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "dormantAt", 11, &mut state)?;
                 }
+                "verificationTier" => {
+                    if (seen_mask & (1_u64 << 12)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 12;
+                    f_12 = petrel_core::serde_bridge::de_required_field(&mut access, "verificationTier", &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -3114,7 +3726,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for DeviceView {
             return Ok(Err(wrapper));
         }
         if state.is_recovering()
-            && ((seen_mask & 511_u64) != 511_u64
+            && ((seen_mask & 4607_u64) != 4607_u64
                 || state.has_failed_required())
         {
             let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
@@ -3130,6 +3742,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for DeviceView {
             petrel_core::serde_bridge::recover_field(&mut map, "deviceName", f_9.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "lastActiveAt", f_10.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "dormantAt", f_11.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "verificationTier", f_12.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -3145,6 +3758,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for DeviceView {
             device_name: f_9,
             last_active_at: f_10,
             dormant_at: f_11,
+            verification_tier: f_12.ok_or_else(|| serde::de::Error::missing_field("verificationTier"))?,
             extra_data: state.finish_extra(),
         }))
     }
@@ -3464,12 +4078,13 @@ pub struct AddressableDevice {
     pub key_id: KeyId,
     pub capability: Box<DeviceCapability>,
     pub available_package_count: i64,
+    pub verification_tier: Option<DeviceVerificationTier>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl AddressableDevice {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#addressableDevice";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "deviceId", "keyId", "capability", "availablePackageCount"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "deviceId", "keyId", "capability", "availablePackageCount", "verificationTier"];
 
     pub fn new(user_did: BareDid, device_id: DeviceId, key_id: KeyId, capability: Box<DeviceCapability>, available_package_count: i64) -> Self {
         Self {
@@ -3478,6 +4093,7 @@ impl AddressableDevice {
             key_id,
             capability,
             available_package_count,
+            verification_tier: None,
             extra_data: None,
         }
     }
@@ -3491,6 +4107,13 @@ impl AddressableDevice {
         );
     }
 
+    /// Clears `verification_tier` and removes any degraded raw `"verificationTier"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_verification_tier(&mut self) {
+        self.verification_tier = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "verificationTier");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
@@ -3500,6 +4123,7 @@ impl AddressableDevice {
         writer.field("keyId", &self.key_id)?;
         writer.field("capability", &self.capability)?;
         writer.field("availablePackageCount", &self.available_package_count)?;
+        writer.optional("verificationTier", &self.verification_tier)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -3513,6 +4137,7 @@ impl petrel_core::ToValue for AddressableDevice {
         writer.field("keyId", &self.key_id)?;
         writer.field("capability", &self.capability)?;
         writer.field("availablePackageCount", &self.available_package_count)?;
+        writer.optional("verificationTier", &self.verification_tier)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -3524,7 +4149,7 @@ impl petrel_core::ToValue for AddressableDevice {
                 serializer,
             );
         }
-        let len = 5usize;
+        let len = 5usize + usize::from(self.verification_tier.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -3545,7 +4170,7 @@ impl petrel_core::ToValue for AddressableDevice {
                 serializer,
             );
         }
-        let len = 6;
+        let len = 6 + usize::from(self.verification_tier.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -3566,6 +4191,7 @@ impl AddressableDevice {
         petrel_core::serde_bridge::ser_field(map, "deviceId", &self.device_id)?;
         petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
         petrel_core::serde_bridge::ser_field(map, "userDid", &self.user_did)?;
+        petrel_core::serde_bridge::ser_optional(map, "verificationTier", &self.verification_tier)?;
         Ok(())
     }
 
@@ -3578,6 +4204,7 @@ impl AddressableDevice {
             key_id: reader.required("keyId")?,
             capability: reader.required("capability")?,
             available_package_count: reader.required("availablePackageCount")?,
+            verification_tier: reader.optional("verificationTier")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -3598,6 +4225,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for AddressableDevice {
         let mut f_2 = None;
         let mut f_3 = None;
         let mut f_4 = None;
+        let mut f_5 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -3637,6 +4265,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for AddressableDevice {
                     seen_mask |= 1_u64 << 4;
                     f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "availablePackageCount", &mut state)?;
                 }
+                "verificationTier" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "verificationTier", 5, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -3653,6 +4288,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for AddressableDevice {
             petrel_core::serde_bridge::recover_field(&mut map, "keyId", f_2.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "capability", f_3.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "availablePackageCount", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "verificationTier", f_5.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -3661,6 +4297,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for AddressableDevice {
             key_id: f_2.ok_or_else(|| serde::de::Error::missing_field("keyId"))?,
             capability: f_3.ok_or_else(|| serde::de::Error::missing_field("capability"))?,
             available_package_count: f_4.ok_or_else(|| serde::de::Error::missing_field("availablePackageCount"))?,
+            verification_tier: f_5,
             extra_data: state.finish_extra(),
         }))
     }
@@ -4260,13 +4897,13 @@ pub struct ParticipantView {
     pub status: ParticipantStatus,
     pub invitation_provenance: Option<Box<InvitationProvenance>>,
     pub leaf_count: i64,
-    pub labyrinth_head: Option<Box<LabyrinthHead>>,
+    pub partridge_head: Option<Box<PartridgeHead>>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl ParticipantView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#participantView";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "role", "status", "invitationProvenance", "leafCount", "labyrinthHead"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["userDid", "role", "status", "invitationProvenance", "leafCount", "partridgeHead"];
 
     pub fn new(user_did: BareDid, role: MemberRole, status: ParticipantStatus, leaf_count: i64) -> Self {
         Self {
@@ -4275,7 +4912,7 @@ impl ParticipantView {
             status,
             invitation_provenance: None,
             leaf_count,
-            labyrinth_head: None,
+            partridge_head: None,
             extra_data: None,
         }
     }
@@ -4296,11 +4933,11 @@ impl ParticipantView {
         petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "invitationProvenance");
     }
 
-    /// Clears `labyrinth_head` and removes any degraded raw `"labyrinthHead"`
+    /// Clears `partridge_head` and removes any degraded raw `"partridgeHead"`
     /// entry from `extra_data` so re-encoding will not resurrect it.
-    pub fn clear_labyrinth_head(&mut self) {
-        self.labyrinth_head = None;
-        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "labyrinthHead");
+    pub fn clear_partridge_head(&mut self) {
+        self.partridge_head = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "partridgeHead");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -4312,7 +4949,7 @@ impl ParticipantView {
         writer.field("status", &self.status)?;
         writer.optional("invitationProvenance", &self.invitation_provenance)?;
         writer.field("leafCount", &self.leaf_count)?;
-        writer.optional("labyrinthHead", &self.labyrinth_head)?;
+        writer.optional("partridgeHead", &self.partridge_head)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -4326,7 +4963,7 @@ impl petrel_core::ToValue for ParticipantView {
         writer.field("status", &self.status)?;
         writer.optional("invitationProvenance", &self.invitation_provenance)?;
         writer.field("leafCount", &self.leaf_count)?;
-        writer.optional("labyrinthHead", &self.labyrinth_head)?;
+        writer.optional("partridgeHead", &self.partridge_head)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -4338,7 +4975,7 @@ impl petrel_core::ToValue for ParticipantView {
                 serializer,
             );
         }
-        let len = 4usize + usize::from(self.invitation_provenance.is_some()) + usize::from(self.labyrinth_head.is_some());
+        let len = 4usize + usize::from(self.invitation_provenance.is_some()) + usize::from(self.partridge_head.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -4359,7 +4996,7 @@ impl petrel_core::ToValue for ParticipantView {
                 serializer,
             );
         }
-        let len = 5 + usize::from(self.invitation_provenance.is_some()) + usize::from(self.labyrinth_head.is_some());
+        let len = 5 + usize::from(self.invitation_provenance.is_some()) + usize::from(self.partridge_head.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -4376,8 +5013,8 @@ impl ParticipantView {
             map.serialize_entry("$type", tag)?;
         }
         petrel_core::serde_bridge::ser_optional(map, "invitationProvenance", &self.invitation_provenance)?;
-        petrel_core::serde_bridge::ser_optional(map, "labyrinthHead", &self.labyrinth_head)?;
         petrel_core::serde_bridge::ser_field(map, "leafCount", &self.leaf_count)?;
+        petrel_core::serde_bridge::ser_optional(map, "partridgeHead", &self.partridge_head)?;
         petrel_core::serde_bridge::ser_field(map, "role", &self.role)?;
         petrel_core::serde_bridge::ser_field(map, "status", &self.status)?;
         petrel_core::serde_bridge::ser_field(map, "userDid", &self.user_did)?;
@@ -4393,7 +5030,7 @@ impl ParticipantView {
             status: reader.required("status")?,
             invitation_provenance: reader.optional("invitationProvenance")?,
             leaf_count: reader.required("leafCount")?,
-            labyrinth_head: reader.optional("labyrinthHead")?,
+            partridge_head: reader.optional("partridgeHead")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -4454,12 +5091,12 @@ impl petrel_core::serde_bridge::StreamLenientMap for ParticipantView {
                     seen_mask |= 1_u64 << 4;
                     f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "leafCount", &mut state)?;
                 }
-                "labyrinthHead" => {
+                "partridgeHead" => {
                     if (seen_mask & (1_u64 << 5)) != 0 {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 5;
-                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "labyrinthHead", 5, &mut state)?;
+                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "partridgeHead", 5, &mut state)?;
                 }
                 _ => state.read_unknown(&mut access, key)?,
             }
@@ -4477,7 +5114,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for ParticipantView {
             petrel_core::serde_bridge::recover_field(&mut map, "status", f_2.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "invitationProvenance", f_3.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "leafCount", f_4.as_ref());
-            petrel_core::serde_bridge::recover_field(&mut map, "labyrinthHead", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "partridgeHead", f_5.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -4486,7 +5123,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for ParticipantView {
             status: f_2.ok_or_else(|| serde::de::Error::missing_field("status"))?,
             invitation_provenance: f_3,
             leaf_count: f_4.ok_or_else(|| serde::de::Error::missing_field("leafCount"))?,
-            labyrinth_head: f_5,
+            partridge_head: f_5,
             extra_data: state.finish_extra(),
         }))
     }
@@ -4561,17 +5198,17 @@ impl<'de> serde::Deserialize<'de> for ParticipantView {
     }
 }
 
-/// The participant's latest Labyrinth epoch head in the mls-ds head directory (blue.catbird.labyrinth.getEpochHead serves the full record). attestationKeyId is the chat device keyId whose key attested the head. Absent when the participant has published no head.
+/// The participant's latest Partridge epoch head in the mls-ds head directory (blue.catbird.partridge.getEpochHead serves the full record). attestationKeyId is the chat device keyId whose key attested the head. Absent when the participant has published no head.
 #[derive(Debug, Clone, PartialEq)]
-pub struct LabyrinthHead {
+pub struct PartridgeHead {
     pub epoch_number: i64,
     pub epoch_head: petrel_core::Bytes,
     pub attestation_key_id: String,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
-impl LabyrinthHead {
-    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#labyrinthHead";
+impl PartridgeHead {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#partridgeHead";
     pub const DECLARED_FIELDS: &'static [&'static str] = &["epochNumber", "epochHead", "attestationKeyId"];
 
     pub fn new(epoch_number: i64, epoch_head: petrel_core::Bytes, attestation_key_id: String) -> Self {
@@ -4604,7 +5241,7 @@ impl LabyrinthHead {
     }
 }
 
-impl petrel_core::ToValue for LabyrinthHead {
+impl petrel_core::ToValue for PartridgeHead {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("epochNumber", &self.epoch_number)?;
@@ -4649,7 +5286,7 @@ impl petrel_core::ToValue for LabyrinthHead {
     }
 }
 
-impl LabyrinthHead {
+impl PartridgeHead {
     fn serialize_fields<M: serde::ser::SerializeMap>(
         &self,
         map: &mut M,
@@ -4676,7 +5313,7 @@ impl LabyrinthHead {
     }
 }
 
-impl petrel_core::serde_bridge::StreamLenientMap for LabyrinthHead {
+impl petrel_core::serde_bridge::StreamLenientMap for PartridgeHead {
     const HAS_EXTRA: bool = true;
 
     #[allow(clippy::too_many_lines)]
@@ -4739,7 +5376,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LabyrinthHead {
     }
 }
 
-impl petrel_core::FromValue for LabyrinthHead {
+impl petrel_core::FromValue for PartridgeHead {
     const SUPPORTS_RAW_RECOVERY: bool = true;
 
     fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
@@ -4780,7 +5417,7 @@ impl petrel_core::FromValue for LabyrinthHead {
     }
 }
 
-impl petrel_core::XrpcInput for LabyrinthHead {
+impl petrel_core::XrpcInput for PartridgeHead {
     fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
         petrel_core::xrpc::json_body(&self)
     }
@@ -4790,19 +5427,19 @@ impl petrel_core::XrpcInput for LabyrinthHead {
     }
 }
 
-impl petrel_core::XrpcOutput for LabyrinthHead {
+impl petrel_core::XrpcOutput for PartridgeHead {
     fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
         petrel_core::from_json(body)
     }
 }
 
-impl serde::Serialize for LabyrinthHead {
+impl serde::Serialize for PartridgeHead {
     fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         petrel_core::serde_bridge::serialize(self, serializer)
     }
 }
 
-impl<'de> serde::Deserialize<'de> for LabyrinthHead {
+impl<'de> serde::Deserialize<'de> for PartridgeHead {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         petrel_core::serde_bridge::deserialize(deserializer)
     }
@@ -25615,12 +26252,14 @@ pub struct LeafRecoveryRequestBody {
     pub recovery_kind: LeafRecoveryKind,
     pub idempotency_key: OperationId,
     pub signed_at: CanonicalDatetime,
+    /// Cryptographic admission certificate required when recoveryKind is 'add'. Carries either a siblingLeafApproval signed by an existing same-DID MLS leaf or a recoveryChainProof carrying a verified Partridge promotionSig.
+    pub admission_proof: Option<LeafRecoveryRequestBodyAdmissionProof>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl LeafRecoveryRequestBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryRequestBody";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "recoveryRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "recoveryKind", "idempotencyKey", "signedAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "recoveryRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "recoveryKind", "idempotencyKey", "signedAt", "admissionProof"];
 
     pub fn new(signature_domain: String, recovery_request_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, recovery_kind: LeafRecoveryKind, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -25634,6 +26273,7 @@ impl LeafRecoveryRequestBody {
             recovery_kind,
             idempotency_key,
             signed_at,
+            admission_proof: None,
             extra_data: None,
         }
     }
@@ -25645,6 +26285,13 @@ impl LeafRecoveryRequestBody {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `admission_proof` and removes any degraded raw `"admissionProof"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_admission_proof(&mut self) {
+        self.admission_proof = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "admissionProof");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -25661,6 +26308,7 @@ impl LeafRecoveryRequestBody {
         writer.field("recoveryKind", &self.recovery_kind)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("admissionProof", &self.admission_proof)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -25679,6 +26327,7 @@ impl petrel_core::ToValue for LeafRecoveryRequestBody {
         writer.field("recoveryKind", &self.recovery_kind)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("admissionProof", &self.admission_proof)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -25690,7 +26339,7 @@ impl petrel_core::ToValue for LeafRecoveryRequestBody {
                 serializer,
             );
         }
-        let len = 10usize;
+        let len = 10usize + usize::from(self.admission_proof.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -25711,7 +26360,7 @@ impl petrel_core::ToValue for LeafRecoveryRequestBody {
                 serializer,
             );
         }
-        let len = 11;
+        let len = 11 + usize::from(self.admission_proof.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -25729,6 +26378,7 @@ impl LeafRecoveryRequestBody {
         }
         petrel_core::serde_bridge::ser_field(map, "actorDeviceId", &self.actor_device_id)?;
         petrel_core::serde_bridge::ser_field(map, "actorDid", &self.actor_did)?;
+        petrel_core::serde_bridge::ser_optional(map, "admissionProof", &self.admission_proof)?;
         petrel_core::serde_bridge::ser_field(map, "authGeneration", &self.auth_generation)?;
         petrel_core::serde_bridge::ser_field(map, "idempotencyKey", &self.idempotency_key)?;
         petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
@@ -25754,6 +26404,7 @@ impl LeafRecoveryRequestBody {
             recovery_kind: reader.required("recoveryKind")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
+            admission_proof: reader.optional("admissionProof")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -25779,6 +26430,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryRequestBody {
         let mut f_7 = None;
         let mut f_8 = None;
         let mut f_9 = None;
+        let mut f_10 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -25853,6 +26505,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryRequestBody {
                     seen_mask |= 1_u64 << 9;
                     f_9 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
                 }
+                "admissionProof" => {
+                    if (seen_mask & (1_u64 << 10)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 10;
+                    f_10 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "admissionProof", 10, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -25874,6 +26533,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryRequestBody {
             petrel_core::serde_bridge::recover_field(&mut map, "recoveryKind", f_7.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_8.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_9.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "admissionProof", f_10.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -25887,6 +26547,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryRequestBody {
             recovery_kind: f_7.ok_or_else(|| serde::de::Error::missing_field("recoveryKind"))?,
             idempotency_key: f_8.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
             signed_at: f_9.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            admission_proof: f_10,
             extra_data: state.finish_extra(),
         }))
     }
@@ -26746,12 +27407,14 @@ pub struct LeafRecoveryView {
     pub invite_link_id: Option<OperationId>,
     /// Present iff this joinAdd recovery was promoted from an approvalRequired join request via resolveJoinRequest(approve).
     pub join_request_id: Option<OperationId>,
+    /// Requester's admission certificate copied from signedRequest.body.admissionProof when recoveryKind is 'add'. Fulfillers MUST verify it matches signedRequest.body.admissionProof and verifies cryptographically before committing an Add.
+    pub admission_proof: Option<LeafRecoveryViewAdmissionProof>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl LeafRecoveryView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryView";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryRequestId", "conversationId", "requesterDid", "requesterDeviceId", "recoveryKind", "boundCoordinate", "reservation", "status", "requestedAt", "expiresAt", "signedRequest", "boundGeneration", "inviteLinkId", "joinRequestId"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recoveryRequestId", "conversationId", "requesterDid", "requesterDeviceId", "recoveryKind", "boundCoordinate", "reservation", "status", "requestedAt", "expiresAt", "signedRequest", "boundGeneration", "inviteLinkId", "joinRequestId", "admissionProof"];
 
     pub fn new(recovery_request_id: OperationId, conversation_id: OperationId, requester_did: BareDid, requester_device_id: DeviceId, recovery_kind: LeafRecoveryKind, bound_coordinate: ConversationCoordinates, reservation: Box<LeafRecoveryReservation>, status: LeafRecoveryStatus, requested_at: CanonicalDatetime, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -26769,6 +27432,7 @@ impl LeafRecoveryView {
             bound_generation: None,
             invite_link_id: None,
             join_request_id: None,
+            admission_proof: None,
             extra_data: None,
         }
     }
@@ -26810,6 +27474,13 @@ impl LeafRecoveryView {
         petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "joinRequestId");
     }
 
+    /// Clears `admission_proof` and removes any degraded raw `"admissionProof"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_admission_proof(&mut self) {
+        self.admission_proof = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "admissionProof");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
@@ -26828,6 +27499,7 @@ impl LeafRecoveryView {
         writer.optional("boundGeneration", &self.bound_generation)?;
         writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.optional("joinRequestId", &self.join_request_id)?;
+        writer.optional("admissionProof", &self.admission_proof)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -26850,6 +27522,7 @@ impl petrel_core::ToValue for LeafRecoveryView {
         writer.optional("boundGeneration", &self.bound_generation)?;
         writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.optional("joinRequestId", &self.join_request_id)?;
+        writer.optional("admissionProof", &self.admission_proof)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -26861,7 +27534,7 @@ impl petrel_core::ToValue for LeafRecoveryView {
                 serializer,
             );
         }
-        let len = 10usize + usize::from(self.signed_request.is_some()) + usize::from(self.bound_generation.is_some()) + usize::from(self.invite_link_id.is_some()) + usize::from(self.join_request_id.is_some());
+        let len = 10usize + usize::from(self.signed_request.is_some()) + usize::from(self.bound_generation.is_some()) + usize::from(self.invite_link_id.is_some()) + usize::from(self.join_request_id.is_some()) + usize::from(self.admission_proof.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -26882,7 +27555,7 @@ impl petrel_core::ToValue for LeafRecoveryView {
                 serializer,
             );
         }
-        let len = 11 + usize::from(self.signed_request.is_some()) + usize::from(self.bound_generation.is_some()) + usize::from(self.invite_link_id.is_some()) + usize::from(self.join_request_id.is_some());
+        let len = 11 + usize::from(self.signed_request.is_some()) + usize::from(self.bound_generation.is_some()) + usize::from(self.invite_link_id.is_some()) + usize::from(self.join_request_id.is_some()) + usize::from(self.admission_proof.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -26898,6 +27571,7 @@ impl LeafRecoveryView {
         if let Some(tag) = type_tag {
             map.serialize_entry("$type", tag)?;
         }
+        petrel_core::serde_bridge::ser_optional(map, "admissionProof", &self.admission_proof)?;
         petrel_core::serde_bridge::ser_field(map, "boundCoordinate", &self.bound_coordinate)?;
         petrel_core::serde_bridge::ser_optional(map, "boundGeneration", &self.bound_generation)?;
         petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
@@ -26933,6 +27607,7 @@ impl LeafRecoveryView {
             bound_generation: reader.optional("boundGeneration")?,
             invite_link_id: reader.optional("inviteLinkId")?,
             join_request_id: reader.optional("joinRequestId")?,
+            admission_proof: reader.optional("admissionProof")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -26962,6 +27637,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryView {
         let mut f_11 = None;
         let mut f_12 = None;
         let mut f_13 = None;
+        let mut f_14 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -27064,6 +27740,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryView {
                     seen_mask |= 1_u64 << 13;
                     f_13 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "joinRequestId", 13, &mut state)?;
                 }
+                "admissionProof" => {
+                    if (seen_mask & (1_u64 << 14)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 14;
+                    f_14 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "admissionProof", 14, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -27089,6 +27772,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryView {
             petrel_core::serde_bridge::recover_field(&mut map, "boundGeneration", f_11.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "inviteLinkId", f_12.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "joinRequestId", f_13.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "admissionProof", f_14.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -27106,6 +27790,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryView {
             bound_generation: f_11,
             invite_link_id: f_12,
             join_request_id: f_13,
+            admission_proof: f_14,
             extra_data: state.finish_extra(),
         }))
     }
@@ -40389,7 +41074,7 @@ impl<'de> serde::Deserialize<'de> for ConversationCloseResult {
     }
 }
 
-/// [I13] Sequencer receipt signed by {sequencerDid}#mls-receipt-1 binding live MLS applicationAad.archiveCommitment to Labyrinth history.
+/// [I13] Sequencer receipt signed by {sequencerDid}#mls-receipt-1 binding live MLS applicationAad.archiveCommitment to Partridge history.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SequencerReceipt {
     pub conversation_id: OperationId,
@@ -45728,7 +46413,7 @@ impl<'de> serde::Deserialize<'de> for AccountDeletedEntry {
     }
 }
 
-/// Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon. The signed request with which a device of deletedDid called blue.catbird.labyrinth.deleteAccountData. writeBody is the exact labyrinthWriteBody JSON bytes the device sent, {operationId, actorDeviceId, endpointNsid, payloadSha256, signedAt}, never re-encoded. payloadBytes is the exact HTTP JSON body whose SHA-256 equals writeBody.payloadSha256; readers parse it as an empty object and do not trust only the hash. signature is the device's 64-byte Ed25519 signature over UTF8(CATBIRD-LABYRINTH-WRITE\0) followed by writeBody. endpointNsid is blue.catbird.labyrinth.deleteAccountData, actorDeviceId names the signing device of deletedDid, and signedAt is the device-signed deletion instant. Every direct, relayed and mirrored copy of the entry carries the same bytes. Historical entries without payloadBytes decode but do not meet the client deletion-proof gate.
+/// Private Catbird surface (blue.catbird.*), not an ATProto or community-ratified lexicon. The signed request with which a device of deletedDid called blue.catbird.partridge.deleteAccountData. writeBody is the exact partridgeWriteBody JSON bytes the device sent, {operationId, actorDeviceId, endpointNsid, payloadSha256, signedAt}, never re-encoded. payloadBytes is the exact HTTP JSON body whose SHA-256 equals writeBody.payloadSha256; readers parse it as an empty object and do not trust only the hash. signature is the device's 64-byte Ed25519 signature over UTF8(CATBIRD-PARTRIDGE-WRITE\0) followed by writeBody. endpointNsid is blue.catbird.partridge.deleteAccountData, actorDeviceId names the signing device of deletedDid, and signedAt is the device-signed deletion instant. Every direct, relayed and mirrored copy of the entry carries the same bytes. Historical entries without payloadBytes decode but do not meet the client deletion-proof gate.
 #[derive(Debug, Clone, PartialEq)]
 pub struct AccountDeletionActorWrite {
     pub write_body: petrel_core::Bytes,
@@ -72256,6 +72941,142 @@ impl<'de> serde::Deserialize<'de> for DeviceStatus {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum DeviceVerificationTier {
+    Verified,
+    Unattested,
+    /// A value this build does not know (a newer peer added it), kept
+    /// verbatim so it is written back unchanged.
+    Unknown(String),
+}
+
+impl DeviceVerificationTier {
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::Verified => "verified",
+            Self::Unattested => "unattested",
+            Self::Unknown(value) => value.as_str(),
+        }
+    }
+}
+
+impl core::fmt::Display for DeviceVerificationTier {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl core::str::FromStr for DeviceVerificationTier {
+    type Err = core::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Ok(match s {
+            "verified" => Self::Verified,
+            "unattested" => Self::Unattested,
+            other => Self::Unknown(other.to_owned()),
+        })
+    }
+}
+
+impl petrel_core::ToValue for DeviceVerificationTier {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        Ok(petrel_core::Value::String(self.as_str().to_owned()))
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl petrel_core::FromValue for DeviceVerificationTier {
+    const IS_LOSSLESS_FROM_VALUE: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        Ok(match raw.as_str() {
+            "verified" => Self::Verified,
+            "unattested" => Self::Unattested,
+            _ => Self::Unknown(raw),
+        })
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "verified" => Ok(Self::Verified),
+            "unattested" => Ok(Self::Unattested),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for DeviceVerificationTier"))),
+        }
+    }
+
+    fn try_from_value(value: petrel_core::Value) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let raw = String::try_from_value(value)?;
+        Ok(match raw.as_str() {
+            "verified" => Self::Verified,
+            "unattested" => Self::Unattested,
+            _ => Self::Unknown(raw),
+        })
+    }
+
+    fn into_lossless_value(self) -> Option<petrel_core::Value> {
+        Some(match self {
+            Self::Unknown(s) => petrel_core::Value::String(s),
+            other => petrel_core::Value::String(other.as_str().to_owned()),
+        })
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_infallible_str(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_infallible_str_opt(deserializer)
+    }
+}
+
+impl petrel_core::xrpc::QueryValue for DeviceVerificationTier {
+    fn to_query_value(&self) -> String {
+        self.as_str().to_owned()
+    }
+}
+
+impl petrel_core::xrpc::FromQueryValue for DeviceVerificationTier {
+    fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
+        match value {
+            "verified" => Ok(Self::Verified),
+            "unattested" => Ok(Self::Unattested),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for DeviceVerificationTier"))),
+        }
+    }
+}
+
+impl petrel_core::XrpcInput for DeviceVerificationTier {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for DeviceVerificationTier {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for DeviceVerificationTier {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for DeviceVerificationTier {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum PackageStatus {
     Available,
     Reserved,
@@ -75427,6 +76248,282 @@ impl serde::Serialize for ResetRequestViewStatus {
 }
 
 impl<'de> serde::Deserialize<'de> for ResetRequestViewStatus {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum LeafRecoveryRequestBodyAdmissionProof {
+    SiblingLeafApproval(Box<SiblingLeafApproval>),
+    RecoveryChainProof(Box<RecoveryChainProof>),
+}
+
+impl petrel_core::ToValue for LeafRecoveryRequestBodyAdmissionProof {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        match self {
+            Self::SiblingLeafApproval(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#siblingLeafApproval"),
+            Self::RecoveryChainProof(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#recoveryChainProof"),
+        }
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::SiblingLeafApproval(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#siblingLeafApproval", serializer),
+            Self::RecoveryChainProof(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#recoveryChainProof", serializer),
+        }
+    }
+}
+
+impl LeafRecoveryRequestBodyAdmissionProof {
+    fn decode_member(value: petrel_core::Value, strict: bool) -> Result<Self, petrel_core::DecodeError> {
+        match petrel_core::unknown::type_of(&value)? {
+            "blue.catbird.chat.defs#siblingLeafApproval" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SiblingLeafApproval),
+            "blue.catbird.chat.defs#recoveryChainProof" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::RecoveryChainProof),
+            other => Err(petrel_core::DecodeError::UnknownType(other.to_owned())),
+        }
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientUnion for LeafRecoveryRequestBodyAdmissionProof {
+    fn decode_stream_variant<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<Self, A::Error> {
+        match &*tag {
+            "blue.catbird.chat.defs#siblingLeafApproval" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SiblingLeafApproval),
+            "blue.catbird.chat.defs#recoveryChainProof" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::RecoveryChainProof),
+            _ => Err(serde::de::Error::custom(petrel_core::DecodeError::UnknownType(tag.into_owned()))),
+        }
+    }
+
+    fn decode_stream_variant_opt<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, A::Error> {
+        match &*tag {
+            "blue.catbird.chat.defs#siblingLeafApproval" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::SiblingLeafApproval(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "blue.catbird.chat.defs#recoveryChainProof" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::RecoveryChainProof(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(petrel_core::serde_bridge::LenientOpt::Degraded),
+        }
+    }
+}
+
+impl petrel_core::FromValue for LeafRecoveryRequestBodyAdmissionProof {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_member(value, false)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_member(value, true)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn try_from_value(value: petrel_core::Value) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let tag = match petrel_core::unknown::type_of(&value) {
+            Ok(tag) => tag,
+            Err(err) => return Err((err, value)),
+        };
+        match tag {
+            "blue.catbird.chat.defs#siblingLeafApproval" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::SiblingLeafApproval(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "blue.catbird.chat.defs#recoveryChainProof" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::RecoveryChainProof(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            other => Err((petrel_core::DecodeError::UnknownType(other.to_owned()), value)),
+        }
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_union::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_union_opt::<Self, D>(deserializer)
+    }
+}
+
+impl petrel_core::XrpcInput for LeafRecoveryRequestBodyAdmissionProof {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for LeafRecoveryRequestBodyAdmissionProof {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for LeafRecoveryRequestBodyAdmissionProof {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for LeafRecoveryRequestBodyAdmissionProof {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum LeafRecoveryViewAdmissionProof {
+    SiblingLeafApproval(Box<SiblingLeafApproval>),
+    RecoveryChainProof(Box<RecoveryChainProof>),
+}
+
+impl petrel_core::ToValue for LeafRecoveryViewAdmissionProof {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        match self {
+            Self::SiblingLeafApproval(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#siblingLeafApproval"),
+            Self::RecoveryChainProof(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#recoveryChainProof"),
+        }
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::SiblingLeafApproval(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#siblingLeafApproval", serializer),
+            Self::RecoveryChainProof(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#recoveryChainProof", serializer),
+        }
+    }
+}
+
+impl LeafRecoveryViewAdmissionProof {
+    fn decode_member(value: petrel_core::Value, strict: bool) -> Result<Self, petrel_core::DecodeError> {
+        match petrel_core::unknown::type_of(&value)? {
+            "blue.catbird.chat.defs#siblingLeafApproval" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SiblingLeafApproval),
+            "blue.catbird.chat.defs#recoveryChainProof" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::RecoveryChainProof),
+            other => Err(petrel_core::DecodeError::UnknownType(other.to_owned())),
+        }
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientUnion for LeafRecoveryViewAdmissionProof {
+    fn decode_stream_variant<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<Self, A::Error> {
+        match &*tag {
+            "blue.catbird.chat.defs#siblingLeafApproval" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SiblingLeafApproval),
+            "blue.catbird.chat.defs#recoveryChainProof" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::RecoveryChainProof),
+            _ => Err(serde::de::Error::custom(petrel_core::DecodeError::UnknownType(tag.into_owned()))),
+        }
+    }
+
+    fn decode_stream_variant_opt<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, A::Error> {
+        match &*tag {
+            "blue.catbird.chat.defs#siblingLeafApproval" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::SiblingLeafApproval(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "blue.catbird.chat.defs#recoveryChainProof" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::RecoveryChainProof(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(petrel_core::serde_bridge::LenientOpt::Degraded),
+        }
+    }
+}
+
+impl petrel_core::FromValue for LeafRecoveryViewAdmissionProof {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_member(value, false)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_member(value, true)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn try_from_value(value: petrel_core::Value) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let tag = match petrel_core::unknown::type_of(&value) {
+            Ok(tag) => tag,
+            Err(err) => return Err((err, value)),
+        };
+        match tag {
+            "blue.catbird.chat.defs#siblingLeafApproval" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::SiblingLeafApproval(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "blue.catbird.chat.defs#recoveryChainProof" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::RecoveryChainProof(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            other => Err((petrel_core::DecodeError::UnknownType(other.to_owned()), value)),
+        }
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_union::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_union_opt::<Self, D>(deserializer)
+    }
+}
+
+impl petrel_core::XrpcInput for LeafRecoveryViewAdmissionProof {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for LeafRecoveryViewAdmissionProof {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for LeafRecoveryViewAdmissionProof {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for LeafRecoveryViewAdmissionProof {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         petrel_core::serde_bridge::deserialize(deserializer)
     }

@@ -642,9 +642,9 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
     }
 
     public indirect enum BlueCatbirdCircleKeySenderUnion: Codable, ATProtocolCodable, ATProtocolValue, Sendable, Equatable {
-        case blueCatbirdLabyrinthMekLabyrinthSender(BlueCatbirdLabyrinthMek.LabyrinthSender)
-        public init(_ value: BlueCatbirdLabyrinthMek.LabyrinthSender) {
-            self = .blueCatbirdLabyrinthMekLabyrinthSender(value)
+        case blueCatbirdPartridgeMekPartridgeSender(BlueCatbirdPartridgeMek.PartridgeSender)
+        public init(_ value: BlueCatbirdPartridgeMek.PartridgeSender) {
+            self = .blueCatbirdPartridgeMekPartridgeSender(value)
         }
 
         public init(from decoder: Decoder) throws {
@@ -652,9 +652,9 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
             let typeValue = try container.decode(String.self, forKey: "$type")
 
             switch typeValue {
-            case "blue.catbird.labyrinth.mek#labyrinthSender":
-                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdLabyrinthMek.LabyrinthSender.self, from: container, decoder: decoder)
-                self = .blueCatbirdLabyrinthMekLabyrinthSender(value)
+            case "blue.catbird.partridge.mek#partridgeSender":
+                let value = try _LexiconUnionCoding.decodeMember(BlueCatbirdPartridgeMek.PartridgeSender.self, from: container, decoder: decoder)
+                self = .blueCatbirdPartridgeMekPartridgeSender(value)
             default:
                 throw DecodingError.dataCorruptedError(
                     forKey: "$type",
@@ -666,14 +666,14 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
 
         public func encode(to encoder: Encoder) throws {
             switch self {
-            case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
-                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.labyrinth.mek#labyrinthSender", to: encoder)
+            case .blueCatbirdPartridgeMekPartridgeSender(let value):
+                try _LexiconUnionCoding.encodeMember(value, typeTag: "blue.catbird.partridge.mek#partridgeSender", to: encoder)
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         internal enum _NewCodableTypeTag {
-            case blueCatbirdLabyrinthMekLabyrinthSender
+            case blueCatbirdPartridgeMekPartridgeSender
             case _petrelUnknown(String)
         }
 
@@ -689,14 +689,14 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
                     #if _endian(little)
                         switch _count {
                         case 42:
-                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.labyrinth.mek#labyrinthSender", count: 42) { return _NewCodableTypeTag.blueCatbirdLabyrinthMekLabyrinthSender }
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.partridge.mek#partridgeSender", count: 42) { return _NewCodableTypeTag.blueCatbirdPartridgeMekPartridgeSender }
                         default: break
                         }
                         return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
                     #else
                         switch _count {
                         case 42:
-                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.labyrinth.mek#labyrinthSender", count: 42) { return _NewCodableTypeTag.blueCatbirdLabyrinthMekLabyrinthSender }
+                            if _NewCodableMacroSupport.rawBytesEqual(_base, "blue.catbird.partridge.mek#partridgeSender", count: 42) { return _NewCodableTypeTag.blueCatbirdPartridgeMekPartridgeSender }
                         default: break
                         }
                         return _NewCodableTypeTag._petrelUnknown(String(copying: buffer))
@@ -723,9 +723,9 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
                 }
                 return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
                     switch tag {
-                    case .blueCatbirdLabyrinthMekLabyrinthSender:
-                        return .blueCatbirdLabyrinthMekLabyrinthSender(
-                            try _LexiconUnionNewCoding.decodeMember(BlueCatbirdLabyrinthMek.LabyrinthSender.self, from: &d)
+                    case .blueCatbirdPartridgeMekPartridgeSender:
+                        return .blueCatbirdPartridgeMekPartridgeSender(
+                            try _LexiconUnionNewCoding.decodeMember(BlueCatbirdPartridgeMek.PartridgeSender.self, from: &d)
                         )
                     case ._petrelUnknown:
                         throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "BlueCatbirdCircleKeySenderUnion: unexpected unknown tag")
@@ -737,8 +737,8 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
             switch self {
-            case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
-                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "blue.catbird.labyrinth.mek#labyrinthSender", to: &encoder)
+            case .blueCatbirdPartridgeMekPartridgeSender(let value):
+                try _LexiconUnionNewCoding.encodeMember(value, typeTag: "blue.catbird.partridge.mek#partridgeSender", to: &encoder)
             }
         }
 
@@ -760,9 +760,9 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
                 }
                 return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
                     switch tag {
-                    case .blueCatbirdLabyrinthMekLabyrinthSender:
-                        return .blueCatbirdLabyrinthMekLabyrinthSender(
-                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdLabyrinthMek.LabyrinthSender.self, from: &d)
+                    case .blueCatbirdPartridgeMekPartridgeSender:
+                        return .blueCatbirdPartridgeMekPartridgeSender(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdPartridgeMek.PartridgeSender.self, from: &d)
                         )
                     case ._petrelUnknown:
                         throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "BlueCatbirdCircleKeySenderUnion: unexpected unknown tag")
@@ -787,9 +787,9 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
                 }
                 return try structDecoder.withWrappingDecoderSkippingPeekedField { d throws(CodingError.Decoding) in
                     switch tag {
-                    case .blueCatbirdLabyrinthMekLabyrinthSender:
-                        return .blueCatbirdLabyrinthMekLabyrinthSender(
-                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdLabyrinthMek.LabyrinthSender.self, from: &d)
+                    case .blueCatbirdPartridgeMekPartridgeSender:
+                        return .blueCatbirdPartridgeMekPartridgeSender(
+                            try _LexiconUnionCBORCoding.decodeMember(BlueCatbirdPartridgeMek.PartridgeSender.self, from: &d)
                         )
                     case ._petrelUnknown:
                         throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "BlueCatbirdCircleKeySenderUnion: unexpected unknown tag")
@@ -801,23 +801,23 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
             switch self {
-            case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
-                try _LexiconUnionCBORCoding.encodeMember(value, typeTag: "blue.catbird.labyrinth.mek#labyrinthSender", to: &encoder)
+            case .blueCatbirdPartridgeMekPartridgeSender(let value):
+                try _LexiconUnionCBORCoding.encodeMember(value, typeTag: "blue.catbird.partridge.mek#partridgeSender", to: &encoder)
             }
         }
 
         public func hash(into hasher: inout Hasher) {
             switch self {
-            case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
-                hasher.combine("blue.catbird.labyrinth.mek#labyrinthSender")
+            case .blueCatbirdPartridgeMekPartridgeSender(let value):
+                hasher.combine("blue.catbird.partridge.mek#partridgeSender")
                 hasher.combine(value)
             }
         }
 
         public static func == (lhs: BlueCatbirdCircleKeySenderUnion, rhs: BlueCatbirdCircleKeySenderUnion) -> Bool {
             switch (lhs, rhs) {
-            case (.blueCatbirdLabyrinthMekLabyrinthSender(let lhsValue),
-                  .blueCatbirdLabyrinthMekLabyrinthSender(let rhsValue)):
+            case (.blueCatbirdPartridgeMekPartridgeSender(let lhsValue),
+                  .blueCatbirdPartridgeMekPartridgeSender(let rhsValue)):
                 return lhsValue == rhsValue
             }
         }
@@ -831,9 +831,9 @@ public struct BlueCatbirdCircleKey: ATProtocolCodable, ATProtocolValue, _Lexicon
         // own entries in order (see OrderedCBORMap.unionVariant).
         public func toCBORValue() throws -> Any {
             switch self {
-            case .blueCatbirdLabyrinthMekLabyrinthSender(let value):
+            case .blueCatbirdPartridgeMekPartridgeSender(let value):
                 return try OrderedCBORMap.unionVariant(
-                    typeIdentifier: "blue.catbird.labyrinth.mek#labyrinthSender",
+                    typeIdentifier: "blue.catbird.partridge.mek#partridgeSender",
                     payload: value.toCBORValue()
                 )
             }

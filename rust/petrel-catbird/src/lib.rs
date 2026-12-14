@@ -12,7 +12,7 @@ pub mod generated;
 
 #[cfg(test)]
 mod tests {
-    use crate::generated::blue::catbird::labyrinth::purge_mailbox::Output;
+    use crate::generated::blue::catbird::partridge::purge_mailbox::Output;
     use petrel_core::XrpcOutput as _;
 
     #[test]

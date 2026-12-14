@@ -5,9 +5,9 @@ import Testing
 
 @Suite("Wave 1 Convergence Contracts")
 struct Wave1ConvergenceContractTests {
-    private static let sampleSpace = "at:space/did:web:ds.catbird.blue/blue.catbird.labyrinth.conversation/conv1-0"
+    private static let sampleSpace = "at:space/did:web:ds.catbird.blue/blue.catbird.partridge.conversation/conv1-0"
     /// The same space in the Spaces alpha form, read leniently.
-    private static let alphaSampleSpace = "at://did:web:ds.catbird.blue/space/blue.catbird.labyrinth.conversation/conv1-0"
+    private static let alphaSampleSpace = "at://did:web:ds.catbird.blue/space/blue.catbird.partridge.conversation/conv1-0"
     private static let sampleRepo = "did:plc:ewvi7nxzyoun6zhxrhs64oiz"
     private static let sampleCid = "bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku"
 
@@ -37,13 +37,13 @@ struct Wave1ConvergenceContractTests {
         #expect(alpha?.uriString() == Self.sampleSpace)
 
         let atDoubleSlash = SpaceRef(
-            hedgedURIString: "at://space/did:web:ds.catbird.blue/blue.catbird.labyrinth.conversation/conv1-0"
+            hedgedURIString: "at://space/did:web:ds.catbird.blue/blue.catbird.partridge.conversation/conv1-0"
         )
         #expect(atDoubleSlash?.uriString() == Self.sampleSpace)
-        #expect(atDoubleSlash?.hedgedURIString == "at:space/did:web:ds.catbird.blue/blue.catbird.labyrinth.conversation/conv1-0")
+        #expect(atDoubleSlash?.hedgedURIString == "at:space/did:web:ds.catbird.blue/blue.catbird.partridge.conversation/conv1-0")
 
         let recordForm = SpaceRef(
-            hedgedURIString: "at://did:web:ds.catbird.blue/com.atproto.space.space/blue.catbird.labyrinth.conversation:conv1-0"
+            hedgedURIString: "at://did:web:ds.catbird.blue/com.atproto.space.space/blue.catbird.partridge.conversation:conv1-0"
         )
         #expect(recordForm?.uriString() == Self.sampleSpace)
 
@@ -53,8 +53,8 @@ struct Wave1ConvergenceContractTests {
         #expect(bareSpaceRecordForm?.uriString() == "at:space/did:web:ds.catbird.blue/com.atproto.space.space/conv1-0")
 
         #expect(SpaceRef(hedgedURIString: "at://did:plc:ewvi7nxzyoun6zhxrhs64oiz/app.bsky.feed.post/3l2aaaa") == nil)
-        #expect(SpaceRef(hedgedURIString: "\(Self.sampleSpace)/\(Self.sampleRepo)/blue.catbird.labyrinth.batch/3l2aaaa") == nil)
-        #expect(SpaceRef(hedgedURIString: "\(Self.alphaSampleSpace)/\(Self.sampleRepo)/blue.catbird.labyrinth.batch/3l2aaaa") == nil)
+        #expect(SpaceRef(hedgedURIString: "\(Self.sampleSpace)/\(Self.sampleRepo)/blue.catbird.partridge.batch/3l2aaaa") == nil)
+        #expect(SpaceRef(hedgedURIString: "\(Self.alphaSampleSpace)/\(Self.sampleRepo)/blue.catbird.partridge.batch/3l2aaaa") == nil)
     }
 
     @Test func spaceBlobLocatorRoundTripsAndNormalizesLegacyFormat() throws {
@@ -91,8 +91,8 @@ struct Wave1ConvergenceContractTests {
         let declarations = [
             "lexicons/blue/catbird/blue.catbird.circle.json",
             "lexicons/blue/catbird/blue.catbird.circle.encrypted.json",
-            "lexicons/blue/catbird/labyrinth/blue.catbird.labyrinth.mailbox.json",
-            "lexicons/blue/catbird/labyrinth/blue.catbird.labyrinth.conversation.json",
+            "lexicons/blue/catbird/partridge/blue.catbird.partridge.mailbox.json",
+            "lexicons/blue/catbird/partridge/blue.catbird.partridge.conversation.json"
         ]
 
         for rel in declarations {
@@ -103,32 +103,35 @@ struct Wave1ConvergenceContractTests {
             #expect(main["type"] as? String == "space")
             #expect((main["title"] as? String)?.isEmpty == false)
             #expect(main["name"] == nil)
-            if rel.hasSuffix("blue.catbird.labyrinth.conversation.json") {
+            if rel.hasSuffix("blue.catbird.partridge.conversation.json") {
                 let collections = try #require(main["collections"] as? [String])
-                #expect(collections.contains("blue.catbird.labyrinth.authorRedaction"))
+                #expect(collections.contains("blue.catbird.partridge.authorRedaction"))
             }
-            if rel.hasSuffix("blue.catbird.labyrinth.mailbox.json") {
+            if rel.hasSuffix("blue.catbird.partridge.mailbox.json") {
                 let collections = try #require(main["collections"] as? [String])
-                #expect(collections.contains("blue.catbird.labyrinth.readState"))
-                #expect(collections.contains("blue.catbird.labyrinth.circleOwnerState"))
-                #expect(collections.contains("blue.catbird.labyrinth.inviteLinkSecret"))
+                #expect(collections.contains("blue.catbird.partridge.readState"))
+                #expect(collections.contains("blue.catbird.partridge.circleOwnerState"))
+                #expect(collections.contains("blue.catbird.partridge.inviteLinkSecret"))
             }
         }
-        #expect(BlueCatbirdLabyrinthMailbox.spaceDeclaration.collections.contains("blue.catbird.labyrinth.readState"))
-        #expect(BlueCatbirdLabyrinthMailbox.spaceDeclaration.collections.contains("blue.catbird.labyrinth.circleOwnerState"))
-        #expect(BlueCatbirdLabyrinthMailbox.spaceDeclaration.collections.contains("blue.catbird.labyrinth.inviteLinkSecret"))
+        #expect(BlueCatbirdPartridgeMailbox.spaceDeclaration.collections.contains("blue.catbird.partridge.readState"))
+        #expect(BlueCatbirdPartridgeMailbox.spaceDeclaration.collections.contains("blue.catbird.partridge.circleOwnerState"))
+        #expect(BlueCatbirdPartridgeMailbox.spaceDeclaration.collections.contains("blue.catbird.partridge.inviteLinkSecret"))
     }
 
-    @Test func authFullMatchesLiveChatCorpusAndCreateOnlyRepoPermissions() throws {
+    private static func loadAuthFullPermissions() throws -> [[String: Any]] {
         let repoRoot = try Self.resolveRepoRoot()
         let chatDir = repoRoot.appendingPathComponent("lexicons/blue/catbird/chat")
-
         let authData = try Data(contentsOf: chatDir.appendingPathComponent("blue.catbird.chat.authFull.json"))
         let authDoc = try #require(JSONSerialization.jsonObject(with: authData) as? [String: Any])
         let defs = try #require(authDoc["defs"] as? [String: Any])
         let main = try #require(defs["main"] as? [String: Any])
-        let permissions = try #require(main["permissions"] as? [[String: Any]])
-        #expect(permissions.count == 2)
+        return try #require(main["permissions"] as? [[String: Any]])
+    }
+
+    @Test func authFullMatchesLiveChatCorpusAndCreateOnlyRepoPermissions() throws {
+        let permissions = try Self.loadAuthFullPermissions()
+        #expect(permissions.count == 3)
 
         let rpcPerm = try #require(permissions.first(where: { $0["resource"] as? String == "rpc" }))
         let lxms = try #require(rpcPerm["lxm"] as? [String])
@@ -141,12 +144,12 @@ struct Wave1ConvergenceContractTests {
             "blue.catbird.chat.getBlobUsage",
             "blue.catbird.chat.prepareBlobUpload",
             "blue.catbird.chat.updatePushToken",
-            "blue.catbird.chat.uploadBlob",
+            "blue.catbird.chat.uploadBlob"
         ]
         for nsid in retired {
             #expect(!lxms.contains(nsid))
         }
-        for requiredLive in [
+        let requiredLive = [
             "blue.catbird.chat.acknowledgeEntries",
             "blue.catbird.chat.approveDevice",
             "blue.catbird.chat.createInviteLink",
@@ -159,21 +162,33 @@ struct Wave1ConvergenceContractTests {
             "blue.catbird.chat.relaySpaceRead",
             "blue.catbird.chat.resolveJoinRequest",
             "blue.catbird.chat.revokeInviteLink",
-            "blue.catbird.chat.withdrawJoinRequest",
-        ] {
-            #expect(lxms.contains(requiredLive))
+            "blue.catbird.chat.withdrawJoinRequest"
+        ]
+        for nsid in requiredLive {
+            #expect(lxms.contains(nsid))
         }
+    }
 
-        let repoPerm = try #require(permissions.first(where: { $0["resource"] as? String == "repo" }))
-        #expect(repoPerm["action"] as? [String] == ["create"])
+    @Test func authFullEnforcesCreateOnlyDeviceAndCrudMailboxKeysPermissions() throws {
+        let permissions = try Self.loadAuthFullPermissions()
+        let repoPerms = permissions.filter { $0["resource"] as? String == "repo" }
+        #expect(repoPerms.count == 2)
+        let createOnly = try #require(repoPerms.first(where: { ($0["action"] as? [String]) == ["create"] }))
         #expect(
-            repoPerm["collection"] as? [String] == [
+            createOnly["collection"] as? [String] == [
                 "blue.catbird.chat.device",
-                "blue.catbird.chat.deviceRevocation",
-                "blue.catbird.labyrinth.mailboxKeys",
+                "blue.catbird.chat.deviceRevocation"
             ]
         )
+        let mailboxKeysCrud = try #require(
+            repoPerms.first(where: { ($0["collection"] as? [String]) == ["blue.catbird.partridge.mailboxKeys"] })
+        )
+        #expect(mailboxKeysCrud["action"] as? [String] == ["create", "update", "delete"])
     }
+}
+
+@Suite("Wave 1B Multi-Device and Mailbox State Contracts")
+struct Wave1BStateContractTests {
 
     @Test func deviceRevocationRecordRoundTrips() throws {
         let keyB64 = Data(repeating: 0x33, count: 32).base64EncodedString()
@@ -203,7 +218,7 @@ struct Wave1ConvergenceContractTests {
         let sigB64 = Data(repeating: 0x22, count: 64).base64EncodedString()
         let redactionJson = """
         {
-            "$type": "blue.catbird.labyrinth.authorRedaction",
+            "$type": "blue.catbird.partridge.authorRedaction",
             "threadId": "conv-001",
             "messageId": "msg-001",
             "redaction": {
@@ -214,7 +229,7 @@ struct Wave1ConvergenceContractTests {
             "createdAt": "2026-11-13T12:00:00Z"
         }
         """.data(using: .utf8)!
-        let redaction = try JSONDecoder().decode(BlueCatbirdLabyrinthAuthorRedaction.self, from: redactionJson)
+        let redaction = try JSONDecoder().decode(BlueCatbirdPartridgeAuthorRedaction.self, from: redactionJson)
         #expect(redaction.threadId == "conv-001")
         #expect(redaction.messageId == "msg-001")
         #expect(redaction.redaction.transportPubkey?.data.count == 32)
@@ -239,7 +254,7 @@ struct Wave1ConvergenceContractTests {
         {
             "actorDeviceId": "00000000-0000-4000-8000-000000000001",
             "authorityDid": "did:web:ds.catbird.blue",
-            "space": "at:space/did:web:ds.catbird.blue/blue.catbird.labyrinth.conversation/conv1-0",
+            "space": "at:space/did:web:ds.catbird.blue/blue.catbird.partridge.conversation/conv1-0",
             "delegationToken": "eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJzcGFjZSJ9.c2ln",
             "cnfKey": "did:key:zDnaeWM8zmBiwzf8n42vMCPdXAWPvt8T13XQMBXZmZoLB3fCF",
             "spaceRev": "3l2aaaaaaaaaa",
@@ -254,11 +269,8 @@ struct Wave1ConvergenceContractTests {
         #expect(credInput.notify?.endpoint.uriString() == "https://ds.catbird.blue/xrpc/com.atproto.space.notifyRepoUpdate")
     }
 
-    @Test func wave1bMultiDeviceAndMailboxStateContractsDecode() throws {
+    @Test func wave1bDeviceViewContractDecodes() throws {
         let keyB64 = Data(repeating: 0x33, count: 32).base64EncodedString()
-        let sigB64 = Data(repeating: 0x44, count: 64).base64EncodedString()
-        let ctB64 = Data(repeating: 0x55, count: 48).base64EncodedString()
-
         let deviceJson = """
         {
             "deviceId": "00000000-0000-4000-8000-000000000002",
@@ -266,6 +278,7 @@ struct Wave1ConvergenceContractTests {
             "signaturePublicKey": {"$bytes": "\(keyB64)"},
             "authGeneration": 1,
             "status": "pending_approval",
+            "verificationTier": "verified",
             "createdAt": "2026-11-13T12:00:00.000Z",
             "updatedAt": "2026-11-13T12:00:00.000Z",
             "availablePackageCount": 10,
@@ -277,31 +290,38 @@ struct Wave1ConvergenceContractTests {
         """.data(using: .utf8)!
         let deviceView = try JSONDecoder().decode(BlueCatbirdChatDefs.DeviceView.self, from: deviceJson)
         #expect(deviceView.status.rawValue == "pending_approval")
+        #expect(deviceView.verificationTier.rawValue == "verified")
         #expect(deviceView.deviceName == "Josh MacBook Pro")
         #expect(deviceView.lastActiveAt != nil)
         #expect(deviceView.dormantAt != nil)
+    }
+
+    @Test func wave1bMailboxStateAndRevocationContractsDecode() throws {
+        let keyB64 = Data(repeating: 0x33, count: 32).base64EncodedString()
+        let sigB64 = Data(repeating: 0x44, count: 64).base64EncodedString()
+        let ctB64 = Data(repeating: 0x55, count: 48).base64EncodedString()
 
         let readStateJson = """
         {
-            "$type": "blue.catbird.labyrinth.readState",
+            "$type": "blue.catbird.partridge.readState",
             "ciphertext": {"$bytes": "\(ctB64)"},
             "epoch": 7,
             "updatedAt": "2026-11-13T12:10:00Z"
         }
         """.data(using: .utf8)!
-        let readState = try JSONDecoder().decode(BlueCatbirdLabyrinthReadState.self, from: readStateJson)
+        let readState = try JSONDecoder().decode(BlueCatbirdPartridgeReadState.self, from: readStateJson)
         #expect(readState.epoch == 7)
         #expect(readState.ciphertext.data.count == 48)
 
         let circleStateJson = """
         {
-            "$type": "blue.catbird.labyrinth.circleOwnerState",
+            "$type": "blue.catbird.partridge.circleOwnerState",
             "ciphertext": {"$bytes": "\(ctB64)"},
             "epoch": 9,
             "updatedAt": "2026-11-13T12:15:00Z"
         }
         """.data(using: .utf8)!
-        let circleState = try JSONDecoder().decode(BlueCatbirdLabyrinthCircleOwnerState.self, from: circleStateJson)
+        let circleState = try JSONDecoder().decode(BlueCatbirdPartridgeCircleOwnerState.self, from: circleStateJson)
         #expect(circleState.epoch == 9)
         #expect(circleState.ciphertext.data.count == 48)
 
@@ -311,7 +331,7 @@ struct Wave1ConvergenceContractTests {
             "sig": {"$bytes": "\(sigB64)"}
         }
         """.data(using: .utf8)!
-        let revocation = try JSONDecoder().decode(BlueCatbirdLabyrinthDefs.DeviceRevocation.self, from: revJson)
+        let revocation = try JSONDecoder().decode(BlueCatbirdPartridgeDefs.DeviceRevocation.self, from: revJson)
         #expect(revocation.revokedBy.data.count == 32)
         #expect(revocation.sig.data.count == 64)
     }

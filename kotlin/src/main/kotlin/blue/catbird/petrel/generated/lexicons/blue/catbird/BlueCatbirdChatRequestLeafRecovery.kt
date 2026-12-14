@@ -46,6 +46,7 @@ sealed class BlueCatbirdChatRequestLeafRecoveryError(val name: String, val descr
         object DeviceBindingMismatch: BlueCatbirdChatRequestLeafRecoveryError("DeviceBindingMismatch", null)
         object ProtocolUpgradeRequired: BlueCatbirdChatRequestLeafRecoveryError("ProtocolUpgradeRequired", null)
         object RateLimited: BlueCatbirdChatRequestLeafRecoveryError("RateLimited", null)
+        object DeviceUnattested: BlueCatbirdChatRequestLeafRecoveryError("DeviceUnattested", "Caller device is pending_approval or unattested and may not request add leaf recovery into existing conversations.")
     }
 
 /**
