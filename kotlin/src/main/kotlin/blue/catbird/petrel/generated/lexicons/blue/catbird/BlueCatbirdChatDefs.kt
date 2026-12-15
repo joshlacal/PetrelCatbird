@@ -7150,7 +7150,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val prior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("reason")
         val reason: BlueCatbirdChatDefsDefsResetReason,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
-        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime,/** Optional target delivery service DID for an admin-signed generation+1 sequencer migration (P2-5a). */        @SerialName("newSequencerDid")
+        val newSequencerDid: BlueCatbirdChatDefsBareDid? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetRequestBody"
         }
@@ -7177,7 +7178,9 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val genesisGroupInfo: BlueCatbirdChatDefsGroupInfoArtifact,        @SerialName("metadataSnapshot")
         val metadataSnapshot: BlueCatbirdChatDefsMetadataSnapshot,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
-        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime,/** Optional target delivery service DID for an admin-signed generation+1 sequencer migration (P2-5a); must match the consumed resetRequestBody.newSequencerDid. */        @SerialName("newSequencerDid")
+        val newSequencerDid: BlueCatbirdChatDefsBareDid? = null,/** Optional strictly increasing sequencer term (prior sequencerTerm + 1) required whenever newSequencerDid is present. */        @SerialName("newSequencerTerm")
+        val newSequencerTerm: Long? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetActivationBody"
         }
@@ -7194,7 +7197,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val reason: BlueCatbirdChatDefsDefsResetReason,        @SerialName("status")
         val status: BlueCatbirdChatDefsResetRequestViewStatus,        @SerialName("requestedAt")
         val requestedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("expiresAt")
-        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime,/** Optional target delivery service DID for an admin-signed generation+1 sequencer migration (P2-5a), projected from resetRequestBody. */        @SerialName("newSequencerDid")
+        val newSequencerDid: BlueCatbirdChatDefsBareDid? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#resetRequestView"
         }

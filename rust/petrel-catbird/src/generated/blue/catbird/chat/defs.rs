@@ -25096,12 +25096,14 @@ pub struct ResetRequestBody {
     pub reason: ResetReason,
     pub idempotency_key: OperationId,
     pub signed_at: CanonicalDatetime,
+    /// Optional target delivery service DID for an admin-signed generation+1 sequencer migration (P2-5a).
+    pub new_sequencer_did: Option<BareDid>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl ResetRequestBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetRequestBody";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "resetRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "reason", "idempotencyKey", "signedAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "resetRequestId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "reason", "idempotencyKey", "signedAt", "newSequencerDid"];
 
     pub fn new(signature_domain: String, reset_request_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, reason: ResetReason, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -25115,6 +25117,7 @@ impl ResetRequestBody {
             reason,
             idempotency_key,
             signed_at,
+            new_sequencer_did: None,
             extra_data: None,
         }
     }
@@ -25126,6 +25129,13 @@ impl ResetRequestBody {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `new_sequencer_did` and removes any degraded raw `"newSequencerDid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_new_sequencer_did(&mut self) {
+        self.new_sequencer_did = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "newSequencerDid");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -25142,6 +25152,7 @@ impl ResetRequestBody {
         writer.field("reason", &self.reason)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("newSequencerDid", &self.new_sequencer_did)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -25160,6 +25171,7 @@ impl petrel_core::ToValue for ResetRequestBody {
         writer.field("reason", &self.reason)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("newSequencerDid", &self.new_sequencer_did)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -25171,7 +25183,7 @@ impl petrel_core::ToValue for ResetRequestBody {
                 serializer,
             );
         }
-        let len = 10usize;
+        let len = 10usize + usize::from(self.new_sequencer_did.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -25192,7 +25204,7 @@ impl petrel_core::ToValue for ResetRequestBody {
                 serializer,
             );
         }
-        let len = 11;
+        let len = 11 + usize::from(self.new_sequencer_did.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -25213,6 +25225,7 @@ impl ResetRequestBody {
         petrel_core::serde_bridge::ser_field(map, "authGeneration", &self.auth_generation)?;
         petrel_core::serde_bridge::ser_field(map, "idempotencyKey", &self.idempotency_key)?;
         petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
+        petrel_core::serde_bridge::ser_optional(map, "newSequencerDid", &self.new_sequencer_did)?;
         petrel_core::serde_bridge::ser_field(map, "prior", &self.prior)?;
         petrel_core::serde_bridge::ser_field(map, "reason", &self.reason)?;
         petrel_core::serde_bridge::ser_field(map, "resetRequestId", &self.reset_request_id)?;
@@ -25235,6 +25248,7 @@ impl ResetRequestBody {
             reason: reader.required("reason")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
+            new_sequencer_did: reader.optional("newSequencerDid")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -25260,6 +25274,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetRequestBody {
         let mut f_7 = None;
         let mut f_8 = None;
         let mut f_9 = None;
+        let mut f_10 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -25334,6 +25349,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetRequestBody {
                     seen_mask |= 1_u64 << 9;
                     f_9 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
                 }
+                "newSequencerDid" => {
+                    if (seen_mask & (1_u64 << 10)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 10;
+                    f_10 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "newSequencerDid", 10, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -25355,6 +25377,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetRequestBody {
             petrel_core::serde_bridge::recover_field(&mut map, "reason", f_7.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_8.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_9.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "newSequencerDid", f_10.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -25368,6 +25391,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetRequestBody {
             reason: f_7.ok_or_else(|| serde::de::Error::missing_field("reason"))?,
             idempotency_key: f_8.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
             signed_at: f_9.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            new_sequencer_did: f_10,
             extra_data: state.finish_extra(),
         }))
     }
@@ -25461,12 +25485,16 @@ pub struct ResetActivationBody {
     pub metadata_snapshot: Box<MetadataSnapshot>,
     pub idempotency_key: OperationId,
     pub signed_at: CanonicalDatetime,
+    /// Optional target delivery service DID for an admin-signed generation+1 sequencer migration (P2-5a); must match the consumed resetRequestBody.newSequencerDid.
+    pub new_sequencer_did: Option<BareDid>,
+    /// Optional strictly increasing sequencer term (prior sequencerTerm + 1) required whenever newSequencerDid is present.
+    pub new_sequencer_term: Option<i64>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl ResetActivationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetActivationBody";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "resetRequestId", "transitionId", "conversationKind", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "retired", "successor", "manifest", "genesisGroupInfo", "metadataSnapshot", "idempotencyKey", "signedAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "resetRequestId", "transitionId", "conversationKind", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "retired", "successor", "manifest", "genesisGroupInfo", "metadataSnapshot", "idempotencyKey", "signedAt", "newSequencerDid", "newSequencerTerm"];
 
     pub fn new(signature_domain: String, reset_request_id: OperationId, transition_id: OperationId, conversation_kind: ConversationKind, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, retired: ConversationCoordinates, successor: ConversationCoordinates, manifest: ResetActivationManifest, genesis_group_info: GroupInfoArtifact, metadata_snapshot: Box<MetadataSnapshot>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -25486,6 +25514,8 @@ impl ResetActivationBody {
             metadata_snapshot,
             idempotency_key,
             signed_at,
+            new_sequencer_did: None,
+            new_sequencer_term: None,
             extra_data: None,
         }
     }
@@ -25497,6 +25527,20 @@ impl ResetActivationBody {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `new_sequencer_did` and removes any degraded raw `"newSequencerDid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_new_sequencer_did(&mut self) {
+        self.new_sequencer_did = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "newSequencerDid");
+    }
+
+    /// Clears `new_sequencer_term` and removes any degraded raw `"newSequencerTerm"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_new_sequencer_term(&mut self) {
+        self.new_sequencer_term = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "newSequencerTerm");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -25519,6 +25563,8 @@ impl ResetActivationBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("newSequencerDid", &self.new_sequencer_did)?;
+        writer.optional("newSequencerTerm", &self.new_sequencer_term)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -25543,6 +25589,8 @@ impl petrel_core::ToValue for ResetActivationBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("newSequencerDid", &self.new_sequencer_did)?;
+        writer.optional("newSequencerTerm", &self.new_sequencer_term)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -25554,7 +25602,7 @@ impl petrel_core::ToValue for ResetActivationBody {
                 serializer,
             );
         }
-        let len = 16usize;
+        let len = 16usize + usize::from(self.new_sequencer_did.is_some()) + usize::from(self.new_sequencer_term.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -25575,7 +25623,7 @@ impl petrel_core::ToValue for ResetActivationBody {
                 serializer,
             );
         }
-        let len = 17;
+        let len = 17 + usize::from(self.new_sequencer_did.is_some()) + usize::from(self.new_sequencer_term.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -25600,6 +25648,8 @@ impl ResetActivationBody {
         petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
         petrel_core::serde_bridge::ser_field(map, "manifest", &self.manifest)?;
         petrel_core::serde_bridge::ser_field(map, "metadataSnapshot", &self.metadata_snapshot)?;
+        petrel_core::serde_bridge::ser_optional(map, "newSequencerDid", &self.new_sequencer_did)?;
+        petrel_core::serde_bridge::ser_optional(map, "newSequencerTerm", &self.new_sequencer_term)?;
         petrel_core::serde_bridge::ser_field(map, "prior", &self.prior)?;
         petrel_core::serde_bridge::ser_field(map, "resetRequestId", &self.reset_request_id)?;
         petrel_core::serde_bridge::ser_field(map, "retired", &self.retired)?;
@@ -25630,6 +25680,8 @@ impl ResetActivationBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
+            new_sequencer_did: reader.optional("newSequencerDid")?,
+            new_sequencer_term: reader.optional("newSequencerTerm")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -25661,6 +25713,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetActivationBody {
         let mut f_13 = None;
         let mut f_14 = None;
         let mut f_15 = None;
+        let mut f_16 = None;
+        let mut f_17 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -25777,6 +25831,20 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetActivationBody {
                     seen_mask |= 1_u64 << 15;
                     f_15 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
                 }
+                "newSequencerDid" => {
+                    if (seen_mask & (1_u64 << 16)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 16;
+                    f_16 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "newSequencerDid", 16, &mut state)?;
+                }
+                "newSequencerTerm" => {
+                    if (seen_mask & (1_u64 << 17)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 17;
+                    f_17 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "newSequencerTerm", 17, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -25804,6 +25872,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetActivationBody {
             petrel_core::serde_bridge::recover_field(&mut map, "metadataSnapshot", f_13.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_14.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_15.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "newSequencerDid", f_16.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "newSequencerTerm", f_17.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -25823,6 +25893,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetActivationBody {
             metadata_snapshot: f_13.ok_or_else(|| serde::de::Error::missing_field("metadataSnapshot"))?,
             idempotency_key: f_14.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
             signed_at: f_15.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            new_sequencer_did: f_16,
+            new_sequencer_term: f_17,
             extra_data: state.finish_extra(),
         }))
     }
@@ -25908,12 +25980,14 @@ pub struct ResetRequestView {
     pub status: ResetRequestViewStatus,
     pub requested_at: CanonicalDatetime,
     pub expires_at: CanonicalDatetime,
+    /// Optional target delivery service DID for an admin-signed generation+1 sequencer migration (P2-5a), projected from resetRequestBody.
+    pub new_sequencer_did: Option<BareDid>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl ResetRequestView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#resetRequestView";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["resetRequestId", "conversationId", "requesterDid", "requesterDeviceId", "prior", "reason", "status", "requestedAt", "expiresAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["resetRequestId", "conversationId", "requesterDid", "requesterDeviceId", "prior", "reason", "status", "requestedAt", "expiresAt", "newSequencerDid"];
 
     pub fn new(reset_request_id: OperationId, conversation_id: OperationId, requester_did: BareDid, requester_device_id: DeviceId, prior: ConversationCoordinates, reason: ResetReason, status: ResetRequestViewStatus, requested_at: CanonicalDatetime, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -25926,6 +26000,7 @@ impl ResetRequestView {
             status,
             requested_at,
             expires_at,
+            new_sequencer_did: None,
             extra_data: None,
         }
     }
@@ -25937,6 +26012,13 @@ impl ResetRequestView {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `new_sequencer_did` and removes any degraded raw `"newSequencerDid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_new_sequencer_did(&mut self) {
+        self.new_sequencer_did = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "newSequencerDid");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -25952,6 +26034,7 @@ impl ResetRequestView {
         writer.field("status", &self.status)?;
         writer.field("requestedAt", &self.requested_at)?;
         writer.field("expiresAt", &self.expires_at)?;
+        writer.optional("newSequencerDid", &self.new_sequencer_did)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -25969,6 +26052,7 @@ impl petrel_core::ToValue for ResetRequestView {
         writer.field("status", &self.status)?;
         writer.field("requestedAt", &self.requested_at)?;
         writer.field("expiresAt", &self.expires_at)?;
+        writer.optional("newSequencerDid", &self.new_sequencer_did)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -25980,7 +26064,7 @@ impl petrel_core::ToValue for ResetRequestView {
                 serializer,
             );
         }
-        let len = 9usize;
+        let len = 9usize + usize::from(self.new_sequencer_did.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -26001,7 +26085,7 @@ impl petrel_core::ToValue for ResetRequestView {
                 serializer,
             );
         }
-        let len = 10;
+        let len = 10 + usize::from(self.new_sequencer_did.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -26019,6 +26103,7 @@ impl ResetRequestView {
         }
         petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
         petrel_core::serde_bridge::ser_field(map, "expiresAt", &self.expires_at)?;
+        petrel_core::serde_bridge::ser_optional(map, "newSequencerDid", &self.new_sequencer_did)?;
         petrel_core::serde_bridge::ser_field(map, "prior", &self.prior)?;
         petrel_core::serde_bridge::ser_field(map, "reason", &self.reason)?;
         petrel_core::serde_bridge::ser_field(map, "requestedAt", &self.requested_at)?;
@@ -26042,6 +26127,7 @@ impl ResetRequestView {
             status: reader.required("status")?,
             requested_at: reader.required("requestedAt")?,
             expires_at: reader.required("expiresAt")?,
+            new_sequencer_did: reader.optional("newSequencerDid")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -26066,6 +26152,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetRequestView {
         let mut f_6 = None;
         let mut f_7 = None;
         let mut f_8 = None;
+        let mut f_9 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -26133,6 +26220,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetRequestView {
                     seen_mask |= 1_u64 << 8;
                     f_8 = petrel_core::serde_bridge::de_required_field(&mut access, "expiresAt", &mut state)?;
                 }
+                "newSequencerDid" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "newSequencerDid", 9, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -26153,6 +26247,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetRequestView {
             petrel_core::serde_bridge::recover_field(&mut map, "status", f_6.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "requestedAt", f_7.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "expiresAt", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "newSequencerDid", f_9.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -26165,6 +26260,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for ResetRequestView {
             status: f_6.ok_or_else(|| serde::de::Error::missing_field("status"))?,
             requested_at: f_7.ok_or_else(|| serde::de::Error::missing_field("requestedAt"))?,
             expires_at: f_8.ok_or_else(|| serde::de::Error::missing_field("expiresAt"))?,
+            new_sequencer_did: f_9,
             extra_data: state.finish_extra(),
         }))
     }
