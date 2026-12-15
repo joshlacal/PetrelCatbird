@@ -1905,7 +1905,7 @@ pub struct OwnerMessage {
     pub timestamp: i64,
     /// Epoch whose root key derived the message key.
     pub epoch_number: i64,
-    /// Cipher version. Writers use 5 ([CB-37]: binds messageId and timestamp; content kind byte for delete-for-me tombstones); readers also accept 0, 2, 3 and 4 (SPEC §7.1).
+    /// Cipher version. Writers use 5 ([CB-37]: binds messageId and timestamp; content kind byte for delete-for-me tombstones) or 6 (MLS-bound DNDK-GCM AAD / puncturable epoch subkey, with v6 binding metadata carried inside the sealed binary payload); readers also accept 0, 2, 3 and 4 (SPEC §7.1).
     pub version: i64,
     /// Suite-tagged AEAD ciphertext of the padded frame (carrying frameNonce inside ciphertext when sequencerReceipt is present).
     pub encrypted: petrel_core::Bytes,

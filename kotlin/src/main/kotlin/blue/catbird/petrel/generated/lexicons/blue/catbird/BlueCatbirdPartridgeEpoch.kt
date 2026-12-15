@@ -23,12 +23,21 @@ object BlueCatbirdPartridgeEpochDefs {
 data class BlueCatbirdPartridgeEpoch(
     @SerialName("public")
     val `public`: BlueCatbirdPartridgeDefsEpochPublic,
-    /** encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0. */
+    /** encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0 or compactionCut epochs. */
     @SerialName("encryptedPreviousEpochNumber")
     val encryptedPreviousEpochNumber: Bytes? = null,
-    /** encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0. */
+    /** encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0 or compactionCut epochs. */
     @SerialName("encryptedPreviousEpochRootKey")
     val encryptedPreviousEpochRootKey: Bytes? = null,
+    /** True when an active device intentionally executed a user-triggered Hard Shred compaction cut severing backward epoch root chaining (encryptedPreviousEpochNumber and encryptedPreviousEpochRootKey absent for seq > 0). */
+    @SerialName("compactionCut")
+    val compactionCut: Boolean? = null,
+    /** Optional AEAD-encrypted VaultKeyTable (GGM puncturable PRF trees + surviving ingested MEKs) sealed under EpochRoot_k. */
+    @SerialName("compactedKeyTable")
+    val compactedKeyTable: Bytes? = null,
+    /** Optional CID reference for an out-of-line encrypted VaultKeyTable blob when larger than inline epoch bounds. */
+    @SerialName("compactedKeyTableCid")
+    val compactedKeyTableCid: String? = null,
     /** deviceKeyPubkey of the device that opened the epoch (its epochStorageAuthKey authenticates the entropy). */
     @SerialName("openedBy")
     val openedBy: Bytes,
@@ -48,6 +57,9 @@ data class BlueCatbirdPartridgeEpoch(
         `public`: BlueCatbirdPartridgeDefsEpochPublic,
         encryptedPreviousEpochNumber: Bytes? = null,
         encryptedPreviousEpochRootKey: Bytes? = null,
+        compactionCut: Boolean? = null,
+        compactedKeyTable: Bytes? = null,
+        compactedKeyTableCid: String? = null,
         openedBy: Bytes,
         revocations: List<JsonElement>? = null,
         revocationsSig: Bytes? = null,
@@ -56,6 +68,9 @@ data class BlueCatbirdPartridgeEpoch(
         `public`,
         encryptedPreviousEpochNumber,
         encryptedPreviousEpochRootKey,
+        compactionCut,
+        compactedKeyTable,
+        compactedKeyTableCid,
         openedBy,
         revocations,
         revocationsSig,
@@ -68,6 +83,9 @@ data class BlueCatbirdPartridgeEpoch(
         `public`: BlueCatbirdPartridgeDefsEpochPublic = this.`public`,
         encryptedPreviousEpochNumber: Bytes? = this.encryptedPreviousEpochNumber,
         encryptedPreviousEpochRootKey: Bytes? = this.encryptedPreviousEpochRootKey,
+        compactionCut: Boolean? = this.compactionCut,
+        compactedKeyTable: Bytes? = this.compactedKeyTable,
+        compactedKeyTableCid: String? = this.compactedKeyTableCid,
         openedBy: Bytes = this.openedBy,
         revocations: List<JsonElement>? = this.revocations,
         revocationsSig: Bytes? = this.revocationsSig,
@@ -76,6 +94,9 @@ data class BlueCatbirdPartridgeEpoch(
         `public` = `public`,
         encryptedPreviousEpochNumber = encryptedPreviousEpochNumber,
         encryptedPreviousEpochRootKey = encryptedPreviousEpochRootKey,
+        compactionCut = compactionCut,
+        compactedKeyTable = compactedKeyTable,
+        compactedKeyTableCid = compactedKeyTableCid,
         openedBy = openedBy,
         revocations = revocations,
         revocationsSig = revocationsSig,

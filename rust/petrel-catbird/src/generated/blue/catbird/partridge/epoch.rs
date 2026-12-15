@@ -8,10 +8,16 @@ pub const NSID: &str = "blue.catbird.partridge.epoch";
 #[derive(Debug, Clone, PartialEq)]
 pub struct Epoch {
     pub public: Box<crate::generated::blue::catbird::partridge::defs::EpochPublic>,
-    /// encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0.
+    /// encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0 or compactionCut epochs.
     pub encrypted_previous_epoch_number: Option<petrel_core::Bytes>,
-    /// encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0.
+    /// encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0 or compactionCut epochs.
     pub encrypted_previous_epoch_root_key: Option<petrel_core::Bytes>,
+    /// True when an active device intentionally executed a user-triggered Hard Shred compaction cut severing backward epoch root chaining (encryptedPreviousEpochNumber and encryptedPreviousEpochRootKey absent for seq > 0).
+    pub compaction_cut: Option<bool>,
+    /// Optional AEAD-encrypted VaultKeyTable (GGM puncturable PRF trees + surviving ingested MEKs) sealed under EpochRoot_k.
+    pub compacted_key_table: Option<petrel_core::Bytes>,
+    /// Optional CID reference for an out-of-line encrypted VaultKeyTable blob when larger than inline epoch bounds.
+    pub compacted_key_table_cid: Option<String>,
     /// deviceKeyPubkey of the device that opened the epoch (its epochStorageAuthKey authenticates the entropy).
     pub opened_by: petrel_core::Bytes,
     /// Canonical sorted deviceKeyPubkey entries evicted up to and including this epoch.
@@ -24,13 +30,16 @@ pub struct Epoch {
 
 impl Epoch {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.partridge.epoch";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["public", "encryptedPreviousEpochNumber", "encryptedPreviousEpochRootKey", "openedBy", "revocations", "revocationsSig", "createdAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["public", "encryptedPreviousEpochNumber", "encryptedPreviousEpochRootKey", "compactionCut", "compactedKeyTable", "compactedKeyTableCid", "openedBy", "revocations", "revocationsSig", "createdAt"];
 
     pub fn new(public: Box<crate::generated::blue::catbird::partridge::defs::EpochPublic>, opened_by: petrel_core::Bytes, created_at: petrel_core::Datetime) -> Self {
         Self {
             public,
             encrypted_previous_epoch_number: None,
             encrypted_previous_epoch_root_key: None,
+            compaction_cut: None,
+            compacted_key_table: None,
+            compacted_key_table_cid: None,
             opened_by,
             revocations: None,
             revocations_sig: None,
@@ -62,6 +71,27 @@ impl Epoch {
         petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "encryptedPreviousEpochRootKey");
     }
 
+    /// Clears `compaction_cut` and removes any degraded raw `"compactionCut"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_compaction_cut(&mut self) {
+        self.compaction_cut = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "compactionCut");
+    }
+
+    /// Clears `compacted_key_table` and removes any degraded raw `"compactedKeyTable"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_compacted_key_table(&mut self) {
+        self.compacted_key_table = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "compactedKeyTable");
+    }
+
+    /// Clears `compacted_key_table_cid` and removes any degraded raw `"compactedKeyTableCid"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_compacted_key_table_cid(&mut self) {
+        self.compacted_key_table_cid = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "compactedKeyTableCid");
+    }
+
     /// Clears `revocations` and removes any degraded raw `"revocations"`
     /// entry from `extra_data` so re-encoding will not resurrect it.
     pub fn clear_revocations(&mut self) {
@@ -83,6 +113,9 @@ impl Epoch {
         writer.field("public", &self.public)?;
         writer.optional("encryptedPreviousEpochNumber", &self.encrypted_previous_epoch_number)?;
         writer.optional("encryptedPreviousEpochRootKey", &self.encrypted_previous_epoch_root_key)?;
+        writer.optional("compactionCut", &self.compaction_cut)?;
+        writer.optional("compactedKeyTable", &self.compacted_key_table)?;
+        writer.optional("compactedKeyTableCid", &self.compacted_key_table_cid)?;
         writer.field("openedBy", &self.opened_by)?;
         writer.optional("revocations", &self.revocations)?;
         writer.optional("revocationsSig", &self.revocations_sig)?;
@@ -103,6 +136,9 @@ impl petrel_core::ToValue for Epoch {
         writer.field("public", &self.public)?;
         writer.optional("encryptedPreviousEpochNumber", &self.encrypted_previous_epoch_number)?;
         writer.optional("encryptedPreviousEpochRootKey", &self.encrypted_previous_epoch_root_key)?;
+        writer.optional("compactionCut", &self.compaction_cut)?;
+        writer.optional("compactedKeyTable", &self.compacted_key_table)?;
+        writer.optional("compactedKeyTableCid", &self.compacted_key_table_cid)?;
         writer.field("openedBy", &self.opened_by)?;
         writer.optional("revocations", &self.revocations)?;
         writer.optional("revocationsSig", &self.revocations_sig)?;
@@ -118,7 +154,7 @@ impl petrel_core::ToValue for Epoch {
                 serializer,
             );
         }
-        let len = 4usize + usize::from(self.encrypted_previous_epoch_number.is_some()) + usize::from(self.encrypted_previous_epoch_root_key.is_some()) + usize::from(self.revocations.is_some()) + usize::from(self.revocations_sig.is_some());
+        let len = 4usize + usize::from(self.encrypted_previous_epoch_number.is_some()) + usize::from(self.encrypted_previous_epoch_root_key.is_some()) + usize::from(self.compaction_cut.is_some()) + usize::from(self.compacted_key_table.is_some()) + usize::from(self.compacted_key_table_cid.is_some()) + usize::from(self.revocations.is_some()) + usize::from(self.revocations_sig.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some("blue.catbird.partridge.epoch"))?;
         serde::ser::SerializeMap::end(map)
@@ -157,6 +193,9 @@ impl Epoch {
         if let Some(tag) = type_tag {
             map.serialize_entry("$type", tag)?;
         }
+        petrel_core::serde_bridge::ser_optional(map, "compactedKeyTable", &self.compacted_key_table)?;
+        petrel_core::serde_bridge::ser_optional(map, "compactedKeyTableCid", &self.compacted_key_table_cid)?;
+        petrel_core::serde_bridge::ser_optional(map, "compactionCut", &self.compaction_cut)?;
         petrel_core::serde_bridge::ser_field(map, "createdAt", &self.created_at)?;
         petrel_core::serde_bridge::ser_optional(map, "encryptedPreviousEpochNumber", &self.encrypted_previous_epoch_number)?;
         petrel_core::serde_bridge::ser_optional(map, "encryptedPreviousEpochRootKey", &self.encrypted_previous_epoch_root_key)?;
@@ -174,6 +213,9 @@ impl Epoch {
             public: reader.required("public")?,
             encrypted_previous_epoch_number: reader.optional("encryptedPreviousEpochNumber")?,
             encrypted_previous_epoch_root_key: reader.optional("encryptedPreviousEpochRootKey")?,
+            compaction_cut: reader.optional("compactionCut")?,
+            compacted_key_table: reader.optional("compactedKeyTable")?,
+            compacted_key_table_cid: reader.optional("compactedKeyTableCid")?,
             opened_by: reader.required("openedBy")?,
             revocations: reader.optional("revocations")?,
             revocations_sig: reader.optional("revocationsSig")?,
@@ -200,6 +242,9 @@ impl petrel_core::serde_bridge::StreamLenientMap for Epoch {
         let mut f_4 = None;
         let mut f_5 = None;
         let mut f_6 = None;
+        let mut f_7 = None;
+        let mut f_8 = None;
+        let mut f_9 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -225,33 +270,54 @@ impl petrel_core::serde_bridge::StreamLenientMap for Epoch {
                     seen_mask |= 1_u64 << 2;
                     f_2 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "encryptedPreviousEpochRootKey", 2, &mut state)?;
                 }
-                "openedBy" => {
+                "compactionCut" => {
                     if (seen_mask & (1_u64 << 3)) != 0 {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 3;
-                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "openedBy", &mut state)?;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "compactionCut", 3, &mut state)?;
                 }
-                "revocations" => {
+                "compactedKeyTable" => {
                     if (seen_mask & (1_u64 << 4)) != 0 {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 4;
-                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "revocations", 4, &mut state)?;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "compactedKeyTable", 4, &mut state)?;
                 }
-                "revocationsSig" => {
+                "compactedKeyTableCid" => {
                     if (seen_mask & (1_u64 << 5)) != 0 {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 5;
-                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "revocationsSig", 5, &mut state)?;
+                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "compactedKeyTableCid", 5, &mut state)?;
                 }
-                "createdAt" => {
+                "openedBy" => {
                     if (seen_mask & (1_u64 << 6)) != 0 {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 6;
-                    f_6 = petrel_core::serde_bridge::de_required_field(&mut access, "createdAt", &mut state)?;
+                    f_6 = petrel_core::serde_bridge::de_required_field(&mut access, "openedBy", &mut state)?;
+                }
+                "revocations" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "revocations", 7, &mut state)?;
+                }
+                "revocationsSig" => {
+                    if (seen_mask & (1_u64 << 8)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 8;
+                    f_8 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "revocationsSig", 8, &mut state)?;
+                }
+                "createdAt" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_required_field(&mut access, "createdAt", &mut state)?;
                 }
                 _ => state.read_unknown(&mut access, key)?,
             }
@@ -260,27 +326,33 @@ impl petrel_core::serde_bridge::StreamLenientMap for Epoch {
             return Ok(Err(wrapper));
         }
         if state.is_recovering()
-            && ((seen_mask & 73_u64) != 73_u64
+            && ((seen_mask & 577_u64) != 577_u64
                 || state.has_failed_required())
         {
             let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
             petrel_core::serde_bridge::recover_field(&mut map, "public", f_0.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "encryptedPreviousEpochNumber", f_1.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "encryptedPreviousEpochRootKey", f_2.as_ref());
-            petrel_core::serde_bridge::recover_field(&mut map, "openedBy", f_3.as_ref());
-            petrel_core::serde_bridge::recover_field(&mut map, "revocations", f_4.as_ref());
-            petrel_core::serde_bridge::recover_field(&mut map, "revocationsSig", f_5.as_ref());
-            petrel_core::serde_bridge::recover_field(&mut map, "createdAt", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "compactionCut", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "compactedKeyTable", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "compactedKeyTableCid", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "openedBy", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "revocations", f_7.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "revocationsSig", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "createdAt", f_9.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
             public: f_0.ok_or_else(|| serde::de::Error::missing_field("public"))?,
             encrypted_previous_epoch_number: f_1,
             encrypted_previous_epoch_root_key: f_2,
-            opened_by: f_3.ok_or_else(|| serde::de::Error::missing_field("openedBy"))?,
-            revocations: f_4,
-            revocations_sig: f_5,
-            created_at: f_6.ok_or_else(|| serde::de::Error::missing_field("createdAt"))?,
+            compaction_cut: f_3,
+            compacted_key_table: f_4,
+            compacted_key_table_cid: f_5,
+            opened_by: f_6.ok_or_else(|| serde::de::Error::missing_field("openedBy"))?,
+            revocations: f_7,
+            revocations_sig: f_8,
+            created_at: f_9.ok_or_else(|| serde::de::Error::missing_field("createdAt"))?,
             extra_data: state.finish_extra(),
         }))
     }

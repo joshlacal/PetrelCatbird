@@ -482,7 +482,7 @@ data class BlueCatbirdPartridgeDefsOwnerMessage(
     /** Epoch whose root key derived the message key. */
     @SerialName("epochNumber")
     val epochNumber: Long,
-    /** Cipher version. Writers use 5 ([CB-37]: binds messageId and timestamp; content kind byte for delete-for-me tombstones); readers also accept 0, 2, 3 and 4 (SPEC §7.1). */
+    /** Cipher version. Writers use 5 ([CB-37]: binds messageId and timestamp; content kind byte for delete-for-me tombstones) or 6 (MLS-bound DNDK-GCM AAD / puncturable epoch subkey, with v6 binding metadata carried inside the sealed binary payload); readers also accept 0, 2, 3 and 4 (SPEC §7.1). */
     @SerialName("version")
     val version: Int,
     /** Suite-tagged AEAD ciphertext of the padded frame (carrying frameNonce inside ciphertext when sequencerReceipt is present). */
