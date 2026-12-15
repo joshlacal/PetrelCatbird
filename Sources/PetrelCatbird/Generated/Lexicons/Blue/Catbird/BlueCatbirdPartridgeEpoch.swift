@@ -14,10 +14,16 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
     public static let recordKeyType = LexiconRecordKeyType(lexiconValue: "any")
 
     public let `public`: BlueCatbirdPartridgeDefs.EpochPublic
-    /// encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0.
+    /// encrypt(epochDataStorageKey, 'epoch_data_metadata', decimal(prev seq)). Absent for epoch 0 or compactionCut epochs.
     public let encryptedPreviousEpochNumber: Bytes?
-    /// encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0.
+    /// encrypt(epochDataStorageKey, 'epoch_data_metadata', prev root). Absent for epoch 0 or compactionCut epochs.
     public let encryptedPreviousEpochRootKey: Bytes?
+    /// True when an active device intentionally executed a user-triggered Hard Shred compaction cut severing backward epoch root chaining (encryptedPreviousEpochNumber and encryptedPreviousEpochRootKey absent for seq > 0).
+    public let compactionCut: Bool?
+    /// Optional AEAD-encrypted VaultKeyTable (GGM puncturable PRF trees + surviving ingested MEKs) sealed under EpochRoot_k.
+    public let compactedKeyTable: Bytes?
+    /// Optional CID reference for an out-of-line encrypted VaultKeyTable blob when larger than inline epoch bounds.
+    public let compactedKeyTableCid: String?
     /// deviceKeyPubkey of the device that opened the epoch (its epochStorageAuthKey authenticates the entropy).
     public let openedBy: Bytes
     /// Canonical sorted deviceKeyPubkey entries evicted up to and including this epoch.
@@ -33,6 +39,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         `public`: BlueCatbirdPartridgeDefs.EpochPublic,
         encryptedPreviousEpochNumber: Bytes? = nil,
         encryptedPreviousEpochRootKey: Bytes? = nil,
+        compactionCut: Bool? = nil,
+        compactedKeyTable: Bytes? = nil,
+        compactedKeyTableCid: String? = nil,
         openedBy: Bytes,
         revocations: [Bytes]? = nil,
         revocationsSig: Bytes? = nil,
@@ -42,6 +51,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         self.`public` = `public`
         self.encryptedPreviousEpochNumber = encryptedPreviousEpochNumber
         self.encryptedPreviousEpochRootKey = encryptedPreviousEpochRootKey
+        self.compactionCut = compactionCut
+        self.compactedKeyTable = compactedKeyTable
+        self.compactedKeyTableCid = compactedKeyTableCid
         self.openedBy = openedBy
         self.revocations = revocations
         self.revocationsSig = revocationsSig
@@ -89,6 +101,30 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             self.encryptedPreviousEpochRootKey = nil
             malformedFields.insert("encryptedPreviousEpochRootKey")
         }
+        do {
+            self.compactionCut = try container.decodeIfPresent(Bool.self, forKey: "compactionCut", rejectingNull: strict)
+        } catch {
+            guard !strict else { throw error }
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("compactionCut", error)
+            self.compactionCut = nil
+            malformedFields.insert("compactionCut")
+        }
+        do {
+            self.compactedKeyTable = try container.decodeIfPresent(Bytes.self, forKey: "compactedKeyTable", rejectingNull: strict)
+        } catch {
+            guard !strict else { throw error }
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("compactedKeyTable", error)
+            self.compactedKeyTable = nil
+            malformedFields.insert("compactedKeyTable")
+        }
+        do {
+            self.compactedKeyTableCid = try container.decodeIfPresent(String.self, forKey: "compactedKeyTableCid", rejectingNull: strict)
+        } catch {
+            guard !strict else { throw error }
+            _LexiconDecodeDiagnostics.optionalPropertyDegraded("compactedKeyTableCid", error)
+            self.compactedKeyTableCid = nil
+            malformedFields.insert("compactedKeyTableCid")
+        }
         self.openedBy = try container.decode(Bytes.self, forKey: "openedBy")
         do {
             self.revocations = try container.decodeIfPresent([Bytes].self, forKey: "revocations", rejectingNull: strict)
@@ -124,6 +160,15 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         if let value = self.encryptedPreviousEpochRootKey {
             try container.encode(value, forKey: .encryptedPreviousEpochRootKey)
         }
+        if let value = self.compactionCut {
+            try container.encode(value, forKey: .compactionCut)
+        }
+        if let value = self.compactedKeyTable {
+            try container.encode(value, forKey: .compactedKeyTable)
+        }
+        if let value = self.compactedKeyTableCid {
+            try container.encode(value, forKey: .compactedKeyTableCid)
+        }
         try container.encode(self.openedBy, forKey: .openedBy)
         if let value = self.revocations {
             try container.encode(value, forKey: .revocations)
@@ -142,6 +187,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         case `public`
         case encryptedPreviousEpochNumber
         case encryptedPreviousEpochRootKey
+        case compactionCut
+        case compactedKeyTable
+        case compactedKeyTableCid
         case openedBy
         case revocations
         case revocationsSig
@@ -155,6 +203,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             case .`public`: "public"
             case .encryptedPreviousEpochNumber: "encryptedPreviousEpochNumber"
             case .encryptedPreviousEpochRootKey: "encryptedPreviousEpochRootKey"
+            case .compactionCut: "compactionCut"
+            case .compactedKeyTable: "compactedKeyTable"
+            case .compactedKeyTableCid: "compactedKeyTableCid"
             case .openedBy: "openedBy"
             case .revocations: "revocations"
             case .revocationsSig: "revocationsSig"
@@ -180,8 +231,14 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                     if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x4164657461657263) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x7441646574616572)) == 0 { return Self.createdAt }
                 case 11:
                     if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x697461636F766572) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x736E6F697461636F)) == 0 { return Self.revocations }
+                case 13:
+                    if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746361706D6F63) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7475436E6F697463)) == 0 { return Self.compactionCut }
                 case 14:
                     if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x697461636F766572) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x676953736E6F6974)) == 0 { return Self.revocationsSig }
+                case 17:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "compactedKeyTable", count: 17) { return Self.compactedKeyTable }
+                case 20:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "compactedKeyTableCid", count: 20) { return Self.compactedKeyTableCid }
                 case 28:
                     if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedPreviousEpochNumber", count: 28) { return Self.encryptedPreviousEpochNumber }
                 case 29:
@@ -201,8 +258,14 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                     if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
                 case 11:
                     if _NewCodableMacroSupport.rawBytesEqual(_base, "revocations", count: 11) { return Self.revocations }
+                case 13:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "compactionCut", count: 13) { return Self.compactionCut }
                 case 14:
                     if _NewCodableMacroSupport.rawBytesEqual(_base, "revocationsSig", count: 14) { return Self.revocationsSig }
+                case 17:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "compactedKeyTable", count: 17) { return Self.compactedKeyTable }
+                case 20:
+                    if _NewCodableMacroSupport.rawBytesEqual(_base, "compactedKeyTableCid", count: 20) { return Self.compactedKeyTableCid }
                 case 28:
                     if _NewCodableMacroSupport.rawBytesEqual(_base, "encryptedPreviousEpochNumber", count: 28) { return Self.encryptedPreviousEpochNumber }
                 case 29:
@@ -226,6 +289,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             var _nc_public: BlueCatbirdPartridgeDefs.EpochPublic?
             var _nc_encryptedPreviousEpochNumber: Bytes?
             var _nc_encryptedPreviousEpochRootKey: Bytes?
+            var _nc_compactionCut: Bool?
+            var _nc_compactedKeyTable: Bytes?
+            var _nc_compactedKeyTableCid: String?
             var _nc_openedBy: Bytes?
             var _nc_revocations: [Bytes]?
             var _nc_revocationsSig: Bytes?
@@ -253,21 +319,33 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                     if (_ncSeen & (1 << 2)) != 0 { return }
                     _ncSeen |= 1 << 2
                     _nc_encryptedPreviousEpochRootKey = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "encryptedPreviousEpochRootKey", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .openedBy:
+                case .compactionCut:
                     if (_ncSeen & (1 << 3)) != 0 { return }
                     _ncSeen |= 1 << 3
-                    _nc_openedBy = try valueDecoder.decode(Bytes.self)
-                case .revocations:
+                    _nc_compactionCut = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bool.self, name: "compactionCut", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .compactedKeyTable:
                     if (_ncSeen & (1 << 4)) != 0 { return }
                     _ncSeen |= 1 << 4
-                    _nc_revocations = try _LexiconNewCodableHelpers.decodeOptionalLenient([Bytes].self, name: "revocations", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .revocationsSig:
+                    _nc_compactedKeyTable = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "compactedKeyTable", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .compactedKeyTableCid:
                     if (_ncSeen & (1 << 5)) != 0 { return }
                     _ncSeen |= 1 << 5
-                    _nc_revocationsSig = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "revocationsSig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .createdAt:
+                    _nc_compactedKeyTableCid = try _LexiconNewCodableHelpers.decodeOptionalLenient(String.self, name: "compactedKeyTableCid", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .openedBy:
                     if (_ncSeen & (1 << 6)) != 0 { return }
                     _ncSeen |= 1 << 6
+                    _nc_openedBy = try valueDecoder.decode(Bytes.self)
+                case .revocations:
+                    if (_ncSeen & (1 << 7)) != 0 { return }
+                    _ncSeen |= 1 << 7
+                    _nc_revocations = try _LexiconNewCodableHelpers.decodeOptionalLenient([Bytes].self, name: "revocations", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .revocationsSig:
+                    if (_ncSeen & (1 << 8)) != 0 { return }
+                    _ncSeen |= 1 << 8
+                    _nc_revocationsSig = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "revocationsSig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .createdAt:
+                    if (_ncSeen & (1 << 9)) != 0 { return }
+                    _ncSeen |= 1 << 9
                     _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
                 case ._petrelDollarType:
                     break
@@ -295,6 +373,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                 public: _nc_public,
                 encryptedPreviousEpochNumber: _nc_encryptedPreviousEpochNumber,
                 encryptedPreviousEpochRootKey: _nc_encryptedPreviousEpochRootKey,
+                compactionCut: _nc_compactionCut,
+                compactedKeyTable: _nc_compactedKeyTable,
+                compactedKeyTableCid: _nc_compactedKeyTableCid,
                 openedBy: _nc_openedBy,
                 revocations: _nc_revocations,
                 revocationsSig: _nc_revocationsSig,
@@ -310,7 +391,7 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
         try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-            d._reserveCompactCapacity(261)
+            d._reserveCompactCapacity(359)
             try d._encodePreformatted("\"$type\":", value: Self.typeIdentifier)
             try d.encode(field: _NewCodableFields.`public`, value: self.`public`)
             if let value = self.encryptedPreviousEpochNumber {
@@ -318,6 +399,15 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             }
             if let value = self.encryptedPreviousEpochRootKey {
                 try d.encode(field: _NewCodableFields.encryptedPreviousEpochRootKey, value: value)
+            }
+            if let value = self.compactionCut {
+                try d._encodePreformatted(",\"compactionCut\":", value: value)
+            }
+            if let value = self.compactedKeyTable {
+                try d.encode(field: _NewCodableFields.compactedKeyTable, value: value)
+            }
+            if let value = self.compactedKeyTableCid {
+                try d._encodePreformatted(",\"compactedKeyTableCid\":", value: value)
             }
             try d.encode(field: _NewCodableFields.openedBy, value: self.openedBy)
             if let value = self.revocations {
@@ -348,6 +438,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             var _nc_public: BlueCatbirdPartridgeDefs.EpochPublic?
             var _nc_encryptedPreviousEpochNumber: Bytes?
             var _nc_encryptedPreviousEpochRootKey: Bytes?
+            var _nc_compactionCut: Bool?
+            var _nc_compactedKeyTable: Bytes?
+            var _nc_compactedKeyTableCid: String?
             var _nc_openedBy: Bytes?
             var _nc_revocations: [Bytes]?
             var _nc_revocationsSig: Bytes?
@@ -375,21 +468,33 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                     if (_ncSeen & (1 << 2)) != 0 { return }
                     _ncSeen |= 1 << 2
                     _nc_encryptedPreviousEpochRootKey = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "encryptedPreviousEpochRootKey", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .openedBy:
+                case .compactionCut:
                     if (_ncSeen & (1 << 3)) != 0 { return }
                     _ncSeen |= 1 << 3
-                    _nc_openedBy = try valueDecoder.decode(Bytes.self)
-                case .revocations:
+                    _nc_compactionCut = try _LexiconCBORHelpers.decodeOptionalLenient(Bool.self, name: "compactionCut", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .compactedKeyTable:
                     if (_ncSeen & (1 << 4)) != 0 { return }
                     _ncSeen |= 1 << 4
-                    _nc_revocations = try _LexiconCBORHelpers.decodeOptionalLenient([Bytes].self, name: "revocations", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .revocationsSig:
+                    _nc_compactedKeyTable = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "compactedKeyTable", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .compactedKeyTableCid:
                     if (_ncSeen & (1 << 5)) != 0 { return }
                     _ncSeen |= 1 << 5
-                    _nc_revocationsSig = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "revocationsSig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .createdAt:
+                    _nc_compactedKeyTableCid = try _LexiconCBORHelpers.decodeOptionalLenient(String.self, name: "compactedKeyTableCid", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .openedBy:
                     if (_ncSeen & (1 << 6)) != 0 { return }
                     _ncSeen |= 1 << 6
+                    _nc_openedBy = try valueDecoder.decode(Bytes.self)
+                case .revocations:
+                    if (_ncSeen & (1 << 7)) != 0 { return }
+                    _ncSeen |= 1 << 7
+                    _nc_revocations = try _LexiconCBORHelpers.decodeOptionalLenient([Bytes].self, name: "revocations", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .revocationsSig:
+                    if (_ncSeen & (1 << 8)) != 0 { return }
+                    _ncSeen |= 1 << 8
+                    _nc_revocationsSig = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "revocationsSig", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                case .createdAt:
+                    if (_ncSeen & (1 << 9)) != 0 { return }
+                    _ncSeen |= 1 << 9
                     _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
                 case ._petrelDollarType:
                     break
@@ -417,6 +522,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                 public: _nc_public,
                 encryptedPreviousEpochNumber: _nc_encryptedPreviousEpochNumber,
                 encryptedPreviousEpochRootKey: _nc_encryptedPreviousEpochRootKey,
+                compactionCut: _nc_compactionCut,
+                compactedKeyTable: _nc_compactedKeyTable,
+                compactedKeyTableCid: _nc_compactedKeyTableCid,
                 openedBy: _nc_openedBy,
                 revocations: _nc_revocations,
                 revocationsSig: _nc_revocationsSig,
@@ -436,6 +544,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             var _nc_public: BlueCatbirdPartridgeDefs.EpochPublic?
             var _nc_encryptedPreviousEpochNumber: Bytes?
             var _nc_encryptedPreviousEpochRootKey: Bytes?
+            var _nc_compactionCut: Bool?
+            var _nc_compactedKeyTable: Bytes?
+            var _nc_compactedKeyTableCid: String?
             var _nc_openedBy: Bytes?
             var _nc_revocations: [Bytes]?
             var _nc_revocationsSig: Bytes?
@@ -458,7 +569,7 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                         break spec
                     }
                     if _d._tryMatchCanonicalCBORKey("\u{68}openedBy", cursor: &_c) {
-                        _ncSeen |= 1 << 3
+                        _ncSeen |= 1 << 6
                         _nc_openedBy = try _d.decode(Bytes.self)
                         _c.hasMore = try _d._advanceObjectField(&_c)
                         if !_c.hasMore { break spec }
@@ -466,7 +577,7 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                         break spec
                     }
                     if _d._tryMatchCanonicalCBORKey("\u{69}createdAt", cursor: &_c) {
-                        _ncSeen |= 1 << 6
+                        _ncSeen |= 1 << 9
                         _nc_createdAt = try _d.decode(ATProtocolDate.self)
                         _c.hasMore = try _d._advanceObjectField(&_c)
                         if !_c.hasMore { break spec }
@@ -474,14 +585,32 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                         break spec
                     }
                     if _d._tryMatchCanonicalCBORKey("\u{6b}revocations", cursor: &_c) {
-                        _ncSeen |= 1 << 4
+                        _ncSeen |= 1 << 7
                         _nc_revocations = try _LexiconCBORHelpers.decodeOptionalLenientFast([Bytes].self, name: "revocations", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         _c.hasMore = try _d._advanceObjectField(&_c)
                         if !_c.hasMore { break spec }
                     }
+                    if _d._tryMatchCanonicalCBORKey("\u{6d}compactionCut", cursor: &_c) {
+                        _ncSeen |= 1 << 3
+                        _nc_compactionCut = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bool.self, name: "compactionCut", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
                     if _d._tryMatchCanonicalCBORKey("\u{6e}revocationsSig", cursor: &_c) {
-                        _ncSeen |= 1 << 5
+                        _ncSeen |= 1 << 8
                         _nc_revocationsSig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "revocationsSig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{71}compactedKeyTable", cursor: &_c) {
+                        _ncSeen |= 1 << 4
+                        _nc_compactedKeyTable = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "compactedKeyTable", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _c.hasMore = try _d._advanceObjectField(&_c)
+                        if !_c.hasMore { break spec }
+                    }
+                    if _d._tryMatchCanonicalCBORKey("\u{74}compactedKeyTableCid", cursor: &_c) {
+                        _ncSeen |= 1 << 5
+                        _nc_compactedKeyTableCid = try _LexiconCBORHelpers.decodeOptionalLenientFast(String.self, name: "compactedKeyTableCid", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         _c.hasMore = try _d._advanceObjectField(&_c)
                         if !_c.hasMore { break spec }
                     }
@@ -522,32 +651,53 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                         _ncSeen |= 1 << 2
                         _nc_encryptedPreviousEpochRootKey = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "encryptedPreviousEpochRootKey", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     }
-                case .openedBy:
+                case .compactionCut:
                     if (_ncSeen & (1 << 3)) != 0 {
                         try _d._skipUnknownValue(&_c)
                     } else {
                         _ncSeen |= 1 << 3
-                        _nc_openedBy = try _d.decode(Bytes.self)
+                        _nc_compactionCut = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bool.self, name: "compactionCut", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     }
-                case .revocations:
+                case .compactedKeyTable:
                     if (_ncSeen & (1 << 4)) != 0 {
                         try _d._skipUnknownValue(&_c)
                     } else {
                         _ncSeen |= 1 << 4
-                        _nc_revocations = try _LexiconCBORHelpers.decodeOptionalLenientFast([Bytes].self, name: "revocations", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _nc_compactedKeyTable = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "compactedKeyTable", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     }
-                case .revocationsSig:
+                case .compactedKeyTableCid:
                     if (_ncSeen & (1 << 5)) != 0 {
                         try _d._skipUnknownValue(&_c)
                     } else {
                         _ncSeen |= 1 << 5
-                        _nc_revocationsSig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "revocationsSig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        _nc_compactedKeyTableCid = try _LexiconCBORHelpers.decodeOptionalLenientFast(String.self, name: "compactedKeyTableCid", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     }
-                case .createdAt:
+                case .openedBy:
                     if (_ncSeen & (1 << 6)) != 0 {
                         try _d._skipUnknownValue(&_c)
                     } else {
                         _ncSeen |= 1 << 6
+                        _nc_openedBy = try _d.decode(Bytes.self)
+                    }
+                case .revocations:
+                    if (_ncSeen & (1 << 7)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 7
+                        _nc_revocations = try _LexiconCBORHelpers.decodeOptionalLenientFast([Bytes].self, name: "revocations", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .revocationsSig:
+                    if (_ncSeen & (1 << 8)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 8
+                        _nc_revocationsSig = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "revocationsSig", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .createdAt:
+                    if (_ncSeen & (1 << 9)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 9
                         _nc_createdAt = try _d.decode(ATProtocolDate.self)
                     }
                 case ._petrelDollarType:
@@ -570,6 +720,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
                 public: _nc_public,
                 encryptedPreviousEpochNumber: _nc_encryptedPreviousEpochNumber,
                 encryptedPreviousEpochRootKey: _nc_encryptedPreviousEpochRootKey,
+                compactionCut: _nc_compactionCut,
+                compactedKeyTable: _nc_compactedKeyTable,
+                compactedKeyTableCid: _nc_compactedKeyTableCid,
                 openedBy: _nc_openedBy,
                 revocations: _nc_revocations,
                 revocationsSig: _nc_revocationsSig,
@@ -594,8 +747,17 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             if let value = self.revocations {
                 try d.encode(field: _NewCodableFields.revocations, value: value)
             }
+            if let value = self.compactionCut {
+                try d.encode(field: _NewCodableFields.compactionCut, value: value)
+            }
             if let value = self.revocationsSig {
                 try d.encode(field: _NewCodableFields.revocationsSig, value: value)
+            }
+            if let value = self.compactedKeyTable {
+                try d.encode(field: _NewCodableFields.compactedKeyTable, value: value)
+            }
+            if let value = self.compactedKeyTableCid {
+                try d.encode(field: _NewCodableFields.compactedKeyTableCid, value: value)
             }
             if let value = self.encryptedPreviousEpochNumber {
                 try d.encode(field: _NewCodableFields.encryptedPreviousEpochNumber, value: value)
@@ -622,9 +784,12 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         var _mapCount = 4
         _mapCount &+= (self.encryptedPreviousEpochNumber != nil ? 1 : 0)
         _mapCount &+= (self.encryptedPreviousEpochRootKey != nil ? 1 : 0)
+        _mapCount &+= (self.compactionCut != nil ? 1 : 0)
+        _mapCount &+= (self.compactedKeyTable != nil ? 1 : 0)
+        _mapCount &+= (self.compactedKeyTableCid != nil ? 1 : 0)
         _mapCount &+= (self.revocations != nil ? 1 : 0)
         _mapCount &+= (self.revocationsSig != nil ? 1 : 0)
-        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 229)
+        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 315)
         encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{1c}blue.catbird.partridge.epoch")
         encoder._appendPreformattedCBOR("\u{66}public")
         try encoder.encode(self.`public`)
@@ -636,8 +801,20 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             encoder._appendPreformattedCBOR("\u{6b}revocations")
             try encoder.encode(value)
         }
+        if let value = self.compactionCut {
+            encoder._appendPreformattedCBOR("\u{6d}compactionCut")
+            try encoder.encode(value)
+        }
         if let value = self.revocationsSig {
             encoder._appendPreformattedCBOR("\u{6e}revocationsSig")
+            try encoder.encode(value)
+        }
+        if let value = self.compactedKeyTable {
+            encoder._appendPreformattedCBOR("\u{71}compactedKeyTable")
+            try encoder.encode(value)
+        }
+        if let value = self.compactedKeyTableCid {
+            encoder._appendPreformattedCBOR("\u{74}compactedKeyTableCid")
             try encoder.encode(value)
         }
         if let value = self.encryptedPreviousEpochNumber {
@@ -659,6 +836,21 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
             hasher.combine(nil as Int?)
         }
         if let value = self.encryptedPreviousEpochRootKey {
+            hasher.combine(value)
+        } else {
+            hasher.combine(nil as Int?)
+        }
+        if let value = self.compactionCut {
+            hasher.combine(value)
+        } else {
+            hasher.combine(nil as Int?)
+        }
+        if let value = self.compactedKeyTable {
+            hasher.combine(value)
+        } else {
+            hasher.combine(nil as Int?)
+        }
+        if let value = self.compactedKeyTableCid {
             hasher.combine(value)
         } else {
             hasher.combine(nil as Int?)
@@ -693,6 +885,15 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         if lhs.encryptedPreviousEpochRootKey != rhs.encryptedPreviousEpochRootKey {
             return false
         }
+        if lhs.compactionCut != rhs.compactionCut {
+            return false
+        }
+        if lhs.compactedKeyTable != rhs.compactedKeyTable {
+            return false
+        }
+        if lhs.compactedKeyTableCid != rhs.compactedKeyTableCid {
+            return false
+        }
         if lhs.openedBy != rhs.openedBy {
             return false
         }
@@ -709,7 +910,7 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
     }
 
     public func toCBORValue() throws -> Any {
-        var map = OrderedCBORMap(minimumCapacity: 8)
+        var map = OrderedCBORMap(minimumCapacity: 11)
         map.append(key: "$type", value: Self.typeIdentifier)
         let publicValue = try self.`public`.toCBORValue()
         map.append(key: "public", value: publicValue)
@@ -720,6 +921,18 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         if let value = self.encryptedPreviousEpochRootKey {
             let encryptedPreviousEpochRootKeyValue = try value.toCBORValue()
             map.append(key: "encryptedPreviousEpochRootKey", value: encryptedPreviousEpochRootKeyValue)
+        }
+        if let value = self.compactionCut {
+            let compactionCutValue = try value.toCBORValue()
+            map.append(key: "compactionCut", value: compactionCutValue)
+        }
+        if let value = self.compactedKeyTable {
+            let compactedKeyTableValue = try value.toCBORValue()
+            map.append(key: "compactedKeyTable", value: compactedKeyTableValue)
+        }
+        if let value = self.compactedKeyTableCid {
+            let compactedKeyTableCidValue = try value.toCBORValue()
+            map.append(key: "compactedKeyTableCid", value: compactedKeyTableCidValue)
         }
         let openedByValue = try self.openedBy.toCBORValue()
         map.append(key: "openedBy", value: openedByValue)
@@ -739,7 +952,7 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         return try ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:))
     }
 
-    private static let knownFieldKeys: Swift.Set<String> = ["$type", "public", "encryptedPreviousEpochNumber", "encryptedPreviousEpochRootKey", "openedBy", "revocations", "revocationsSig", "createdAt"]
+    private static let knownFieldKeys: Swift.Set<String> = ["$type", "public", "encryptedPreviousEpochNumber", "encryptedPreviousEpochRootKey", "compactionCut", "compactedKeyTable", "compactedKeyTableCid", "openedBy", "revocations", "revocationsSig", "createdAt"]
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
@@ -749,6 +962,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         case "public": return true
         case "encryptedPreviousEpochNumber": return self.encryptedPreviousEpochNumber != nil
         case "encryptedPreviousEpochRootKey": return self.encryptedPreviousEpochRootKey != nil
+        case "compactionCut": return self.compactionCut != nil
+        case "compactedKeyTable": return self.compactedKeyTable != nil
+        case "compactedKeyTableCid": return self.compactedKeyTableCid != nil
         case "openedBy": return true
         case "revocations": return self.revocations != nil
         case "revocationsSig": return self.revocationsSig != nil
@@ -762,6 +978,9 @@ public struct BlueCatbirdPartridgeEpoch: ATProtocolCodable, ATProtocolValue, _Le
         case `public`
         case encryptedPreviousEpochNumber
         case encryptedPreviousEpochRootKey
+        case compactionCut
+        case compactedKeyTable
+        case compactedKeyTableCid
         case openedBy
         case revocations
         case revocationsSig
