@@ -20,7 +20,7 @@ All five CI workflows (`swift.yml`, `kotlin.yml`, `rust.yml`, `codegen.yml`, `do
 
 ## Active Lexicon Surface (192 Schemas)
 
-- **`blue.catbird.chat.*` (51 files)**: 44 live HTTP XRPC endpoints + 7 shared defs, records (`declaration`, `device`, `deviceRevocation`), permission sets (`authFull`), and event schemas. (Legacy `blue.catbird.mlsChat.*` is retired — 0 files.)
+- **`blue.catbird.chat.*` (51 files)**: 44 authenticated HTTP methods, the public `getInviteLinkPreview` query, one subscription, three records, one shared definitions file and the `authFull` permission set. (Legacy `blue.catbird.mlsChat.*` is retired — 0 files.)
 - **`blue.catbird.partridge.*` (31 files)**: Partridge E2EE history & mailbox recovery over ATProto Spaces (`#42` cutover replacing retired `blue.catbird.labyrinth.*` — 0 `labyrinth` files remain — plus `#45` Workstream D-1 epoch compaction cut fields and `ownerMessage` v6).
 - **`blue.catbird` (2) + `blue.catbird.circle.*` (14) = 16 files**: Public and encrypted Circle Space declarations and endpoints.
 - **`blue.catbird.mlsDS.*` (14 files)**: Delivery-service sequencing and federation endpoints (including `#44` P2-5a optional `newSequencerDid` / `newSequencerTerm` reset fields).

@@ -16,7 +16,7 @@ All active schemas live under [`lexicons/`](lexicons/) (124 `blue.catbird.*` sch
 
 | Namespace | Files | Scope & recent contract updates |
 | --- | ---: | --- |
-| `blue.catbird.chat.*` | 51 | Live E2EE MLS chat API: 44 HTTP XRPC endpoints plus 7 shared definition, record (`declaration`, `device`, `deviceRevocation`), permission-set (`authFull`), and event schemas (superseding retired `blue.catbird.mlsChat.*`) |
+| `blue.catbird.chat.*` | 51 | Live E2EE MLS chat API: 44 authenticated HTTP methods, the public `getInviteLinkPreview` query, one subscription, three records, one definition file and the `authFull` permission set (superseding retired `blue.catbird.mlsChat.*`) |
 | `blue.catbird.partridge.*` | 31 | Partridge E2EE message history & mailbox recovery over ATProto Spaces (`#42` cutover replacing retired `blue.catbird.labyrinth.*`, plus `#45` Workstream D-1 epoch compaction cut fields and `ownerMessage` v6) |
 | `blue.catbird` + `blue.catbird.circle.*` | 16 | Public and encrypted Circle Space declarations (`2` in `blue.catbird`) and Circle key/post/feed/moderation endpoints (`14` in `blue.catbird.circle`) |
 | `blue.catbird.mlsDS.*` | 14 | Sequencing delivery-service & federation RPCs (including `#44` P2-5a optional `newSequencerDid` / `newSequencerTerm` reset fields) |
