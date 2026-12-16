@@ -13,8 +13,8 @@ Agent instructions for `PetrelCatbird`.
 
 All five CI workflows (`swift.yml`, `kotlin.yml`, `rust.yml`, `codegen.yml`, `docs-pages.yml`) resolve a single canonical `Petrel` revision from `Package.resolved` via `.github/actions/resolve-petrel-pin` (`Scripts/resolve-petrel-pin.py`), verified against `Package.swift`:
 
-- **`Package.swift` requirement**: `.upToNextMinor(from: "3.3.0")` (`3.3.0..<3.4.0`), falling back to sibling `../Petrel` locally unless `PETREL_LOCAL_INTEGRATION=0`.
-- **`Package.resolved` pin**: `Petrel` `3.3.0` (`5e67a9da6379853b96a81febe3348ad337c07e5b`).
+- [Package.swift](Package.swift) sets the allowed minor release. A local checkout uses the sibling `../Petrel` when available. Set `PETREL_LOCAL_INTEGRATION=0` to resolve the published dependency.
+- [Package.resolved](Package.resolved) records the exact version and commit. Run `python3 Scripts/resolve-petrel-pin.py` to check both before regenerating. Follow [the pin update and generation instructions](CODEGEN_PROVENANCE.md) when changing the requirement.
 - **`rust/petrel-catbird/Cargo.toml`**: `edition = "2024"`, `rust-version = "1.88"`, `unsafe_code = "forbid"`, optional `wasm` feature, path dependencies on `../../../Petrel/rust/{petrel-core,petrel-api}`.
 - **`kotlin/settings.gradle.kts`**: JVM 17 Gradle build substituting `blue.catbird:petrel-kotlin` with `includeBuild("../../Petrel/kotlin")` (or `:petrel-kotlin` subproject inside Android).
 

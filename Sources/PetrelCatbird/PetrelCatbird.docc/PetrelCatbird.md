@@ -1,6 +1,6 @@
 # ``PetrelCatbird``
 
-Catbird-specific AT Protocol Lexicon overlay types and XRPC client extensions, layered on `Petrel` `3.3.0` (`3.3.0..<3.4.0`).
+Catbird-specific AT Protocol Lexicon types and client extensions for Petrel. The package manifest sets the supported Petrel versions. The repository’s `Package.resolved` records the revision used to generate the bindings.
 
 ## Overview
 
