@@ -8,6 +8,9 @@ on:
       - 'rust/**'
       - 'manifests/**'
       - 'lexicons/**'
+      - 'Package.swift'
+      - 'Package.resolved'
+      - 'Scripts/resolve-petrel-pin.py'
       - '.github/actions/resolve-petrel-pin/**'
       - '.github/workflows/rust.yml'
   pull_request:
@@ -15,6 +18,9 @@ on:
       - 'rust/**'
       - 'manifests/**'
       - 'lexicons/**'
+      - 'Package.swift'
+      - 'Package.resolved'
+      - 'Scripts/resolve-petrel-pin.py'
       - '.github/actions/resolve-petrel-pin/**'
       - '.github/workflows/rust.yml'
 
