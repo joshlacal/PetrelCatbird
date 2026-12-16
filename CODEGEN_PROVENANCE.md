@@ -2,7 +2,15 @@
 
 ## Current bindings
 
-All three language overlays (Swift, Kotlin, and Rust) and published API docs resolve one canonical `Petrel` pin from [Package.resolved](Package.resolved) (currently `3.3.0`, revision `5e67a9da6379853b96a81febe3348ad337c07e5b`), validated against the semantic version requirement in [Package.swift](Package.swift) (`3.3.0..<3.4.0`) by the shared [resolve-petrel-pin](.github/actions/resolve-petrel-pin/action.yml) composite action. No workflow hardcodes a `PETREL_REF` commit SHA: [Swift](.github/workflows/swift.yml), [Kotlin](.github/workflows/kotlin.yml), [Rust](.github/workflows/rust.yml), [Codegen freshness](.github/workflows/codegen.yml), and [Docs Pages](.github/workflows/docs-pages.yml) all consume the same verified `Petrel` revision.
+The Swift, Kotlin and Rust overlays share the [Petrel revision recorded by SwiftPM](Package.resolved).
+[Package.swift](Package.swift) accepts Petrel `3.4.0..<3.5.0`. The [pin resolver](.github/actions/resolve-petrel-pin/action.yml)
+checks that range and gives [Swift](.github/workflows/swift.yml), [Kotlin](.github/workflows/kotlin.yml),
+[Rust](.github/workflows/rust.yml), [code generation](.github/workflows/codegen.yml)
+and [API documentation](.github/workflows/docs-pages.yml) the same version and revision.
+
+After updating the requirement, run `PETREL_LOCAL_INTEGRATION=0 swift package resolve`
+from this directory so SwiftPM reads the published Git tags even when a sibling checkout exists.
+Verify the version and commit with `python3 Scripts/resolve-petrel-pin.py`.
 
 To regenerate from sibling checkouts (`../Petrel` checked out at the revision in `Package.resolved`), checkpoint affected files and run the following from `Petrel/` in its Python generator environment:
 
@@ -25,6 +33,14 @@ Before cutting a `3.x` semver tag (so downstream consumers such as `Catbird` and
 5. **Docs (`docs-pages.yml`)**: Swift DocC (`PETREL_LOCAL_INTEGRATION=0`) and `petrel-catbird` rustdoc built against the same canonical `Petrel` revision.
 
 The dated entries below record the inputs and results at each revision.
+
+## Petrel 3.4.0 (2026-12-16)
+
+The overlay requires Petrel `3.4.0..<3.5.0`. The [3.4.0 tag](https://github.com/joshlacal/Petrel/releases/tag/3.4.0)
+points to `bda23aaafbfed16454bc1f70c389302b42d8d1ae`.
+This version adds post and draft topics and supports explicit replacement grants
+when upgrading gateway permissions. The private Lexicons and their generated
+Swift, Kotlin and Rust bindings are unchanged.
 
 ## Petrel 3.3.0 (2026-12-13)
 
