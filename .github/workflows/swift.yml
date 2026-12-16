@@ -11,6 +11,8 @@ on:
       - 'Package.resolved'
       - 'manifests/**'
       - 'lexicons/**'
+      - 'Scripts/resolve-petrel-pin.py'
+      - 'Scripts/tests/test_resolve_petrel_pin.py'
       - '.github/actions/resolve-petrel-pin/**'
       - '.github/workflows/swift.yml'
   pull_request:
@@ -21,6 +23,8 @@ on:
       - 'Package.resolved'
       - 'manifests/**'
       - 'lexicons/**'
+      - 'Scripts/resolve-petrel-pin.py'
+      - 'Scripts/tests/test_resolve_petrel_pin.py'
       - '.github/actions/resolve-petrel-pin/**'
       - '.github/workflows/swift.yml'
 
@@ -110,6 +114,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Test the Petrel pin resolver
+        run: python3 -B -m unittest discover -s Scripts/tests -p 'test_resolve_petrel_pin.py'
       - name: Resolve and validate canonical Petrel pin
         uses: ./.github/actions/resolve-petrel-pin
       - name: Verify manifest declares versioned URL dependency
