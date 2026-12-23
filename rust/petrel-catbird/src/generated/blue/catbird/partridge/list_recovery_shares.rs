@@ -319,14 +319,18 @@ pub struct ShareView {
     /// Chat device that stored the share.
     pub created_by_device_id: Option<String>,
     pub last_fetched_at: Option<petrel_core::Datetime>,
-    /// Successful share reads other than the creator's first verify read within ten minutes of put; later purpose-verify reads are counted as fetches.
+    /// Successful share reads counted as fetches. A server that returns verifyCount counts only restores here and counts every purpose-verify read in verifyCount. A server that omits verifyCount also counts purpose-verify reads here, except the creator's first verify read within ten minutes of put.
     pub fetch_count: i64,
+    /// Successful purpose-verify reads, including the creator's first. These are not counted in fetchCount. A server that does not track verify reads separately omits this field.
+    pub verify_count: Option<i64>,
+    /// Time of the latest purpose-verify read, absent before the first one. A server that does not track verify reads separately omits this field.
+    pub last_verified_at: Option<petrel_core::Datetime>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl ShareView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.partridge.listRecoveryShares#shareView";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["vdeviceId", "mechanism", "createdAt", "createdByDeviceId", "lastFetchedAt", "fetchCount"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["vdeviceId", "mechanism", "createdAt", "createdByDeviceId", "lastFetchedAt", "fetchCount", "verifyCount", "lastVerifiedAt"];
 
     pub fn new(vdevice_id: petrel_core::Bytes, mechanism: String, created_at: petrel_core::Datetime, fetch_count: i64) -> Self {
         Self {
@@ -336,6 +340,8 @@ impl ShareView {
             created_by_device_id: None,
             last_fetched_at: None,
             fetch_count,
+            verify_count: None,
+            last_verified_at: None,
             extra_data: None,
         }
     }
@@ -363,6 +369,20 @@ impl ShareView {
         petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastFetchedAt");
     }
 
+    /// Clears `verify_count` and removes any degraded raw `"verifyCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_verify_count(&mut self) {
+        self.verify_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "verifyCount");
+    }
+
+    /// Clears `last_verified_at` and removes any degraded raw `"lastVerifiedAt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_last_verified_at(&mut self) {
+        self.last_verified_at = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "lastVerifiedAt");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
@@ -373,6 +393,8 @@ impl ShareView {
         writer.optional("createdByDeviceId", &self.created_by_device_id)?;
         writer.optional("lastFetchedAt", &self.last_fetched_at)?;
         writer.field("fetchCount", &self.fetch_count)?;
+        writer.optional("verifyCount", &self.verify_count)?;
+        writer.optional("lastVerifiedAt", &self.last_verified_at)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -387,6 +409,8 @@ impl petrel_core::ToValue for ShareView {
         writer.optional("createdByDeviceId", &self.created_by_device_id)?;
         writer.optional("lastFetchedAt", &self.last_fetched_at)?;
         writer.field("fetchCount", &self.fetch_count)?;
+        writer.optional("verifyCount", &self.verify_count)?;
+        writer.optional("lastVerifiedAt", &self.last_verified_at)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -398,7 +422,7 @@ impl petrel_core::ToValue for ShareView {
                 serializer,
             );
         }
-        let len = 4usize + usize::from(self.created_by_device_id.is_some()) + usize::from(self.last_fetched_at.is_some());
+        let len = 4usize + usize::from(self.created_by_device_id.is_some()) + usize::from(self.last_fetched_at.is_some()) + usize::from(self.verify_count.is_some()) + usize::from(self.last_verified_at.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -419,7 +443,7 @@ impl petrel_core::ToValue for ShareView {
                 serializer,
             );
         }
-        let len = 5 + usize::from(self.created_by_device_id.is_some()) + usize::from(self.last_fetched_at.is_some());
+        let len = 5 + usize::from(self.created_by_device_id.is_some()) + usize::from(self.last_fetched_at.is_some()) + usize::from(self.verify_count.is_some()) + usize::from(self.last_verified_at.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -439,8 +463,10 @@ impl ShareView {
         petrel_core::serde_bridge::ser_optional(map, "createdByDeviceId", &self.created_by_device_id)?;
         petrel_core::serde_bridge::ser_field(map, "fetchCount", &self.fetch_count)?;
         petrel_core::serde_bridge::ser_optional(map, "lastFetchedAt", &self.last_fetched_at)?;
+        petrel_core::serde_bridge::ser_optional(map, "lastVerifiedAt", &self.last_verified_at)?;
         petrel_core::serde_bridge::ser_field(map, "mechanism", &self.mechanism)?;
         petrel_core::serde_bridge::ser_field(map, "vdeviceId", &self.vdevice_id)?;
+        petrel_core::serde_bridge::ser_optional(map, "verifyCount", &self.verify_count)?;
         Ok(())
     }
 
@@ -454,6 +480,8 @@ impl ShareView {
             created_by_device_id: reader.optional("createdByDeviceId")?,
             last_fetched_at: reader.optional("lastFetchedAt")?,
             fetch_count: reader.required("fetchCount")?,
+            verify_count: reader.optional("verifyCount")?,
+            last_verified_at: reader.optional("lastVerifiedAt")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -475,6 +503,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for ShareView {
         let mut f_3 = None;
         let mut f_4 = None;
         let mut f_5 = None;
+        let mut f_6 = None;
+        let mut f_7 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -521,6 +551,20 @@ impl petrel_core::serde_bridge::StreamLenientMap for ShareView {
                     seen_mask |= 1_u64 << 5;
                     f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "fetchCount", &mut state)?;
                 }
+                "verifyCount" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "verifyCount", 6, &mut state)?;
+                }
+                "lastVerifiedAt" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "lastVerifiedAt", 7, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -538,6 +582,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for ShareView {
             petrel_core::serde_bridge::recover_field(&mut map, "createdByDeviceId", f_3.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "lastFetchedAt", f_4.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "fetchCount", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "verifyCount", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "lastVerifiedAt", f_7.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -547,6 +593,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for ShareView {
             created_by_device_id: f_3,
             last_fetched_at: f_4,
             fetch_count: f_5.ok_or_else(|| serde::de::Error::missing_field("fetchCount"))?,
+            verify_count: f_6,
+            last_verified_at: f_7,
             extra_data: state.finish_extra(),
         }))
     }

@@ -148,4 +148,34 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
         let event = try Self.jsonObject(XCTUnwrap(log.events.first))
         XCTAssertEqual(event["kind"] as? String, "fetch")
     }
+
+    func testRecoveryShareListDecodesOptionalVerifyReadTracking() throws {
+        let share: [String: Any] = [
+            "vdeviceId": Self.bytes(Self.vdeviceId),
+            "mechanism": "code",
+            "createdAt": "2026-11-16T12:00:00.000Z",
+            "fetchCount": 0,
+        ]
+        let tracked = share.merging([
+            "verifyCount": 2,
+            "lastVerifiedAt": "2026-11-17T08:30:00.000Z",
+        ]) { _, new in new }
+        let json = try JSONSerialization.data(withJSONObject: ["shares": [tracked, share]])
+        let list = try JSONDecoder().decode(BlueCatbirdPartridgeListRecoveryShares.Output.self, from: json)
+        XCTAssertEqual(list.shares.count, 2)
+
+        XCTAssertEqual(list.shares[0].verifyCount, 2)
+        XCTAssertNotNil(list.shares[0].lastVerifiedAt)
+        XCTAssertEqual(
+            try Self.jsonObject(list.shares[0])["lastVerifiedAt"] as? String,
+            "2026-11-17T08:30:00.000Z"
+        )
+
+        // A server that does not count verify reads separately omits both.
+        XCTAssertNil(list.shares[1].verifyCount)
+        XCTAssertNil(list.shares[1].lastVerifiedAt)
+        let bare = try Self.jsonObject(list.shares[1])
+        XCTAssertNil(bare["verifyCount"])
+        XCTAssertNil(bare["lastVerifiedAt"])
+    }
 }
