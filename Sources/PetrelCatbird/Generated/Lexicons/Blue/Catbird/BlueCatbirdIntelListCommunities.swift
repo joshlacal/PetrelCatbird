@@ -65,6 +65,7 @@ public struct BlueCatbirdIntelListCommunities {
             self.communities = communities
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -82,6 +83,7 @@ public struct BlueCatbirdIntelListCommunities {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict: Bool,
@@ -89,30 +91,26 @@ public struct BlueCatbirdIntelListCommunities {
         ) throws {
             self.catalogVersion = try container.decode(String.self, forKey: "catalogVersion")
             self.totalCount = try container.decode(Int.self, forKey: "totalCount")
-            do {
-                self.cursor = try container.decodeIfPresent(String.self, forKey: "cursor", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("cursor", error)
-                self.cursor = nil
-            }
+            self.cursor = try container.decodeOptionalLenient(String.self, forKey: "cursor", strict: strict, rejectingNull: true)
             self.scenes = try container.decode([BlueCatbirdIntelDefs.SceneGroup].self, forKey: "scenes")
             self.communities = try container.decode([BlueCatbirdIntelDefs.CommunitySummary].self, forKey: "communities")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.catalogVersion, forKey: .catalogVersion)
-            try container.encode(self.totalCount, forKey: .totalCount)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.catalogVersion, forKey: "catalogVersion")
+            try container.encode(self.totalCount, forKey: "totalCount")
             if let value = self.cursor {
-                try container.encode(value, forKey: .cursor)
+                try container.encode(value, forKey: "cursor")
             }
-            try container.encode(self.scenes, forKey: .scenes)
-            try container.encode(self.communities, forKey: .communities)
+            try container.encode(self.scenes, forKey: "scenes")
+            try container.encode(self.communities, forKey: "communities")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -182,165 +180,9 @@ public struct BlueCatbirdIntelListCommunities {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_catalogVersion: String?
-                var _nc_totalCount: Int?
-                var _nc_cursor: String?
-                var _nc_scenes: [BlueCatbirdIntelDefs.SceneGroup]?
-                var _nc_communities: [BlueCatbirdIntelDefs.CommunitySummary]?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .catalogVersion:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_catalogVersion = try valueDecoder.decode(String.self)
-                    case .totalCount:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_totalCount = try valueDecoder.decode(Int.self)
-                    case .cursor:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_cursor = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(String.self, name: "cursor", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .scenes:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_scenes = try valueDecoder.decode([BlueCatbirdIntelDefs.SceneGroup].self)
-                    case .communities:
-                        if (_ncSeen & (1 << 4)) != 0 { return }
-                        _ncSeen |= 1 << 4
-                        _nc_communities = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunitySummary].self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_catalogVersion else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("catalogVersion", at: structDecoder.codingPath)
-                }
-                guard let _nc_totalCount else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("totalCount", at: structDecoder.codingPath)
-                }
-                guard let _nc_scenes else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("scenes", at: structDecoder.codingPath)
-                }
-                guard let _nc_communities else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("communities", at: structDecoder.codingPath)
-                }
-                return Self(
-                    catalogVersion: _nc_catalogVersion,
-                    totalCount: _nc_totalCount,
-                    cursor: _nc_cursor,
-                    scenes: _nc_scenes,
-                    communities: _nc_communities
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(131)
-                try d._encodePreformatted("\"catalogVersion\":", value: self.catalogVersion)
-                try d._encodePreformatted(",\"totalCount\":", value: self.totalCount)
-                if let value = self.cursor {
-                    try d._encodePreformatted(",\"cursor\":", value: value)
-                }
-                try d.encode(field: _NewCodableFields.scenes, value: self.scenes)
-                try d.encode(field: _NewCodableFields.communities, value: self.communities)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_catalogVersion: String?
-                var _nc_totalCount: Int?
-                var _nc_cursor: String?
-                var _nc_scenes: [BlueCatbirdIntelDefs.SceneGroup]?
-                var _nc_communities: [BlueCatbirdIntelDefs.CommunitySummary]?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .catalogVersion:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_catalogVersion = try valueDecoder.decode(String.self)
-                    case .totalCount:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_totalCount = try valueDecoder.decode(Int.self)
-                    case .cursor:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_cursor = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(String.self, name: "cursor", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .scenes:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_scenes = try valueDecoder.decode([BlueCatbirdIntelDefs.SceneGroup].self)
-                    case .communities:
-                        if (_ncSeen & (1 << 4)) != 0 { return }
-                        _ncSeen |= 1 << 4
-                        _nc_communities = try valueDecoder.decode([BlueCatbirdIntelDefs.CommunitySummary].self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_catalogVersion else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("catalogVersion", at: structDecoder.codingPath)
-                }
-                guard let _nc_totalCount else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("totalCount", at: structDecoder.codingPath)
-                }
-                guard let _nc_scenes else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("scenes", at: structDecoder.codingPath)
-                }
-                guard let _nc_communities else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("communities", at: structDecoder.codingPath)
-                }
-                return Self(
-                    catalogVersion: _nc_catalogVersion,
-                    totalCount: _nc_totalCount,
-                    cursor: _nc_cursor,
-                    scenes: _nc_scenes,
-                    communities: _nc_communities
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             let strict = _PetrelNewCodableStrictScope.isStrict
@@ -352,7 +194,7 @@ public struct BlueCatbirdIntelListCommunities {
                 var _nc_communities: [BlueCatbirdIntelDefs.CommunitySummary]?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .catalogVersion:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -372,7 +214,7 @@ public struct BlueCatbirdIntelListCommunities {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 2
-                            _nc_cursor = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(String.self, name: "cursor", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                            _nc_cursor = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(String.self, name: "cursor", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
                         }
                     case .scenes:
                         if (_ncSeen & (1 << 3)) != 0 {
@@ -395,80 +237,42 @@ public struct BlueCatbirdIntelListCommunities {
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_catalogVersion else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("catalogVersion", at: _d.codingPath)
-                }
-                guard let _nc_totalCount else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("totalCount", at: _d.codingPath)
-                }
-                guard let _nc_scenes else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("scenes", at: _d.codingPath)
-                }
-                guard let _nc_communities else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("communities", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0x1B) != 0x1B) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0x1B & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "catalogVersion\0totalCount\0\0scenes\0communities",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    catalogVersion: _nc_catalogVersion,
-                    totalCount: _nc_totalCount,
+                    catalogVersion: _nc_catalogVersion.unsafelyUnwrapped,
+                    totalCount: _nc_totalCount.unsafelyUnwrapped,
                     cursor: _nc_cursor,
-                    scenes: _nc_scenes,
-                    communities: _nc_communities
+                    scenes: _nc_scenes.unsafelyUnwrapped,
+                    communities: _nc_communities.unsafelyUnwrapped
                 )
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 4
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            _mapCount &+= (self.cursor != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 111)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(131)
+                try d._encodePreformatted("\"catalogVersion\":", value: self.catalogVersion)
+                try d._encodePreformatted(",\"totalCount\":", value: self.totalCount)
+                if let value = self.cursor {
+                    try d._encodePreformatted(",\"cursor\":", value: value)
+                }
+                try d.encode(field: _NewCodableFields.scenes, value: self.scenes)
+                try d.encode(field: _NewCodableFields.communities, value: self.communities)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            if let value = self.cursor {
-                encoder._appendPreformattedCBOR("\u{66}cursor")
-                try encoder.encode(value)
-            }
-            encoder._appendPreformattedCBOR("\u{66}scenes")
-            try encoder.encode(self.scenes)
-            encoder._appendPreformattedCBOR("\u{6a}totalCount")
-            try encoder.encode(self.totalCount)
-            encoder._appendPreformattedCBOR("\u{6b}communities")
-            try encoder.encode(self.communities)
-            encoder._appendPreformattedCBOR("\u{6e}catalogVersion")
-            try encoder.encode(self.catalogVersion)
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 5)
-            let catalogVersionValue = try self.catalogVersion.toCBORValue()
-            map.append(key: "catalogVersion", value: catalogVersionValue)
-            let totalCountValue = try self.totalCount.toCBORValue()
-            map.append(key: "totalCount", value: totalCountValue)
-            if let value = self.cursor {
-                let cursorValue = try value.toCBORValue()
-                map.append(key: "cursor", value: cursorValue)
-            }
-            let scenesValue = try self.scenes.toCBORValue()
-            map.append(key: "scenes", value: scenesValue)
-            let communitiesValue = try self.communities.toCBORValue()
-            map.append(key: "communities", value: communitiesValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case catalogVersion
-            case totalCount
-            case cursor
-            case scenes
-            case communities
         }
     }
 
@@ -551,35 +355,21 @@ extension BlueCatbirdIntelListCommunities.Parameters: XRPCCursorPaginatedParamet
 extension BlueCatbirdIntelListCommunities.Output: XRPCCursorPaginatedOutput {}
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdIntelListCommunities.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdIntelListCommunities.Output: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdIntelListCommunities.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdIntelListCommunities.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

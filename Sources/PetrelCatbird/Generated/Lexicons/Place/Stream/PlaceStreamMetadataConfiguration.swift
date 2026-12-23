@@ -32,6 +32,7 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
         self.extraFields = extraFields
     }
 
+    @_optimize(size)
     public init(from decoder: Decoder) throws {
         let strict = decoder.isATProtoStrictDecoding
         if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -49,54 +50,36 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
         }
     }
 
+    @_optimize(size)
     public init(
         _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
         strict: Bool,
         hidingTypeTag _: Bool
     ) throws {
         var malformedFields: Swift.Set<String> = []
-        do {
-            self.contentWarnings = try container.decodeIfPresent(PlaceStreamMetadataContentWarnings.self, forKey: "contentWarnings", rejectingNull: strict)
-        } catch {
-            guard !strict else { throw error }
-            _LexiconDecodeDiagnostics.optionalPropertyDegraded("contentWarnings", error)
-            self.contentWarnings = nil
-            malformedFields.insert("contentWarnings")
-        }
-        do {
-            self.contentRights = try container.decodeIfPresent(PlaceStreamMetadataContentRights.self, forKey: "contentRights", rejectingNull: strict)
-        } catch {
-            guard !strict else { throw error }
-            _LexiconDecodeDiagnostics.optionalPropertyDegraded("contentRights", error)
-            self.contentRights = nil
-            malformedFields.insert("contentRights")
-        }
-        do {
-            self.distributionPolicy = try container.decodeIfPresent(PlaceStreamMetadataDistributionPolicy.self, forKey: "distributionPolicy", rejectingNull: strict)
-        } catch {
-            guard !strict else { throw error }
-            _LexiconDecodeDiagnostics.optionalPropertyDegraded("distributionPolicy", error)
-            self.distributionPolicy = nil
-            malformedFields.insert("distributionPolicy")
-        }
+        self.contentWarnings = try container.decodeOptionalLenient(PlaceStreamMetadataContentWarnings.self, forKey: "contentWarnings", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
+        self.contentRights = try container.decodeOptionalLenient(PlaceStreamMetadataContentRights.self, forKey: "contentRights", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
+        self.distributionPolicy = try container.decodeOptionalLenient(PlaceStreamMetadataDistributionPolicy.self, forKey: "distributionPolicy", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
         self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
+    @_optimize(size)
     public func encode(to encoder: Encoder) throws {
         try _encode(to: encoder, withTypeTag: nil)
     }
 
+    @_optimize(size)
     public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
+        var container = encoder.container(keyedBy: LexiconCodingKey.self)
+        try container.encode(Self.typeIdentifier, forKey: "$type")
         if let value = self.contentWarnings {
-            try container.encode(value, forKey: .contentWarnings)
+            try container.encode(value, forKey: "contentWarnings")
         }
         if let value = self.contentRights {
-            try container.encode(value, forKey: .contentRights)
+            try container.encode(value, forKey: "contentRights")
         }
         if let value = self.distributionPolicy {
-            try container.encode(value, forKey: .distributionPolicy)
+            try container.encode(value, forKey: "distributionPolicy")
         }
         if !extraFields.isEmpty {
             try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
@@ -157,52 +140,47 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
     @_optimize(size)
-    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-        from decoder: inout D,
+    public static func _decodeNewCodable(
+        from decoder: inout JSONParserDecoder,
         hidingTypeTag _: Bool
     ) throws(CodingError.Decoding) -> Self {
         let strict = _PetrelNewCodableStrictScope.isStrict
-        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+        return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
             var _nc_contentWarnings: PlaceStreamMetadataContentWarnings?
             var _nc_contentRights: PlaceStreamMetadataContentRights?
             var _nc_distributionPolicy: PlaceStreamMetadataDistributionPolicy?
             var _ncExtraFields: [String: ATProtoData] = [:]
             var _ncSeen: UInt32 = 0
-            var _field: _NewCodableFields = ._petrelUnknown
-            var _ncUnknownKey: String?
-            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                _field = try fieldDecoder.decode(_NewCodableFields.self)
-                if _field == ._petrelUnknown {
-                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
-                }
-            } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field {
+            while _c.hasMore {
+                switch try _d._readFieldKey(_NewCodableFields.self) {
                 case .contentWarnings:
-                    if (_ncSeen & (1 << 0)) != 0 { return }
-                    _ncSeen |= 1 << 0
-                    _nc_contentWarnings = try _LexiconNewCodableHelpers.decodeOptionalLenient(PlaceStreamMetadataContentWarnings.self, name: "contentWarnings", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .contentRights:
-                    if (_ncSeen & (1 << 1)) != 0 { return }
-                    _ncSeen |= 1 << 1
-                    _nc_contentRights = try _LexiconNewCodableHelpers.decodeOptionalLenient(PlaceStreamMetadataContentRights.self, name: "contentRights", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .distributionPolicy:
-                    if (_ncSeen & (1 << 2)) != 0 { return }
-                    _ncSeen |= 1 << 2
-                    _nc_distributionPolicy = try _LexiconNewCodableHelpers.decodeOptionalLenient(PlaceStreamMetadataDistributionPolicy.self, name: "distributionPolicy", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case ._petrelDollarType:
-                    break
-                case ._petrelUnknown:
-                    guard let _ncKey = _ncUnknownKey else {
-                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
-                    }
-                    if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    if (_ncSeen & (1 << 0)) != 0 {
+                        try _d._skipUnknownValue(&_c)
                     } else {
-                        _PetrelPureDecodeScope.markImpure()
+                        _ncSeen |= 1 << 0
+                        _nc_contentWarnings = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(PlaceStreamMetadataContentWarnings.self, name: "contentWarnings", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     }
+                case .contentRights:
+                    if (_ncSeen & (1 << 1)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 1
+                        _nc_contentRights = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(PlaceStreamMetadataContentRights.self, name: "contentRights", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .distributionPolicy:
+                    if (_ncSeen & (1 << 2)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 2
+                        _nc_distributionPolicy = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(PlaceStreamMetadataDistributionPolicy.self, name: "distributionPolicy", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case ._petrelDollarType:
+                    try _d._skipUnknownValue(&_c)
+                case ._petrelUnknown:
+                    try _LexiconNewCodableHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
                 }
+                _c.hasMore = try _d._advanceObjectField(&_c)
             }
             return Self(
                 contentWarnings: _nc_contentWarnings,
@@ -214,6 +192,7 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @_optimize(size)
     public func _encodeNewCodable(
         to encoder: inout JSONDirectEncoder,
         withTypeTag _: String?
@@ -236,63 +215,6 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
                     try d.encode(key: key, value: value)
                 }
             }
-        }
-    }
-
-    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
-    @_optimize(size)
-    public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-        from decoder: inout D,
-        hidingTypeTag _: Bool
-    ) throws(CodingError.Decoding) -> Self {
-        let strict = _PetrelNewCodableStrictScope.isStrict
-        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-            var _nc_contentWarnings: PlaceStreamMetadataContentWarnings?
-            var _nc_contentRights: PlaceStreamMetadataContentRights?
-            var _nc_distributionPolicy: PlaceStreamMetadataDistributionPolicy?
-            var _ncExtraFields: [String: ATProtoData] = [:]
-            var _ncSeen: UInt32 = 0
-            var _field: _NewCodableFields = ._petrelUnknown
-            var _ncUnknownKey: String?
-            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                _field = try fieldDecoder.decode(_NewCodableFields.self)
-                if _field == ._petrelUnknown {
-                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
-                }
-            } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field {
-                case .contentWarnings:
-                    if (_ncSeen & (1 << 0)) != 0 { return }
-                    _ncSeen |= 1 << 0
-                    _nc_contentWarnings = try _LexiconCBORHelpers.decodeOptionalLenient(PlaceStreamMetadataContentWarnings.self, name: "contentWarnings", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .contentRights:
-                    if (_ncSeen & (1 << 1)) != 0 { return }
-                    _ncSeen |= 1 << 1
-                    _nc_contentRights = try _LexiconCBORHelpers.decodeOptionalLenient(PlaceStreamMetadataContentRights.self, name: "contentRights", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .distributionPolicy:
-                    if (_ncSeen & (1 << 2)) != 0 { return }
-                    _ncSeen |= 1 << 2
-                    _nc_distributionPolicy = try _LexiconCBORHelpers.decodeOptionalLenient(PlaceStreamMetadataDistributionPolicy.self, name: "distributionPolicy", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case ._petrelDollarType:
-                    break
-                case ._petrelUnknown:
-                    guard let _ncKey = _ncUnknownKey else {
-                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
-                    }
-                    if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
-                    } else {
-                        _PetrelPureDecodeScope.markImpure()
-                    }
-                }
-            }
-            return Self(
-                contentWarnings: _nc_contentWarnings,
-                contentRights: _nc_contentRights,
-                distributionPolicy: _nc_distributionPolicy,
-                extraFields: _ncExtraFields
-            )
         }
     }
 
@@ -373,60 +295,55 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
             )
         }
     }
-
-    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
-    @_optimize(size)
-    internal func _encodeDAGCBORWithExtraFields(
-        to encoder: inout CBORDirectEncoder,
-        withTypeTag _: String?
-    ) throws(CodingError.Encoding) {
-        try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            if let value = self.contentRights {
-                try d.encode(field: _NewCodableFields.contentRights, value: value)
-            }
-            if let value = self.contentWarnings {
-                try d.encode(field: _NewCodableFields.contentWarnings, value: value)
-            }
-            if let value = self.distributionPolicy {
-                try d.encode(field: _NewCodableFields.distributionPolicy, value: value)
-            }
-            for (key, value) in extraFields {
-                if hasValue(forField: key) { continue }
-                try d.encode(key: key, value: value)
-            }
-        }
-    }
-
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
     public func _encodeDAGCBOR(
         to encoder: inout CBORDirectEncoder,
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
-        if _slowPath(!extraFields.isEmpty) {
-            try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: nil)
-            return
+        let _cborDynamic = _slowPath(!extraFields.isEmpty)
+        var _cborDynHdr = 0
+        if _cborDynamic {
+            _cborDynHdr = try encoder._beginDynamicCanonicalMap(estimatedCapacity: 122)
+        } else {
+            var _mapCount = 1
+            _mapCount &+= (self.contentWarnings != nil ? 1 : 0)
+            _mapCount &+= (self.contentRights != nil ? 1 : 0)
+            _mapCount &+= (self.distributionPolicy != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 122)
         }
-        var _mapCount = 1
-        _mapCount &+= (self.contentWarnings != nil ? 1 : 0)
-        _mapCount &+= (self.contentRights != nil ? 1 : 0)
-        _mapCount &+= (self.distributionPolicy != nil ? 1 : 0)
-        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 122)
-        encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{23}place.stream.metadata.configuration")
-        if let value = self.contentRights {
-            encoder._appendPreformattedCBOR("\u{6d}contentRights")
-            try encoder.encode(value)
+        do throws(CodingError.Encoding) {
+            encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{23}place.stream.metadata.configuration")
+            if let value = self.contentRights {
+                encoder._appendPreformattedCBOR("\u{6d}contentRights")
+                try encoder.encode(value)
+            }
+            if let value = self.contentWarnings {
+                encoder._appendPreformattedCBOR("\u{6f}contentWarnings")
+                try encoder.encode(value)
+            }
+            if let value = self.distributionPolicy {
+                encoder._appendPreformattedCBOR("\u{72}distributionPolicy")
+                try encoder.encode(value)
+            }
+            if _cborDynamic {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try encoder._encodeDynamicMapEntry(key: key, value: value)
+                }
+            }
+        } catch {
+            if _cborDynamic {
+                encoder._abortDynamicCanonicalMap(headerOffset: _cborDynHdr)
+            } else {
+                encoder._endCanonicalMap()
+            }
+            throw error
         }
-        if let value = self.contentWarnings {
-            encoder._appendPreformattedCBOR("\u{6f}contentWarnings")
-            try encoder.encode(value)
+        if _cborDynamic {
+            try encoder._endDynamicCanonicalMap(headerOffset: _cborDynHdr)
+        } else {
+            encoder._endCanonicalMap()
         }
-        if let value = self.distributionPolicy {
-            encoder._appendPreformattedCBOR("\u{72}distributionPolicy")
-            try encoder.encode(value)
-        }
-        encoder._endCanonicalMap()
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -466,6 +383,7 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
         return lhs.extraFields == rhs.extraFields
     }
 
+    @_optimize(size)
     public func toCBORValue() throws -> Any {
         var map = OrderedCBORMap(minimumCapacity: 4)
         map.append(key: "$type", value: Self.typeIdentifier)
@@ -491,6 +409,7 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
+    @_optimize(size)
     internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
@@ -501,45 +420,42 @@ public struct PlaceStreamMetadataConfiguration: ATProtocolCodable, ATProtocolVal
         }
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case typeIdentifier = "$type"
-        case contentWarnings
-        case contentRights
-        case distributionPolicy
-    }
-
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension PlaceStreamMetadataConfiguration: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension PlaceStreamMetadataConfiguration: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 extension PlaceStreamMetadataConfiguration: _PetrelFastDAGCBORCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+            return try PetrelDAGCBOR._fastDecodeHook(Self.self, from: bytes)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeDAGCBOR() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelDAGCBOR._fastEncodeHook(self)
         }
         return nil
     }

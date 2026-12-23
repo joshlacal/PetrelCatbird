@@ -28,6 +28,7 @@ public struct PlaceStreamLiveStartLivestream {
             self.createBlueskyPost = createBlueskyPost
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -45,6 +46,7 @@ public struct PlaceStreamLiveStartLivestream {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict: Bool,
@@ -55,16 +57,18 @@ public struct PlaceStreamLiveStartLivestream {
             self.createBlueskyPost = try container.decodeIfPresent(Bool.self, forKey: "createBlueskyPost", rejectingNull: strict)
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.livestream, forKey: .livestream)
-            try container.encode(self.streamer, forKey: .streamer)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.livestream, forKey: "livestream")
+            try container.encode(self.streamer, forKey: "streamer")
             if let value = self.createBlueskyPost {
-                try container.encode(value, forKey: .createBlueskyPost)
+                try container.encode(value, forKey: "createBlueskyPost")
             }
         }
 
@@ -122,127 +126,9 @@ public struct PlaceStreamLiveStartLivestream {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_livestream: PlaceStreamLivestream?
-                var _nc_streamer: DID?
-                var _nc_createBlueskyPost: Bool?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .livestream:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_livestream = try valueDecoder.decode(PlaceStreamLivestream.self)
-                    case .streamer:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_streamer = try valueDecoder.decode(DID.self)
-                    case .createBlueskyPost:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_createBlueskyPost = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Bool.self, name: "createBlueskyPost", from: &valueDecoder, strict: strict)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_livestream else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("livestream", at: structDecoder.codingPath)
-                }
-                guard let _nc_streamer else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("streamer", at: structDecoder.codingPath)
-                }
-                return Self(
-                    livestream: _nc_livestream,
-                    streamer: _nc_streamer,
-                    createBlueskyPost: _nc_createBlueskyPost
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(87)
-                try d.encode(field: _NewCodableFields.livestream, value: self.livestream)
-                try d._encodePreformatted(",\"streamer\":", value: self.streamer)
-                if let value = self.createBlueskyPost {
-                    try d._encodePreformatted(",\"createBlueskyPost\":", value: value)
-                }
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_livestream: PlaceStreamLivestream?
-                var _nc_streamer: DID?
-                var _nc_createBlueskyPost: Bool?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .livestream:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_livestream = try valueDecoder.decode(PlaceStreamLivestream.self)
-                    case .streamer:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_streamer = try valueDecoder.decode(DID.self)
-                    case .createBlueskyPost:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_createBlueskyPost = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "createBlueskyPost", from: &valueDecoder, strict: strict)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_livestream else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("livestream", at: structDecoder.codingPath)
-                }
-                guard let _nc_streamer else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("streamer", at: structDecoder.codingPath)
-                }
-                return Self(
-                    livestream: _nc_livestream,
-                    streamer: _nc_streamer,
-                    createBlueskyPost: _nc_createBlueskyPost
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             let strict = _PetrelNewCodableStrictScope.isStrict
@@ -252,7 +138,7 @@ public struct PlaceStreamLiveStartLivestream {
                 var _nc_createBlueskyPost: Bool?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .livestream:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -272,7 +158,7 @@ public struct PlaceStreamLiveStartLivestream {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 2
-                            _nc_createBlueskyPost = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "createBlueskyPost", from: &_d, strict: strict)
+                            _nc_createBlueskyPost = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Bool.self, name: "createBlueskyPost", from: &_d, strict: strict)
                         }
                     case ._petrelDollarType:
                         try _d._skipUnknownValue(&_c)
@@ -281,15 +167,16 @@ public struct PlaceStreamLiveStartLivestream {
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_livestream else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("livestream", at: _d.codingPath)
-                }
-                guard let _nc_streamer else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("streamer", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0x3) != 0x3) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0x3 & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "livestream\0streamer",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    livestream: _nc_livestream,
-                    streamer: _nc_streamer,
+                    livestream: _nc_livestream.unsafelyUnwrapped,
+                    streamer: _nc_streamer.unsafelyUnwrapped,
                     createBlueskyPost: _nc_createBlueskyPost
                 )
             }
@@ -297,46 +184,21 @@ public struct PlaceStreamLiveStartLivestream {
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 2
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            _mapCount &+= (self.createBlueskyPost != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 75)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(87)
+                try d.encode(field: _NewCodableFields.livestream, value: self.livestream)
+                try d._encodePreformatted(",\"streamer\":", value: self.streamer)
+                if let value = self.createBlueskyPost {
+                    try d._encodePreformatted(",\"createBlueskyPost\":", value: value)
+                }
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._appendPreformattedCBOR("\u{68}streamer")
-            try encoder.encode(self.streamer)
-            encoder._appendPreformattedCBOR("\u{6a}livestream")
-            try encoder.encode(self.livestream)
-            if let value = self.createBlueskyPost {
-                encoder._appendPreformattedCBOR("\u{71}createBlueskyPost")
-                try encoder.encode(value)
-            }
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 3)
-            let livestreamValue = try self.livestream.toCBORValue()
-            map.append(key: "livestream", value: livestreamValue)
-            let streamerValue = try self.streamer.toCBORValue()
-            map.append(key: "streamer", value: streamerValue)
-            if let value = self.createBlueskyPost {
-                let createBlueskyPostValue = try value.toCBORValue()
-                map.append(key: "createBlueskyPost", value: createBlueskyPostValue)
-            }
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case livestream
-            case streamer
-            case createBlueskyPost
         }
     }
 
@@ -355,6 +217,7 @@ public struct PlaceStreamLiveStartLivestream {
             self.cid = cid
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -372,6 +235,7 @@ public struct PlaceStreamLiveStartLivestream {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict _: Bool,
@@ -381,14 +245,16 @@ public struct PlaceStreamLiveStartLivestream {
             self.cid = try container.decode(CIDString.self, forKey: "cid")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.uri, forKey: .uri)
-            try container.encode(self.cid, forKey: .cid)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.uri, forKey: "uri")
+            try container.encode(self.cid, forKey: "cid")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -440,109 +306,9 @@ public struct PlaceStreamLiveStartLivestream {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_uri: URI?
-                var _nc_cid: CIDString?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .uri:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_uri = try valueDecoder.decode(URI.self)
-                    case .cid:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_cid = try valueDecoder.decode(CIDString.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_uri else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("uri", at: structDecoder.codingPath)
-                }
-                guard let _nc_cid else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("cid", at: structDecoder.codingPath)
-                }
-                return Self(
-                    uri: _nc_uri,
-                    cid: _nc_cid
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d._encodePreformatted("\"uri\":", value: self.uri)
-                try d._encodePreformatted(",\"cid\":", value: self.cid)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_uri: URI?
-                var _nc_cid: CIDString?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .uri:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_uri = try valueDecoder.decode(URI.self)
-                    case .cid:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_cid = try valueDecoder.decode(CIDString.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_uri else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("uri", at: structDecoder.codingPath)
-                }
-                guard let _nc_cid else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("cid", at: structDecoder.codingPath)
-                }
-                return Self(
-                    uri: _nc_uri,
-                    cid: _nc_cid
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
@@ -550,7 +316,7 @@ public struct PlaceStreamLiveStartLivestream {
                 var _nc_cid: CIDString?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .uri:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -572,51 +338,33 @@ public struct PlaceStreamLiveStartLivestream {
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_uri else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("uri", at: _d.codingPath)
-                }
-                guard let _nc_cid else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("cid", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0x3) != 0x3) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0x3 & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "uri\0cid",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    uri: _nc_uri,
-                    cid: _nc_cid
+                    uri: _nc_uri.unsafelyUnwrapped,
+                    cid: _nc_cid.unsafelyUnwrapped
                 )
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 2
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 34)
-            encoder._appendPreformattedCBOR("\u{63}cid")
-            try encoder.encode(self.cid)
-            encoder._appendPreformattedCBOR("\u{63}uri")
-            try encoder.encode(self.uri)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d._encodePreformatted("\"uri\":", value: self.uri)
+                try d._encodePreformatted(",\"cid\":", value: self.cid)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 2)
-            let uriValue = try self.uri.toCBORValue()
-            map.append(key: "uri", value: uriValue)
-            let cidValue = try self.cid.toCBORValue()
-            map.append(key: "cid", value: cidValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case uri
-            case cid
         }
     }
 
@@ -699,70 +447,42 @@ extension ATProtoClient.Place.Stream.Live {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamLiveStartLivestream.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension PlaceStreamLiveStartLivestream.Input: _LexiconObjectNewCodable {}
 
 extension PlaceStreamLiveStartLivestream.Input: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension PlaceStreamLiveStartLivestream.Input: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamLiveStartLivestream.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension PlaceStreamLiveStartLivestream.Output: _LexiconObjectNewCodable {}
 
 extension PlaceStreamLiveStartLivestream.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension PlaceStreamLiveStartLivestream.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

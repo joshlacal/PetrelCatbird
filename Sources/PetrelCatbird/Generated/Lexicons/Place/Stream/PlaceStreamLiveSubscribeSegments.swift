@@ -44,6 +44,7 @@ public struct PlaceStreamLiveSubscribeSegments {
             case type = "$type"
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             let type = try container.decode(String.self, forKey: .type)
@@ -63,6 +64,7 @@ public struct PlaceStreamLiveSubscribeSegments {
             }
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             switch self {
 
@@ -112,6 +114,12 @@ public struct PlaceStreamLiveSubscribeSegments {
         @inline(never)
         @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Message {
+            try _LexiconUnionNewCoding.decodeFromGeneric(Self.self, from: &decoder)
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
+        public static func decode(from decoder: inout JSONParserDecoder) throws(CodingError.Decoding) -> Message {
             try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
                 guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
                     try d.decodeString(_NewCodableTypeTagVisitor())
@@ -122,7 +130,7 @@ public struct PlaceStreamLiveSubscribeSegments {
                     switch tag {
 
                     case .bytes:
-                        return .bytes(try Bytes.decode(from: &d))
+                        return .bytes(try d.decode(Bytes.self))
 
                     case let ._petrelUnknown(type):
                         throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "Unknown message type: \(type)")
@@ -132,6 +140,7 @@ public struct PlaceStreamLiveSubscribeSegments {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
         public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
             switch self {
 
@@ -145,23 +154,7 @@ public struct PlaceStreamLiveSubscribeSegments {
         @inline(never)
         @_optimize(size)
         public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Message {
-            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                guard let tag = try structDecoder.peekField(key: "$type", decodeValue: { d throws(CodingError.Decoding) in
-                    try d.decodeString(_NewCodableTypeTagVisitor())
-                }) else {
-                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "Message: missing '$type'")
-                }
-                return try structDecoder.withWrappingDecoder { d throws(CodingError.Decoding) in
-                    switch tag {
-
-                    case .bytes:
-                        return .bytes(try Bytes.decode(from: &d))
-
-                    case let ._petrelUnknown(type):
-                        throw CodingError.dataCorrupted(at: d.codingPath, debugDescription: "Unknown message type: \(type)")
-                    }
-                }
-            }
+            try _LexiconUnionCBORCoding.decodeFromGeneric(Self.self, from: &decoder)
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -228,16 +221,18 @@ extension ATProtoClient.Place.Stream.Live {
 extension PlaceStreamLiveSubscribeSegments.Message: PetrelJSONCodable, PetrelCBORCodable {}
 
 extension PlaceStreamLiveSubscribeSegments.Message: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

@@ -73,6 +73,7 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
             self.inactiveReason = inactiveReason
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -90,6 +91,7 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict: Bool,
@@ -97,85 +99,45 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
         ) throws {
             self.inviteLinkId = try container.decode(BlueCatbirdChatDefs.OperationId.self, forKey: "inviteLinkId")
             self.active = try container.decode(Bool.self, forKey: "active")
-            do {
-                self.mode = try container.decodeIfPresent(BlueCatbirdChatDefs.DefsInviteLinkMode.self, forKey: "mode", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("mode", error)
-                self.mode = nil
-            }
-            do {
-                self.encryptedPreview = try container.decodeIfPresent(Bytes.self, forKey: "encryptedPreview", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryptedPreview", error)
-                self.encryptedPreview = nil
-            }
-            do {
-                self.previewNonce = try container.decodeIfPresent(Bytes.self, forKey: "previewNonce", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("previewNonce", error)
-                self.previewNonce = nil
-            }
-            do {
-                self.memberCount = try container.decodeIfPresent(Int.self, forKey: "memberCount", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("memberCount", error)
-                self.memberCount = nil
-            }
-            do {
-                self.expiresAt = try container.decodeIfPresent(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "expiresAt", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("expiresAt", error)
-                self.expiresAt = nil
-            }
-            do {
-                self.restrictedByAllowlist = try container.decodeIfPresent(Bool.self, forKey: "restrictedByAllowlist", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("restrictedByAllowlist", error)
-                self.restrictedByAllowlist = nil
-            }
-            do {
-                self.inactiveReason = try container.decodeIfPresent(BlueCatbirdChatDefs.DefsInviteLinkInactiveReason.self, forKey: "inactiveReason", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("inactiveReason", error)
-                self.inactiveReason = nil
-            }
+            self.mode = try container.decodeOptionalLenient(BlueCatbirdChatDefs.DefsInviteLinkMode.self, forKey: "mode", strict: strict, rejectingNull: true)
+            self.encryptedPreview = try container.decodeOptionalLenient(Bytes.self, forKey: "encryptedPreview", strict: strict, rejectingNull: true)
+            self.previewNonce = try container.decodeOptionalLenient(Bytes.self, forKey: "previewNonce", strict: strict, rejectingNull: true)
+            self.memberCount = try container.decodeOptionalLenient(Int.self, forKey: "memberCount", strict: strict, rejectingNull: true)
+            self.expiresAt = try container.decodeOptionalLenient(BlueCatbirdChatDefs.CanonicalDatetime.self, forKey: "expiresAt", strict: strict, rejectingNull: true)
+            self.restrictedByAllowlist = try container.decodeOptionalLenient(Bool.self, forKey: "restrictedByAllowlist", strict: strict, rejectingNull: true)
+            self.inactiveReason = try container.decodeOptionalLenient(BlueCatbirdChatDefs.DefsInviteLinkInactiveReason.self, forKey: "inactiveReason", strict: strict, rejectingNull: true)
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.inviteLinkId, forKey: .inviteLinkId)
-            try container.encode(self.active, forKey: .active)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.inviteLinkId, forKey: "inviteLinkId")
+            try container.encode(self.active, forKey: "active")
             if let value = self.mode {
-                try container.encode(value, forKey: .mode)
+                try container.encode(value, forKey: "mode")
             }
             if let value = self.encryptedPreview {
-                try container.encode(value, forKey: .encryptedPreview)
+                try container.encode(value, forKey: "encryptedPreview")
             }
             if let value = self.previewNonce {
-                try container.encode(value, forKey: .previewNonce)
+                try container.encode(value, forKey: "previewNonce")
             }
             if let value = self.memberCount {
-                try container.encode(value, forKey: .memberCount)
+                try container.encode(value, forKey: "memberCount")
             }
             if let value = self.expiresAt {
-                try container.encode(value, forKey: .expiresAt)
+                try container.encode(value, forKey: "expiresAt")
             }
             if let value = self.restrictedByAllowlist {
-                try container.encode(value, forKey: .restrictedByAllowlist)
+                try container.encode(value, forKey: "restrictedByAllowlist")
             }
             if let value = self.inactiveReason {
-                try container.encode(value, forKey: .inactiveReason)
+                try container.encode(value, forKey: "inactiveReason")
             }
         }
 
@@ -272,14 +234,13 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_inviteLinkId: BlueCatbirdChatDefs.OperationId?
                 var _nc_active: Bool?
                 var _nc_mode: BlueCatbirdChatDefs.DefsInviteLinkMode?
@@ -290,62 +251,88 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
                 var _nc_restrictedByAllowlist: Bool?
                 var _nc_inactiveReason: BlueCatbirdChatDefs.DefsInviteLinkInactiveReason?
                 var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .inviteLinkId:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_inviteLinkId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_inviteLinkId = try _d.decode(BlueCatbirdChatDefs.OperationId.self)
+                        }
                     case .active:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_active = try valueDecoder.decode(Bool.self)
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            try _d._decodeField(into: &_nc_active)
+                        }
                     case .mode:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_mode = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.DefsInviteLinkMode.self, name: "mode", from: &valueDecoder, strict: strict, rejectingNull: true)
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_mode = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.DefsInviteLinkMode.self, name: "mode", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case .encryptedPreview:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_encryptedPreview = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Bytes.self, name: "encryptedPreview", from: &valueDecoder, strict: strict, rejectingNull: true)
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_encryptedPreview = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Bytes.self, name: "encryptedPreview", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case .previewNonce:
-                        if (_ncSeen & (1 << 4)) != 0 { return }
-                        _ncSeen |= 1 << 4
-                        _nc_previewNonce = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Bytes.self, name: "previewNonce", from: &valueDecoder, strict: strict, rejectingNull: true)
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_previewNonce = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Bytes.self, name: "previewNonce", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case .memberCount:
-                        if (_ncSeen & (1 << 5)) != 0 { return }
-                        _ncSeen |= 1 << 5
-                        _nc_memberCount = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Int.self, name: "memberCount", from: &valueDecoder, strict: strict, rejectingNull: true)
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_memberCount = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "memberCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case .expiresAt:
-                        if (_ncSeen & (1 << 6)) != 0 { return }
-                        _ncSeen |= 1 << 6
-                        _nc_expiresAt = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.CanonicalDatetime.self, name: "expiresAt", from: &valueDecoder, strict: strict, rejectingNull: true)
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_expiresAt = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.CanonicalDatetime.self, name: "expiresAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case .restrictedByAllowlist:
-                        if (_ncSeen & (1 << 7)) != 0 { return }
-                        _ncSeen |= 1 << 7
-                        _nc_restrictedByAllowlist = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Bool.self, name: "restrictedByAllowlist", from: &valueDecoder, strict: strict, rejectingNull: true)
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_restrictedByAllowlist = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Bool.self, name: "restrictedByAllowlist", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case .inactiveReason:
-                        if (_ncSeen & (1 << 8)) != 0 { return }
-                        _ncSeen |= 1 << 8
-                        _nc_inactiveReason = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.DefsInviteLinkInactiveReason.self, name: "inactiveReason", from: &valueDecoder, strict: strict, rejectingNull: true)
+                        if (_ncSeen & (1 << 8)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 8
+                            _nc_inactiveReason = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.DefsInviteLinkInactiveReason.self, name: "inactiveReason", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case ._petrelDollarType:
-                        break
+                        try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
-                        break
+                        try _d._skipUnknownValue(&_c)
                     }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_inviteLinkId else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("inviteLinkId", at: structDecoder.codingPath)
-                }
-                guard let _nc_active else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("active", at: structDecoder.codingPath)
+                if _slowPath((_ncSeen & 0x3) != 0x3) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0x3 & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "inviteLinkId\0active",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    inviteLinkId: _nc_inviteLinkId,
-                    active: _nc_active,
+                    inviteLinkId: _nc_inviteLinkId.unsafelyUnwrapped,
+                    active: _nc_active.unsafelyUnwrapped,
                     mode: _nc_mode,
                     encryptedPreview: _nc_encryptedPreview,
                     previewNonce: _nc_previewNonce,
@@ -358,6 +345,7 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -391,306 +379,6 @@ public struct BlueCatbirdChatGetInviteLinkPreview {
                     try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
             }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_inviteLinkId: BlueCatbirdChatDefs.OperationId?
-                var _nc_active: Bool?
-                var _nc_mode: BlueCatbirdChatDefs.DefsInviteLinkMode?
-                var _nc_encryptedPreview: Bytes?
-                var _nc_previewNonce: Bytes?
-                var _nc_memberCount: Int?
-                var _nc_expiresAt: BlueCatbirdChatDefs.CanonicalDatetime?
-                var _nc_restrictedByAllowlist: Bool?
-                var _nc_inactiveReason: BlueCatbirdChatDefs.DefsInviteLinkInactiveReason?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .inviteLinkId:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_inviteLinkId = try valueDecoder.decode(BlueCatbirdChatDefs.OperationId.self)
-                    case .active:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_active = try valueDecoder.decode(Bool.self)
-                    case .mode:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_mode = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.DefsInviteLinkMode.self, name: "mode", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .encryptedPreview:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_encryptedPreview = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Bytes.self, name: "encryptedPreview", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .previewNonce:
-                        if (_ncSeen & (1 << 4)) != 0 { return }
-                        _ncSeen |= 1 << 4
-                        _nc_previewNonce = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Bytes.self, name: "previewNonce", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .memberCount:
-                        if (_ncSeen & (1 << 5)) != 0 { return }
-                        _ncSeen |= 1 << 5
-                        _nc_memberCount = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Int.self, name: "memberCount", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .expiresAt:
-                        if (_ncSeen & (1 << 6)) != 0 { return }
-                        _ncSeen |= 1 << 6
-                        _nc_expiresAt = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.CanonicalDatetime.self, name: "expiresAt", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .restrictedByAllowlist:
-                        if (_ncSeen & (1 << 7)) != 0 { return }
-                        _ncSeen |= 1 << 7
-                        _nc_restrictedByAllowlist = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Bool.self, name: "restrictedByAllowlist", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .inactiveReason:
-                        if (_ncSeen & (1 << 8)) != 0 { return }
-                        _ncSeen |= 1 << 8
-                        _nc_inactiveReason = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(BlueCatbirdChatDefs.DefsInviteLinkInactiveReason.self, name: "inactiveReason", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_inviteLinkId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("inviteLinkId", at: structDecoder.codingPath)
-                }
-                guard let _nc_active else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("active", at: structDecoder.codingPath)
-                }
-                return Self(
-                    inviteLinkId: _nc_inviteLinkId,
-                    active: _nc_active,
-                    mode: _nc_mode,
-                    encryptedPreview: _nc_encryptedPreview,
-                    previewNonce: _nc_previewNonce,
-                    memberCount: _nc_memberCount,
-                    expiresAt: _nc_expiresAt,
-                    restrictedByAllowlist: _nc_restrictedByAllowlist,
-                    inactiveReason: _nc_inactiveReason
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
-                var _nc_inviteLinkId: BlueCatbirdChatDefs.OperationId?
-                var _nc_active: Bool?
-                var _nc_mode: BlueCatbirdChatDefs.DefsInviteLinkMode?
-                var _nc_encryptedPreview: Bytes?
-                var _nc_previewNonce: Bytes?
-                var _nc_memberCount: Int?
-                var _nc_expiresAt: BlueCatbirdChatDefs.CanonicalDatetime?
-                var _nc_restrictedByAllowlist: Bool?
-                var _nc_inactiveReason: BlueCatbirdChatDefs.DefsInviteLinkInactiveReason?
-                var _ncSeen: UInt32 = 0
-                while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
-                    case .inviteLinkId:
-                        if (_ncSeen & (1 << 0)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 0
-                            _nc_inviteLinkId = try _d.decode(BlueCatbirdChatDefs.OperationId.self)
-                        }
-                    case .active:
-                        if (_ncSeen & (1 << 1)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 1
-                            try _d._decodeField(into: &_nc_active)
-                        }
-                    case .mode:
-                        if (_ncSeen & (1 << 2)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 2
-                            _nc_mode = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.DefsInviteLinkMode.self, name: "mode", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
-                        }
-                    case .encryptedPreview:
-                        if (_ncSeen & (1 << 3)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 3
-                            _nc_encryptedPreview = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Bytes.self, name: "encryptedPreview", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
-                        }
-                    case .previewNonce:
-                        if (_ncSeen & (1 << 4)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 4
-                            _nc_previewNonce = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Bytes.self, name: "previewNonce", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
-                        }
-                    case .memberCount:
-                        if (_ncSeen & (1 << 5)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 5
-                            _nc_memberCount = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "memberCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
-                        }
-                    case .expiresAt:
-                        if (_ncSeen & (1 << 6)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 6
-                            _nc_expiresAt = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.CanonicalDatetime.self, name: "expiresAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
-                        }
-                    case .restrictedByAllowlist:
-                        if (_ncSeen & (1 << 7)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 7
-                            _nc_restrictedByAllowlist = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Bool.self, name: "restrictedByAllowlist", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
-                        }
-                    case .inactiveReason:
-                        if (_ncSeen & (1 << 8)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 8
-                            _nc_inactiveReason = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(BlueCatbirdChatDefs.DefsInviteLinkInactiveReason.self, name: "inactiveReason", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
-                        }
-                    case ._petrelDollarType:
-                        try _d._skipUnknownValue(&_c)
-                    case ._petrelUnknown:
-                        try _d._skipUnknownValue(&_c)
-                    }
-                    _c.hasMore = try _d._advanceObjectField(&_c)
-                }
-                guard let _nc_inviteLinkId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("inviteLinkId", at: _d.codingPath)
-                }
-                guard let _nc_active else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("active", at: _d.codingPath)
-                }
-                return Self(
-                    inviteLinkId: _nc_inviteLinkId,
-                    active: _nc_active,
-                    mode: _nc_mode,
-                    encryptedPreview: _nc_encryptedPreview,
-                    previewNonce: _nc_previewNonce,
-                    memberCount: _nc_memberCount,
-                    expiresAt: _nc_expiresAt,
-                    restrictedByAllowlist: _nc_restrictedByAllowlist,
-                    inactiveReason: _nc_inactiveReason
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            var _mapCount = 2
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            _mapCount &+= (self.mode != nil ? 1 : 0)
-            _mapCount &+= (self.encryptedPreview != nil ? 1 : 0)
-            _mapCount &+= (self.previewNonce != nil ? 1 : 0)
-            _mapCount &+= (self.memberCount != nil ? 1 : 0)
-            _mapCount &+= (self.expiresAt != nil ? 1 : 0)
-            _mapCount &+= (self.restrictedByAllowlist != nil ? 1 : 0)
-            _mapCount &+= (self.inactiveReason != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 217)
-            if let value = self.mode {
-                encoder._appendPreformattedCBOR("\u{64}mode")
-                try encoder.encode(value)
-            }
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
-            }
-            encoder._appendPreformattedCBOR("\u{66}active")
-            try encoder.encode(self.active)
-            if let value = self.expiresAt {
-                encoder._appendPreformattedCBOR("\u{69}expiresAt")
-                try encoder.encode(value)
-            }
-            if let value = self.memberCount {
-                encoder._appendPreformattedCBOR("\u{6b}memberCount")
-                try encoder.encode(value)
-            }
-            encoder._appendPreformattedCBOR("\u{6c}inviteLinkId")
-            try encoder.encode(self.inviteLinkId)
-            if let value = self.previewNonce {
-                encoder._appendPreformattedCBOR("\u{6c}previewNonce")
-                try encoder.encode(value)
-            }
-            if let value = self.inactiveReason {
-                encoder._appendPreformattedCBOR("\u{6e}inactiveReason")
-                try encoder.encode(value)
-            }
-            if let value = self.encryptedPreview {
-                encoder._appendPreformattedCBOR("\u{70}encryptedPreview")
-                try encoder.encode(value)
-            }
-            if let value = self.restrictedByAllowlist {
-                encoder._appendPreformattedCBOR("\u{75}restrictedByAllowlist")
-                try encoder.encode(value)
-            }
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 9)
-            let inviteLinkIdValue = try self.inviteLinkId.toCBORValue()
-            map.append(key: "inviteLinkId", value: inviteLinkIdValue)
-            let activeValue = try self.active.toCBORValue()
-            map.append(key: "active", value: activeValue)
-            if let value = self.mode {
-                let modeValue = try value.toCBORValue()
-                map.append(key: "mode", value: modeValue)
-            }
-            if let value = self.encryptedPreview {
-                let encryptedPreviewValue = try value.toCBORValue()
-                map.append(key: "encryptedPreview", value: encryptedPreviewValue)
-            }
-            if let value = self.previewNonce {
-                let previewNonceValue = try value.toCBORValue()
-                map.append(key: "previewNonce", value: previewNonceValue)
-            }
-            if let value = self.memberCount {
-                let memberCountValue = try value.toCBORValue()
-                map.append(key: "memberCount", value: memberCountValue)
-            }
-            if let value = self.expiresAt {
-                let expiresAtValue = try value.toCBORValue()
-                map.append(key: "expiresAt", value: expiresAtValue)
-            }
-            if let value = self.restrictedByAllowlist {
-                let restrictedByAllowlistValue = try value.toCBORValue()
-                map.append(key: "restrictedByAllowlist", value: restrictedByAllowlistValue)
-            }
-            if let value = self.inactiveReason {
-                let inactiveReasonValue = try value.toCBORValue()
-                map.append(key: "inactiveReason", value: inactiveReasonValue)
-            }
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case inviteLinkId
-            case active
-            case mode
-            case encryptedPreview
-            case previewNonce
-            case memberCount
-            case expiresAt
-            case restrictedByAllowlist
-            case inactiveReason
         }
     }
 
@@ -765,35 +453,21 @@ extension ATProtoClient.Blue.Catbird.Chat {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatGetInviteLinkPreview.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdChatGetInviteLinkPreview.Output: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdChatGetInviteLinkPreview.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdChatGetInviteLinkPreview.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

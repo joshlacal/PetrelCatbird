@@ -42,6 +42,7 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
         self.extraFields = extraFields
     }
 
+    @_optimize(size)
     public init(from decoder: Decoder) throws {
         let strict = decoder.isATProtoStrictDecoding
         if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -59,6 +60,7 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
         }
     }
 
+    @_optimize(size)
     public init(
         _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
         strict: Bool,
@@ -68,32 +70,27 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
         self.epochNumber = try container.decode(Int.self, forKey: "epochNumber")
         self.deviceKeyPubkey = try container.decode(Bytes.self, forKey: "deviceKeyPubkey")
         self.deviceMac = try container.decode(Bytes.self, forKey: "deviceMac")
-        do {
-            self.encryptedEntropy = try container.decodeIfPresent(Bytes.self, forKey: "encryptedEntropy", rejectingNull: strict)
-        } catch {
-            guard !strict else { throw error }
-            _LexiconDecodeDiagnostics.optionalPropertyDegraded("encryptedEntropy", error)
-            self.encryptedEntropy = nil
-            malformedFields.insert("encryptedEntropy")
-        }
+        self.encryptedEntropy = try container.decodeOptionalLenient(Bytes.self, forKey: "encryptedEntropy", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
         self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
         self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
+    @_optimize(size)
     public func encode(to encoder: Encoder) throws {
         try _encode(to: encoder, withTypeTag: nil)
     }
 
+    @_optimize(size)
     public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
-        try container.encode(self.epochNumber, forKey: .epochNumber)
-        try container.encode(self.deviceKeyPubkey, forKey: .deviceKeyPubkey)
-        try container.encode(self.deviceMac, forKey: .deviceMac)
+        var container = encoder.container(keyedBy: LexiconCodingKey.self)
+        try container.encode(Self.typeIdentifier, forKey: "$type")
+        try container.encode(self.epochNumber, forKey: "epochNumber")
+        try container.encode(self.deviceKeyPubkey, forKey: "deviceKeyPubkey")
+        try container.encode(self.deviceMac, forKey: "deviceMac")
         if let value = self.encryptedEntropy {
-            try container.encode(value, forKey: .encryptedEntropy)
+            try container.encode(value, forKey: "encryptedEntropy")
         }
-        try container.encode(self.createdAt, forKey: .createdAt)
+        try container.encode(self.createdAt, forKey: "createdAt")
         if !extraFields.isEmpty {
             try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
         }
@@ -168,14 +165,13 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
     @_optimize(size)
-    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-        from decoder: inout D,
+    public static func _decodeNewCodable(
+        from decoder: inout JSONParserDecoder,
         hidingTypeTag _: Bool
     ) throws(CodingError.Decoding) -> Self {
         let strict = _PetrelNewCodableStrictScope.isStrict
-        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+        return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
             var _nc_epochNumber: Int?
             var _nc_deviceKeyPubkey: Bytes?
             var _nc_deviceMac: Bytes?
@@ -183,72 +179,70 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
             var _nc_createdAt: ATProtocolDate?
             var _ncExtraFields: [String: ATProtoData] = [:]
             var _ncSeen: UInt32 = 0
-            var _field: _NewCodableFields = ._petrelUnknown
-            var _ncUnknownKey: String?
-            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                _field = try fieldDecoder.decode(_NewCodableFields.self)
-                if _field == ._petrelUnknown {
-                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
-                }
-            } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field {
+            while _c.hasMore {
+                switch try _d._readFieldKey(_NewCodableFields.self) {
                 case .epochNumber:
-                    if (_ncSeen & (1 << 0)) != 0 { return }
-                    _ncSeen |= 1 << 0
-                    _nc_epochNumber = try valueDecoder.decode(Int.self)
-                case .deviceKeyPubkey:
-                    if (_ncSeen & (1 << 1)) != 0 { return }
-                    _ncSeen |= 1 << 1
-                    _nc_deviceKeyPubkey = try valueDecoder.decode(Bytes.self)
-                case .deviceMac:
-                    if (_ncSeen & (1 << 2)) != 0 { return }
-                    _ncSeen |= 1 << 2
-                    _nc_deviceMac = try valueDecoder.decode(Bytes.self)
-                case .encryptedEntropy:
-                    if (_ncSeen & (1 << 3)) != 0 { return }
-                    _ncSeen |= 1 << 3
-                    _nc_encryptedEntropy = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "encryptedEntropy", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .createdAt:
-                    if (_ncSeen & (1 << 4)) != 0 { return }
-                    _ncSeen |= 1 << 4
-                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
-                case ._petrelDollarType:
-                    break
-                case ._petrelUnknown:
-                    guard let _ncKey = _ncUnknownKey else {
-                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
-                    }
-                    if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    if (_ncSeen & (1 << 0)) != 0 {
+                        try _d._skipUnknownValue(&_c)
                     } else {
-                        _PetrelPureDecodeScope.markImpure()
+                        _ncSeen |= 1 << 0
+                        try _d._decodeField(into: &_nc_epochNumber)
                     }
+                case .deviceKeyPubkey:
+                    if (_ncSeen & (1 << 1)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 1
+                        _nc_deviceKeyPubkey = try _d.decode(Bytes.self)
+                    }
+                case .deviceMac:
+                    if (_ncSeen & (1 << 2)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 2
+                        _nc_deviceMac = try _d.decode(Bytes.self)
+                    }
+                case .encryptedEntropy:
+                    if (_ncSeen & (1 << 3)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 3
+                        _nc_encryptedEntropy = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(Bytes.self, name: "encryptedEntropy", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .createdAt:
+                    if (_ncSeen & (1 << 4)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 4
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                    }
+                case ._petrelDollarType:
+                    try _d._skipUnknownValue(&_c)
+                case ._petrelUnknown:
+                    try _LexiconNewCodableHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
                 }
+                _c.hasMore = try _d._advanceObjectField(&_c)
             }
-            guard let _nc_epochNumber else {
-                try _LexiconNewCodableHelpers.throwMissingRequiredField("epochNumber", at: structDecoder.codingPath)
-            }
-            guard let _nc_deviceKeyPubkey else {
-                try _LexiconNewCodableHelpers.throwMissingRequiredField("deviceKeyPubkey", at: structDecoder.codingPath)
-            }
-            guard let _nc_deviceMac else {
-                try _LexiconNewCodableHelpers.throwMissingRequiredField("deviceMac", at: structDecoder.codingPath)
-            }
-            guard let _nc_createdAt else {
-                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
+            if _slowPath((_ncSeen & 0x17) != 0x17) {
+                try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                    missingBit: (0x17 & ~_ncSeen).trailingZeroBitCount,
+                    nulSeparatedNames: "epochNumber\0deviceKeyPubkey\0deviceMac\0\0createdAt",
+                    at: _d.codingPath
+                )
             }
             return Self(
-                epochNumber: _nc_epochNumber,
-                deviceKeyPubkey: _nc_deviceKeyPubkey,
-                deviceMac: _nc_deviceMac,
+                epochNumber: _nc_epochNumber.unsafelyUnwrapped,
+                deviceKeyPubkey: _nc_deviceKeyPubkey.unsafelyUnwrapped,
+                deviceMac: _nc_deviceMac.unsafelyUnwrapped,
                 encryptedEntropy: _nc_encryptedEntropy,
-                createdAt: _nc_createdAt,
+                createdAt: _nc_createdAt.unsafelyUnwrapped,
                 extraFields: _ncExtraFields
             )
         }
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @_optimize(size)
     public func _encodeNewCodable(
         to encoder: inout JSONDirectEncoder,
         withTypeTag _: String?
@@ -269,87 +263,6 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
                     try d.encode(key: key, value: value)
                 }
             }
-        }
-    }
-
-    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
-    @_optimize(size)
-    public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-        from decoder: inout D,
-        hidingTypeTag _: Bool
-    ) throws(CodingError.Decoding) -> Self {
-        let strict = _PetrelNewCodableStrictScope.isStrict
-        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-            var _nc_epochNumber: Int?
-            var _nc_deviceKeyPubkey: Bytes?
-            var _nc_deviceMac: Bytes?
-            var _nc_encryptedEntropy: Bytes?
-            var _nc_createdAt: ATProtocolDate?
-            var _ncExtraFields: [String: ATProtoData] = [:]
-            var _ncSeen: UInt32 = 0
-            var _field: _NewCodableFields = ._petrelUnknown
-            var _ncUnknownKey: String?
-            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                _field = try fieldDecoder.decode(_NewCodableFields.self)
-                if _field == ._petrelUnknown {
-                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
-                }
-            } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field {
-                case .epochNumber:
-                    if (_ncSeen & (1 << 0)) != 0 { return }
-                    _ncSeen |= 1 << 0
-                    _nc_epochNumber = try valueDecoder.decode(Int.self)
-                case .deviceKeyPubkey:
-                    if (_ncSeen & (1 << 1)) != 0 { return }
-                    _ncSeen |= 1 << 1
-                    _nc_deviceKeyPubkey = try valueDecoder.decode(Bytes.self)
-                case .deviceMac:
-                    if (_ncSeen & (1 << 2)) != 0 { return }
-                    _ncSeen |= 1 << 2
-                    _nc_deviceMac = try valueDecoder.decode(Bytes.self)
-                case .encryptedEntropy:
-                    if (_ncSeen & (1 << 3)) != 0 { return }
-                    _ncSeen |= 1 << 3
-                    _nc_encryptedEntropy = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "encryptedEntropy", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .createdAt:
-                    if (_ncSeen & (1 << 4)) != 0 { return }
-                    _ncSeen |= 1 << 4
-                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
-                case ._petrelDollarType:
-                    break
-                case ._petrelUnknown:
-                    guard let _ncKey = _ncUnknownKey else {
-                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
-                    }
-                    if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
-                    } else {
-                        _PetrelPureDecodeScope.markImpure()
-                    }
-                }
-            }
-            guard let _nc_epochNumber else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("epochNumber", at: structDecoder.codingPath)
-            }
-            guard let _nc_deviceKeyPubkey else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("deviceKeyPubkey", at: structDecoder.codingPath)
-            }
-            guard let _nc_deviceMac else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("deviceMac", at: structDecoder.codingPath)
-            }
-            guard let _nc_createdAt else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
-            }
-            return Self(
-                epochNumber: _nc_epochNumber,
-                deviceKeyPubkey: _nc_deviceKeyPubkey,
-                deviceMac: _nc_deviceMac,
-                encryptedEntropy: _nc_encryptedEntropy,
-                createdAt: _nc_createdAt,
-                extraFields: _ncExtraFields
-            )
         }
     }
 
@@ -456,78 +369,70 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
                 }
                 _c.hasMore = try _d._advanceObjectField(&_c)
             }
-            guard let _nc_epochNumber else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("epochNumber", at: _d.codingPath)
-            }
-            guard let _nc_deviceKeyPubkey else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("deviceKeyPubkey", at: _d.codingPath)
-            }
-            guard let _nc_deviceMac else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("deviceMac", at: _d.codingPath)
-            }
-            guard let _nc_createdAt else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: _d.codingPath)
+            if _slowPath((_ncSeen & 0x17) != 0x17) {
+                try _LexiconCBORHelpers.throwMissingRequiredField(
+                    missingBit: (0x17 & ~_ncSeen).trailingZeroBitCount,
+                    nulSeparatedNames: "epochNumber\0deviceKeyPubkey\0deviceMac\0\0createdAt",
+                    at: _d.codingPath
+                )
             }
             return Self(
-                epochNumber: _nc_epochNumber,
-                deviceKeyPubkey: _nc_deviceKeyPubkey,
-                deviceMac: _nc_deviceMac,
+                epochNumber: _nc_epochNumber.unsafelyUnwrapped,
+                deviceKeyPubkey: _nc_deviceKeyPubkey.unsafelyUnwrapped,
+                deviceMac: _nc_deviceMac.unsafelyUnwrapped,
                 encryptedEntropy: _nc_encryptedEntropy,
-                createdAt: _nc_createdAt,
+                createdAt: _nc_createdAt.unsafelyUnwrapped,
                 extraFields: _ncExtraFields
             )
         }
     }
-
-    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
-    @_optimize(size)
-    internal func _encodeDAGCBORWithExtraFields(
-        to encoder: inout CBORDirectEncoder,
-        withTypeTag _: String?
-    ) throws(CodingError.Encoding) {
-        try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
-            try d.encode(field: _NewCodableFields.deviceMac, value: self.deviceMac)
-            try d.encode(field: _NewCodableFields.epochNumber, value: self.epochNumber)
-            try d.encode(field: _NewCodableFields.deviceKeyPubkey, value: self.deviceKeyPubkey)
-            if let value = self.encryptedEntropy {
-                try d.encode(field: _NewCodableFields.encryptedEntropy, value: value)
-            }
-            for (key, value) in extraFields {
-                if hasValue(forField: key) { continue }
-                try d.encode(key: key, value: value)
-            }
-        }
-    }
-
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
     public func _encodeDAGCBOR(
         to encoder: inout CBORDirectEncoder,
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
-        if _slowPath(!extraFields.isEmpty) {
-            try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: nil)
-            return
+        let _cborDynamic = _slowPath(!extraFields.isEmpty)
+        var _cborDynHdr = 0
+        if _cborDynamic {
+            _cborDynHdr = try encoder._beginDynamicCanonicalMap(estimatedCapacity: 160)
+        } else {
+            var _mapCount = 5
+            _mapCount &+= (self.encryptedEntropy != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 160)
         }
-        var _mapCount = 5
-        _mapCount &+= (self.encryptedEntropy != nil ? 1 : 0)
-        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 160)
-        encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{22}blue.catbird.partridge.epochMember")
-        encoder._appendPreformattedCBOR("\u{69}createdAt")
-        try encoder.encode(self.createdAt)
-        encoder._appendPreformattedCBOR("\u{69}deviceMac")
-        try encoder.encode(self.deviceMac)
-        encoder._appendPreformattedCBOR("\u{6b}epochNumber")
-        try encoder.encode(self.epochNumber)
-        encoder._appendPreformattedCBOR("\u{6f}deviceKeyPubkey")
-        try encoder.encode(self.deviceKeyPubkey)
-        if let value = self.encryptedEntropy {
-            encoder._appendPreformattedCBOR("\u{70}encryptedEntropy")
-            try encoder.encode(value)
+        do throws(CodingError.Encoding) {
+            encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{22}blue.catbird.partridge.epochMember")
+            encoder._appendPreformattedCBOR("\u{69}createdAt")
+            try encoder.encode(self.createdAt)
+            encoder._appendPreformattedCBOR("\u{69}deviceMac")
+            try encoder.encode(self.deviceMac)
+            encoder._appendPreformattedCBOR("\u{6b}epochNumber")
+            try encoder.encode(self.epochNumber)
+            encoder._appendPreformattedCBOR("\u{6f}deviceKeyPubkey")
+            try encoder.encode(self.deviceKeyPubkey)
+            if let value = self.encryptedEntropy {
+                encoder._appendPreformattedCBOR("\u{70}encryptedEntropy")
+                try encoder.encode(value)
+            }
+            if _cborDynamic {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try encoder._encodeDynamicMapEntry(key: key, value: value)
+                }
+            }
+        } catch {
+            if _cborDynamic {
+                encoder._abortDynamicCanonicalMap(headerOffset: _cborDynHdr)
+            } else {
+                encoder._endCanonicalMap()
+            }
+            throw error
         }
-        encoder._endCanonicalMap()
+        if _cborDynamic {
+            try encoder._endDynamicCanonicalMap(headerOffset: _cborDynHdr)
+        } else {
+            encoder._endCanonicalMap()
+        }
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -567,6 +472,7 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
         return lhs.extraFields == rhs.extraFields
     }
 
+    @_optimize(size)
     public func toCBORValue() throws -> Any {
         var map = OrderedCBORMap(minimumCapacity: 6)
         map.append(key: "$type", value: Self.typeIdentifier)
@@ -592,6 +498,7 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
+    @_optimize(size)
     internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
@@ -604,47 +511,42 @@ public struct BlueCatbirdPartridgeEpochMember: ATProtocolCodable, ATProtocolValu
         }
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case typeIdentifier = "$type"
-        case epochNumber
-        case deviceKeyPubkey
-        case deviceMac
-        case encryptedEntropy
-        case createdAt
-    }
-
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension BlueCatbirdPartridgeEpochMember: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension BlueCatbirdPartridgeEpochMember: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 extension BlueCatbirdPartridgeEpochMember: _PetrelFastDAGCBORCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+            return try PetrelDAGCBOR._fastDecodeHook(Self.self, from: bytes)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeDAGCBOR() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelDAGCBOR._fastEncodeHook(self)
         }
         return nil
     }

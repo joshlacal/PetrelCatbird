@@ -43,6 +43,7 @@ public struct BlueCatbirdPartridgeGetRecoveryShareCapabilities {
             self.keyId = keyId
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -60,6 +61,7 @@ public struct BlueCatbirdPartridgeGetRecoveryShareCapabilities {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict _: Bool,
@@ -71,16 +73,18 @@ public struct BlueCatbirdPartridgeGetRecoveryShareCapabilities {
             self.keyId = try container.decode(String.self, forKey: "keyId")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.supported, forKey: .supported)
-            try container.encode(self.version, forKey: .version)
-            try container.encode(self.hpkeSuite, forKey: .hpkeSuite)
-            try container.encode(self.keyId, forKey: .keyId)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.supported, forKey: "supported")
+            try container.encode(self.version, forKey: "version")
+            try container.encode(self.hpkeSuite, forKey: "hpkeSuite")
+            try container.encode(self.keyId, forKey: "keyId")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -147,148 +151,9 @@ public struct BlueCatbirdPartridgeGetRecoveryShareCapabilities {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_supported: Bool?
-                var _nc_version: Int?
-                var _nc_hpkeSuite: String?
-                var _nc_keyId: String?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .supported:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_supported = try valueDecoder.decode(Bool.self)
-                    case .version:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_version = try valueDecoder.decode(Int.self)
-                    case .hpkeSuite:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_hpkeSuite = try valueDecoder.decode(String.self)
-                    case .keyId:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_keyId = try valueDecoder.decode(String.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_supported else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("supported", at: structDecoder.codingPath)
-                }
-                guard let _nc_version else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("version", at: structDecoder.codingPath)
-                }
-                guard let _nc_hpkeSuite else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("hpkeSuite", at: structDecoder.codingPath)
-                }
-                guard let _nc_keyId else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
-                }
-                return Self(
-                    supported: _nc_supported,
-                    version: _nc_version,
-                    hpkeSuite: _nc_hpkeSuite,
-                    keyId: _nc_keyId
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(98)
-                try d._encodePreformatted("\"supported\":", value: self.supported)
-                try d._encodePreformatted(",\"version\":", value: self.version)
-                try d._encodePreformatted(",\"hpkeSuite\":", value: self.hpkeSuite)
-                try d._encodePreformatted(",\"keyId\":", value: self.keyId)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_supported: Bool?
-                var _nc_version: Int?
-                var _nc_hpkeSuite: String?
-                var _nc_keyId: String?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .supported:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_supported = try valueDecoder.decode(Bool.self)
-                    case .version:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_version = try valueDecoder.decode(Int.self)
-                    case .hpkeSuite:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_hpkeSuite = try valueDecoder.decode(String.self)
-                    case .keyId:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_keyId = try valueDecoder.decode(String.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_supported else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("supported", at: structDecoder.codingPath)
-                }
-                guard let _nc_version else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("version", at: structDecoder.codingPath)
-                }
-                guard let _nc_hpkeSuite else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("hpkeSuite", at: structDecoder.codingPath)
-                }
-                guard let _nc_keyId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
-                }
-                return Self(
-                    supported: _nc_supported,
-                    version: _nc_version,
-                    hpkeSuite: _nc_hpkeSuite,
-                    keyId: _nc_keyId
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
@@ -298,7 +163,7 @@ public struct BlueCatbirdPartridgeGetRecoveryShareCapabilities {
                 var _nc_keyId: String?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .supported:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -334,69 +199,38 @@ public struct BlueCatbirdPartridgeGetRecoveryShareCapabilities {
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_supported else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("supported", at: _d.codingPath)
-                }
-                guard let _nc_version else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("version", at: _d.codingPath)
-                }
-                guard let _nc_hpkeSuite else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("hpkeSuite", at: _d.codingPath)
-                }
-                guard let _nc_keyId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("keyId", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0xF) != 0xF) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0xF & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "supported\0version\0hpkeSuite\0keyId",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    supported: _nc_supported,
-                    version: _nc_version,
-                    hpkeSuite: _nc_hpkeSuite,
-                    keyId: _nc_keyId
+                    supported: _nc_supported.unsafelyUnwrapped,
+                    version: _nc_version.unsafelyUnwrapped,
+                    hpkeSuite: _nc_hpkeSuite.unsafelyUnwrapped,
+                    keyId: _nc_keyId.unsafelyUnwrapped
                 )
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 4
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 82)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(98)
+                try d._encodePreformatted("\"supported\":", value: self.supported)
+                try d._encodePreformatted(",\"version\":", value: self.version)
+                try d._encodePreformatted(",\"hpkeSuite\":", value: self.hpkeSuite)
+                try d._encodePreformatted(",\"keyId\":", value: self.keyId)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._appendPreformattedCBOR("\u{65}keyId")
-            try encoder.encode(self.keyId)
-            encoder._appendPreformattedCBOR("\u{67}version")
-            try encoder.encode(self.version)
-            encoder._appendPreformattedCBOR("\u{69}hpkeSuite")
-            try encoder.encode(self.hpkeSuite)
-            encoder._appendPreformattedCBOR("\u{69}supported")
-            try encoder.encode(self.supported)
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 4)
-            let supportedValue = try self.supported.toCBORValue()
-            map.append(key: "supported", value: supportedValue)
-            let versionValue = try self.version.toCBORValue()
-            map.append(key: "version", value: versionValue)
-            let hpkeSuiteValue = try self.hpkeSuite.toCBORValue()
-            map.append(key: "hpkeSuite", value: hpkeSuiteValue)
-            let keyIdValue = try self.keyId.toCBORValue()
-            map.append(key: "keyId", value: keyIdValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case supported
-            case version
-            case hpkeSuite
-            case keyId
         }
     }
 
@@ -458,35 +292,21 @@ extension ATProtoClient.Blue.Catbird.Partridge {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdPartridgeGetRecoveryShareCapabilities.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdPartridgeGetRecoveryShareCapabilities.Output: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdPartridgeGetRecoveryShareCapabilities.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdPartridgeGetRecoveryShareCapabilities.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
