@@ -26,8 +26,10 @@ object BlueCatbirdPartridgeListRecoverySharesDefs {
         val mechanism: String,        @SerialName("createdAt")
         val createdAt: ATProtocolDate,/** Chat device that stored the share. */        @SerialName("createdByDeviceId")
         val createdByDeviceId: String? = null,        @SerialName("lastFetchedAt")
-        val lastFetchedAt: ATProtocolDate? = null,/** Successful share reads other than the creator's first verify read within ten minutes of put; later purpose-verify reads are counted as fetches. */        @SerialName("fetchCount")
-        val fetchCount: Long    ) {
+        val lastFetchedAt: ATProtocolDate? = null,/** Successful share reads counted as fetches. A server that returns verifyCount counts only restores here and counts every purpose-verify read in verifyCount. A server that omits verifyCount also counts purpose-verify reads here, except the creator's first verify read within ten minutes of put. */        @SerialName("fetchCount")
+        val fetchCount: Long,/** Successful purpose-verify reads, including the creator's first. These are not counted in fetchCount. A server that does not track verify reads separately omits this field. */        @SerialName("verifyCount")
+        val verifyCount: Long? = null,/** Time of the latest purpose-verify read, absent before the first one. A server that does not track verify reads separately omits this field. */        @SerialName("lastVerifiedAt")
+        val lastVerifiedAt: ATProtocolDate? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.partridge.listRecoveryShares#shareView"
         }

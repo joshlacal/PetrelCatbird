@@ -22,8 +22,12 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
         /// Chat device that stored the share.
         public let createdByDeviceId: String?
         public let lastFetchedAt: ATProtocolDate?
-        /// Successful share reads other than the creator's first verify read within ten minutes of put; later purpose-verify reads are counted as fetches.
+        /// Successful share reads counted as fetches. A server that returns verifyCount counts only restores here and counts every purpose-verify read in verifyCount. A server that omits verifyCount also counts purpose-verify reads here, except the creator's first verify read within ten minutes of put.
         public let fetchCount: Int
+        /// Successful purpose-verify reads, including the creator's first. These are not counted in fetchCount. A server that does not track verify reads separately omits this field.
+        public let verifyCount: Int?
+        /// Time of the latest purpose-verify read, absent before the first one. A server that does not track verify reads separately omits this field.
+        public let lastVerifiedAt: ATProtocolDate?
         /// Wire fields this Lexicon revision does not declare. They are kept on decode and
         /// written back on encode, so re-serializing data never drops them.
         public let extraFields: [String: ATProtoData]
@@ -36,6 +40,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             createdByDeviceId: String? = nil,
             lastFetchedAt: ATProtocolDate? = nil,
             fetchCount: Int,
+            verifyCount: Int? = nil,
+            lastVerifiedAt: ATProtocolDate? = nil,
             extraFields: [String: ATProtoData] = [:]
         ) {
             self.vdeviceId = vdeviceId
@@ -44,6 +50,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             self.createdByDeviceId = createdByDeviceId
             self.lastFetchedAt = lastFetchedAt
             self.fetchCount = fetchCount
+            self.verifyCount = verifyCount
+            self.lastVerifiedAt = lastVerifiedAt
             self.extraFields = extraFields
             wireTypeTag = nil
         }
@@ -55,6 +63,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             createdByDeviceId: String?,
             lastFetchedAt: ATProtocolDate?,
             fetchCount: Int,
+            verifyCount: Int?,
+            lastVerifiedAt: ATProtocolDate?,
             extraFields: [String: ATProtoData],
             _wireTypeTag: String?
         ) {
@@ -64,6 +74,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             self.createdByDeviceId = createdByDeviceId
             self.lastFetchedAt = lastFetchedAt
             self.fetchCount = fetchCount
+            self.verifyCount = verifyCount
+            self.lastVerifiedAt = lastVerifiedAt
             self.extraFields = extraFields
             wireTypeTag = _wireTypeTag
         }
@@ -111,6 +123,22 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                 malformedFields.insert("lastFetchedAt")
             }
             self.fetchCount = try container.decode(Int.self, forKey: "fetchCount")
+            do {
+                self.verifyCount = try container.decodeIfPresent(Int.self, forKey: "verifyCount", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("verifyCount", error)
+                self.verifyCount = nil
+                malformedFields.insert("verifyCount")
+            }
+            do {
+                self.lastVerifiedAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: "lastVerifiedAt", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("lastVerifiedAt", error)
+                self.lastVerifiedAt = nil
+                malformedFields.insert("lastVerifiedAt")
+            }
             self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
             wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
@@ -131,6 +159,12 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                 try container.encode(value, forKey: .lastFetchedAt)
             }
             try container.encode(self.fetchCount, forKey: .fetchCount)
+            if let value = self.verifyCount {
+                try container.encode(value, forKey: .verifyCount)
+            }
+            if let value = self.lastVerifiedAt {
+                try container.encode(value, forKey: .lastVerifiedAt)
+            }
             if !extraFields.isEmpty {
                 try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
             }
@@ -147,6 +181,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             case createdByDeviceId
             case lastFetchedAt
             case fetchCount
+            case verifyCount
+            case lastVerifiedAt
             case _petrelDollarType
             case _petrelUnknown
 
@@ -159,6 +195,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                 case .createdByDeviceId: "createdByDeviceId"
                 case .lastFetchedAt: "lastFetchedAt"
                 case .fetchCount: "fetchCount"
+                case .verifyCount: "verifyCount"
+                case .lastVerifiedAt: "lastVerifiedAt"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -184,8 +222,12 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                         }
                     case 10:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x756F436863746566) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x746E756F43686374)) == 0 { return Self.fetchCount }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F43796669726576) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x746E756F43796669)) == 0 { return Self.verifyCount }
                     case 13:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x637465467473616C) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7441646568637465)) == 0 { return Self.lastFetchedAt }
+                    case 14:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x697265567473616C) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x7441646569666972)) == 0 { return Self.lastVerifiedAt }
                     case 17:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "createdByDeviceId", count: 17) { return Self.createdByDeviceId }
                     default: break
@@ -201,8 +243,12 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "createdAt", count: 9) { return Self.createdAt }
                     case 10:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "fetchCount", count: 10) { return Self.fetchCount }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "verifyCount", count: 11) { return Self.verifyCount }
                     case 13:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "lastFetchedAt", count: 13) { return Self.lastFetchedAt }
+                    case 14:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "lastVerifiedAt", count: 14) { return Self.lastVerifiedAt }
                     case 17:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "createdByDeviceId", count: 17) { return Self.createdByDeviceId }
                     default: break
@@ -227,6 +273,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                 var _nc_createdByDeviceId: String?
                 var _nc_lastFetchedAt: ATProtocolDate?
                 var _nc_fetchCount: Int?
+                var _nc_verifyCount: Int?
+                var _nc_lastVerifiedAt: ATProtocolDate?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -263,10 +311,18 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                         if (_ncSeen & (1 << 5)) != 0 { return }
                         _ncSeen |= 1 << 5
                         _nc_fetchCount = try valueDecoder.decode(Int.self)
+                    case .verifyCount:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_verifyCount = try _LexiconNewCodableHelpers.decodeOptionalLenient(Int.self, name: "verifyCount", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    case .lastVerifiedAt:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_lastVerifiedAt = try _LexiconNewCodableHelpers.decodeOptionalLenient(ATProtocolDate.self, name: "lastVerifiedAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 6)) != 0 { return }
-                            _ncSeen |= 1 << 6
+                            if (_ncSeen & (1 << 8)) != 0 { return }
+                            _ncSeen |= 1 << 8
                             _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -299,6 +355,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                     createdByDeviceId: _nc_createdByDeviceId,
                     lastFetchedAt: _nc_lastFetchedAt,
                     fetchCount: _nc_fetchCount,
+                    verifyCount: _nc_verifyCount,
+                    lastVerifiedAt: _nc_lastVerifiedAt,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -311,7 +369,7 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(207)
+                d._reserveCompactCapacity(264)
                 try d.encode(field: _NewCodableFields.vdeviceId, value: self.vdeviceId)
                 try d._encodePreformatted(",\"mechanism\":", value: self.mechanism)
                 try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
@@ -322,6 +380,12 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                     try d.encode(field: _NewCodableFields.lastFetchedAt, value: value)
                 }
                 try d._encodePreformatted(",\"fetchCount\":", value: self.fetchCount)
+                if let value = self.verifyCount {
+                    try d._encodePreformatted(",\"verifyCount\":", value: value)
+                }
+                if let value = self.lastVerifiedAt {
+                    try d.encode(field: _NewCodableFields.lastVerifiedAt, value: value)
+                }
                 if !extraFields.isEmpty {
                     for (key, value) in extraFields {
                         if hasValue(forField: key) { continue }
@@ -349,6 +413,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                 var _nc_createdByDeviceId: String?
                 var _nc_lastFetchedAt: ATProtocolDate?
                 var _nc_fetchCount: Int?
+                var _nc_verifyCount: Int?
+                var _nc_lastVerifiedAt: ATProtocolDate?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -385,10 +451,18 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                         if (_ncSeen & (1 << 5)) != 0 { return }
                         _ncSeen |= 1 << 5
                         _nc_fetchCount = try valueDecoder.decode(Int.self)
+                    case .verifyCount:
+                        if (_ncSeen & (1 << 6)) != 0 { return }
+                        _ncSeen |= 1 << 6
+                        _nc_verifyCount = try _LexiconCBORHelpers.decodeOptionalLenient(Int.self, name: "verifyCount", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    case .lastVerifiedAt:
+                        if (_ncSeen & (1 << 7)) != 0 { return }
+                        _ncSeen |= 1 << 7
+                        _nc_lastVerifiedAt = try _LexiconCBORHelpers.decodeOptionalLenient(ATProtocolDate.self, name: "lastVerifiedAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                     case ._petrelDollarType:
                         if !hidingTypeTag {
-                            if (_ncSeen & (1 << 6)) != 0 { return }
-                            _ncSeen |= 1 << 6
+                            if (_ncSeen & (1 << 8)) != 0 { return }
+                            _ncSeen |= 1 << 8
                             _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
                         }
                     case ._petrelUnknown:
@@ -421,6 +495,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                     createdByDeviceId: _nc_createdByDeviceId,
                     lastFetchedAt: _nc_lastFetchedAt,
                     fetchCount: _nc_fetchCount,
+                    verifyCount: _nc_verifyCount,
+                    lastVerifiedAt: _nc_lastVerifiedAt,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -441,6 +517,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                 var _nc_createdByDeviceId: String?
                 var _nc_lastFetchedAt: ATProtocolDate?
                 var _nc_fetchCount: Int?
+                var _nc_verifyCount: Int?
+                var _nc_lastVerifiedAt: ATProtocolDate?
                 var _ncExtraFields: [String: ATProtoData] = [:]
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
@@ -488,9 +566,23 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                             _ncSeen |= 1 << 5
                             try _d._decodeField(into: &_nc_fetchCount)
                         }
-                    case ._petrelDollarType:
-                        if !hidingTypeTag && (_ncSeen & (1 << 6)) == 0 {
+                    case .verifyCount:
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
                             _ncSeen |= 1 << 6
+                            _nc_verifyCount = try _LexiconCBORHelpers.decodeOptionalLenientFast(Int.self, name: "verifyCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        }
+                    case .lastVerifiedAt:
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_lastVerifiedAt = try _LexiconCBORHelpers.decodeOptionalLenientFast(ATProtocolDate.self, name: "lastVerifiedAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                        }
+                    case ._petrelDollarType:
+                        if !hidingTypeTag && (_ncSeen & (1 << 8)) == 0 {
+                            _ncSeen |= 1 << 8
                             _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
                         } else {
                             try _d._skipUnknownValue(&_c)
@@ -519,6 +611,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                     createdByDeviceId: _nc_createdByDeviceId,
                     lastFetchedAt: _nc_lastFetchedAt,
                     fetchCount: _nc_fetchCount,
+                    verifyCount: _nc_verifyCount,
+                    lastVerifiedAt: _nc_lastVerifiedAt,
                     extraFields: _ncExtraFields,
                     _wireTypeTag: _ncWireTypeTag
                 )
@@ -540,8 +634,14 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                 try d.encode(field: _NewCodableFields.mechanism, value: self.mechanism)
                 try d.encode(field: _NewCodableFields.vdeviceId, value: self.vdeviceId)
                 try d.encode(field: _NewCodableFields.fetchCount, value: self.fetchCount)
+                if let value = self.verifyCount {
+                    try d.encode(field: _NewCodableFields.verifyCount, value: value)
+                }
                 if let value = self.lastFetchedAt {
                     try d.encode(field: _NewCodableFields.lastFetchedAt, value: value)
+                }
+                if let value = self.lastVerifiedAt {
+                    try d.encode(field: _NewCodableFields.lastVerifiedAt, value: value)
                 }
                 if let value = self.createdByDeviceId {
                     try d.encode(field: _NewCodableFields.createdByDeviceId, value: value)
@@ -568,7 +668,9 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             _mapCount &+= (_cborTag != nil ? 1 : 0)
             _mapCount &+= (self.createdByDeviceId != nil ? 1 : 0)
             _mapCount &+= (self.lastFetchedAt != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 179)
+            _mapCount &+= (self.verifyCount != nil ? 1 : 0)
+            _mapCount &+= (self.lastVerifiedAt != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 228)
             if let _cborTag {
                 encoder._appendPreformattedCBOR("\u{65}$type")
                 try encoder.encodeString(_cborTag)
@@ -581,8 +683,16 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             try encoder.encode(self.vdeviceId)
             encoder._appendPreformattedCBOR("\u{6a}fetchCount")
             try encoder.encode(self.fetchCount)
+            if let value = self.verifyCount {
+                encoder._appendPreformattedCBOR("\u{6b}verifyCount")
+                try encoder.encode(value)
+            }
             if let value = self.lastFetchedAt {
                 encoder._appendPreformattedCBOR("\u{6d}lastFetchedAt")
+                try encoder.encode(value)
+            }
+            if let value = self.lastVerifiedAt {
+                encoder._appendPreformattedCBOR("\u{6e}lastVerifiedAt")
                 try encoder.encode(value)
             }
             if let value = self.createdByDeviceId {
@@ -607,6 +717,16 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
                 hasher.combine(nil as Int?)
             }
             hasher.combine(self.fetchCount)
+            if let value = self.verifyCount {
+                hasher.combine(value)
+            } else {
+                hasher.combine(nil as Int?)
+            }
+            if let value = self.lastVerifiedAt {
+                hasher.combine(value)
+            } else {
+                hasher.combine(nil as Int?)
+            }
             hasher.combine(extraFields)
         }
 
@@ -634,11 +754,17 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             if lhs.fetchCount != rhs.fetchCount {
                 return false
             }
+            if lhs.verifyCount != rhs.verifyCount {
+                return false
+            }
+            if lhs.lastVerifiedAt != rhs.lastVerifiedAt {
+                return false
+            }
             return lhs.extraFields == rhs.extraFields
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 6)
+            var map = OrderedCBORMap(minimumCapacity: 8)
             let vdeviceIdValue = try self.vdeviceId.toCBORValue()
             map.append(key: "vdeviceId", value: vdeviceIdValue)
             let mechanismValue = try self.mechanism.toCBORValue()
@@ -655,13 +781,21 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             }
             let fetchCountValue = try self.fetchCount.toCBORValue()
             map.append(key: "fetchCount", value: fetchCountValue)
+            if let value = self.verifyCount {
+                let verifyCountValue = try value.toCBORValue()
+                map.append(key: "verifyCount", value: verifyCountValue)
+            }
+            if let value = self.lastVerifiedAt {
+                let lastVerifiedAtValue = try value.toCBORValue()
+                map.append(key: "lastVerifiedAt", value: lastVerifiedAtValue)
+            }
             if extraFields.isEmpty, wireTypeTag == nil {
                 return map
             }
             return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
         }
 
-        private static let knownFieldKeys: Swift.Set<String> = ["$type", "vdeviceId", "mechanism", "createdAt", "createdByDeviceId", "lastFetchedAt", "fetchCount"]
+        private static let knownFieldKeys: Swift.Set<String> = ["$type", "vdeviceId", "mechanism", "createdAt", "createdByDeviceId", "lastFetchedAt", "fetchCount", "verifyCount", "lastVerifiedAt"]
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
@@ -673,6 +807,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             case "createdByDeviceId": return self.createdByDeviceId != nil
             case "lastFetchedAt": return self.lastFetchedAt != nil
             case "fetchCount": return true
+            case "verifyCount": return self.verifyCount != nil
+            case "lastVerifiedAt": return self.lastVerifiedAt != nil
             default: return false
             }
         }
@@ -685,6 +821,8 @@ public struct BlueCatbirdPartridgeListRecoveryShares {
             case createdByDeviceId
             case lastFetchedAt
             case fetchCount
+            case verifyCount
+            case lastVerifiedAt
         }
     }
     public struct Parameters: Parametrizable {
