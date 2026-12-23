@@ -154,11 +154,11 @@ final class RecoveryShareLexiconContractTests: XCTestCase {
             "vdeviceId": Self.bytes(Self.vdeviceId),
             "mechanism": "code",
             "createdAt": "2026-11-16T12:00:00.000Z",
-            "fetchCount": 0,
+            "fetchCount": 0
         ]
         let tracked = share.merging([
             "verifyCount": 2,
-            "lastVerifiedAt": "2026-11-17T08:30:00.000Z",
+            "lastVerifiedAt": "2026-11-17T08:30:00.000Z"
         ]) { _, new in new }
         let json = try JSONSerialization.data(withJSONObject: ["shares": [tracked, share]])
         let list = try JSONDecoder().decode(BlueCatbirdPartridgeListRecoveryShares.Output.self, from: json)
