@@ -21,6 +21,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
             self.mode = mode
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -38,6 +39,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict _: Bool,
@@ -46,13 +48,15 @@ public struct BlueCatbirdMlsDSSetFederationMode {
             self.mode = try container.decode(String.self, forKey: "mode")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.mode, forKey: .mode)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.mode, forKey: "mode")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -97,97 +101,16 @@ public struct BlueCatbirdMlsDSSetFederationMode {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_mode: String?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .mode:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_mode = try valueDecoder.decode(String.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_mode else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("mode", at: structDecoder.codingPath)
-                }
-                return Self(
-                    mode: _nc_mode
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d._encodePreformatted("\"mode\":", value: self.mode)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_mode: String?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .mode:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_mode = try valueDecoder.decode(String.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_mode else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("mode", at: structDecoder.codingPath)
-                }
-                return Self(
-                    mode: _nc_mode
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_mode: String?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .mode:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -203,7 +126,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
                 guard let _nc_mode else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("mode", at: _d.codingPath)
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("mode", at: _d.codingPath)
                 }
                 return Self(
                     mode: _nc_mode
@@ -213,31 +136,16 @@ public struct BlueCatbirdMlsDSSetFederationMode {
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 1
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 20)
-            encoder._appendPreformattedCBOR("\u{64}mode")
-            try encoder.encode(self.mode)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d._encodePreformatted("\"mode\":", value: self.mode)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 1)
-            let modeValue = try self.mode.toCBORValue()
-            map.append(key: "mode", value: modeValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case mode
         }
     }
 
@@ -264,6 +172,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
             self.envMode = envMode
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -281,6 +190,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict: Bool,
@@ -288,28 +198,24 @@ public struct BlueCatbirdMlsDSSetFederationMode {
         ) throws {
             self.updated = try container.decode(Bool.self, forKey: "updated")
             self.effectiveMode = try container.decode(String.self, forKey: "effectiveMode")
-            do {
-                self.overrideMode = try container.decodeIfPresent(String.self, forKey: "overrideMode", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("overrideMode", error)
-                self.overrideMode = nil
-            }
+            self.overrideMode = try container.decodeOptionalLenient(String.self, forKey: "overrideMode", strict: strict, rejectingNull: true)
             self.envMode = try container.decode(String.self, forKey: "envMode")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.updated, forKey: .updated)
-            try container.encode(self.effectiveMode, forKey: .effectiveMode)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.updated, forKey: "updated")
+            try container.encode(self.effectiveMode, forKey: "effectiveMode")
             if let value = self.overrideMode {
-                try container.encode(value, forKey: .overrideMode)
+                try container.encode(value, forKey: "overrideMode")
             }
-            try container.encode(self.envMode, forKey: .envMode)
+            try container.encode(self.envMode, forKey: "envMode")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -373,146 +279,9 @@ public struct BlueCatbirdMlsDSSetFederationMode {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_updated: Bool?
-                var _nc_effectiveMode: String?
-                var _nc_overrideMode: String?
-                var _nc_envMode: String?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .updated:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_updated = try valueDecoder.decode(Bool.self)
-                    case .effectiveMode:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_effectiveMode = try valueDecoder.decode(String.self)
-                    case .overrideMode:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_overrideMode = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(String.self, name: "overrideMode", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .envMode:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_envMode = try valueDecoder.decode(String.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_updated else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("updated", at: structDecoder.codingPath)
-                }
-                guard let _nc_effectiveMode else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("effectiveMode", at: structDecoder.codingPath)
-                }
-                guard let _nc_envMode else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("envMode", at: structDecoder.codingPath)
-                }
-                return Self(
-                    updated: _nc_updated,
-                    effectiveMode: _nc_effectiveMode,
-                    overrideMode: _nc_overrideMode,
-                    envMode: _nc_envMode
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(107)
-                try d._encodePreformatted("\"updated\":", value: self.updated)
-                try d._encodePreformatted(",\"effectiveMode\":", value: self.effectiveMode)
-                if let value = self.overrideMode {
-                    try d._encodePreformatted(",\"overrideMode\":", value: value)
-                }
-                try d._encodePreformatted(",\"envMode\":", value: self.envMode)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_updated: Bool?
-                var _nc_effectiveMode: String?
-                var _nc_overrideMode: String?
-                var _nc_envMode: String?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .updated:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_updated = try valueDecoder.decode(Bool.self)
-                    case .effectiveMode:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_effectiveMode = try valueDecoder.decode(String.self)
-                    case .overrideMode:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_overrideMode = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(String.self, name: "overrideMode", from: &valueDecoder, strict: strict, rejectingNull: true)
-                    case .envMode:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_envMode = try valueDecoder.decode(String.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_updated else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("updated", at: structDecoder.codingPath)
-                }
-                guard let _nc_effectiveMode else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("effectiveMode", at: structDecoder.codingPath)
-                }
-                guard let _nc_envMode else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("envMode", at: structDecoder.codingPath)
-                }
-                return Self(
-                    updated: _nc_updated,
-                    effectiveMode: _nc_effectiveMode,
-                    overrideMode: _nc_overrideMode,
-                    envMode: _nc_envMode
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             let strict = _PetrelNewCodableStrictScope.isStrict
@@ -523,7 +292,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                 var _nc_envMode: String?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .updated:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -543,7 +312,7 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 2
-                            _nc_overrideMode = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(String.self, name: "overrideMode", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                            _nc_overrideMode = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(String.self, name: "overrideMode", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
                         }
                     case .envMode:
                         if (_ncSeen & (1 << 3)) != 0 {
@@ -559,71 +328,40 @@ public struct BlueCatbirdMlsDSSetFederationMode {
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_updated else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("updated", at: _d.codingPath)
-                }
-                guard let _nc_effectiveMode else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("effectiveMode", at: _d.codingPath)
-                }
-                guard let _nc_envMode else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("envMode", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0xB) != 0xB) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0xB & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "updated\0effectiveMode\0\0envMode",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    updated: _nc_updated,
-                    effectiveMode: _nc_effectiveMode,
+                    updated: _nc_updated.unsafelyUnwrapped,
+                    effectiveMode: _nc_effectiveMode.unsafelyUnwrapped,
                     overrideMode: _nc_overrideMode,
-                    envMode: _nc_envMode
+                    envMode: _nc_envMode.unsafelyUnwrapped
                 )
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 3
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            _mapCount &+= (self.overrideMode != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 91)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(107)
+                try d._encodePreformatted("\"updated\":", value: self.updated)
+                try d._encodePreformatted(",\"effectiveMode\":", value: self.effectiveMode)
+                if let value = self.overrideMode {
+                    try d._encodePreformatted(",\"overrideMode\":", value: value)
+                }
+                try d._encodePreformatted(",\"envMode\":", value: self.envMode)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._appendPreformattedCBOR("\u{67}envMode")
-            try encoder.encode(self.envMode)
-            encoder._appendPreformattedCBOR("\u{67}updated")
-            try encoder.encode(self.updated)
-            if let value = self.overrideMode {
-                encoder._appendPreformattedCBOR("\u{6c}overrideMode")
-                try encoder.encode(value)
-            }
-            encoder._appendPreformattedCBOR("\u{6d}effectiveMode")
-            try encoder.encode(self.effectiveMode)
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 4)
-            let updatedValue = try self.updated.toCBORValue()
-            map.append(key: "updated", value: updatedValue)
-            let effectiveModeValue = try self.effectiveMode.toCBORValue()
-            map.append(key: "effectiveMode", value: effectiveModeValue)
-            if let value = self.overrideMode {
-                let overrideModeValue = try value.toCBORValue()
-                map.append(key: "overrideMode", value: overrideModeValue)
-            }
-            let envModeValue = try self.envMode.toCBORValue()
-            map.append(key: "envMode", value: envModeValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case updated
-            case effectiveMode
-            case overrideMode
-            case envMode
         }
     }
 
@@ -706,70 +444,42 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSSetFederationMode.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdMlsDSSetFederationMode.Input: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdMlsDSSetFederationMode.Input: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdMlsDSSetFederationMode.Input: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSSetFederationMode.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdMlsDSSetFederationMode.Output: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdMlsDSSetFederationMode.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdMlsDSSetFederationMode.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

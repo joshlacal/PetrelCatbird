@@ -106,6 +106,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             wireTypeTag = _wireTypeTag
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -123,6 +124,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict: Bool,
@@ -136,94 +138,54 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             self.ciphertext = try container.decode(Bytes.self, forKey: "ciphertext")
             self.paddedSize = try container.decode(Int.self, forKey: "paddedSize")
             self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
-            do {
-                self.entryId = try container.decodeIfPresent(String.self, forKey: "entryId", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("entryId", error)
-                self.entryId = nil
-                malformedFields.insert("entryId")
-            }
-            do {
-                self.entryKind = try container.decodeIfPresent(String.self, forKey: "entryKind", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("entryKind", error)
-                self.entryKind = nil
-                malformedFields.insert("entryKind")
-            }
-            do {
-                self.acceptedPayloadSha256 = try container.decodeIfPresent(Bytes.self, forKey: "acceptedPayloadSha256", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("acceptedPayloadSha256", error)
-                self.acceptedPayloadSha256 = nil
-                malformedFields.insert("acceptedPayloadSha256")
-            }
-            do {
-                self.signedRequest = try container.decodeIfPresent(Bytes.self, forKey: "signedRequest", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("signedRequest", error)
-                self.signedRequest = nil
-                malformedFields.insert("signedRequest")
-            }
-            do {
-                self.sequencerReceipt = try container.decodeIfPresent(Bytes.self, forKey: "sequencerReceipt", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("sequencerReceipt", error)
-                self.sequencerReceipt = nil
-                malformedFields.insert("sequencerReceipt")
-            }
-            do {
-                self.outerFingerprint = try container.decodeIfPresent(Bytes.self, forKey: "outerFingerprint", rejectingNull: strict)
-            } catch {
-                guard !strict else { throw error }
-                _LexiconDecodeDiagnostics.optionalPropertyDegraded("outerFingerprint", error)
-                self.outerFingerprint = nil
-                malformedFields.insert("outerFingerprint")
-            }
+            self.entryId = try container.decodeOptionalLenient(String.self, forKey: "entryId", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
+            self.entryKind = try container.decodeOptionalLenient(String.self, forKey: "entryKind", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
+            self.acceptedPayloadSha256 = try container.decodeOptionalLenient(Bytes.self, forKey: "acceptedPayloadSha256", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
+            self.signedRequest = try container.decodeOptionalLenient(Bytes.self, forKey: "signedRequest", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
+            self.sequencerReceipt = try container.decodeOptionalLenient(Bytes.self, forKey: "sequencerReceipt", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
+            self.outerFingerprint = try container.decodeOptionalLenient(Bytes.self, forKey: "outerFingerprint", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
             self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
             wireTypeTag = ATProtoData._decodeTypeTag(from: container, hidingTypeTag: hidingTypeTag)
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.seq, forKey: .seq)
-            try container.encode(self.epoch, forKey: .epoch)
-            try container.encode(self.msgId, forKey: .msgId)
-            try container.encode(self.messageType, forKey: .messageType)
-            try container.encode(self.ciphertext, forKey: .ciphertext)
-            try container.encode(self.paddedSize, forKey: .paddedSize)
-            try container.encode(self.createdAt, forKey: .createdAt)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.seq, forKey: "seq")
+            try container.encode(self.epoch, forKey: "epoch")
+            try container.encode(self.msgId, forKey: "msgId")
+            try container.encode(self.messageType, forKey: "messageType")
+            try container.encode(self.ciphertext, forKey: "ciphertext")
+            try container.encode(self.paddedSize, forKey: "paddedSize")
+            try container.encode(self.createdAt, forKey: "createdAt")
             if let value = self.entryId {
-                try container.encode(value, forKey: .entryId)
+                try container.encode(value, forKey: "entryId")
             }
             if let value = self.entryKind {
-                try container.encode(value, forKey: .entryKind)
+                try container.encode(value, forKey: "entryKind")
             }
             if let value = self.acceptedPayloadSha256 {
-                try container.encode(value, forKey: .acceptedPayloadSha256)
+                try container.encode(value, forKey: "acceptedPayloadSha256")
             }
             if let value = self.signedRequest {
-                try container.encode(value, forKey: .signedRequest)
+                try container.encode(value, forKey: "signedRequest")
             }
             if let value = self.sequencerReceipt {
-                try container.encode(value, forKey: .sequencerReceipt)
+                try container.encode(value, forKey: "sequencerReceipt")
             }
             if let value = self.outerFingerprint {
-                try container.encode(value, forKey: .outerFingerprint)
+                try container.encode(value, forKey: "outerFingerprint")
             }
             if !extraFields.isEmpty {
                 try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
             }
             if let tag = typeTag ?? wireTypeTag {
-                try container.encode(tag, forKey: .typeIdentifier)
+                try container.encode(tag, forKey: "$type")
             }
         }
 
@@ -349,341 +311,9 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_seq: Int?
-                var _nc_epoch: Int?
-                var _nc_msgId: String?
-                var _nc_messageType: String?
-                var _nc_ciphertext: Bytes?
-                var _nc_paddedSize: Int?
-                var _nc_createdAt: ATProtocolDate?
-                var _nc_entryId: String?
-                var _nc_entryKind: String?
-                var _nc_acceptedPayloadSha256: Bytes?
-                var _nc_signedRequest: Bytes?
-                var _nc_sequencerReceipt: Bytes?
-                var _nc_outerFingerprint: Bytes?
-                var _ncExtraFields: [String: ATProtoData] = [:]
-                var _ncWireTypeTag: String?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                var _ncUnknownKey: String?
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                    if _field == ._petrelUnknown {
-                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
-                    }
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .seq:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_seq = try valueDecoder.decode(Int.self)
-                    case .epoch:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_epoch = try valueDecoder.decode(Int.self)
-                    case .msgId:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_msgId = try valueDecoder.decode(String.self)
-                    case .messageType:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_messageType = try valueDecoder.decode(String.self)
-                    case .ciphertext:
-                        if (_ncSeen & (1 << 4)) != 0 { return }
-                        _ncSeen |= 1 << 4
-                        _nc_ciphertext = try valueDecoder.decode(Bytes.self)
-                    case .paddedSize:
-                        if (_ncSeen & (1 << 5)) != 0 { return }
-                        _ncSeen |= 1 << 5
-                        _nc_paddedSize = try valueDecoder.decode(Int.self)
-                    case .createdAt:
-                        if (_ncSeen & (1 << 6)) != 0 { return }
-                        _ncSeen |= 1 << 6
-                        _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
-                    case .entryId:
-                        if (_ncSeen & (1 << 7)) != 0 { return }
-                        _ncSeen |= 1 << 7
-                        _nc_entryId = try _LexiconNewCodableHelpers.decodeOptionalLenient(String.self, name: "entryId", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .entryKind:
-                        if (_ncSeen & (1 << 8)) != 0 { return }
-                        _ncSeen |= 1 << 8
-                        _nc_entryKind = try _LexiconNewCodableHelpers.decodeOptionalLenient(String.self, name: "entryKind", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .acceptedPayloadSha256:
-                        if (_ncSeen & (1 << 9)) != 0 { return }
-                        _ncSeen |= 1 << 9
-                        _nc_acceptedPayloadSha256 = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "acceptedPayloadSha256", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .signedRequest:
-                        if (_ncSeen & (1 << 10)) != 0 { return }
-                        _ncSeen |= 1 << 10
-                        _nc_signedRequest = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "signedRequest", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .sequencerReceipt:
-                        if (_ncSeen & (1 << 11)) != 0 { return }
-                        _ncSeen |= 1 << 11
-                        _nc_sequencerReceipt = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "sequencerReceipt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .outerFingerprint:
-                        if (_ncSeen & (1 << 12)) != 0 { return }
-                        _ncSeen |= 1 << 12
-                        _nc_outerFingerprint = try _LexiconNewCodableHelpers.decodeOptionalLenient(Bytes.self, name: "outerFingerprint", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case ._petrelDollarType:
-                        if !hidingTypeTag {
-                            if (_ncSeen & (1 << 13)) != 0 { return }
-                            _ncSeen |= 1 << 13
-                            _ncWireTypeTag = _LexiconNewCodableHelpers.decodeWireTypeTag(from: &valueDecoder)
-                        }
-                    case ._petrelUnknown:
-                        guard let _ncKey = _ncUnknownKey else {
-                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
-                        }
-                        if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
-                        } else {
-                            _PetrelPureDecodeScope.markImpure()
-                        }
-                    }
-                }
-                guard let _nc_seq else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("seq", at: structDecoder.codingPath)
-                }
-                guard let _nc_epoch else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("epoch", at: structDecoder.codingPath)
-                }
-                guard let _nc_msgId else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("msgId", at: structDecoder.codingPath)
-                }
-                guard let _nc_messageType else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("messageType", at: structDecoder.codingPath)
-                }
-                guard let _nc_ciphertext else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("ciphertext", at: structDecoder.codingPath)
-                }
-                guard let _nc_paddedSize else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("paddedSize", at: structDecoder.codingPath)
-                }
-                guard let _nc_createdAt else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
-                }
-                return Self(
-                    seq: _nc_seq,
-                    epoch: _nc_epoch,
-                    msgId: _nc_msgId,
-                    messageType: _nc_messageType,
-                    ciphertext: _nc_ciphertext,
-                    paddedSize: _nc_paddedSize,
-                    createdAt: _nc_createdAt,
-                    entryId: _nc_entryId,
-                    entryKind: _nc_entryKind,
-                    acceptedPayloadSha256: _nc_acceptedPayloadSha256,
-                    signedRequest: _nc_signedRequest,
-                    sequencerReceipt: _nc_sequencerReceipt,
-                    outerFingerprint: _nc_outerFingerprint,
-                    extraFields: _ncExtraFields,
-                    _wireTypeTag: _ncWireTypeTag
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(387)
-                try d._encodePreformatted("\"seq\":", value: self.seq)
-                try d._encodePreformatted(",\"epoch\":", value: self.epoch)
-                try d._encodePreformatted(",\"msgId\":", value: self.msgId)
-                try d._encodePreformatted(",\"messageType\":", value: self.messageType)
-                try d.encode(field: _NewCodableFields.ciphertext, value: self.ciphertext)
-                try d._encodePreformatted(",\"paddedSize\":", value: self.paddedSize)
-                try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
-                if let value = self.entryId {
-                    try d._encodePreformatted(",\"entryId\":", value: value)
-                }
-                if let value = self.entryKind {
-                    try d._encodePreformatted(",\"entryKind\":", value: value)
-                }
-                if let value = self.acceptedPayloadSha256 {
-                    try d.encode(field: _NewCodableFields.acceptedPayloadSha256, value: value)
-                }
-                if let value = self.signedRequest {
-                    try d.encode(field: _NewCodableFields.signedRequest, value: value)
-                }
-                if let value = self.sequencerReceipt {
-                    try d.encode(field: _NewCodableFields.sequencerReceipt, value: value)
-                }
-                if let value = self.outerFingerprint {
-                    try d.encode(field: _NewCodableFields.outerFingerprint, value: value)
-                }
-                if !extraFields.isEmpty {
-                    for (key, value) in extraFields {
-                        if hasValue(forField: key) { continue }
-                        try d.encode(key: key, value: value)
-                    }
-                }
-                if let tag = typeTag ?? wireTypeTag {
-                    try d._encodePreformatted(",\"$type\":", value: tag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_seq: Int?
-                var _nc_epoch: Int?
-                var _nc_msgId: String?
-                var _nc_messageType: String?
-                var _nc_ciphertext: Bytes?
-                var _nc_paddedSize: Int?
-                var _nc_createdAt: ATProtocolDate?
-                var _nc_entryId: String?
-                var _nc_entryKind: String?
-                var _nc_acceptedPayloadSha256: Bytes?
-                var _nc_signedRequest: Bytes?
-                var _nc_sequencerReceipt: Bytes?
-                var _nc_outerFingerprint: Bytes?
-                var _ncExtraFields: [String: ATProtoData] = [:]
-                var _ncWireTypeTag: String?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                var _ncUnknownKey: String?
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                    if _field == ._petrelUnknown {
-                        _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
-                    }
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .seq:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_seq = try valueDecoder.decode(Int.self)
-                    case .epoch:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_epoch = try valueDecoder.decode(Int.self)
-                    case .msgId:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_msgId = try valueDecoder.decode(String.self)
-                    case .messageType:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_messageType = try valueDecoder.decode(String.self)
-                    case .ciphertext:
-                        if (_ncSeen & (1 << 4)) != 0 { return }
-                        _ncSeen |= 1 << 4
-                        _nc_ciphertext = try valueDecoder.decode(Bytes.self)
-                    case .paddedSize:
-                        if (_ncSeen & (1 << 5)) != 0 { return }
-                        _ncSeen |= 1 << 5
-                        _nc_paddedSize = try valueDecoder.decode(Int.self)
-                    case .createdAt:
-                        if (_ncSeen & (1 << 6)) != 0 { return }
-                        _ncSeen |= 1 << 6
-                        _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
-                    case .entryId:
-                        if (_ncSeen & (1 << 7)) != 0 { return }
-                        _ncSeen |= 1 << 7
-                        _nc_entryId = try _LexiconCBORHelpers.decodeOptionalLenient(String.self, name: "entryId", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .entryKind:
-                        if (_ncSeen & (1 << 8)) != 0 { return }
-                        _ncSeen |= 1 << 8
-                        _nc_entryKind = try _LexiconCBORHelpers.decodeOptionalLenient(String.self, name: "entryKind", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .acceptedPayloadSha256:
-                        if (_ncSeen & (1 << 9)) != 0 { return }
-                        _ncSeen |= 1 << 9
-                        _nc_acceptedPayloadSha256 = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "acceptedPayloadSha256", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .signedRequest:
-                        if (_ncSeen & (1 << 10)) != 0 { return }
-                        _ncSeen |= 1 << 10
-                        _nc_signedRequest = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "signedRequest", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .sequencerReceipt:
-                        if (_ncSeen & (1 << 11)) != 0 { return }
-                        _ncSeen |= 1 << 11
-                        _nc_sequencerReceipt = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "sequencerReceipt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case .outerFingerprint:
-                        if (_ncSeen & (1 << 12)) != 0 { return }
-                        _ncSeen |= 1 << 12
-                        _nc_outerFingerprint = try _LexiconCBORHelpers.decodeOptionalLenient(Bytes.self, name: "outerFingerprint", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                    case ._petrelDollarType:
-                        if !hidingTypeTag {
-                            if (_ncSeen & (1 << 13)) != 0 { return }
-                            _ncSeen |= 1 << 13
-                            _ncWireTypeTag = _LexiconCBORHelpers.decodeWireTypeTag(from: &valueDecoder)
-                        }
-                    case ._petrelUnknown:
-                        guard let _ncKey = _ncUnknownKey else {
-                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
-                        }
-                        if _ncExtraFields.index(forKey: _ncKey) == nil {
-                            _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
-                        } else {
-                            _PetrelPureDecodeScope.markImpure()
-                        }
-                    }
-                }
-                guard let _nc_seq else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("seq", at: structDecoder.codingPath)
-                }
-                guard let _nc_epoch else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("epoch", at: structDecoder.codingPath)
-                }
-                guard let _nc_msgId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("msgId", at: structDecoder.codingPath)
-                }
-                guard let _nc_messageType else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("messageType", at: structDecoder.codingPath)
-                }
-                guard let _nc_ciphertext else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("ciphertext", at: structDecoder.codingPath)
-                }
-                guard let _nc_paddedSize else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("paddedSize", at: structDecoder.codingPath)
-                }
-                guard let _nc_createdAt else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
-                }
-                return Self(
-                    seq: _nc_seq,
-                    epoch: _nc_epoch,
-                    msgId: _nc_msgId,
-                    messageType: _nc_messageType,
-                    ciphertext: _nc_ciphertext,
-                    paddedSize: _nc_paddedSize,
-                    createdAt: _nc_createdAt,
-                    entryId: _nc_entryId,
-                    entryKind: _nc_entryKind,
-                    acceptedPayloadSha256: _nc_acceptedPayloadSha256,
-                    signedRequest: _nc_signedRequest,
-                    sequencerReceipt: _nc_sequencerReceipt,
-                    outerFingerprint: _nc_outerFingerprint,
-                    extraFields: _ncExtraFields,
-                    _wireTypeTag: _ncWireTypeTag
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag: Bool
         ) throws(CodingError.Decoding) -> Self {
             let strict = _PetrelNewCodableStrictScope.isStrict
@@ -705,7 +335,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
                 var _ncWireTypeTag: String?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .seq:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -760,84 +390,70 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 7
-                            _nc_entryId = try _LexiconCBORHelpers.decodeOptionalLenientFast(String.self, name: "entryId", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                            _nc_entryId = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(String.self, name: "entryId", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
                     case .entryKind:
                         if (_ncSeen & (1 << 8)) != 0 {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 8
-                            _nc_entryKind = try _LexiconCBORHelpers.decodeOptionalLenientFast(String.self, name: "entryKind", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                            _nc_entryKind = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(String.self, name: "entryKind", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
                     case .acceptedPayloadSha256:
                         if (_ncSeen & (1 << 9)) != 0 {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 9
-                            _nc_acceptedPayloadSha256 = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "acceptedPayloadSha256", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                            _nc_acceptedPayloadSha256 = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(Bytes.self, name: "acceptedPayloadSha256", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
                     case .signedRequest:
                         if (_ncSeen & (1 << 10)) != 0 {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 10
-                            _nc_signedRequest = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "signedRequest", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                            _nc_signedRequest = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(Bytes.self, name: "signedRequest", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
                     case .sequencerReceipt:
                         if (_ncSeen & (1 << 11)) != 0 {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 11
-                            _nc_sequencerReceipt = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "sequencerReceipt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                            _nc_sequencerReceipt = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(Bytes.self, name: "sequencerReceipt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
                     case .outerFingerprint:
                         if (_ncSeen & (1 << 12)) != 0 {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeen |= 1 << 12
-                            _nc_outerFingerprint = try _LexiconCBORHelpers.decodeOptionalLenientFast(Bytes.self, name: "outerFingerprint", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                            _nc_outerFingerprint = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(Bytes.self, name: "outerFingerprint", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
                         }
                     case ._petrelDollarType:
                         if !hidingTypeTag && (_ncSeen & (1 << 13)) == 0 {
                             _ncSeen |= 1 << 13
-                            _ncWireTypeTag = try _LexiconCBORHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
+                            _ncWireTypeTag = try _LexiconNewCodableHelpers.decodeWireTypeTagFast(from: &_d, cursor: &_c)
                         } else {
                             try _d._skipUnknownValue(&_c)
                         }
                     case ._petrelUnknown:
-                        try _LexiconCBORHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
+                        try _LexiconNewCodableHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_seq else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("seq", at: _d.codingPath)
-                }
-                guard let _nc_epoch else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("epoch", at: _d.codingPath)
-                }
-                guard let _nc_msgId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("msgId", at: _d.codingPath)
-                }
-                guard let _nc_messageType else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("messageType", at: _d.codingPath)
-                }
-                guard let _nc_ciphertext else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("ciphertext", at: _d.codingPath)
-                }
-                guard let _nc_paddedSize else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("paddedSize", at: _d.codingPath)
-                }
-                guard let _nc_createdAt else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0x7F) != 0x7F) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0x7F & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "seq\0epoch\0msgId\0messageType\0ciphertext\0paddedSize\0createdAt",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    seq: _nc_seq,
-                    epoch: _nc_epoch,
-                    msgId: _nc_msgId,
-                    messageType: _nc_messageType,
-                    ciphertext: _nc_ciphertext,
-                    paddedSize: _nc_paddedSize,
-                    createdAt: _nc_createdAt,
+                    seq: _nc_seq.unsafelyUnwrapped,
+                    epoch: _nc_epoch.unsafelyUnwrapped,
+                    msgId: _nc_msgId.unsafelyUnwrapped,
+                    messageType: _nc_messageType.unsafelyUnwrapped,
+                    ciphertext: _nc_ciphertext.unsafelyUnwrapped,
+                    paddedSize: _nc_paddedSize.unsafelyUnwrapped,
+                    createdAt: _nc_createdAt.unsafelyUnwrapped,
                     entryId: _nc_entryId,
                     entryKind: _nc_entryKind,
                     acceptedPayloadSha256: _nc_acceptedPayloadSha256,
@@ -851,111 +467,48 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        internal func _encodeDAGCBORWithExtraFields(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.seq, value: self.seq)
-                if let tag = typeTag ?? wireTypeTag {
-                    try d.encode(field: _NewCodableFields._petrelDollarType, value: tag)
-                }
-                try d.encode(field: _NewCodableFields.epoch, value: self.epoch)
-                try d.encode(field: _NewCodableFields.msgId, value: self.msgId)
-                if let value = self.entryId {
-                    try d.encode(field: _NewCodableFields.entryId, value: value)
-                }
-                try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
-                if let value = self.entryKind {
-                    try d.encode(field: _NewCodableFields.entryKind, value: value)
-                }
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(387)
+                try d._encodePreformatted("\"seq\":", value: self.seq)
+                try d._encodePreformatted(",\"epoch\":", value: self.epoch)
+                try d._encodePreformatted(",\"msgId\":", value: self.msgId)
+                try d._encodePreformatted(",\"messageType\":", value: self.messageType)
                 try d.encode(field: _NewCodableFields.ciphertext, value: self.ciphertext)
-                try d.encode(field: _NewCodableFields.paddedSize, value: self.paddedSize)
-                try d.encode(field: _NewCodableFields.messageType, value: self.messageType)
-                if let value = self.signedRequest {
-                    try d.encode(field: _NewCodableFields.signedRequest, value: value)
+                try d._encodePreformatted(",\"paddedSize\":", value: self.paddedSize)
+                try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
+                if let value = self.entryId {
+                    try d._encodePreformatted(",\"entryId\":", value: value)
                 }
-                if let value = self.outerFingerprint {
-                    try d.encode(field: _NewCodableFields.outerFingerprint, value: value)
-                }
-                if let value = self.sequencerReceipt {
-                    try d.encode(field: _NewCodableFields.sequencerReceipt, value: value)
+                if let value = self.entryKind {
+                    try d._encodePreformatted(",\"entryKind\":", value: value)
                 }
                 if let value = self.acceptedPayloadSha256 {
                     try d.encode(field: _NewCodableFields.acceptedPayloadSha256, value: value)
                 }
-                for (key, value) in extraFields {
-                    if hasValue(forField: key) { continue }
-                    try d.encode(key: key, value: value)
+                if let value = self.signedRequest {
+                    try d.encode(field: _NewCodableFields.signedRequest, value: value)
+                }
+                if let value = self.sequencerReceipt {
+                    try d.encode(field: _NewCodableFields.sequencerReceipt, value: value)
+                }
+                if let value = self.outerFingerprint {
+                    try d.encode(field: _NewCodableFields.outerFingerprint, value: value)
+                }
+                if !extraFields.isEmpty {
+                    for (key, value) in extraFields {
+                        if hasValue(forField: key) { continue }
+                        try d.encode(key: key, value: value)
+                    }
+                }
+                if let tag = typeTag ?? wireTypeTag {
+                    try d._encodePreformatted(",\"$type\":", value: tag)
                 }
             }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            if _slowPath(!extraFields.isEmpty) {
-                try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: typeTag)
-                return
-            }
-            let _cborTag = typeTag ?? wireTypeTag
-            var _mapCount = 7
-            _mapCount &+= (_cborTag != nil ? 1 : 0)
-            _mapCount &+= (self.entryId != nil ? 1 : 0)
-            _mapCount &+= (self.entryKind != nil ? 1 : 0)
-            _mapCount &+= (self.acceptedPayloadSha256 != nil ? 1 : 0)
-            _mapCount &+= (self.signedRequest != nil ? 1 : 0)
-            _mapCount &+= (self.sequencerReceipt != nil ? 1 : 0)
-            _mapCount &+= (self.outerFingerprint != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 331)
-            encoder._appendPreformattedCBOR("\u{63}seq")
-            try encoder.encode(self.seq)
-            if let _cborTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(_cborTag)
-            }
-            encoder._appendPreformattedCBOR("\u{65}epoch")
-            try encoder.encode(self.epoch)
-            encoder._appendPreformattedCBOR("\u{65}msgId")
-            try encoder.encode(self.msgId)
-            if let value = self.entryId {
-                encoder._appendPreformattedCBOR("\u{67}entryId")
-                try encoder.encode(value)
-            }
-            encoder._appendPreformattedCBOR("\u{69}createdAt")
-            try encoder.encode(self.createdAt)
-            if let value = self.entryKind {
-                encoder._appendPreformattedCBOR("\u{69}entryKind")
-                try encoder.encode(value)
-            }
-            encoder._appendPreformattedCBOR("\u{6a}ciphertext")
-            try encoder.encode(self.ciphertext)
-            encoder._appendPreformattedCBOR("\u{6a}paddedSize")
-            try encoder.encode(self.paddedSize)
-            encoder._appendPreformattedCBOR("\u{6b}messageType")
-            try encoder.encode(self.messageType)
-            if let value = self.signedRequest {
-                encoder._appendPreformattedCBOR("\u{6d}signedRequest")
-                try encoder.encode(value)
-            }
-            if let value = self.outerFingerprint {
-                encoder._appendPreformattedCBOR("\u{70}outerFingerprint")
-                try encoder.encode(value)
-            }
-            if let value = self.sequencerReceipt {
-                encoder._appendPreformattedCBOR("\u{70}sequencerReceipt")
-                try encoder.encode(value)
-            }
-            if let value = self.acceptedPayloadSha256 {
-                encoder._appendPreformattedCBOR("\u{75}acceptedPayloadSha256")
-                try encoder.encode(value)
-            }
-            encoder._endCanonicalMap()
         }
 
         public func hash(into hasher: inout Hasher) {
@@ -1047,56 +600,11 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             return lhs.extraFields == rhs.extraFields
         }
 
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 13)
-            let seqValue = try self.seq.toCBORValue()
-            map.append(key: "seq", value: seqValue)
-            let epochValue = try self.epoch.toCBORValue()
-            map.append(key: "epoch", value: epochValue)
-            let msgIdValue = try self.msgId.toCBORValue()
-            map.append(key: "msgId", value: msgIdValue)
-            let messageTypeValue = try self.messageType.toCBORValue()
-            map.append(key: "messageType", value: messageTypeValue)
-            let ciphertextValue = try self.ciphertext.toCBORValue()
-            map.append(key: "ciphertext", value: ciphertextValue)
-            let paddedSizeValue = try self.paddedSize.toCBORValue()
-            map.append(key: "paddedSize", value: paddedSizeValue)
-            let createdAtValue = try self.createdAt.toCBORValue()
-            map.append(key: "createdAt", value: createdAtValue)
-            if let value = self.entryId {
-                let entryIdValue = try value.toCBORValue()
-                map.append(key: "entryId", value: entryIdValue)
-            }
-            if let value = self.entryKind {
-                let entryKindValue = try value.toCBORValue()
-                map.append(key: "entryKind", value: entryKindValue)
-            }
-            if let value = self.acceptedPayloadSha256 {
-                let acceptedPayloadSha256Value = try value.toCBORValue()
-                map.append(key: "acceptedPayloadSha256", value: acceptedPayloadSha256Value)
-            }
-            if let value = self.signedRequest {
-                let signedRequestValue = try value.toCBORValue()
-                map.append(key: "signedRequest", value: signedRequestValue)
-            }
-            if let value = self.sequencerReceipt {
-                let sequencerReceiptValue = try value.toCBORValue()
-                map.append(key: "sequencerReceipt", value: sequencerReceiptValue)
-            }
-            if let value = self.outerFingerprint {
-                let outerFingerprintValue = try value.toCBORValue()
-                map.append(key: "outerFingerprint", value: outerFingerprintValue)
-            }
-            if extraFields.isEmpty, wireTypeTag == nil {
-                return map
-            }
-            return try ATProtoData.addingTypeTag(wireTypeTag, to: ATProtoData.addingExtraFields(extraFields, to: map, unlessSet: hasValue(forField:)))
-        }
-
         private static let knownFieldKeys: Swift.Set<String> = ["$type", "seq", "epoch", "msgId", "messageType", "ciphertext", "paddedSize", "createdAt", "entryId", "entryKind", "acceptedPayloadSha256", "signedRequest", "sequencerReceipt", "outerFingerprint"]
 
         /// Whether this value writes the wire field `name` itself. An extra field of the
         /// same name (a malformed value kept from decoding) is written only when it is not.
+        @_optimize(size)
         internal func hasValue(forField name: String) -> Bool {
             switch name {
             case "seq": return true
@@ -1114,23 +622,6 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             case "outerFingerprint": return self.outerFingerprint != nil
             default: return false
             }
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case typeIdentifier = "$type"
-            case seq
-            case epoch
-            case msgId
-            case messageType
-            case ciphertext
-            case paddedSize
-            case createdAt
-            case entryId
-            case entryKind
-            case acceptedPayloadSha256
-            case signedRequest
-            case sequencerReceipt
-            case outerFingerprint
         }
     }
     public struct Parameters: Parametrizable {
@@ -1182,6 +673,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             self.events = events
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -1199,6 +691,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict _: Bool,
@@ -1210,16 +703,18 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
             self.events = try container.decode([ConvoEventEntry].self, forKey: "events")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.convoId, forKey: .convoId)
-            try container.encode(self.fromSeqExclusive, forKey: .fromSeqExclusive)
-            try container.encode(self.toSeqInclusive, forKey: .toSeqInclusive)
-            try container.encode(self.events, forKey: .events)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.convoId, forKey: "convoId")
+            try container.encode(self.fromSeqExclusive, forKey: "fromSeqExclusive")
+            try container.encode(self.toSeqInclusive, forKey: "toSeqInclusive")
+            try container.encode(self.events, forKey: "events")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -1282,148 +777,9 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_convoId: String?
-                var _nc_fromSeqExclusive: Int?
-                var _nc_toSeqInclusive: Int?
-                var _nc_events: [ConvoEventEntry]?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .convoId:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_convoId = try valueDecoder.decode(String.self)
-                    case .fromSeqExclusive:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_fromSeqExclusive = try valueDecoder.decode(Int.self)
-                    case .toSeqInclusive:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_toSeqInclusive = try valueDecoder.decode(Int.self)
-                    case .events:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_events = try valueDecoder.decode([ConvoEventEntry].self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_convoId else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("convoId", at: structDecoder.codingPath)
-                }
-                guard let _nc_fromSeqExclusive else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("fromSeqExclusive", at: structDecoder.codingPath)
-                }
-                guard let _nc_toSeqInclusive else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("toSeqInclusive", at: structDecoder.codingPath)
-                }
-                guard let _nc_events else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("events", at: structDecoder.codingPath)
-                }
-                return Self(
-                    convoId: _nc_convoId,
-                    fromSeqExclusive: _nc_fromSeqExclusive,
-                    toSeqInclusive: _nc_toSeqInclusive,
-                    events: _nc_events
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(111)
-                try d._encodePreformatted("\"convoId\":", value: self.convoId)
-                try d._encodePreformatted(",\"fromSeqExclusive\":", value: self.fromSeqExclusive)
-                try d._encodePreformatted(",\"toSeqInclusive\":", value: self.toSeqInclusive)
-                try d.encode(field: _NewCodableFields.events, value: self.events)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_convoId: String?
-                var _nc_fromSeqExclusive: Int?
-                var _nc_toSeqInclusive: Int?
-                var _nc_events: [ConvoEventEntry]?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .convoId:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_convoId = try valueDecoder.decode(String.self)
-                    case .fromSeqExclusive:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_fromSeqExclusive = try valueDecoder.decode(Int.self)
-                    case .toSeqInclusive:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_toSeqInclusive = try valueDecoder.decode(Int.self)
-                    case .events:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_events = try valueDecoder.decode([ConvoEventEntry].self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_convoId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("convoId", at: structDecoder.codingPath)
-                }
-                guard let _nc_fromSeqExclusive else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("fromSeqExclusive", at: structDecoder.codingPath)
-                }
-                guard let _nc_toSeqInclusive else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("toSeqInclusive", at: structDecoder.codingPath)
-                }
-                guard let _nc_events else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("events", at: structDecoder.codingPath)
-                }
-                return Self(
-                    convoId: _nc_convoId,
-                    fromSeqExclusive: _nc_fromSeqExclusive,
-                    toSeqInclusive: _nc_toSeqInclusive,
-                    events: _nc_events
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
@@ -1433,7 +789,7 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
                 var _nc_events: [ConvoEventEntry]?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .convoId:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -1469,69 +825,38 @@ public struct BlueCatbirdMlsDSGetConvoEvents {
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_convoId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("convoId", at: _d.codingPath)
-                }
-                guard let _nc_fromSeqExclusive else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("fromSeqExclusive", at: _d.codingPath)
-                }
-                guard let _nc_toSeqInclusive else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("toSeqInclusive", at: _d.codingPath)
-                }
-                guard let _nc_events else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("events", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0xF) != 0xF) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0xF & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "convoId\0fromSeqExclusive\0toSeqInclusive\0events",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    convoId: _nc_convoId,
-                    fromSeqExclusive: _nc_fromSeqExclusive,
-                    toSeqInclusive: _nc_toSeqInclusive,
-                    events: _nc_events
+                    convoId: _nc_convoId.unsafelyUnwrapped,
+                    fromSeqExclusive: _nc_fromSeqExclusive.unsafelyUnwrapped,
+                    toSeqInclusive: _nc_toSeqInclusive.unsafelyUnwrapped,
+                    events: _nc_events.unsafelyUnwrapped
                 )
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 4
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 95)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(111)
+                try d._encodePreformatted("\"convoId\":", value: self.convoId)
+                try d._encodePreformatted(",\"fromSeqExclusive\":", value: self.fromSeqExclusive)
+                try d._encodePreformatted(",\"toSeqInclusive\":", value: self.toSeqInclusive)
+                try d.encode(field: _NewCodableFields.events, value: self.events)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._appendPreformattedCBOR("\u{66}events")
-            try encoder.encode(self.events)
-            encoder._appendPreformattedCBOR("\u{67}convoId")
-            try encoder.encode(self.convoId)
-            encoder._appendPreformattedCBOR("\u{6e}toSeqInclusive")
-            try encoder.encode(self.toSeqInclusive)
-            encoder._appendPreformattedCBOR("\u{70}fromSeqExclusive")
-            try encoder.encode(self.fromSeqExclusive)
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 4)
-            let convoIdValue = try self.convoId.toCBORValue()
-            map.append(key: "convoId", value: convoIdValue)
-            let fromSeqExclusiveValue = try self.fromSeqExclusive.toCBORValue()
-            map.append(key: "fromSeqExclusive", value: fromSeqExclusiveValue)
-            let toSeqInclusiveValue = try self.toSeqInclusive.toCBORValue()
-            map.append(key: "toSeqInclusive", value: toSeqInclusiveValue)
-            let eventsValue = try self.events.toCBORValue()
-            map.append(key: "events", value: eventsValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case convoId
-            case fromSeqExclusive
-            case toSeqInclusive
-            case events
         }
     }
 
@@ -1605,70 +930,42 @@ extension ATProtoClient.Blue.Catbird.MlsDS {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSGetConvoEvents.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdMlsDSGetConvoEvents.Output: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdMlsDSGetConvoEvents.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdMlsDSGetConvoEvents.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdMlsDSGetConvoEvents.ConvoEventEntry: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdMlsDSGetConvoEvents.ConvoEventEntry: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdMlsDSGetConvoEvents.ConvoEventEntry: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdMlsDSGetConvoEvents.ConvoEventEntry: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

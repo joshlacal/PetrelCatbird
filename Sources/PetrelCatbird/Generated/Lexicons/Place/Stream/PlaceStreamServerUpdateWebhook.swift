@@ -57,6 +57,7 @@ public struct PlaceStreamServerUpdateWebhook {
             self.muteWords = muteWords
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -74,6 +75,7 @@ public struct PlaceStreamServerUpdateWebhook {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict: Bool,
@@ -88,42 +90,44 @@ public struct PlaceStreamServerUpdateWebhook {
             self.rewrite = try container.decodeIfPresent([PlaceStreamServerDefs.RewriteRule].self, forKey: "rewrite", rejectingNull: strict)
             self.name = try container.decodeIfPresent(String.self, forKey: "name", rejectingNull: strict)
             self.description = try container.decodeIfPresent(String.self, forKey: "description", rejectingNull: strict)
-            self.muteWords = try container.decodeIfPresent(_LexiconStringArray.self, forKey: "muteWords", rejectingNull: strict)?.values
+            self.muteWords = try container.decodeOptionalStringArray(forKey: "muteWords", rejectingNull: strict)
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.id, forKey: .id)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.id, forKey: "id")
             if let value = self.url {
-                try container.encode(value, forKey: .url)
+                try container.encode(value, forKey: "url")
             }
             if let value = self.events {
-                try container.encode(value, forKey: .events)
+                try container.encode(value, forKey: "events")
             }
             if let value = self.active {
-                try container.encode(value, forKey: .active)
+                try container.encode(value, forKey: "active")
             }
             if let value = self.prefix {
-                try container.encode(value, forKey: .prefix)
+                try container.encode(value, forKey: "prefix")
             }
             if let value = self.suffix {
-                try container.encode(value, forKey: .suffix)
+                try container.encode(value, forKey: "suffix")
             }
             if let value = self.rewrite {
-                try container.encode(value, forKey: .rewrite)
+                try container.encode(value, forKey: "rewrite")
             }
             if let value = self.name {
-                try container.encode(value, forKey: .name)
+                try container.encode(value, forKey: "name")
             }
             if let value = self.description {
-                try container.encode(value, forKey: .description)
+                try container.encode(value, forKey: "description")
             }
             if let value = self.muteWords {
-                try container.encode(value, forKey: .muteWords)
+                try container.encode(value, forKey: "muteWords")
             }
         }
 
@@ -220,14 +224,13 @@ public struct PlaceStreamServerUpdateWebhook {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_id: String?
                 var _nc_url: URI?
                 var _nc_events: [InputEvents]?
@@ -239,59 +242,87 @@ public struct PlaceStreamServerUpdateWebhook {
                 var _nc_description: String?
                 var _nc_muteWords: [String]?
                 var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .id:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_id = try valueDecoder.decode(String.self)
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            try _d._decodeField(into: &_nc_id)
+                        }
                     case .url:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_url = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(URI.self, name: "url", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_url = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(URI.self, name: "url", from: &_d, strict: strict)
+                        }
                     case .events:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_events = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([InputEvents].self, name: "events", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_events = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([InputEvents].self, name: "events", from: &_d, strict: strict)
+                        }
                     case .active:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_active = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Bool.self, name: "active", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 3)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 3
+                            _nc_active = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Bool.self, name: "active", from: &_d, strict: strict)
+                        }
                     case .prefix:
-                        if (_ncSeen & (1 << 4)) != 0 { return }
-                        _ncSeen |= 1 << 4
-                        _nc_prefix = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "prefix", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_prefix = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "prefix", from: &_d, strict: strict)
+                        }
                     case .suffix:
-                        if (_ncSeen & (1 << 5)) != 0 { return }
-                        _ncSeen |= 1 << 5
-                        _nc_suffix = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "suffix", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 5)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 5
+                            _nc_suffix = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "suffix", from: &_d, strict: strict)
+                        }
                     case .rewrite:
-                        if (_ncSeen & (1 << 6)) != 0 { return }
-                        _ncSeen |= 1 << 6
-                        _nc_rewrite = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([PlaceStreamServerDefs.RewriteRule].self, name: "rewrite", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 6)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 6
+                            _nc_rewrite = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([PlaceStreamServerDefs.RewriteRule].self, name: "rewrite", from: &_d, strict: strict)
+                        }
                     case .name:
-                        if (_ncSeen & (1 << 7)) != 0 { return }
-                        _ncSeen |= 1 << 7
-                        _nc_name = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "name", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_name = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "name", from: &_d, strict: strict)
+                        }
                     case .description:
-                        if (_ncSeen & (1 << 8)) != 0 { return }
-                        _ncSeen |= 1 << 8
-                        _nc_description = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "description", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 8)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 8
+                            _nc_description = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(String.self, name: "description", from: &_d, strict: strict)
+                        }
                     case .muteWords:
-                        if (_ncSeen & (1 << 9)) != 0 { return }
-                        _ncSeen |= 1 << 9
-                        _nc_muteWords = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([String].self, name: "muteWords", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 9)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 9
+                            _nc_muteWords = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([String].self, name: "muteWords", from: &_d, strict: strict)
+                        }
                     case ._petrelDollarType:
-                        break
+                        try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
-                        break
+                        try _d._skipUnknownValue(&_c)
                     }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
                 }
                 guard let _nc_id else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("id", at: structDecoder.codingPath)
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("id", at: _d.codingPath)
                 }
                 return Self(
                     id: _nc_id,
@@ -309,6 +340,7 @@ public struct PlaceStreamServerUpdateWebhook {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -348,330 +380,6 @@ public struct PlaceStreamServerUpdateWebhook {
                 }
             }
         }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_id: String?
-                var _nc_url: URI?
-                var _nc_events: [InputEvents]?
-                var _nc_active: Bool?
-                var _nc_prefix: String?
-                var _nc_suffix: String?
-                var _nc_rewrite: [PlaceStreamServerDefs.RewriteRule]?
-                var _nc_name: String?
-                var _nc_description: String?
-                var _nc_muteWords: [String]?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .id:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_id = try valueDecoder.decode(String.self)
-                    case .url:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_url = try _LexiconCBORHelpers.decodeOptionalNonNullable(URI.self, name: "url", from: &valueDecoder, strict: strict)
-                    case .events:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_events = try _LexiconCBORHelpers.decodeOptionalNonNullable([InputEvents].self, name: "events", from: &valueDecoder, strict: strict)
-                    case .active:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_active = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "active", from: &valueDecoder, strict: strict)
-                    case .prefix:
-                        if (_ncSeen & (1 << 4)) != 0 { return }
-                        _ncSeen |= 1 << 4
-                        _nc_prefix = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "prefix", from: &valueDecoder, strict: strict)
-                    case .suffix:
-                        if (_ncSeen & (1 << 5)) != 0 { return }
-                        _ncSeen |= 1 << 5
-                        _nc_suffix = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "suffix", from: &valueDecoder, strict: strict)
-                    case .rewrite:
-                        if (_ncSeen & (1 << 6)) != 0 { return }
-                        _ncSeen |= 1 << 6
-                        _nc_rewrite = try _LexiconCBORHelpers.decodeOptionalNonNullable([PlaceStreamServerDefs.RewriteRule].self, name: "rewrite", from: &valueDecoder, strict: strict)
-                    case .name:
-                        if (_ncSeen & (1 << 7)) != 0 { return }
-                        _ncSeen |= 1 << 7
-                        _nc_name = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "name", from: &valueDecoder, strict: strict)
-                    case .description:
-                        if (_ncSeen & (1 << 8)) != 0 { return }
-                        _ncSeen |= 1 << 8
-                        _nc_description = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "description", from: &valueDecoder, strict: strict)
-                    case .muteWords:
-                        if (_ncSeen & (1 << 9)) != 0 { return }
-                        _ncSeen |= 1 << 9
-                        _nc_muteWords = try _LexiconCBORHelpers.decodeOptionalNonNullable([String].self, name: "muteWords", from: &valueDecoder, strict: strict)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_id else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("id", at: structDecoder.codingPath)
-                }
-                return Self(
-                    id: _nc_id,
-                    url: _nc_url,
-                    events: _nc_events,
-                    active: _nc_active,
-                    prefix: _nc_prefix,
-                    suffix: _nc_suffix,
-                    rewrite: _nc_rewrite,
-                    name: _nc_name,
-                    description: _nc_description,
-                    muteWords: _nc_muteWords
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
-                var _nc_id: String?
-                var _nc_url: URI?
-                var _nc_events: [InputEvents]?
-                var _nc_active: Bool?
-                var _nc_prefix: String?
-                var _nc_suffix: String?
-                var _nc_rewrite: [PlaceStreamServerDefs.RewriteRule]?
-                var _nc_name: String?
-                var _nc_description: String?
-                var _nc_muteWords: [String]?
-                var _ncSeen: UInt32 = 0
-                while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
-                    case .id:
-                        if (_ncSeen & (1 << 0)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 0
-                            try _d._decodeField(into: &_nc_id)
-                        }
-                    case .url:
-                        if (_ncSeen & (1 << 1)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 1
-                            _nc_url = try _LexiconCBORHelpers.decodeOptionalNonNullable(URI.self, name: "url", from: &_d, strict: strict)
-                        }
-                    case .events:
-                        if (_ncSeen & (1 << 2)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 2
-                            _nc_events = try _LexiconCBORHelpers.decodeOptionalNonNullable([InputEvents].self, name: "events", from: &_d, strict: strict)
-                        }
-                    case .active:
-                        if (_ncSeen & (1 << 3)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 3
-                            _nc_active = try _LexiconCBORHelpers.decodeOptionalNonNullable(Bool.self, name: "active", from: &_d, strict: strict)
-                        }
-                    case .prefix:
-                        if (_ncSeen & (1 << 4)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 4
-                            _nc_prefix = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "prefix", from: &_d, strict: strict)
-                        }
-                    case .suffix:
-                        if (_ncSeen & (1 << 5)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 5
-                            _nc_suffix = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "suffix", from: &_d, strict: strict)
-                        }
-                    case .rewrite:
-                        if (_ncSeen & (1 << 6)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 6
-                            _nc_rewrite = try _LexiconCBORHelpers.decodeOptionalNonNullable([PlaceStreamServerDefs.RewriteRule].self, name: "rewrite", from: &_d, strict: strict)
-                        }
-                    case .name:
-                        if (_ncSeen & (1 << 7)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 7
-                            _nc_name = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "name", from: &_d, strict: strict)
-                        }
-                    case .description:
-                        if (_ncSeen & (1 << 8)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 8
-                            _nc_description = try _LexiconCBORHelpers.decodeOptionalNonNullable(String.self, name: "description", from: &_d, strict: strict)
-                        }
-                    case .muteWords:
-                        if (_ncSeen & (1 << 9)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 9
-                            _nc_muteWords = try _LexiconCBORHelpers.decodeOptionalNonNullable([String].self, name: "muteWords", from: &_d, strict: strict)
-                        }
-                    case ._petrelDollarType:
-                        try _d._skipUnknownValue(&_c)
-                    case ._petrelUnknown:
-                        try _d._skipUnknownValue(&_c)
-                    }
-                    _c.hasMore = try _d._advanceObjectField(&_c)
-                }
-                guard let _nc_id else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("id", at: _d.codingPath)
-                }
-                return Self(
-                    id: _nc_id,
-                    url: _nc_url,
-                    events: _nc_events,
-                    active: _nc_active,
-                    prefix: _nc_prefix,
-                    suffix: _nc_suffix,
-                    rewrite: _nc_rewrite,
-                    name: _nc_name,
-                    description: _nc_description,
-                    muteWords: _nc_muteWords
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            var _mapCount = 1
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            _mapCount &+= (self.url != nil ? 1 : 0)
-            _mapCount &+= (self.events != nil ? 1 : 0)
-            _mapCount &+= (self.active != nil ? 1 : 0)
-            _mapCount &+= (self.prefix != nil ? 1 : 0)
-            _mapCount &+= (self.suffix != nil ? 1 : 0)
-            _mapCount &+= (self.rewrite != nil ? 1 : 0)
-            _mapCount &+= (self.name != nil ? 1 : 0)
-            _mapCount &+= (self.description != nil ? 1 : 0)
-            _mapCount &+= (self.muteWords != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 184)
-            encoder._appendPreformattedCBOR("\u{62}id")
-            try encoder.encode(self.id)
-            if let value = self.url {
-                encoder._appendPreformattedCBOR("\u{63}url")
-                try encoder.encode(value)
-            }
-            if let value = self.name {
-                encoder._appendPreformattedCBOR("\u{64}name")
-                try encoder.encode(value)
-            }
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
-            }
-            if let value = self.active {
-                encoder._appendPreformattedCBOR("\u{66}active")
-                try encoder.encode(value)
-            }
-            if let value = self.events {
-                encoder._appendPreformattedCBOR("\u{66}events")
-                try encoder.encode(value)
-            }
-            if let value = self.prefix {
-                encoder._appendPreformattedCBOR("\u{66}prefix")
-                try encoder.encode(value)
-            }
-            if let value = self.suffix {
-                encoder._appendPreformattedCBOR("\u{66}suffix")
-                try encoder.encode(value)
-            }
-            if let value = self.rewrite {
-                encoder._appendPreformattedCBOR("\u{67}rewrite")
-                try encoder.encode(value)
-            }
-            if let value = self.muteWords {
-                encoder._appendPreformattedCBOR("\u{69}muteWords")
-                try encoder.encode(value)
-            }
-            if let value = self.description {
-                encoder._appendPreformattedCBOR("\u{6b}description")
-                try encoder.encode(value)
-            }
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 10)
-            let idValue = try self.id.toCBORValue()
-            map.append(key: "id", value: idValue)
-            if let value = self.url {
-                let urlValue = try value.toCBORValue()
-                map.append(key: "url", value: urlValue)
-            }
-            if let value = self.events {
-                let eventsValue = try value.toCBORValue()
-                map.append(key: "events", value: eventsValue)
-            }
-            if let value = self.active {
-                let activeValue = try value.toCBORValue()
-                map.append(key: "active", value: activeValue)
-            }
-            if let value = self.prefix {
-                let prefixValue = try value.toCBORValue()
-                map.append(key: "prefix", value: prefixValue)
-            }
-            if let value = self.suffix {
-                let suffixValue = try value.toCBORValue()
-                map.append(key: "suffix", value: suffixValue)
-            }
-            if let value = self.rewrite {
-                let rewriteValue = try value.toCBORValue()
-                map.append(key: "rewrite", value: rewriteValue)
-            }
-            if let value = self.name {
-                let nameValue = try value.toCBORValue()
-                map.append(key: "name", value: nameValue)
-            }
-            if let value = self.description {
-                let descriptionValue = try value.toCBORValue()
-                map.append(key: "description", value: descriptionValue)
-            }
-            if let value = self.muteWords {
-                let muteWordsValue = try value.toCBORValue()
-                map.append(key: "muteWords", value: muteWordsValue)
-            }
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case id
-            case url
-            case events
-            case active
-            case prefix
-            case suffix
-            case rewrite
-            case name
-            case description
-            case muteWords
-        }
     }
 
     public struct Output: ATProtocolCodable, _LexiconObjectCodable {
@@ -684,6 +392,7 @@ public struct PlaceStreamServerUpdateWebhook {
             self.webhook = webhook
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -701,6 +410,7 @@ public struct PlaceStreamServerUpdateWebhook {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict _: Bool,
@@ -709,13 +419,15 @@ public struct PlaceStreamServerUpdateWebhook {
             self.webhook = try container.decode(PlaceStreamServerDefs.Webhook.self, forKey: "webhook")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.webhook, forKey: .webhook)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.webhook, forKey: "webhook")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -760,97 +472,16 @@ public struct PlaceStreamServerUpdateWebhook {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_webhook: PlaceStreamServerDefs.Webhook?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .webhook:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_webhook = try valueDecoder.decode(PlaceStreamServerDefs.Webhook.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_webhook else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("webhook", at: structDecoder.codingPath)
-                }
-                return Self(
-                    webhook: _nc_webhook
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d.encode(field: _NewCodableFields.webhook, value: self.webhook)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_webhook: PlaceStreamServerDefs.Webhook?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .webhook:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_webhook = try valueDecoder.decode(PlaceStreamServerDefs.Webhook.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_webhook else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("webhook", at: structDecoder.codingPath)
-                }
-                return Self(
-                    webhook: _nc_webhook
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_webhook: PlaceStreamServerDefs.Webhook?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .webhook:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -866,7 +497,7 @@ public struct PlaceStreamServerUpdateWebhook {
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
                 guard let _nc_webhook else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("webhook", at: _d.codingPath)
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("webhook", at: _d.codingPath)
                 }
                 return Self(
                     webhook: _nc_webhook
@@ -876,31 +507,16 @@ public struct PlaceStreamServerUpdateWebhook {
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 1
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 23)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d.encode(field: _NewCodableFields.webhook, value: self.webhook)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._appendPreformattedCBOR("\u{67}webhook")
-            try encoder.encode(self.webhook)
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 1)
-            let webhookValue = try self.webhook.toCBORValue()
-            map.append(key: "webhook", value: webhookValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case webhook
         }
     }
 
@@ -959,11 +575,13 @@ public struct PlaceStreamServerUpdateWebhook {
             }
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let container = try decoder.singleValueContainer()
             self = try Self.parse(container.decode(String.self))
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             var container = encoder.singleValueContainer()
             try container.encode(rawValue)
@@ -1014,27 +632,18 @@ public struct PlaceStreamServerUpdateWebhook {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> InputEvents {
             try decoder.decodeString(_NewCodableVisitor())
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        public static func decode(from decoder: inout JSONParserDecoder) throws(CodingError.Decoding) -> InputEvents {
+            try decoder.decodeString(_NewCodableVisitor())
+        }
+
+        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
-            try encoder.encodeString(rawValue)
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> InputEvents {
-            try decoder.decodeString(_NewCodableVisitor())
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> InputEvents {
-            try decoder.decodeString(_NewCodableVisitor())
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
             try encoder.encodeString(rawValue)
         }
 
@@ -1053,6 +662,7 @@ public struct PlaceStreamServerUpdateWebhook {
             return self == otherValue
         }
 
+        @_optimize(size)
         public func toCBORValue() throws -> Any {
             return rawValue
         }
@@ -1137,105 +747,63 @@ extension ATProtoClient.Place.Stream.Server {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamServerUpdateWebhook.InputEvents: PetrelJSONCodable, PetrelCBORCodable {}
+extension PlaceStreamServerUpdateWebhook.InputEvents: PetrelJSONCodable {}
 
 extension PlaceStreamServerUpdateWebhook.InputEvents: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension PlaceStreamServerUpdateWebhook.InputEvents: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamServerUpdateWebhook.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension PlaceStreamServerUpdateWebhook.Input: _LexiconObjectNewCodable {}
 
 extension PlaceStreamServerUpdateWebhook.Input: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension PlaceStreamServerUpdateWebhook.Input: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamServerUpdateWebhook.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension PlaceStreamServerUpdateWebhook.Output: _LexiconObjectNewCodable {}
 
 extension PlaceStreamServerUpdateWebhook.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension PlaceStreamServerUpdateWebhook.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

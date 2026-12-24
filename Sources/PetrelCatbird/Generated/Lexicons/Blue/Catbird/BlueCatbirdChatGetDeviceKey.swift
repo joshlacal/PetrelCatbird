@@ -59,6 +59,7 @@ public struct BlueCatbirdChatGetDeviceKey {
             self.signaturePublicKey = signaturePublicKey
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -76,6 +77,7 @@ public struct BlueCatbirdChatGetDeviceKey {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict _: Bool,
@@ -87,16 +89,18 @@ public struct BlueCatbirdChatGetDeviceKey {
             self.signaturePublicKey = try container.decode(Bytes.self, forKey: "signaturePublicKey")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.ownerDid, forKey: .ownerDid)
-            try container.encode(self.deviceId, forKey: .deviceId)
-            try container.encode(self.keyId, forKey: .keyId)
-            try container.encode(self.signaturePublicKey, forKey: .signaturePublicKey)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.ownerDid, forKey: "ownerDid")
+            try container.encode(self.deviceId, forKey: "deviceId")
+            try container.encode(self.keyId, forKey: "keyId")
+            try container.encode(self.signaturePublicKey, forKey: "signaturePublicKey")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -161,148 +165,9 @@ public struct BlueCatbirdChatGetDeviceKey {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_ownerDid: BlueCatbirdChatDefs.BareDid?
-                var _nc_deviceId: BlueCatbirdChatDefs.DeviceId?
-                var _nc_keyId: BlueCatbirdChatDefs.KeyId?
-                var _nc_signaturePublicKey: Bytes?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .ownerDid:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_ownerDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
-                    case .deviceId:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_deviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
-                    case .keyId:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_keyId = try valueDecoder.decode(BlueCatbirdChatDefs.KeyId.self)
-                    case .signaturePublicKey:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_signaturePublicKey = try valueDecoder.decode(Bytes.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_ownerDid else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("ownerDid", at: structDecoder.codingPath)
-                }
-                guard let _nc_deviceId else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("deviceId", at: structDecoder.codingPath)
-                }
-                guard let _nc_keyId else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
-                }
-                guard let _nc_signaturePublicKey else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("signaturePublicKey", at: structDecoder.codingPath)
-                }
-                return Self(
-                    ownerDid: _nc_ownerDid,
-                    deviceId: _nc_deviceId,
-                    keyId: _nc_keyId,
-                    signaturePublicKey: _nc_signaturePublicKey
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(107)
-                try d.encode(field: _NewCodableFields.ownerDid, value: self.ownerDid)
-                try d.encode(field: _NewCodableFields.deviceId, value: self.deviceId)
-                try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
-                try d.encode(field: _NewCodableFields.signaturePublicKey, value: self.signaturePublicKey)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_ownerDid: BlueCatbirdChatDefs.BareDid?
-                var _nc_deviceId: BlueCatbirdChatDefs.DeviceId?
-                var _nc_keyId: BlueCatbirdChatDefs.KeyId?
-                var _nc_signaturePublicKey: Bytes?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .ownerDid:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_ownerDid = try valueDecoder.decode(BlueCatbirdChatDefs.BareDid.self)
-                    case .deviceId:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_deviceId = try valueDecoder.decode(BlueCatbirdChatDefs.DeviceId.self)
-                    case .keyId:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_keyId = try valueDecoder.decode(BlueCatbirdChatDefs.KeyId.self)
-                    case .signaturePublicKey:
-                        if (_ncSeen & (1 << 3)) != 0 { return }
-                        _ncSeen |= 1 << 3
-                        _nc_signaturePublicKey = try valueDecoder.decode(Bytes.self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_ownerDid else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("ownerDid", at: structDecoder.codingPath)
-                }
-                guard let _nc_deviceId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("deviceId", at: structDecoder.codingPath)
-                }
-                guard let _nc_keyId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("keyId", at: structDecoder.codingPath)
-                }
-                guard let _nc_signaturePublicKey else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("signaturePublicKey", at: structDecoder.codingPath)
-                }
-                return Self(
-                    ownerDid: _nc_ownerDid,
-                    deviceId: _nc_deviceId,
-                    keyId: _nc_keyId,
-                    signaturePublicKey: _nc_signaturePublicKey
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
@@ -312,7 +177,7 @@ public struct BlueCatbirdChatGetDeviceKey {
                 var _nc_signaturePublicKey: Bytes?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .ownerDid:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -348,69 +213,38 @@ public struct BlueCatbirdChatGetDeviceKey {
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_ownerDid else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("ownerDid", at: _d.codingPath)
-                }
-                guard let _nc_deviceId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("deviceId", at: _d.codingPath)
-                }
-                guard let _nc_keyId else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("keyId", at: _d.codingPath)
-                }
-                guard let _nc_signaturePublicKey else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("signaturePublicKey", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0xF) != 0xF) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0xF & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "ownerDid\0deviceId\0keyId\0signaturePublicKey",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    ownerDid: _nc_ownerDid,
-                    deviceId: _nc_deviceId,
-                    keyId: _nc_keyId,
-                    signaturePublicKey: _nc_signaturePublicKey
+                    ownerDid: _nc_ownerDid.unsafelyUnwrapped,
+                    deviceId: _nc_deviceId.unsafelyUnwrapped,
+                    keyId: _nc_keyId.unsafelyUnwrapped,
+                    signaturePublicKey: _nc_signaturePublicKey.unsafelyUnwrapped
                 )
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 4
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 91)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(107)
+                try d.encode(field: _NewCodableFields.ownerDid, value: self.ownerDid)
+                try d.encode(field: _NewCodableFields.deviceId, value: self.deviceId)
+                try d.encode(field: _NewCodableFields.keyId, value: self.keyId)
+                try d.encode(field: _NewCodableFields.signaturePublicKey, value: self.signaturePublicKey)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._appendPreformattedCBOR("\u{65}keyId")
-            try encoder.encode(self.keyId)
-            encoder._appendPreformattedCBOR("\u{68}deviceId")
-            try encoder.encode(self.deviceId)
-            encoder._appendPreformattedCBOR("\u{68}ownerDid")
-            try encoder.encode(self.ownerDid)
-            encoder._appendPreformattedCBOR("\u{72}signaturePublicKey")
-            try encoder.encode(self.signaturePublicKey)
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 4)
-            let ownerDidValue = try self.ownerDid.toCBORValue()
-            map.append(key: "ownerDid", value: ownerDidValue)
-            let deviceIdValue = try self.deviceId.toCBORValue()
-            map.append(key: "deviceId", value: deviceIdValue)
-            let keyIdValue = try self.keyId.toCBORValue()
-            map.append(key: "keyId", value: keyIdValue)
-            let signaturePublicKeyValue = try self.signaturePublicKey.toCBORValue()
-            map.append(key: "signaturePublicKey", value: signaturePublicKeyValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case ownerDid
-            case deviceId
-            case keyId
-            case signaturePublicKey
         }
     }
 
@@ -494,35 +328,21 @@ extension ATProtoClient.Blue.Catbird.Chat {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdChatGetDeviceKey.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdChatGetDeviceKey.Output: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdChatGetDeviceKey.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdChatGetDeviceKey.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

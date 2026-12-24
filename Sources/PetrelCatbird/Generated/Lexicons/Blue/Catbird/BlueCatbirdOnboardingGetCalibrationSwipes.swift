@@ -26,6 +26,7 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
             self.maxSwipes = maxSwipes
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -43,6 +44,7 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict: Bool,
@@ -53,18 +55,20 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
             self.maxSwipes = try container.decodeIfPresent(Int.self, forKey: "maxSwipes", rejectingNull: strict)
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.selections, forKey: .selections)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.selections, forKey: "selections")
             if let value = self.seedFollowDids {
-                try container.encode(value, forKey: .seedFollowDids)
+                try container.encode(value, forKey: "seedFollowDids")
             }
             if let value = self.maxSwipes {
-                try container.encode(value, forKey: .maxSwipes)
+                try container.encode(value, forKey: "maxSwipes")
             }
         }
 
@@ -122,43 +126,49 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_selections: [BlueCatbirdOnboardingDefs.CommunitySelection]?
                 var _nc_seedFollowDids: [DID]?
                 var _nc_maxSwipes: Int?
                 var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
+                while _c.hasMore {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .selections:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_selections = try valueDecoder.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self)
+                        if (_ncSeen & (1 << 0)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 0
+                            _nc_selections = try _d.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self)
+                        }
                     case .seedFollowDids:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_seedFollowDids = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([DID].self, name: "seedFollowDids", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_seedFollowDids = try _LexiconNewCodableHelpers.decodeOptionalNonNullable([DID].self, name: "seedFollowDids", from: &_d, strict: strict)
+                        }
                     case .maxSwipes:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_maxSwipes = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Int.self, name: "maxSwipes", from: &valueDecoder, strict: strict)
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_maxSwipes = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(Int.self, name: "maxSwipes", from: &_d, strict: strict)
+                        }
                     case ._petrelDollarType:
-                        break
+                        try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
-                        break
+                        try _d._skipUnknownValue(&_c)
                     }
+                    _c.hasMore = try _d._advanceObjectField(&_c)
                 }
                 guard let _nc_selections else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("selections", at: structDecoder.codingPath)
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField("selections", at: _d.codingPath)
                 }
                 return Self(
                     selections: _nc_selections,
@@ -169,6 +179,7 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+        @_optimize(size)
         public func _encodeNewCodable(
             to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
@@ -187,155 +198,6 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
                 }
             }
         }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_selections: [BlueCatbirdOnboardingDefs.CommunitySelection]?
-                var _nc_seedFollowDids: [DID]?
-                var _nc_maxSwipes: Int?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .selections:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_selections = try valueDecoder.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self)
-                    case .seedFollowDids:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_seedFollowDids = try _LexiconCBORHelpers.decodeOptionalNonNullable([DID].self, name: "seedFollowDids", from: &valueDecoder, strict: strict)
-                    case .maxSwipes:
-                        if (_ncSeen & (1 << 2)) != 0 { return }
-                        _ncSeen |= 1 << 2
-                        _nc_maxSwipes = try _LexiconCBORHelpers.decodeOptionalNonNullable(Int.self, name: "maxSwipes", from: &valueDecoder, strict: strict)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_selections else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("selections", at: structDecoder.codingPath)
-                }
-                return Self(
-                    selections: _nc_selections,
-                    seedFollowDids: _nc_seedFollowDids,
-                    maxSwipes: _nc_maxSwipes
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            let strict = _PetrelNewCodableStrictScope.isStrict
-            return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
-                var _nc_selections: [BlueCatbirdOnboardingDefs.CommunitySelection]?
-                var _nc_seedFollowDids: [DID]?
-                var _nc_maxSwipes: Int?
-                var _ncSeen: UInt32 = 0
-                while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
-                    case .selections:
-                        if (_ncSeen & (1 << 0)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 0
-                            _nc_selections = try _d.decode([BlueCatbirdOnboardingDefs.CommunitySelection].self)
-                        }
-                    case .seedFollowDids:
-                        if (_ncSeen & (1 << 1)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 1
-                            _nc_seedFollowDids = try _LexiconCBORHelpers.decodeOptionalNonNullable([DID].self, name: "seedFollowDids", from: &_d, strict: strict)
-                        }
-                    case .maxSwipes:
-                        if (_ncSeen & (1 << 2)) != 0 {
-                            try _d._skipUnknownValue(&_c)
-                        } else {
-                            _ncSeen |= 1 << 2
-                            _nc_maxSwipes = try _LexiconCBORHelpers.decodeOptionalNonNullable(Int.self, name: "maxSwipes", from: &_d, strict: strict)
-                        }
-                    case ._petrelDollarType:
-                        try _d._skipUnknownValue(&_c)
-                    case ._petrelUnknown:
-                        try _d._skipUnknownValue(&_c)
-                    }
-                    _c.hasMore = try _d._advanceObjectField(&_c)
-                }
-                guard let _nc_selections else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("selections", at: _d.codingPath)
-                }
-                return Self(
-                    selections: _nc_selections,
-                    seedFollowDids: _nc_seedFollowDids,
-                    maxSwipes: _nc_maxSwipes
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            var _mapCount = 1
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            _mapCount &+= (self.seedFollowDids != nil ? 1 : 0)
-            _mapCount &+= (self.maxSwipes != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 73)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
-            }
-            if let value = self.maxSwipes {
-                encoder._appendPreformattedCBOR("\u{69}maxSwipes")
-                try encoder.encode(value)
-            }
-            encoder._appendPreformattedCBOR("\u{6a}selections")
-            try encoder.encode(self.selections)
-            if let value = self.seedFollowDids {
-                encoder._appendPreformattedCBOR("\u{6e}seedFollowDids")
-                try encoder.encode(value)
-            }
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 3)
-            let selectionsValue = try self.selections.toCBORValue()
-            map.append(key: "selections", value: selectionsValue)
-            if let value = self.seedFollowDids {
-                let seedFollowDidsValue = try value.toCBORValue()
-                map.append(key: "seedFollowDids", value: seedFollowDidsValue)
-            }
-            if let value = self.maxSwipes {
-                let maxSwipesValue = try value.toCBORValue()
-                map.append(key: "maxSwipes", value: maxSwipesValue)
-            }
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case selections
-            case seedFollowDids
-            case maxSwipes
-        }
     }
 
     public struct Output: ATProtocolCodable, _LexiconObjectCodable {
@@ -351,6 +213,7 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
             self.swipes = swipes
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let strict = decoder.isATProtoStrictDecoding
             if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -368,6 +231,7 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
             }
         }
 
+        @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
             strict _: Bool,
@@ -377,14 +241,16 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
             self.swipes = try container.decode([BlueCatbirdOnboardingDefs.CalibrationSwipeCard].self, forKey: "swipes")
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             try _encode(to: encoder, withTypeTag: nil)
         }
 
+        @_optimize(size)
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
-            var container = encoder.container(keyedBy: CodingKeys.self)
-            try container.encode(self.catalogVersion, forKey: .catalogVersion)
-            try container.encode(self.swipes, forKey: .swipes)
+            var container = encoder.container(keyedBy: LexiconCodingKey.self)
+            try container.encode(self.catalogVersion, forKey: "catalogVersion")
+            try container.encode(self.swipes, forKey: "swipes")
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -435,109 +301,9 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
         @_optimize(size)
-        public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_catalogVersion: String?
-                var _nc_swipes: [BlueCatbirdOnboardingDefs.CalibrationSwipeCard]?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .catalogVersion:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_catalogVersion = try valueDecoder.decode(String.self)
-                    case .swipes:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_swipes = try valueDecoder.decode([BlueCatbirdOnboardingDefs.CalibrationSwipeCard].self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_catalogVersion else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("catalogVersion", at: structDecoder.codingPath)
-                }
-                guard let _nc_swipes else {
-                    try _LexiconNewCodableHelpers.throwMissingRequiredField("swipes", at: structDecoder.codingPath)
-                }
-                return Self(
-                    catalogVersion: _nc_catalogVersion,
-                    swipes: _nc_swipes
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func _encodeNewCodable(
-            to encoder: inout JSONDirectEncoder,
-            withTypeTag typeTag: String?
-        ) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                try d._encodePreformatted("\"catalogVersion\":", value: self.catalogVersion)
-                try d.encode(field: _NewCodableFields.swipes, value: self.swipes)
-                if let typeTag {
-                    try d._encodePreformatted(",\"$type\":", value: typeTag)
-                }
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @inline(never)
-        @_optimize(size)
-        public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-            from decoder: inout D,
-            hidingTypeTag _: Bool
-        ) throws(CodingError.Decoding) -> Self {
-            return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var _nc_catalogVersion: String?
-                var _nc_swipes: [BlueCatbirdOnboardingDefs.CalibrationSwipeCard]?
-                var _ncSeen: UInt32 = 0
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .catalogVersion:
-                        if (_ncSeen & (1 << 0)) != 0 { return }
-                        _ncSeen |= 1 << 0
-                        _nc_catalogVersion = try valueDecoder.decode(String.self)
-                    case .swipes:
-                        if (_ncSeen & (1 << 1)) != 0 { return }
-                        _ncSeen |= 1 << 1
-                        _nc_swipes = try valueDecoder.decode([BlueCatbirdOnboardingDefs.CalibrationSwipeCard].self)
-                    case ._petrelDollarType:
-                        break
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let _nc_catalogVersion else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("catalogVersion", at: structDecoder.codingPath)
-                }
-                guard let _nc_swipes else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("swipes", at: structDecoder.codingPath)
-                }
-                return Self(
-                    catalogVersion: _nc_catalogVersion,
-                    swipes: _nc_swipes
-                )
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func _decodeDAGCBOR(
-            from decoder: inout CBORParserDecoder,
+        public static func _decodeNewCodable(
+            from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
@@ -545,7 +311,7 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
                 var _nc_swipes: [BlueCatbirdOnboardingDefs.CalibrationSwipeCard]?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .catalogVersion:
                         if (_ncSeen & (1 << 0)) != 0 {
                             try _d._skipUnknownValue(&_c)
@@ -567,51 +333,33 @@ public struct BlueCatbirdOnboardingGetCalibrationSwipes {
                     }
                     _c.hasMore = try _d._advanceObjectField(&_c)
                 }
-                guard let _nc_catalogVersion else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("catalogVersion", at: _d.codingPath)
-                }
-                guard let _nc_swipes else {
-                    try _LexiconCBORHelpers.throwMissingRequiredField("swipes", at: _d.codingPath)
+                if _slowPath((_ncSeen & 0x3) != 0x3) {
+                    try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                        missingBit: (0x3 & ~_ncSeen).trailingZeroBitCount,
+                        nulSeparatedNames: "catalogVersion\0swipes",
+                        at: _d.codingPath
+                    )
                 }
                 return Self(
-                    catalogVersion: _nc_catalogVersion,
-                    swipes: _nc_swipes
+                    catalogVersion: _nc_catalogVersion.unsafelyUnwrapped,
+                    swipes: _nc_swipes.unsafelyUnwrapped
                 )
             }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func _encodeDAGCBOR(
-            to encoder: inout CBORDirectEncoder,
+        public func _encodeNewCodable(
+            to encoder: inout JSONDirectEncoder,
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
-            var _mapCount = 2
-            _mapCount &+= (typeTag != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 48)
-            if let typeTag {
-                encoder._appendPreformattedCBOR("\u{65}$type")
-                try encoder.encodeString(typeTag)
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                try d._encodePreformatted("\"catalogVersion\":", value: self.catalogVersion)
+                try d.encode(field: _NewCodableFields.swipes, value: self.swipes)
+                if let typeTag {
+                    try d._encodePreformatted(",\"$type\":", value: typeTag)
+                }
             }
-            encoder._appendPreformattedCBOR("\u{66}swipes")
-            try encoder.encode(self.swipes)
-            encoder._appendPreformattedCBOR("\u{6e}catalogVersion")
-            try encoder.encode(self.catalogVersion)
-            encoder._endCanonicalMap()
-        }
-
-        public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 2)
-            let catalogVersionValue = try self.catalogVersion.toCBORValue()
-            map.append(key: "catalogVersion", value: catalogVersionValue)
-            let swipesValue = try self.swipes.toCBORValue()
-            map.append(key: "swipes", value: swipesValue)
-            return map
-        }
-
-        private enum CodingKeys: String, CodingKey {
-            case catalogVersion
-            case swipes
         }
     }
 
@@ -707,70 +455,42 @@ extension ATProtoClient.Blue.Catbird.Onboarding {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdOnboardingGetCalibrationSwipes.Input: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdOnboardingGetCalibrationSwipes.Input: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdOnboardingGetCalibrationSwipes.Input: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdOnboardingGetCalibrationSwipes.Input: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension BlueCatbirdOnboardingGetCalibrationSwipes.Output: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
+extension BlueCatbirdOnboardingGetCalibrationSwipes.Output: _LexiconObjectNewCodable {}
 
 extension BlueCatbirdOnboardingGetCalibrationSwipes.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension BlueCatbirdOnboardingGetCalibrationSwipes.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

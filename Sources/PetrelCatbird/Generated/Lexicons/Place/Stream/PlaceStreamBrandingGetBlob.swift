@@ -39,11 +39,13 @@ public struct PlaceStreamBrandingGetBlob {
             self.data = data
         }
 
+        @_optimize(size)
         public init(from decoder: Decoder) throws {
             let container = try decoder.container(keyedBy: CodingKeys.self)
             self.data = try container.decode(Data.self, forKey: .data)
         }
 
+        @_optimize(size)
         public func encode(to encoder: Encoder) throws {
             var container = encoder.container(keyedBy: CodingKeys.self)
             try container.encode(data, forKey: .data)
@@ -78,82 +80,23 @@ public struct PlaceStreamBrandingGetBlob {
         @inline(never)
         @_optimize(size)
         public static func decode(from decoder: inout some JSONDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Output {
-            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var decodedData: Data?
-                var _ncSeenData = false
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .data:
-                        if _ncSeenData { return }
-                        _ncSeenData = true
-                        let b64 = try valueDecoder.decode(String.self)
-                        guard let raw = Data(base64Encoded: b64) else {
-                            throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Invalid base64 data")
-                        }
-                        decodedData = raw
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let decodedData else {
-                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "Missing required property 'data'")
-                }
-                return Output(data: decodedData)
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
-            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                let encoded = data.base64EncodedString()
-                d._reserveCompactCapacity(encoded.utf8.count &+ 16)
-                try d._encodePreformatted("\"data\":", value: encoded)
-            }
+            try _LexiconUnionNewCoding.decodeFromGeneric(Self.self, from: &decoder)
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public static func decode(from decoder: inout some CBORDecoderProtocol & ~Escapable) throws(CodingError.Decoding) -> Output {
-            try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-                var decodedData: Data?
-                var _ncSeenData = false
-                var _field: _NewCodableFields = ._petrelUnknown
-                try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                    _field = try fieldDecoder.decode(_NewCodableFields.self)
-                } andValue: { valueDecoder throws(CodingError.Decoding) in
-                    switch _field {
-                    case .data:
-                        if _ncSeenData { return }
-                        _ncSeenData = true
-                        decodedData = try _LexiconCBORHelpers.decodeRequiredData(name: "data", from: &valueDecoder)
-                    case ._petrelUnknown:
-                        break
-                    }
-                }
-                guard let decodedData else {
-                    throw CodingError.dataCorrupted(at: structDecoder.codingPath, debugDescription: "Missing required property 'data'")
-                }
-                return Output(data: decodedData)
-            }
-        }
-
-        @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-        @_optimize(size)
-        public static func decode(from decoder: inout CBORParserDecoder) throws(CodingError.Decoding) -> Output {
+        public static func decode(from decoder: inout JSONParserDecoder) throws(CodingError.Decoding) -> Output {
             try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var decodedData: Data?
                 var _ncSeenData = false
                 while _c.hasMore {
-                    switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
+                    switch try _d._readFieldKey(_NewCodableFields.self) {
                     case .data:
                         if _ncSeenData {
                             try _d._skipUnknownValue(&_c)
                         } else {
                             _ncSeenData = true
-                            decodedData = try _LexiconCBORHelpers.decodeRequiredDataFast(name: "data", from: &_d)
+                            decodedData = try _LexiconNewCodableHelpers.decodeRequiredDataFast(name: "data", from: &_d)
                         }
                     case ._petrelUnknown:
                         try _d._skipUnknownValue(&_c)
@@ -169,13 +112,15 @@ public struct PlaceStreamBrandingGetBlob {
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         @_optimize(size)
-        public func encode(to encoder: inout CBORDirectEncoder) throws(CodingError.Encoding) {
-            try encoder._beginCanonicalMap(count: 1, estimatedCapacity: data.count &+ 12)
-            encoder._appendPreformattedCBOR("\u{64}data")
-            try _LexiconCBORHelpers.encodeData(data, to: &encoder)
-            encoder._endCanonicalMap()
+        public func encode(to encoder: inout JSONDirectEncoder) throws(CodingError.Encoding) {
+            try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                let encoded = data.base64EncodedString()
+                d._reserveCompactCapacity(encoded.utf8.count &+ 16)
+                try d._encodePreformatted("\"data\":", value: encoded)
+            }
         }
 
+        @_optimize(size)
         public func toCBORValue() throws -> Any {
             return data
         }
@@ -237,35 +182,21 @@ extension ATProtoClient.Place.Stream.Branding {
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-extension PlaceStreamBrandingGetBlob.Output: PetrelJSONCodable, PetrelCBORCodable {}
+extension PlaceStreamBrandingGetBlob.Output: PetrelJSONCodable {}
 
 extension PlaceStreamBrandingGetBlob.Output: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
-        }
-        return nil
-    }
-}
-
-extension PlaceStreamBrandingGetBlob.Output: _PetrelFastDAGCBORCodable {
-    public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
-        }
-        return nil
-    }
-
-    public func _petrelFastEncodeDAGCBOR() throws -> Data? {
-        if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }

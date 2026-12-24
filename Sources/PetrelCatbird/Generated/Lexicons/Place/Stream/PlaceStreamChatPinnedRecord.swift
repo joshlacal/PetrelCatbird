@@ -39,6 +39,7 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
         self.extraFields = extraFields
     }
 
+    @_optimize(size)
     public init(from decoder: Decoder) throws {
         let strict = decoder.isATProtoStrictDecoding
         if let unionDecoder = decoder as? ATProtoUnionMemberDecoder {
@@ -56,6 +57,7 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
         }
     }
 
+    @_optimize(size)
     public init(
         _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
         strict: Bool,
@@ -63,40 +65,28 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
     ) throws {
         var malformedFields: Swift.Set<String> = []
         self.pinnedMessage = try container.decode(ATProtocolURI.self, forKey: "pinnedMessage")
-        do {
-            self.pinnedBy = try container.decodeIfPresent(DID.self, forKey: "pinnedBy", rejectingNull: strict)
-        } catch {
-            guard !strict else { throw error }
-            _LexiconDecodeDiagnostics.optionalPropertyDegraded("pinnedBy", error)
-            self.pinnedBy = nil
-            malformedFields.insert("pinnedBy")
-        }
+        self.pinnedBy = try container.decodeOptionalLenient(DID.self, forKey: "pinnedBy", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
         self.createdAt = try container.decode(ATProtocolDate.self, forKey: "createdAt")
-        do {
-            self.expiresAt = try container.decodeIfPresent(ATProtocolDate.self, forKey: "expiresAt", rejectingNull: strict)
-        } catch {
-            guard !strict else { throw error }
-            _LexiconDecodeDiagnostics.optionalPropertyDegraded("expiresAt", error)
-            self.expiresAt = nil
-            malformedFields.insert("expiresAt")
-        }
+        self.expiresAt = try container.decodeOptionalLenient(ATProtocolDate.self, forKey: "expiresAt", strict: strict, rejectingNull: true, malformedFields: &malformedFields)
         self.extraFields = try ATProtoData._decodeExtraFields(from: container, knownKeys: Self.knownFieldKeys, keepingMalformed: malformedFields)
     }
 
+    @_optimize(size)
     public func encode(to encoder: Encoder) throws {
         try _encode(to: encoder, withTypeTag: nil)
     }
 
+    @_optimize(size)
     public func _encode(to encoder: Encoder, withTypeTag _: String?) throws {
-        var container = encoder.container(keyedBy: CodingKeys.self)
-        try container.encode(Self.typeIdentifier, forKey: .typeIdentifier)
-        try container.encode(self.pinnedMessage, forKey: .pinnedMessage)
+        var container = encoder.container(keyedBy: LexiconCodingKey.self)
+        try container.encode(Self.typeIdentifier, forKey: "$type")
+        try container.encode(self.pinnedMessage, forKey: "pinnedMessage")
         if let value = self.pinnedBy {
-            try container.encode(value, forKey: .pinnedBy)
+            try container.encode(value, forKey: "pinnedBy")
         }
-        try container.encode(self.createdAt, forKey: .createdAt)
+        try container.encode(self.createdAt, forKey: "createdAt")
         if let value = self.expiresAt {
-            try container.encode(value, forKey: .expiresAt)
+            try container.encode(value, forKey: "expiresAt")
         }
         if !extraFields.isEmpty {
             try ATProtoData.encodeExtraFields(extraFields, to: encoder, unlessSet: hasValue(forField:))
@@ -166,68 +156,67 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
     @_optimize(size)
-    public static func _decodeNewCodable<D: JSONDecoderProtocol & ~Escapable>(
-        from decoder: inout D,
+    public static func _decodeNewCodable(
+        from decoder: inout JSONParserDecoder,
         hidingTypeTag _: Bool
     ) throws(CodingError.Decoding) -> Self {
         let strict = _PetrelNewCodableStrictScope.isStrict
-        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
+        return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
             var _nc_pinnedMessage: ATProtocolURI?
             var _nc_pinnedBy: DID?
             var _nc_createdAt: ATProtocolDate?
             var _nc_expiresAt: ATProtocolDate?
             var _ncExtraFields: [String: ATProtoData] = [:]
             var _ncSeen: UInt32 = 0
-            var _field: _NewCodableFields = ._petrelUnknown
-            var _ncUnknownKey: String?
-            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                _field = try fieldDecoder.decode(_NewCodableFields.self)
-                if _field == ._petrelUnknown {
-                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
-                }
-            } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field {
+            while _c.hasMore {
+                switch try _d._readFieldKey(_NewCodableFields.self) {
                 case .pinnedMessage:
-                    if (_ncSeen & (1 << 0)) != 0 { return }
-                    _ncSeen |= 1 << 0
-                    _nc_pinnedMessage = try valueDecoder.decode(ATProtocolURI.self)
-                case .pinnedBy:
-                    if (_ncSeen & (1 << 1)) != 0 { return }
-                    _ncSeen |= 1 << 1
-                    _nc_pinnedBy = try _LexiconNewCodableHelpers.decodeOptionalLenient(DID.self, name: "pinnedBy", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .createdAt:
-                    if (_ncSeen & (1 << 2)) != 0 { return }
-                    _ncSeen |= 1 << 2
-                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
-                case .expiresAt:
-                    if (_ncSeen & (1 << 3)) != 0 { return }
-                    _ncSeen |= 1 << 3
-                    _nc_expiresAt = try _LexiconNewCodableHelpers.decodeOptionalLenient(ATProtocolDate.self, name: "expiresAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case ._petrelDollarType:
-                    break
-                case ._petrelUnknown:
-                    guard let _ncKey = _ncUnknownKey else {
-                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
-                    }
-                    if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
+                    if (_ncSeen & (1 << 0)) != 0 {
+                        try _d._skipUnknownValue(&_c)
                     } else {
-                        _PetrelPureDecodeScope.markImpure()
+                        _ncSeen |= 1 << 0
+                        _nc_pinnedMessage = try _d.decode(ATProtocolURI.self)
                     }
+                case .pinnedBy:
+                    if (_ncSeen & (1 << 1)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 1
+                        _nc_pinnedBy = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(DID.self, name: "pinnedBy", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case .createdAt:
+                    if (_ncSeen & (1 << 2)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 2
+                        _nc_createdAt = try _d.decode(ATProtocolDate.self)
+                    }
+                case .expiresAt:
+                    if (_ncSeen & (1 << 3)) != 0 {
+                        try _d._skipUnknownValue(&_c)
+                    } else {
+                        _ncSeen |= 1 << 3
+                        _nc_expiresAt = try _LexiconNewCodableHelpers.decodeOptionalLenientFast(ATProtocolDate.self, name: "expiresAt", from: &_d, cursor: &_c, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
+                    }
+                case ._petrelDollarType:
+                    try _d._skipUnknownValue(&_c)
+                case ._petrelUnknown:
+                    try _LexiconNewCodableHelpers.decodeUnknownExtraFieldFast(from: &_d, cursor: &_c, extraFields: &_ncExtraFields)
                 }
+                _c.hasMore = try _d._advanceObjectField(&_c)
             }
-            guard let _nc_pinnedMessage else {
-                try _LexiconNewCodableHelpers.throwMissingRequiredField("pinnedMessage", at: structDecoder.codingPath)
-            }
-            guard let _nc_createdAt else {
-                try _LexiconNewCodableHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
+            if _slowPath((_ncSeen & 0x5) != 0x5) {
+                try _LexiconNewCodableHelpers.throwMissingRequiredField(
+                    missingBit: (0x5 & ~_ncSeen).trailingZeroBitCount,
+                    nulSeparatedNames: "pinnedMessage\0\0createdAt",
+                    at: _d.codingPath
+                )
             }
             return Self(
-                pinnedMessage: _nc_pinnedMessage,
+                pinnedMessage: _nc_pinnedMessage.unsafelyUnwrapped,
                 pinnedBy: _nc_pinnedBy,
-                createdAt: _nc_createdAt,
+                createdAt: _nc_createdAt.unsafelyUnwrapped,
                 expiresAt: _nc_expiresAt,
                 extraFields: _ncExtraFields
             )
@@ -235,6 +224,7 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
     }
 
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
+    @_optimize(size)
     public func _encodeNewCodable(
         to encoder: inout JSONDirectEncoder,
         withTypeTag _: String?
@@ -256,75 +246,6 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
                     try d.encode(key: key, value: value)
                 }
             }
-        }
-    }
-
-    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
-    @_optimize(size)
-    public static func _decodeDAGCBOR<D: CBORDecoderProtocol & ~Escapable>(
-        from decoder: inout D,
-        hidingTypeTag _: Bool
-    ) throws(CodingError.Decoding) -> Self {
-        let strict = _PetrelNewCodableStrictScope.isStrict
-        return try decoder.decodeStruct { structDecoder throws(CodingError.Decoding) in
-            var _nc_pinnedMessage: ATProtocolURI?
-            var _nc_pinnedBy: DID?
-            var _nc_createdAt: ATProtocolDate?
-            var _nc_expiresAt: ATProtocolDate?
-            var _ncExtraFields: [String: ATProtoData] = [:]
-            var _ncSeen: UInt32 = 0
-            var _field: _NewCodableFields = ._petrelUnknown
-            var _ncUnknownKey: String?
-            try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
-                _field = try fieldDecoder.decode(_NewCodableFields.self)
-                if _field == ._petrelUnknown {
-                    _ncUnknownKey = try fieldDecoder.decode(_PetrelRawKeyField.self).key
-                }
-            } andValue: { valueDecoder throws(CodingError.Decoding) in
-                switch _field {
-                case .pinnedMessage:
-                    if (_ncSeen & (1 << 0)) != 0 { return }
-                    _ncSeen |= 1 << 0
-                    _nc_pinnedMessage = try valueDecoder.decode(ATProtocolURI.self)
-                case .pinnedBy:
-                    if (_ncSeen & (1 << 1)) != 0 { return }
-                    _ncSeen |= 1 << 1
-                    _nc_pinnedBy = try _LexiconCBORHelpers.decodeOptionalLenient(DID.self, name: "pinnedBy", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case .createdAt:
-                    if (_ncSeen & (1 << 2)) != 0 { return }
-                    _ncSeen |= 1 << 2
-                    _nc_createdAt = try valueDecoder.decode(ATProtocolDate.self)
-                case .expiresAt:
-                    if (_ncSeen & (1 << 3)) != 0 { return }
-                    _ncSeen |= 1 << 3
-                    _nc_expiresAt = try _LexiconCBORHelpers.decodeOptionalLenient(ATProtocolDate.self, name: "expiresAt", from: &valueDecoder, strict: strict, rejectingNull: true, extraFields: &_ncExtraFields)
-                case ._petrelDollarType:
-                    break
-                case ._petrelUnknown:
-                    guard let _ncKey = _ncUnknownKey else {
-                        throw CodingError.dataCorrupted(at: valueDecoder.codingPath, debugDescription: "Unknown field value arrived without its key")
-                    }
-                    if _ncExtraFields.index(forKey: _ncKey) == nil {
-                        _ncExtraFields[_ncKey] = try ATProtoData._decodeExtraFieldValue(from: &valueDecoder)
-                    } else {
-                        _PetrelPureDecodeScope.markImpure()
-                    }
-                }
-            }
-            guard let _nc_pinnedMessage else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("pinnedMessage", at: structDecoder.codingPath)
-            }
-            guard let _nc_createdAt else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: structDecoder.codingPath)
-            }
-            return Self(
-                pinnedMessage: _nc_pinnedMessage,
-                pinnedBy: _nc_pinnedBy,
-                createdAt: _nc_createdAt,
-                expiresAt: _nc_expiresAt,
-                extraFields: _ncExtraFields
-            )
         }
     }
 
@@ -415,73 +336,70 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
                 }
                 _c.hasMore = try _d._advanceObjectField(&_c)
             }
-            guard let _nc_pinnedMessage else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("pinnedMessage", at: _d.codingPath)
-            }
-            guard let _nc_createdAt else {
-                try _LexiconCBORHelpers.throwMissingRequiredField("createdAt", at: _d.codingPath)
+            if _slowPath((_ncSeen & 0x5) != 0x5) {
+                try _LexiconCBORHelpers.throwMissingRequiredField(
+                    missingBit: (0x5 & ~_ncSeen).trailingZeroBitCount,
+                    nulSeparatedNames: "pinnedMessage\0\0createdAt",
+                    at: _d.codingPath
+                )
             }
             return Self(
-                pinnedMessage: _nc_pinnedMessage,
+                pinnedMessage: _nc_pinnedMessage.unsafelyUnwrapped,
                 pinnedBy: _nc_pinnedBy,
-                createdAt: _nc_createdAt,
+                createdAt: _nc_createdAt.unsafelyUnwrapped,
                 expiresAt: _nc_expiresAt,
                 extraFields: _ncExtraFields
             )
         }
     }
-
-    @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
-    @inline(never)
-    @_optimize(size)
-    internal func _encodeDAGCBORWithExtraFields(
-        to encoder: inout CBORDirectEncoder,
-        withTypeTag _: String?
-    ) throws(CodingError.Encoding) {
-        try encoder.encodeStructFields(count: nil) { d throws(CodingError.Encoding) in
-            try d.encode(field: _NewCodableFields._petrelDollarType, value: Self.typeIdentifier)
-            if let value = self.pinnedBy {
-                try d.encode(field: _NewCodableFields.pinnedBy, value: value)
-            }
-            try d.encode(field: _NewCodableFields.createdAt, value: self.createdAt)
-            if let value = self.expiresAt {
-                try d.encode(field: _NewCodableFields.expiresAt, value: value)
-            }
-            try d.encode(field: _NewCodableFields.pinnedMessage, value: self.pinnedMessage)
-            for (key, value) in extraFields {
-                if hasValue(forField: key) { continue }
-                try d.encode(key: key, value: value)
-            }
-        }
-    }
-
     @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
     public func _encodeDAGCBOR(
         to encoder: inout CBORDirectEncoder,
         withTypeTag _: String?
     ) throws(CodingError.Encoding) {
-        if _slowPath(!extraFields.isEmpty) {
-            try _encodeDAGCBORWithExtraFields(to: &encoder, withTypeTag: nil)
-            return
+        let _cborDynamic = _slowPath(!extraFields.isEmpty)
+        var _cborDynHdr = 0
+        if _cborDynamic {
+            _cborDynHdr = try encoder._beginDynamicCanonicalMap(estimatedCapacity: 127)
+        } else {
+            var _mapCount = 3
+            _mapCount &+= (self.pinnedBy != nil ? 1 : 0)
+            _mapCount &+= (self.expiresAt != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 127)
         }
-        var _mapCount = 3
-        _mapCount &+= (self.pinnedBy != nil ? 1 : 0)
-        _mapCount &+= (self.expiresAt != nil ? 1 : 0)
-        try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 127)
-        encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{1e}place.stream.chat.pinnedRecord")
-        if let value = self.pinnedBy {
-            encoder._appendPreformattedCBOR("\u{68}pinnedBy")
-            try encoder.encode(value)
+        do throws(CodingError.Encoding) {
+            encoder._appendPreformattedCBOR("\u{65}$type\u{78}\u{1e}place.stream.chat.pinnedRecord")
+            if let value = self.pinnedBy {
+                encoder._appendPreformattedCBOR("\u{68}pinnedBy")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{69}createdAt")
+            try encoder.encode(self.createdAt)
+            if let value = self.expiresAt {
+                encoder._appendPreformattedCBOR("\u{69}expiresAt")
+                try encoder.encode(value)
+            }
+            encoder._appendPreformattedCBOR("\u{6d}pinnedMessage")
+            try encoder.encode(self.pinnedMessage)
+            if _cborDynamic {
+                for (key, value) in extraFields {
+                    if hasValue(forField: key) { continue }
+                    try encoder._encodeDynamicMapEntry(key: key, value: value)
+                }
+            }
+        } catch {
+            if _cborDynamic {
+                encoder._abortDynamicCanonicalMap(headerOffset: _cborDynHdr)
+            } else {
+                encoder._endCanonicalMap()
+            }
+            throw error
         }
-        encoder._appendPreformattedCBOR("\u{69}createdAt")
-        try encoder.encode(self.createdAt)
-        if let value = self.expiresAt {
-            encoder._appendPreformattedCBOR("\u{69}expiresAt")
-            try encoder.encode(value)
+        if _cborDynamic {
+            try encoder._endDynamicCanonicalMap(headerOffset: _cborDynHdr)
+        } else {
+            encoder._endCanonicalMap()
         }
-        encoder._appendPreformattedCBOR("\u{6d}pinnedMessage")
-        try encoder.encode(self.pinnedMessage)
-        encoder._endCanonicalMap()
     }
 
     public func hash(into hasher: inout Hasher) {
@@ -521,6 +439,7 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
         return lhs.extraFields == rhs.extraFields
     }
 
+    @_optimize(size)
     public func toCBORValue() throws -> Any {
         var map = OrderedCBORMap(minimumCapacity: 5)
         map.append(key: "$type", value: Self.typeIdentifier)
@@ -546,6 +465,7 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
 
     /// Whether this value writes the wire field `name` itself. An extra field of the
     /// same name (a malformed value kept from decoding) is written only when it is not.
+    @_optimize(size)
     internal func hasValue(forField name: String) -> Bool {
         switch name {
         case "$type": return true
@@ -557,46 +477,42 @@ public struct PlaceStreamChatPinnedRecord: ATProtocolCodable, ATProtocolValue, _
         }
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case typeIdentifier = "$type"
-        case pinnedMessage
-        case pinnedBy
-        case createdAt
-        case expiresAt
-    }
-
 }
 
 @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
 extension PlaceStreamChatPinnedRecord: _LexiconObjectNewCodable, _LexiconObjectCBORCodable {}
 
 extension PlaceStreamChatPinnedRecord: _PetrelFastJSONCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeJSON(from data: Data) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.decodeNewCodable(Self.self, from: data)
+            return try PetrelJSON._fastDecodeHook(Self.self, from: data)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeJSON() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelJSON.encodeNewCodable(self)
+            return try PetrelJSON._fastEncodeHook(self)
         }
         return nil
     }
 }
 
 extension PlaceStreamChatPinnedRecord: _PetrelFastDAGCBORCodable {
+    @_optimize(size)
     public static func _petrelFastDecodeDAGCBOR(from bytes: RawSpan) throws -> Self? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.decodeNewCodable(Self.self, from: bytes)
+            return try PetrelDAGCBOR._fastDecodeHook(Self.self, from: bytes)
         }
         return nil
     }
 
+    @_optimize(size)
     public func _petrelFastEncodeDAGCBOR() throws -> Data? {
         if #available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *) {
-            return try PetrelDAGCBOR.encodeNewCodable(self)
+            return try PetrelDAGCBOR._fastEncodeHook(self)
         }
         return nil
     }
