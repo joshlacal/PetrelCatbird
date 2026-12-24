@@ -31,11 +31,11 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-cbor:1.13.0")
 
     // Ktor client (generated endpoints go through petrel-kotlin's NetworkService)
-    implementation("io.ktor:ktor-client-core:3.6.2")
-    implementation("io.ktor:ktor-client-cio:3.6.2")
-    implementation("io.ktor:ktor-client-content-negotiation:3.6.2")
-    implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.2")
-    implementation("io.ktor:ktor-client-websockets:3.6.2")
+    implementation("io.ktor:ktor-client-core:3.6.3")
+    implementation("io.ktor:ktor-client-cio:3.6.3")
+    implementation("io.ktor:ktor-client-content-negotiation:3.6.3")
+    implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.3")
+    implementation("io.ktor:ktor-client-websockets:3.6.3")
 
     testImplementation(kotlin("test"))
 }
