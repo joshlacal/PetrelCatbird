@@ -1,0 +1,72 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.circle.getStoryHalf",
+  "defs": {
+    "main": {
+      "type": "query",
+      "description": "Get the service's half of a running story's key. Only current members can call this. The response must not be cached.",
+      "parameters": {
+        "type": "params",
+        "required": [
+          "space",
+          "story"
+        ],
+        "properties": {
+          "space": {
+            "type": "string",
+            "format": "space-ref"
+          },
+          "story": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "The story's address: at://<owner DID>/blue.catbird.circle.story/<rkey>."
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "serviceHalf",
+            "serverTime"
+          ],
+          "properties": {
+            "serviceHalf": {
+              "type": "bytes",
+              "minLength": 32,
+              "maxLength": 32,
+              "description": "The secret half. Keep it in memory only."
+            },
+            "serverTime": {
+              "type": "string",
+              "format": "datetime",
+              "description": "The service's time, UTC with milliseconds. Use it instead of the device's clock to decide whether a story has ended."
+            }
+          }
+        }
+      },
+      "errors": [
+        {
+          "name": "AuthRequired"
+        },
+        {
+          "name": "AccessRemoved"
+        },
+        {
+          "name": "UnsupportedPDS"
+        },
+        {
+          "name": "ProtocolRevisionMismatch"
+        },
+        {
+          "name": "UpstreamUnavailable"
+        },
+        {
+          "name": "NotFound",
+          "description": "The story has ended, was deleted, or never existed."
+        }
+      ]
+    }
+  }
+}

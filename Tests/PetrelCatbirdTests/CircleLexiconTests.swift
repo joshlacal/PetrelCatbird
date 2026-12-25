@@ -68,4 +68,45 @@ struct CircleLexiconTests {
         #expect(output.circle.circleId.description == Self.circleId)
         #expect(output.circle.memberCount == 2)
     }
+
+    // MARK: - Stories
+
+    private static let storyURI = "at://did:plc:owner/blue.catbird.circle.story/3l7revbbbbbbb"
+
+    private static let storyRecord = """
+    {"$type":"blue.catbird.circle.story","circleId":"3l7revaaaaaaa",\
+    "createdAt":"2026-12-24T12:00:00.000Z","expiresAt":"2026-12-25T12:00:00.000Z",\
+    "sealed":{"authorEpoch":{"head":{"$bytes":"AAAA"}},"ciphertext":{"$bytes":"AgIC"}},\
+    "picture":{"$type":"blob","ref":{"$link":"bafkreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku"},\
+    "mimeType":"application/octet-stream","size":42}}
+    """
+
+    @Test func storyRecordDecodesWithItsSealedPart() throws {
+        let story = try JSONDecoder().decode(BlueCatbirdCircleStory.self, from: Data(Self.storyRecord.utf8))
+        #expect(story.circleId.description == Self.circleId)
+        #expect(story.picture.mimeType == "application/octet-stream")
+        #expect(story.picture.size == 42)
+    }
+
+    @Test func storyListCarriesTheRecordAndTheServersTime() throws {
+        let data = Data("""
+        {"serverTime":"2026-12-24T13:00:00.000Z","stories":[{"uri":"\(Self.storyURI)",\
+        "cid":"bafyreihdwdcefgh4dqkjv67uzcmw7ojee6xedzdetojuzjevtenxquvyku",\
+        "author":{"did":"did:plc:owner","handle":"owner.test"},\
+        "circle":{"uri":"at:space/did:plc:owner/blue.catbird.circle.encrypted/3abc",\
+        "circleId":"\(Self.circleId)","name":"Family","owner":"did:plc:owner"},"record":\(Self.storyRecord)}]}
+        """.utf8)
+        let output = try JSONDecoder().decode(BlueCatbirdCircleListStories.Output.self, from: data)
+        #expect(output.stories.count == 1)
+        #expect(output.stories.first?.uri.uriString() == Self.storyURI)
+        #expect(output.cursor == nil)
+    }
+
+    /// An older service does not mention stories, and that has to mean "no".
+    @Test func capabilitiesWithoutStoriesStillDecode() throws {
+        let old = Data(#"{"enabled":true,"protocolRevision":"r","supportsImages":false}"#.utf8)
+        let new = Data(#"{"enabled":true,"protocolRevision":"r","supportsImages":false,"supportsStories":true}"#.utf8)
+        #expect(try JSONDecoder().decode(BlueCatbirdCircleGetCapabilities.Output.self, from: old).supportsStories == nil)
+        #expect(try JSONDecoder().decode(BlueCatbirdCircleGetCapabilities.Output.self, from: new).supportsStories == true)
+    }
 }

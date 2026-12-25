@@ -1,0 +1,105 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.circle.listStories",
+  "defs": {
+    "main": {
+      "type": "query",
+      "description": "List the running stories of the caller's encrypted Circles, oldest first within a Circle.",
+      "parameters": {
+        "type": "params",
+        "properties": {
+          "space": {
+            "type": "string",
+            "format": "space-ref"
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 25
+          },
+          "cursor": {
+            "type": "string"
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "stories",
+            "serverTime"
+          ],
+          "properties": {
+            "stories": {
+              "type": "array",
+              "items": {
+                "type": "ref",
+                "ref": "#storyView"
+              }
+            },
+            "cursor": {
+              "type": "string"
+            },
+            "serverTime": {
+              "type": "string",
+              "format": "datetime",
+              "description": "The service's time, UTC with milliseconds. Use it instead of the device's clock to decide whether a story has ended."
+            }
+          }
+        }
+      },
+      "errors": [
+        {
+          "name": "AuthRequired"
+        },
+        {
+          "name": "AccessRemoved"
+        },
+        {
+          "name": "UnsupportedPDS"
+        },
+        {
+          "name": "ProtocolRevisionMismatch"
+        },
+        {
+          "name": "UpstreamUnavailable"
+        }
+      ]
+    },
+    "storyView": {
+      "type": "object",
+      "required": [
+        "uri",
+        "cid",
+        "author",
+        "circle",
+        "record"
+      ],
+      "properties": {
+        "uri": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "The story's address: at://<owner DID>/blue.catbird.circle.story/<rkey>."
+        },
+        "cid": {
+          "type": "string",
+          "format": "cid"
+        },
+        "author": {
+          "type": "ref",
+          "ref": "app.bsky.actor.defs#profileViewBasic"
+        },
+        "circle": {
+          "type": "ref",
+          "ref": "blue.catbird.circle.defs#circleSummary"
+        },
+        "record": {
+          "type": "unknown",
+          "description": "The blue.catbird.circle.story record as stored."
+        }
+      }
+    }
+  }
+}
