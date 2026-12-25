@@ -257,6 +257,7 @@ public enum PetrelCatbirdLexicons {
         ATProtocolUnknown.registerDecoder(forType: "blue.catbird.circle.metadata", as: BlueCatbirdCircleMetadata.self)
         ATProtocolUnknown.registerDecoder(forType: "blue.catbird.circle.metadata#encryption", as: BlueCatbirdCircleMetadata.Encryption.self)
         ATProtocolUnknown.registerDecoder(forType: "blue.catbird.circle.post", as: BlueCatbirdCirclePost.self)
+        ATProtocolUnknown.registerDecoder(forType: "blue.catbird.circle.story", as: BlueCatbirdCircleStory.self)
         ATProtocolUnknown.registerDecoder(forType: "blue.catbird.intel.defs#sceneGroup", as: BlueCatbirdIntelDefs.SceneGroup.self)
         ATProtocolUnknown.registerDecoder(forType: "blue.catbird.intel.defs#communitySummary", as: BlueCatbirdIntelDefs.CommunitySummary.self)
         ATProtocolUnknown.registerDecoder(forType: "blue.catbird.intel.defs#communityMemberRef", as: BlueCatbirdIntelDefs.CommunityMemberRef.self)

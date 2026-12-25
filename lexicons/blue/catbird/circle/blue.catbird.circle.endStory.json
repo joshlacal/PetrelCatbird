@@ -1,0 +1,55 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.circle.endStory",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "description": "Destroy the service's half of a story's key, so that nobody can open the story from now on. Only the Circle's owner can call this. The story record is deleted separately.",
+      "input": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "space",
+            "story"
+          ],
+          "properties": {
+            "space": {
+              "type": "string",
+              "format": "space-ref"
+            },
+            "story": {
+              "type": "string",
+              "format": "at-uri",
+              "description": "The story's address: at://<owner DID>/blue.catbird.circle.story/<rkey>."
+            }
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "errors": [
+        {
+          "name": "AuthRequired"
+        },
+        {
+          "name": "AccessRemoved"
+        },
+        {
+          "name": "UnsupportedPDS"
+        },
+        {
+          "name": "ProtocolRevisionMismatch"
+        },
+        {
+          "name": "UpstreamUnavailable"
+        }
+      ]
+    }
+  }
+}

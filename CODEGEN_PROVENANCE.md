@@ -326,3 +326,11 @@ to `Long`, which also changed `BlueCatbirdMlsDSGetConvoDigest.kt`) and
 SwiftFormat 0.61.1. Before the pass, regenerating the unchanged tree produced
 an empty diff. The Rust projection in `catbird-atproto`, the catbird-mls chat
 schema artifact and the mls-ds lexicon mirror were not regenerated in this pass.
+
+## Circle stories
+
+Added `blue.catbird.circle.story`, `putStoryHalf`, `getStoryHalf`, `endStory` and
+`listStories`, an optional `supportsStories` in `getCapabilities`, and the story
+collection in the `blue.catbird.circle.encrypted` Space type. Swift, Kotlin and
+Rust were generated with the Petrel revision in [Package.resolved](Package.resolved)
+and SwiftFormat 0.64.0. Regenerating the unchanged tree first gave an empty diff.

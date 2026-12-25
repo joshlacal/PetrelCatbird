@@ -17,17 +17,21 @@ public struct BlueCatbirdCircleGetCapabilities {
         public let supportsImages: Bool
         /// Whether this service accepts and serves encrypted Circle posts.
         public let supportsEncryptedPosts: Bool?
+        /// Whether this service holds story keys and lists Circle stories. Absent means no.
+        public let supportsStories: Bool?
 
         public init(
             enabled: Bool,
             protocolRevision: String,
             supportsImages: Bool,
-            supportsEncryptedPosts: Bool? = nil
+            supportsEncryptedPosts: Bool? = nil,
+            supportsStories: Bool? = nil
         ) {
             self.enabled = enabled
             self.protocolRevision = protocolRevision
             self.supportsImages = supportsImages
             self.supportsEncryptedPosts = supportsEncryptedPosts
+            self.supportsStories = supportsStories
         }
 
         @_optimize(size)
@@ -58,6 +62,7 @@ public struct BlueCatbirdCircleGetCapabilities {
             self.protocolRevision = try container.decode(String.self, forKey: "protocolRevision")
             self.supportsImages = try container.decode(Bool.self, forKey: "supportsImages")
             self.supportsEncryptedPosts = try container.decodeOptionalLenient(Bool.self, forKey: "supportsEncryptedPosts", strict: strict, rejectingNull: true)
+            self.supportsStories = try container.decodeOptionalLenient(Bool.self, forKey: "supportsStories", strict: strict, rejectingNull: true)
         }
 
         @_optimize(size)
@@ -74,6 +79,9 @@ public struct BlueCatbirdCircleGetCapabilities {
             if let value = self.supportsEncryptedPosts {
                 try container.encode(value, forKey: "supportsEncryptedPosts")
             }
+            if let value = self.supportsStories {
+                try container.encode(value, forKey: "supportsStories")
+            }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -82,6 +90,7 @@ public struct BlueCatbirdCircleGetCapabilities {
             case protocolRevision
             case supportsImages
             case supportsEncryptedPosts
+            case supportsStories
             case _petrelDollarType
             case _petrelUnknown
 
@@ -92,6 +101,7 @@ public struct BlueCatbirdCircleGetCapabilities {
                 case .protocolRevision: "protocolRevision"
                 case .supportsImages: "supportsImages"
                 case .supportsEncryptedPosts: "supportsEncryptedPosts"
+                case .supportsStories: "supportsStories"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -109,6 +119,8 @@ public struct BlueCatbirdCircleGetCapabilities {
                         if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x64656C6262616E65 { return Self.enabled }
                     case 14:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7374726F70707573) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x736567616D497374)) == 0 { return Self.supportsImages }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7374726F70707573) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x736569726F745373)) == 0 { return Self.supportsStories }
                     case 16:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6C6F636F746F7270) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x6E6F697369766552)) == 0 { return Self.protocolRevision }
                     case 22:
@@ -124,6 +136,8 @@ public struct BlueCatbirdCircleGetCapabilities {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "enabled", count: 7) { return Self.enabled }
                     case 14:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "supportsImages", count: 14) { return Self.supportsImages }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "supportsStories", count: 15) { return Self.supportsStories }
                     case 16:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "protocolRevision", count: 16) { return Self.protocolRevision }
                     case 22:
@@ -147,6 +161,7 @@ public struct BlueCatbirdCircleGetCapabilities {
                 var _nc_protocolRevision: String?
                 var _nc_supportsImages: Bool?
                 var _nc_supportsEncryptedPosts: Bool?
+                var _nc_supportsStories: Bool?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
                     switch try _d._readFieldKey(_NewCodableFields.self) {
@@ -178,6 +193,13 @@ public struct BlueCatbirdCircleGetCapabilities {
                             _ncSeen |= 1 << 3
                             _nc_supportsEncryptedPosts = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Bool.self, name: "supportsEncryptedPosts", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
                         }
+                    case .supportsStories:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_supportsStories = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Bool.self, name: "supportsStories", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case ._petrelDollarType:
                         try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
@@ -196,7 +218,8 @@ public struct BlueCatbirdCircleGetCapabilities {
                     enabled: _nc_enabled.unsafelyUnwrapped,
                     protocolRevision: _nc_protocolRevision.unsafelyUnwrapped,
                     supportsImages: _nc_supportsImages.unsafelyUnwrapped,
-                    supportsEncryptedPosts: _nc_supportsEncryptedPosts
+                    supportsEncryptedPosts: _nc_supportsEncryptedPosts,
+                    supportsStories: _nc_supportsStories
                 )
             }
         }
@@ -208,12 +231,15 @@ public struct BlueCatbirdCircleGetCapabilities {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(127)
+                d._reserveCompactCapacity(158)
                 try d._encodePreformatted("\"enabled\":", value: self.enabled)
                 try d._encodePreformatted(",\"protocolRevision\":", value: self.protocolRevision)
                 try d._encodePreformatted(",\"supportsImages\":", value: self.supportsImages)
                 if let value = self.supportsEncryptedPosts {
                     try d._encodePreformatted(",\"supportsEncryptedPosts\":", value: value)
+                }
+                if let value = self.supportsStories {
+                    try d._encodePreformatted(",\"supportsStories\":", value: value)
                 }
                 if let typeTag {
                     try d._encodePreformatted(",\"$type\":", value: typeTag)

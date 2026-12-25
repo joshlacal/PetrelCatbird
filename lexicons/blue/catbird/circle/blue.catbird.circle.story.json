@@ -1,0 +1,50 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.circle.story",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "An encrypted Circle story: one picture from the Circle's owner that ends at most 24 hours after it was posted. Opening it takes a wrapped half of its key from this record and the other half from the Circle service, which destroys its half when the story ends.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": [
+          "circleId",
+          "createdAt",
+          "expiresAt",
+          "sealed",
+          "picture"
+        ],
+        "properties": {
+          "circleId": {
+            "type": "string",
+            "format": "tid",
+            "description": "Stable Circle identity this story belongs to."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "UTC with milliseconds, exactly as signed."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "UTC with milliseconds, exactly as signed. At most 24 hours after createdAt."
+          },
+          "sealed": {
+            "type": "unknown",
+            "description": "The sealed story as its author produced it: authorEpoch, serviceHalfCommitment, recipients, ciphertext and sig. Readers must take it from the record's own bytes; adding or dropping a member breaks the signature."
+          },
+          "picture": {
+            "type": "blob",
+            "accept": [
+              "*/*"
+            ],
+            "maxSize": 20000000,
+            "description": "The encrypted picture. Its key travels inside the sealed story."
+          }
+        }
+      }
+    }
+  }
+}

@@ -11,6 +11,8 @@ pub struct Output {
     pub supports_images: bool,
     /// Whether this service accepts and serves encrypted Circle posts.
     pub supports_encrypted_posts: Option<bool>,
+    /// Whether this service holds story keys and lists Circle stories. Absent means no.
+    pub supports_stories: Option<bool>,
 }
 
 impl Output {
@@ -22,6 +24,7 @@ impl Output {
             protocol_revision,
             supports_images,
             supports_encrypted_posts: None,
+            supports_stories: None,
         }
     }
 }
@@ -33,11 +36,12 @@ impl petrel_core::ToValue for Output {
         writer.field("protocolRevision", &self.protocol_revision)?;
         writer.field("supportsImages", &self.supports_images)?;
         writer.optional("supportsEncryptedPosts", &self.supports_encrypted_posts)?;
+        writer.optional("supportsStories", &self.supports_stories)?;
         Ok(writer.finish())
     }
 
     fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let len = 3usize + usize::from(self.supports_encrypted_posts.is_some());
+        let len = 3usize + usize::from(self.supports_encrypted_posts.is_some()) + usize::from(self.supports_stories.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -58,7 +62,7 @@ impl petrel_core::ToValue for Output {
                 serializer,
             );
         }
-        let len = 4 + usize::from(self.supports_encrypted_posts.is_some());
+        let len = 4 + usize::from(self.supports_encrypted_posts.is_some()) + usize::from(self.supports_stories.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -78,6 +82,7 @@ impl Output {
         petrel_core::serde_bridge::ser_field(map, "protocolRevision", &self.protocol_revision)?;
         petrel_core::serde_bridge::ser_optional(map, "supportsEncryptedPosts", &self.supports_encrypted_posts)?;
         petrel_core::serde_bridge::ser_field(map, "supportsImages", &self.supports_images)?;
+        petrel_core::serde_bridge::ser_optional(map, "supportsStories", &self.supports_stories)?;
         Ok(())
     }
 
@@ -89,6 +94,7 @@ impl Output {
             protocol_revision: reader.required("protocolRevision")?,
             supports_images: reader.required("supportsImages")?,
             supports_encrypted_posts: reader.optional("supportsEncryptedPosts")?,
+            supports_stories: reader.optional("supportsStories")?,
         })
     }
 }
@@ -107,6 +113,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
         let mut f_1 = None;
         let mut f_2 = None;
         let mut f_3 = None;
+        let mut f_4 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -139,6 +146,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
                     seen_mask |= 1_u64 << 3;
                     f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "supportsEncryptedPosts", 3, &mut state)?;
                 }
+                "supportsStories" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "supportsStories", 4, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -149,11 +163,12 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
             && ((seen_mask & 7_u64) != 7_u64
                 || state.has_failed_required())
         {
-            let mut map = state.into_degraded_map(&["enabled", "protocolRevision", "supportsImages", "supportsEncryptedPosts"]);
+            let mut map = state.into_degraded_map(&["enabled", "protocolRevision", "supportsImages", "supportsEncryptedPosts", "supportsStories"]);
             petrel_core::serde_bridge::recover_field(&mut map, "enabled", f_0.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "protocolRevision", f_1.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "supportsImages", f_2.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "supportsEncryptedPosts", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "supportsStories", f_4.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -161,6 +176,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
             protocol_revision: f_1.ok_or_else(|| serde::de::Error::missing_field("protocolRevision"))?,
             supports_images: f_2.ok_or_else(|| serde::de::Error::missing_field("supportsImages"))?,
             supports_encrypted_posts: f_3,
+            supports_stories: f_4,
         }))
     }
 }

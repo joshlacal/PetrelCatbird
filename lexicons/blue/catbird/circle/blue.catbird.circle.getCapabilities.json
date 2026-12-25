@@ -14,7 +14,8 @@
             "enabled": { "type": "boolean" },
             "protocolRevision": { "type": "string" },
             "supportsImages": { "type": "boolean" },
-            "supportsEncryptedPosts": { "type": "boolean", "description": "Whether this service accepts and serves encrypted Circle posts." }
+            "supportsEncryptedPosts": { "type": "boolean", "description": "Whether this service accepts and serves encrypted Circle posts." },
+            "supportsStories": { "type": "boolean", "description": "Whether this service holds story keys and lists Circle stories. Absent means no." }
           }
         }
       },
