@@ -26,6 +26,6 @@ object BlueCatbirdCircleEncryptedDefs {
     val spaceDeclaration = SpaceDeclarationDescriptor(
         nsid = "blue.catbird.circle.encrypted", keyType = "tid",
         title = "Catbird Encrypted Circle", titleLang = mapOf(),
-        collections = listOf("blue.catbird.circle.metadata", "blue.catbird.circle.key", "blue.catbird.circle.post", "app.bsky.feed.like"),
+        collections = listOf("blue.catbird.circle.metadata", "blue.catbird.circle.key", "blue.catbird.circle.post", "blue.catbird.circle.story", "app.bsky.feed.like"),
     )
 }

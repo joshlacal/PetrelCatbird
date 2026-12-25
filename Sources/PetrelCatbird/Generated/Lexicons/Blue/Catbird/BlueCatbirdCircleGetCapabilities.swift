@@ -17,17 +17,21 @@ public struct BlueCatbirdCircleGetCapabilities {
         public let supportsImages: Bool
         /// Whether this service accepts and serves encrypted Circle posts.
         public let supportsEncryptedPosts: Bool?
+        /// Whether this service holds story keys and lists Circle stories. Absent means no.
+        public let supportsStories: Bool?
 
         public init(
             enabled: Bool,
             protocolRevision: String,
             supportsImages: Bool,
-            supportsEncryptedPosts: Bool? = nil
+            supportsEncryptedPosts: Bool? = nil,
+            supportsStories: Bool? = nil
         ) {
             self.enabled = enabled
             self.protocolRevision = protocolRevision
             self.supportsImages = supportsImages
             self.supportsEncryptedPosts = supportsEncryptedPosts
+            self.supportsStories = supportsStories
         }
 
         public init(from decoder: Decoder) throws {
@@ -62,6 +66,13 @@ public struct BlueCatbirdCircleGetCapabilities {
                 _LexiconDecodeDiagnostics.optionalPropertyDegraded("supportsEncryptedPosts", error)
                 self.supportsEncryptedPosts = nil
             }
+            do {
+                self.supportsStories = try container.decodeIfPresent(Bool.self, forKey: "supportsStories", rejectingNull: strict)
+            } catch {
+                guard !strict else { throw error }
+                _LexiconDecodeDiagnostics.optionalPropertyDegraded("supportsStories", error)
+                self.supportsStories = nil
+            }
         }
 
         public func encode(to encoder: Encoder) throws {
@@ -76,6 +87,9 @@ public struct BlueCatbirdCircleGetCapabilities {
             if let value = self.supportsEncryptedPosts {
                 try container.encode(value, forKey: .supportsEncryptedPosts)
             }
+            if let value = self.supportsStories {
+                try container.encode(value, forKey: .supportsStories)
+            }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -84,6 +98,7 @@ public struct BlueCatbirdCircleGetCapabilities {
             case protocolRevision
             case supportsImages
             case supportsEncryptedPosts
+            case supportsStories
             case _petrelDollarType
             case _petrelUnknown
 
@@ -94,6 +109,7 @@ public struct BlueCatbirdCircleGetCapabilities {
                 case .protocolRevision: "protocolRevision"
                 case .supportsImages: "supportsImages"
                 case .supportsEncryptedPosts: "supportsEncryptedPosts"
+                case .supportsStories: "supportsStories"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -111,6 +127,8 @@ public struct BlueCatbirdCircleGetCapabilities {
                         if _NewCodableMacroSupport.loadPacked5to7(_base, count: 7) == 0x64656C6262616E65 { return Self.enabled }
                     case 14:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7374726F70707573) | (_NewCodableMacroSupport.loadU64(_base, offset: 6) ^ 0x736567616D497374)) == 0 { return Self.supportsImages }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x7374726F70707573) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x736569726F745373)) == 0 { return Self.supportsStories }
                     case 16:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6C6F636F746F7270) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x6E6F697369766552)) == 0 { return Self.protocolRevision }
                     case 22:
@@ -126,6 +144,8 @@ public struct BlueCatbirdCircleGetCapabilities {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "enabled", count: 7) { return Self.enabled }
                     case 14:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "supportsImages", count: 14) { return Self.supportsImages }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "supportsStories", count: 15) { return Self.supportsStories }
                     case 16:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "protocolRevision", count: 16) { return Self.protocolRevision }
                     case 22:
@@ -150,6 +170,7 @@ public struct BlueCatbirdCircleGetCapabilities {
                 var _nc_protocolRevision: String?
                 var _nc_supportsImages: Bool?
                 var _nc_supportsEncryptedPosts: Bool?
+                var _nc_supportsStories: Bool?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
@@ -172,6 +193,10 @@ public struct BlueCatbirdCircleGetCapabilities {
                         if (_ncSeen & (1 << 3)) != 0 { return }
                         _ncSeen |= 1 << 3
                         _nc_supportsEncryptedPosts = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Bool.self, name: "supportsEncryptedPosts", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .supportsStories:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_supportsStories = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtra(Bool.self, name: "supportsStories", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case ._petrelDollarType:
                         break
                     case ._petrelUnknown:
@@ -191,7 +216,8 @@ public struct BlueCatbirdCircleGetCapabilities {
                     enabled: _nc_enabled,
                     protocolRevision: _nc_protocolRevision,
                     supportsImages: _nc_supportsImages,
-                    supportsEncryptedPosts: _nc_supportsEncryptedPosts
+                    supportsEncryptedPosts: _nc_supportsEncryptedPosts,
+                    supportsStories: _nc_supportsStories
                 )
             }
         }
@@ -202,12 +228,15 @@ public struct BlueCatbirdCircleGetCapabilities {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(127)
+                d._reserveCompactCapacity(158)
                 try d._encodePreformatted("\"enabled\":", value: self.enabled)
                 try d._encodePreformatted(",\"protocolRevision\":", value: self.protocolRevision)
                 try d._encodePreformatted(",\"supportsImages\":", value: self.supportsImages)
                 if let value = self.supportsEncryptedPosts {
                     try d._encodePreformatted(",\"supportsEncryptedPosts\":", value: value)
+                }
+                if let value = self.supportsStories {
+                    try d._encodePreformatted(",\"supportsStories\":", value: value)
                 }
                 if let typeTag {
                     try d._encodePreformatted(",\"$type\":", value: typeTag)
@@ -228,6 +257,7 @@ public struct BlueCatbirdCircleGetCapabilities {
                 var _nc_protocolRevision: String?
                 var _nc_supportsImages: Bool?
                 var _nc_supportsEncryptedPosts: Bool?
+                var _nc_supportsStories: Bool?
                 var _ncSeen: UInt32 = 0
                 var _field: _NewCodableFields = ._petrelUnknown
                 try structDecoder._decodeEachFieldCompact { fieldDecoder throws(CodingError.Decoding) in
@@ -250,6 +280,10 @@ public struct BlueCatbirdCircleGetCapabilities {
                         if (_ncSeen & (1 << 3)) != 0 { return }
                         _ncSeen |= 1 << 3
                         _nc_supportsEncryptedPosts = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Bool.self, name: "supportsEncryptedPosts", from: &valueDecoder, strict: strict, rejectingNull: true)
+                    case .supportsStories:
+                        if (_ncSeen & (1 << 4)) != 0 { return }
+                        _ncSeen |= 1 << 4
+                        _nc_supportsStories = try _LexiconCBORHelpers.decodeOptionalLenientNoExtra(Bool.self, name: "supportsStories", from: &valueDecoder, strict: strict, rejectingNull: true)
                     case ._petrelDollarType:
                         break
                     case ._petrelUnknown:
@@ -269,7 +303,8 @@ public struct BlueCatbirdCircleGetCapabilities {
                     enabled: _nc_enabled,
                     protocolRevision: _nc_protocolRevision,
                     supportsImages: _nc_supportsImages,
-                    supportsEncryptedPosts: _nc_supportsEncryptedPosts
+                    supportsEncryptedPosts: _nc_supportsEncryptedPosts,
+                    supportsStories: _nc_supportsStories
                 )
             }
         }
@@ -286,6 +321,7 @@ public struct BlueCatbirdCircleGetCapabilities {
                 var _nc_protocolRevision: String?
                 var _nc_supportsImages: Bool?
                 var _nc_supportsEncryptedPosts: Bool?
+                var _nc_supportsStories: Bool?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
                     switch try _d._readFieldKey(_NewCodableFields.self, cursor: &_c) {
@@ -317,6 +353,13 @@ public struct BlueCatbirdCircleGetCapabilities {
                             _ncSeen |= 1 << 3
                             _nc_supportsEncryptedPosts = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Bool.self, name: "supportsEncryptedPosts", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
                         }
+                    case .supportsStories:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_supportsStories = try _LexiconCBORHelpers.decodeOptionalLenientNoExtraFast(Bool.self, name: "supportsStories", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case ._petrelDollarType:
                         try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
@@ -337,7 +380,8 @@ public struct BlueCatbirdCircleGetCapabilities {
                     enabled: _nc_enabled,
                     protocolRevision: _nc_protocolRevision,
                     supportsImages: _nc_supportsImages,
-                    supportsEncryptedPosts: _nc_supportsEncryptedPosts
+                    supportsEncryptedPosts: _nc_supportsEncryptedPosts,
+                    supportsStories: _nc_supportsStories
                 )
             }
         }
@@ -351,7 +395,8 @@ public struct BlueCatbirdCircleGetCapabilities {
             var _mapCount = 3
             _mapCount &+= (typeTag != nil ? 1 : 0)
             _mapCount &+= (self.supportsEncryptedPosts != nil ? 1 : 0)
-            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 111)
+            _mapCount &+= (self.supportsStories != nil ? 1 : 0)
+            try encoder._beginCanonicalMap(count: _mapCount, estimatedCapacity: 138)
             if let typeTag {
                 encoder._appendPreformattedCBOR("\u{65}$type")
                 try encoder.encodeString(typeTag)
@@ -360,6 +405,10 @@ public struct BlueCatbirdCircleGetCapabilities {
             try encoder.encode(self.enabled)
             encoder._appendPreformattedCBOR("\u{6e}supportsImages")
             try encoder.encode(self.supportsImages)
+            if let value = self.supportsStories {
+                encoder._appendPreformattedCBOR("\u{6f}supportsStories")
+                try encoder.encode(value)
+            }
             encoder._appendPreformattedCBOR("\u{70}protocolRevision")
             try encoder.encode(self.protocolRevision)
             if let value = self.supportsEncryptedPosts {
@@ -370,7 +419,7 @@ public struct BlueCatbirdCircleGetCapabilities {
         }
 
         public func toCBORValue() throws -> Any {
-            var map = OrderedCBORMap(minimumCapacity: 4)
+            var map = OrderedCBORMap(minimumCapacity: 5)
             let enabledValue = try self.enabled.toCBORValue()
             map.append(key: "enabled", value: enabledValue)
             let protocolRevisionValue = try self.protocolRevision.toCBORValue()
@@ -381,6 +430,10 @@ public struct BlueCatbirdCircleGetCapabilities {
                 let supportsEncryptedPostsValue = try value.toCBORValue()
                 map.append(key: "supportsEncryptedPosts", value: supportsEncryptedPostsValue)
             }
+            if let value = self.supportsStories {
+                let supportsStoriesValue = try value.toCBORValue()
+                map.append(key: "supportsStories", value: supportsStoriesValue)
+            }
             return map
         }
 
@@ -389,6 +442,7 @@ public struct BlueCatbirdCircleGetCapabilities {
             case protocolRevision
             case supportsImages
             case supportsEncryptedPosts
+            case supportsStories
         }
     }
 

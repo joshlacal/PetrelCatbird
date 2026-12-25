@@ -1,0 +1,95 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.circle.putStoryHalf",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "description": "Store the service's half of a story's key until the story ends. Only the Circle's owner can call this. Repeating the same call is safe. Publish the story record after this succeeds.",
+      "input": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "space",
+            "story",
+            "createdAt",
+            "expiresAt",
+            "authorEpochHead",
+            "serviceHalfCommitment",
+            "serviceHalf"
+          ],
+          "properties": {
+            "space": {
+              "type": "string",
+              "format": "space-ref"
+            },
+            "story": {
+              "type": "string",
+              "format": "at-uri",
+              "description": "The story's address: at://<owner DID>/blue.catbird.circle.story/<rkey>."
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "datetime",
+              "description": "As in the story record."
+            },
+            "expiresAt": {
+              "type": "string",
+              "format": "datetime",
+              "description": "As in the story record."
+            },
+            "authorEpochHead": {
+              "type": "bytes",
+              "minLength": 32,
+              "maxLength": 32,
+              "description": "Head of the author epoch that signs the story."
+            },
+            "serviceHalfCommitment": {
+              "type": "bytes",
+              "minLength": 32,
+              "maxLength": 32,
+              "description": "Commitment from the sealed story. The service checks the half against it."
+            },
+            "serviceHalf": {
+              "type": "bytes",
+              "minLength": 32,
+              "maxLength": 32,
+              "description": "The secret half."
+            }
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "properties": {}
+        }
+      },
+      "errors": [
+        {
+          "name": "AuthRequired"
+        },
+        {
+          "name": "AccessRemoved"
+        },
+        {
+          "name": "UnsupportedPDS"
+        },
+        {
+          "name": "ProtocolRevisionMismatch"
+        },
+        {
+          "name": "UpstreamUnavailable"
+        },
+        {
+          "name": "Conflict",
+          "description": "This story address was used before."
+        },
+        {
+          "name": "TooManyRequests"
+        }
+      ]
+    }
+  }
+}

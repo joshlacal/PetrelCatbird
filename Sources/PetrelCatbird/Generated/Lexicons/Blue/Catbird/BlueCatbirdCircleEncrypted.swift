@@ -21,7 +21,7 @@ public struct BlueCatbirdCircleEncrypted {
     public static let spaceDeclaration = SpaceDeclarationDescriptor(
         nsid: "blue.catbird.circle.encrypted", keyType: "tid",
         title: "Catbird Encrypted Circle", titleLang: [:],
-        collections: ["blue.catbird.circle.metadata", "blue.catbird.circle.key", "blue.catbird.circle.post", "app.bsky.feed.like"]
+        collections: ["blue.catbird.circle.metadata", "blue.catbird.circle.key", "blue.catbird.circle.post", "blue.catbird.circle.story", "app.bsky.feed.like"]
     )
 
 }
