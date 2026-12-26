@@ -1,11 +1,47 @@
 //! Dev-only B2 parity harness comparing `petrel-catbird` + `petrel-api` against
 //! Jacquard 0.13 golden outputs (`fixtures/` and `goldens/`).
 
+use std::cell::RefCell;
+use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
-use petrel_core::{
-    DeclaredXrpcError, DecodeError, FromValue, ToValue, XrpcOutput, xrpc::XrpcErrorBody,
-};
+use petrel_core::{DeclaredXrpcError, DecodeError, FromValue, ToValue, xrpc::XrpcErrorBody};
+
+thread_local! {
+    static ACCESSED_FILES: RefCell<Option<BTreeSet<PathBuf>>> = const { RefCell::new(None) };
+}
+
+struct AccessTrackingGuard;
+
+impl Drop for AccessTrackingGuard {
+    fn drop(&mut self) {
+        ACCESSED_FILES.with(|slot| {
+            *slot.borrow_mut() = None;
+        });
+    }
+}
+
+fn record_access(path: &Path) {
+    let root = parity_root();
+    if let Ok(rel) = path.strip_prefix(&root) {
+        ACCESSED_FILES.with(|slot| {
+            if let Some(set) = slot.borrow_mut().as_mut() {
+                set.insert(rel.to_path_buf());
+            }
+        });
+    }
+}
+
+/// Runs `f` on the current thread while recording every fixture and golden file
+/// loaded via this crate's helper functions (as paths relative to `parity_root()`).
+pub fn track_accessed_files<F: FnOnce()>(f: F) -> BTreeSet<PathBuf> {
+    ACCESSED_FILES.with(|slot| {
+        *slot.borrow_mut() = Some(BTreeSet::new());
+    });
+    let _guard = AccessTrackingGuard;
+    f();
+    ACCESSED_FILES.with(|slot| slot.borrow_mut().take().unwrap_or_default())
+}
 
 #[derive(Debug, Clone, serde::Deserialize)]
 pub struct FixtureMeta {
@@ -43,22 +79,29 @@ pub fn parity_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).to_path_buf()
 }
 
+pub fn load_fixture_meta(nsid: &str, case: &str) -> FixtureMeta {
+    let path = parity_root()
+        .join("fixtures")
+        .join(nsid)
+        .join(format!("{case}.meta.json"));
+    record_access(&path);
+    let text = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("failed to read fixture meta {}: {e}", path.display()));
+    serde_json::from_str(&text)
+        .unwrap_or_else(|e| panic!("failed to parse fixture meta {}: {e}", path.display()))
+}
+
 pub fn load_fixture_text(nsid: &str, case: &str) -> String {
+    let meta = load_fixture_meta(nsid, case);
+    assert_eq!(meta.nsid, nsid, "{nsid}/{case}: fixture meta nsid mismatch");
+    assert_eq!(meta.case, case, "{nsid}/{case}: fixture meta case mismatch");
     let path = parity_root()
         .join("fixtures")
         .join(nsid)
         .join(format!("{case}.json"));
+    record_access(&path);
     std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("failed to read fixture {}: {e}", path.display()))
-}
-
-pub fn load_fixture_bytes(nsid: &str, case: &str) -> Vec<u8> {
-    let path = parity_root()
-        .join("fixtures")
-        .join(nsid)
-        .join(format!("{case}.bin"));
-    std::fs::read(&path)
-        .unwrap_or_else(|e| panic!("failed to read raw fixture {}: {e}", path.display()))
 }
 
 pub fn load_golden_json(nsid: &str, case: &str) -> serde_json::Value {
@@ -66,6 +109,7 @@ pub fn load_golden_json(nsid: &str, case: &str) -> serde_json::Value {
         .join("goldens")
         .join(nsid)
         .join(format!("{case}.json"));
+    record_access(&path);
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("failed to read golden {}: {e}", path.display()));
     serde_json::from_str(&text)
@@ -77,17 +121,9 @@ pub fn load_golden_cbor(nsid: &str, case: &str) -> Vec<u8> {
         .join("goldens")
         .join(nsid)
         .join(format!("{case}.cbor"));
+    record_access(&path);
     std::fs::read(&path)
         .unwrap_or_else(|e| panic!("failed to read golden cbor {}: {e}", path.display()))
-}
-
-pub fn load_golden_bin(nsid: &str, case: &str) -> Vec<u8> {
-    let path = parity_root()
-        .join("goldens")
-        .join(nsid)
-        .join(format!("{case}.bin"));
-    std::fs::read(&path)
-        .unwrap_or_else(|e| panic!("failed to read golden bin {}: {e}", path.display()))
 }
 
 pub fn load_golden_meta(nsid: &str, case: &str) -> GoldenMeta {
@@ -95,6 +131,7 @@ pub fn load_golden_meta(nsid: &str, case: &str) -> GoldenMeta {
         .join("goldens")
         .join(nsid)
         .join(format!("{case}.meta.json"));
+    record_access(&path);
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("failed to read golden meta {}: {e}", path.display()));
     serde_json::from_str(&text)
@@ -216,6 +253,8 @@ where
 {
     let raw = load_fixture_text(nsid, case);
     let golden = load_golden_json(nsid, case);
+    let meta = load_golden_meta(nsid, case);
+    assert_eq!(meta.status, "ok", "{nsid}/{case} golden was not ok");
     let body: XrpcErrorBody = petrel_core::from_json(raw.as_bytes())
         .unwrap_or_else(|e| panic!("{nsid}/{case}: XrpcErrorBody decode failed: {e}"));
     let err = E::from_wire_name(&body.error);
@@ -228,18 +267,4 @@ where
     assert_eq!(err.wire_name(), golden["error"].as_str().unwrap());
     let golden_msg = golden.get("message").and_then(|v| v.as_str());
     assert_eq!(body.message.as_deref(), golden_msg);
-}
-
-pub fn assert_raw_output_passthrough<O>(nsid: &str, case: &str) -> O
-where
-    O: XrpcOutput + std::fmt::Debug,
-{
-    let raw = load_fixture_bytes(nsid, case);
-    let golden = load_golden_bin(nsid, case);
-    assert_eq!(
-        raw, golden,
-        "{nsid}/{case}: fixture/golden raw bytes differ"
-    );
-    O::from_body(&raw)
-        .unwrap_or_else(|e| panic!("{nsid}/{case}: XrpcOutput::from_body failed: {e}"))
 }
