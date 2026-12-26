@@ -3,7 +3,7 @@
 ## Current bindings
 
 The Swift, Kotlin and Rust overlays share the [Petrel revision recorded by SwiftPM](Package.resolved).
-[Package.swift](Package.swift) accepts Petrel `3.4.0..<3.5.0`. The [pin resolver](.github/actions/resolve-petrel-pin/action.yml)
+[Package.swift](Package.swift) accepts Petrel `3.5.0..<3.6.0`. The [pin resolver](.github/actions/resolve-petrel-pin/action.yml)
 checks that range and gives [Swift](.github/workflows/swift.yml), [Kotlin](.github/workflows/kotlin.yml),
 [Rust](.github/workflows/rust.yml), [code generation](.github/workflows/codegen.yml)
 and [API documentation](.github/workflows/docs-pages.yml) the same version and revision.
@@ -33,6 +33,13 @@ Before cutting a `3.x` semver tag (so downstream consumers such as `Catbird` and
 5. **Docs (`docs-pages.yml`)**: Swift DocC (`PETREL_LOCAL_INTEGRATION=0`) and `petrel-catbird` rustdoc built against the same canonical `Petrel` revision.
 
 The dated entries below record the inputs and results at each revision.
+
+## Petrel 3.5.0 (2026-12-26)
+
+The overlay requires Petrel `3.5.0..<3.6.0`. The [3.5.0 tag](https://github.com/joshlacal/Petrel/releases/tag/3.5.0)
+points to `e3c7df15838a70c047e57b8998be92f7414e4a7b`.
+Regenerating with the generator of Petrel 3.5.0 reproduced the committed Swift, Kotlin
+and Rust trees byte for byte.
 
 ## Petrel 3.4.0 (2026-12-16)
 
