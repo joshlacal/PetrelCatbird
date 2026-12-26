@@ -42,7 +42,7 @@ jobs:
     timeout-minutes: 120
     env:
       # Petrel requires Swift tools 6.4, which ships with Xcode 27.
-      DEVELOPER_DIR: /Applications/Xcode_27.0.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
       PETREL_LOCAL_INTEGRATION: '0'
       SWIFTFORMAT_VERSION: '0.64.0'
       SWIFTFORMAT_MACOS_SHA256: '95ea62625d0b898a7af870293311ae6f09e4a3147ecd900593687e4b9ab2fd98'
