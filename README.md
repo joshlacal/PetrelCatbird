@@ -33,3 +33,19 @@ Both `blue.catbird.labyrinth.*` and `blue.catbird.mlsChat.*` are retired and hav
 Edit the JSON schema under `lexicons/`, checkpoint with `jj new`, and regenerate Swift, Kotlin, and Rust from the sibling `Petrel/` checkout (at the `Package.resolved` revision) followed by SwiftFormat **0.64.0** from `PetrelCatbird/`. CI (`codegen.yml`) enforces zero diff across all three generated directories. [Generation history and exact commands](CODEGEN_PROVENANCE.md)
 
 The Jacquard 0.13 compatibility surface in `catbird-atproto` uses a separate generator (`mls-codegen` + `Scripts/regenerate.py`). Run `./scripts/regenerate-atproto-types.sh generate` from the workspace root whenever `lexicons/` changes. [Jacquard generation guide](https://github.com/joshlacal/catbird-atproto/blob/main/CODEGEN_PROVENANCE.md) · [B2 Jacquard parity harness](rust/parity/README.md)
+
+## Local lint & hooks
+
+Install `lefthook`, `swiftlint`, and SwiftFormat **0.64.0** once to run the Swift and Rust CI gates locally:
+
+```sh
+brew install lefthook swiftlint
+lefthook install
+```
+
+Jujutsu (`jj`) does not invoke native git hooks automatically. Run the hooks manually before pushing:
+
+```sh
+lefthook run pre-commit
+lefthook run pre-push
+```
