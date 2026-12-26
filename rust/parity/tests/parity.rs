@@ -1,7 +1,7 @@
 //! B2 Jacquard 0.13 <-> Petrel parity diff harness.
 //!
-//! Exercises all 88 extracted & captured fixture cases against `petrel-catbird`
-//! and `petrel-api` and compares against the Jacquard 0.13 golden outputs.
+//! Exercises all 76 extracted & captured fixture cases (74 committed + 2 optional local-only)
+//! against `petrel-catbird` and `petrel-api` and compares against the Jacquard 0.13 golden outputs.
 
 use petrel_api::generated::{
     app::bsky::{
@@ -44,7 +44,8 @@ use petrel_catbird::generated::blue::catbird::{
 };
 use petrel_catbird_parity::{
     assert_error_wire, assert_json_eq_allowing_unpadded_bytes, assert_rejects_petrel,
-    load_fixture_text, load_golden_cbor, load_golden_json, load_golden_meta, roundtrip_petrel,
+    load_fixture_text, load_golden_cbor, load_golden_json, load_golden_meta, parity_root,
+    roundtrip_petrel, track_accessed_files,
 };
 use petrel_core::{ToQueryParams, Value};
 
@@ -52,7 +53,7 @@ use petrel_core::{ToQueryParams, Value};
 fn parity_account_erasure_completion() {
     for case in ["output_empty", "output_queued", "output_confirmed"] {
         roundtrip_petrel::<DeleteAccountDataOutput>(
-            "blue.catbird.labyrinth.deleteAccountData",
+            "blue.catbird.partridge.deleteAccountData",
             case,
             true,
         );
@@ -101,6 +102,14 @@ fn parity_blob_upload_contract() {
         "blob_upload_prep_valid_array_bytes",
     );
     assert_eq!(petrel_core::to_dag_cbor(&parsed).unwrap(), golden_cbor);
+    assert_eq!(
+        load_golden_meta(
+            "blue.catbird.chat.defs",
+            "blob_upload_prep_valid_array_bytes"
+        )
+        .status,
+        "ok"
+    );
 
     // 2. Missing required fields reject in both Jacquard and Petrel.
     for case in [
@@ -127,8 +136,14 @@ fn parity_blob_upload_contract() {
             "$bytes": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
         });
         let s = serde_json::to_string(&v).unwrap();
-        let _: BlobUploadPreparationBody = petrel_core::from_json(s.as_bytes())
+        let parsed_case: BlobUploadPreparationBody = petrel_core::from_json(s.as_bytes())
             .expect("validate_fail fixture decodes at wire layer");
+        let re_case_json = serde_json::from_slice::<serde_json::Value>(
+            &petrel_core::to_json(&parsed_case).unwrap(),
+        )
+        .unwrap();
+        let golden_case_json = load_golden_json("blue.catbird.chat.defs", case);
+        assert_json_eq_allowing_unpadded_bytes(&re_case_json, &golden_case_json, case);
     }
 }
 
@@ -150,27 +165,26 @@ fn parity_blue_catbird_chat_surface() {
         true,
     );
 
-    let raw_with_head = load_fixture_text(
+    roundtrip_petrel::<ParticipantView>(
         "blue.catbird.chat.defs",
-        "participant_view_with_labyrinth_head",
-    )
-    .replace("\"labyrinthHead\"", "\"partridgeHead\"");
-    let pv_with_head: ParticipantView = petrel_core::from_json(raw_with_head.as_bytes()).unwrap();
-    assert!(pv_with_head.partridge_head.is_some());
-    let pv_cbor = petrel_core::to_dag_cbor(&pv_with_head).unwrap();
-    assert_eq!(
-        petrel_core::from_dag_cbor::<ParticipantView>(&pv_cbor).unwrap(),
-        pv_with_head
+        "participant_view_with_partridge_head",
+        true,
     );
     roundtrip_petrel::<ParticipantView>(
         "blue.catbird.chat.defs",
-        "participant_view_without_labyrinth_head",
+        "participant_view_without_partridge_head",
         true,
     );
 
     // Inline knownValues `protocolVersion` stays `String` per Plan §Lane B.
     let pv_raw = load_fixture_text("blue.catbird.chat.declaration", "protocol_version_2");
     let pv: String = serde_json::from_str(&pv_raw).unwrap();
+    let pv_golden = load_golden_json("blue.catbird.chat.declaration", "protocol_version_2");
+    assert_eq!(
+        load_golden_meta("blue.catbird.chat.declaration", "protocol_version_2").status,
+        "ok"
+    );
+    assert_eq!(serde_json::json!(pv), pv_golden);
     assert_eq!(pv, "2");
     let decl = Declaration::new(
         "all".into(),
@@ -240,19 +254,24 @@ fn parity_com_atproto_space_surface() {
     roundtrip_petrel::<ListWritersOutput>("com.atproto.space.listWriters", "output_empty", true);
 
     // Query Params use ToQueryParams rather than JSON Deserialize.
-    let mut lw_params = ListWritersParams::new(
-        "at:space/did:plc:space/app.bsky.group/demo"
-            .parse()
-            .unwrap(),
+    let lw_fixture: serde_json::Value = serde_json::from_str(&load_fixture_text(
+        "com.atproto.space.listWriters",
+        "params_opaque_cursor",
+    ))
+    .unwrap();
+    let lw_golden = load_golden_json("com.atproto.space.listWriters", "params_opaque_cursor");
+    assert_eq!(
+        load_golden_meta("com.atproto.space.listWriters", "params_opaque_cursor").status,
+        "ok"
     );
-    lw_params.cursor = Some("not-a-tid".into());
+    let mut lw_params =
+        ListWritersParams::new(lw_fixture["space"].as_str().unwrap().parse().unwrap());
+    lw_params.cursor = lw_fixture["cursor"].as_str().map(str::to_owned);
     let mut pairs = Vec::new();
     lw_params.to_query_params(&mut pairs);
-    assert!(pairs.contains(&("cursor", "not-a-tid".to_owned())));
-    assert!(pairs.contains(&(
-        "space",
-        "at:space/did:plc:space/app.bsky.group/demo".to_owned()
-    )));
+    assert!(pairs.contains(&("cursor", lw_golden["cursor"].as_str().unwrap().to_owned())));
+    assert!(pairs.contains(&("space", lw_golden["space"].as_str().unwrap().to_owned())));
+    assert!(pairs.contains(&("limit", lw_golden["limit"].as_u64().unwrap().to_string())));
 
     roundtrip_petrel::<PutMembersInput>("com.atproto.memberspace.putMembers", "input_valid", true);
     roundtrip_petrel::<RemoveMembersInput>(
@@ -271,16 +290,52 @@ fn parity_com_atproto_space_surface() {
         true,
     );
 
+    let ls_fixture: serde_json::Value = serde_json::from_str(&load_fixture_text(
+        "com.atproto.space.listSpaces",
+        "params_space_type",
+    ))
+    .unwrap();
+    let ls_golden = load_golden_json("com.atproto.space.listSpaces", "params_space_type");
+    assert_eq!(
+        load_golden_meta("com.atproto.space.listSpaces", "params_space_type").status,
+        "ok"
+    );
     let mut ls_params = ListSpacesParams::new();
-    ls_params.space_type = Some("app.bsky.group".parse().unwrap());
+    ls_params.space_type = Some(ls_fixture["spaceType"].as_str().unwrap().parse().unwrap());
     let mut ls_pairs = Vec::new();
     ls_params.to_query_params(&mut ls_pairs);
     assert_eq!(
         ls_pairs,
         [
-            ("spaceType", "app.bsky.group".to_owned()),
-            ("limit", "50".to_owned())
+            (
+                "spaceType",
+                ls_golden["spaceType"].as_str().unwrap().to_owned()
+            ),
+            ("limit", ls_golden["limit"].as_u64().unwrap().to_string())
         ]
+    );
+
+    let ls_legacy_fixture: serde_json::Value = serde_json::from_str(&load_fixture_text(
+        "com.atproto.space.listSpaces",
+        "params_legacy_type_extra",
+    ))
+    .unwrap();
+    let ls_legacy_golden =
+        load_golden_json("com.atproto.space.listSpaces", "params_legacy_type_extra");
+    assert_eq!(
+        load_golden_meta("com.atproto.space.listSpaces", "params_legacy_type_extra").status,
+        "ok"
+    );
+    assert!(ls_legacy_fixture.get("spaceType").is_none());
+    let ls_legacy_params = ListSpacesParams::new();
+    let mut ls_legacy_pairs = Vec::new();
+    ls_legacy_params.to_query_params(&mut ls_legacy_pairs);
+    assert_eq!(
+        ls_legacy_pairs,
+        [(
+            "limit",
+            ls_legacy_golden["limit"].as_u64().unwrap().to_string()
+        )]
     );
 
     roundtrip_petrel::<CreateSpaceInput>(
@@ -320,6 +375,10 @@ fn parity_com_atproto_space_surface() {
         petrel_core::to_dag_cbor(&ms_explicit).unwrap(),
         load_golden_cbor("com.atproto.space.createSpace", "input_memberspace")
     );
+    assert_eq!(
+        load_golden_meta("com.atproto.space.createSpace", "input_memberspace").status,
+        "ok"
+    );
 
     let mg_raw = load_fixture_text("com.atproto.space.createSpace", "input_managedspace");
     let mut mg: CreateSpaceInput = petrel_core::from_json(mg_raw.as_bytes()).unwrap();
@@ -343,6 +402,10 @@ fn parity_com_atproto_space_surface() {
         petrel_core::to_dag_cbor(&mg).unwrap(),
         load_golden_cbor("com.atproto.space.createSpace", "input_managedspace")
     );
+    assert_eq!(
+        load_golden_meta("com.atproto.space.createSpace", "input_managedspace").status,
+        "ok"
+    );
 
     assert_rejects_petrel::<CreateSpaceInput>(
         "com.atproto.space.createSpace",
@@ -365,6 +428,10 @@ fn parity_com_atproto_space_surface() {
         petrel_core::to_dag_cbor(&gs).unwrap(),
         load_golden_cbor("com.atproto.space.getSpace", "output_managedspace")
     );
+    assert_eq!(
+        load_golden_meta("com.atproto.space.getSpace", "output_managedspace").status,
+        "ok"
+    );
 }
 
 #[test]
@@ -374,11 +441,11 @@ fn parity_conversation_space_contract() {
     // whereas Jacquard 0.13 erroneously encodes it as CBOR tag 42 (`Value::Link`).
     // Verify JSON parity + CBOR roundtrip + exact Value diff (only `.cid` is String vs Link).
     roundtrip_petrel::<SpaceBatchView>(
-        "blue.catbird.labyrinth.defs",
+        "blue.catbird.partridge.defs",
         "space_batch_view_valid",
         false,
     );
-    let sbv_raw = load_fixture_text("blue.catbird.labyrinth.defs", "space_batch_view_valid");
+    let sbv_raw = load_fixture_text("blue.catbird.partridge.defs", "space_batch_view_valid");
     let sbv: SpaceBatchView = petrel_core::from_json(sbv_raw.as_bytes()).unwrap();
     let petrel_cbor = petrel_core::to_dag_cbor(&sbv).unwrap();
     assert_eq!(
@@ -387,7 +454,7 @@ fn parity_conversation_space_contract() {
     );
     let mut petrel_val = petrel_core::dagcbor::decode(&petrel_cbor).unwrap();
     let jacquard_val = petrel_core::dagcbor::decode(&load_golden_cbor(
-        "blue.catbird.labyrinth.defs",
+        "blue.catbird.partridge.defs",
         "space_batch_view_valid",
     ))
     .unwrap();
@@ -407,7 +474,7 @@ fn parity_conversation_space_contract() {
     petrel_map.insert("cid".into(), jacquard_map.get("cid").unwrap().clone());
     assert_eq!(petrel_val, jacquard_val);
     assert_rejects_petrel::<SpaceBatchView>(
-        "blue.catbird.labyrinth.defs",
+        "blue.catbird.partridge.defs",
         "space_batch_view_missing_redactions",
     );
 }
@@ -490,6 +557,27 @@ fn parity_named_bytes_and_push_registration() {
     let mut golden_sbd = load_golden_json("blue.catbird.chat.defs", "signed_blob_deletion");
     golden_sbd["body"]["$type"] = serde_json::json!("blue.catbird.chat.defs#blobDeletionBody");
     assert_json_eq_allowing_unpadded_bytes(&sbd_re_json, &golden_sbd, "signed_blob_deletion");
+    assert_eq!(
+        load_golden_meta("blue.catbird.chat.defs", "signed_blob_deletion").status,
+        "ok"
+    );
+    let mut sbd_cbor_val = petrel_core::dagcbor::decode(&sbd_cbor).unwrap();
+    let golden_sbd_cbor_val = petrel_core::dagcbor::decode(&load_golden_cbor(
+        "blue.catbird.chat.defs",
+        "signed_blob_deletion",
+    ))
+    .unwrap();
+    if let Value::Object(root_map) = &mut sbd_cbor_val
+        && let Some(Value::Object(body_map)) = root_map.get_mut("body")
+    {
+        assert_eq!(
+            body_map.remove("$type"),
+            Some(Value::String(
+                "blue.catbird.chat.defs#blobDeletionBody".into()
+            ))
+        );
+    }
+    assert_eq!(sbd_cbor_val, golden_sbd_cbor_val);
     roundtrip_petrel::<PushRegistrationBody>(
         "blue.catbird.chat.defs",
         "push_registration_body",
@@ -707,4 +795,57 @@ fn parity_wire_perf_extensions() {
         petrel_core::from_json(send_out_json.to_string().as_bytes()).unwrap();
     assert_eq!(send_out.acknowledged_seq, Some(14));
     assert_eq!(send_out.pruned_count, Some(2));
+}
+
+fn collect_files_recursively(
+    root: &std::path::Path,
+    dir: &std::path::Path,
+    out: &mut std::collections::BTreeSet<std::path::PathBuf>,
+) {
+    for entry in std::fs::read_dir(dir)
+        .unwrap_or_else(|e| panic!("failed to read directory {}: {e}", dir.display()))
+    {
+        let entry = entry.unwrap();
+        let path = entry.path();
+        if path.is_dir() {
+            collect_files_recursively(root, &path, out);
+        } else if path.is_file() {
+            let rel = path.strip_prefix(root).unwrap().to_path_buf();
+            out.insert(rel);
+        }
+    }
+}
+
+#[test]
+fn parity_fixture_and_golden_coverage() {
+    let accessed = track_accessed_files(|| {
+        parity_account_erasure_completion();
+        parity_blob_upload_contract();
+        parity_blue_catbird_chat_surface();
+        parity_circle_surface();
+        parity_com_atproto_space_surface();
+        parity_conversation_space_contract();
+        parity_get_convo_events_contract();
+        parity_open_union_and_site_standard();
+        parity_named_bytes_and_push_registration();
+        parity_captured_appview_and_local_private_captures();
+        parity_wire_perf_extensions();
+    });
+
+    let root = parity_root();
+    let mut on_disk = std::collections::BTreeSet::new();
+    collect_files_recursively(&root, &root.join("fixtures"), &mut on_disk);
+    collect_files_recursively(&root, &root.join("goldens"), &mut on_disk);
+
+    let unreferenced: Vec<_> = on_disk.difference(&accessed).collect();
+    assert!(
+        unreferenced.is_empty(),
+        "found {} unreferenced fixture/golden file(s) not exercised by any parity test:\n{}",
+        unreferenced.len(),
+        unreferenced
+            .iter()
+            .map(|p| format!("  - {}", p.display()))
+            .collect::<Vec<_>>()
+            .join("\n")
+    );
 }

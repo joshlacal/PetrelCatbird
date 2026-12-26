@@ -1,0 +1,13 @@
+{
+  "leafCount": 1,
+  "partridgeHead": {
+    "attestationKeyId": "key-1",
+    "epochHead": {
+      "$bytes": "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc="
+    },
+    "epochNumber": 3
+  },
+  "role": "member",
+  "status": "active",
+  "userDid": "did:plc:alice"
+}
