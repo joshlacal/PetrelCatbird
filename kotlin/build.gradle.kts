@@ -44,6 +44,23 @@ kotlin {
     jvmToolchain(17)
 }
 
+// Lock resolved dependency versions for standalone SDK builds so CI can verify
+// lockfile freshness and scan gradle.lockfile with osv-scanner. Android embeds
+// this directory as a subproject and manages its own dependency resolution.
+if (project == rootProject) {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+    tasks.register("resolveDependencyLocks") {
+        group = "verification"
+        description = "Resolves all lockable configurations to verify or update gradle.lockfile"
+        notCompatibleWithConfigurationCache("Filters configurations at execution time")
+        doLast {
+            configurations.filter { it.isCanBeResolved }.forEach { it.resolve() }
+        }
+    }
+}
+
 tasks.test {
     useJUnitPlatform()
 }

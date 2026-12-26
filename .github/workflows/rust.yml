@@ -35,6 +35,7 @@ jobs:
   rust:
     name: Rust overlay and Jacquard parity
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
