@@ -60,6 +60,14 @@ PETREL_LOCAL_INTEGRATION=0 swift package dump-package
 # Rust overlay + Jacquard 0.13 parity harness
 (cd rust/petrel-catbird && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked)
 (cd rust/parity && cargo fmt --check && cargo test --locked)
+
+# Local git hooks (SwiftLint, SwiftFormat 0.64.0, cargo fmt on pre-commit; cargo clippy on pre-push)
+brew install lefthook swiftlint
+lefthook install
+
+# Manual hook checks (required for jj users since jj does not invoke native git hooks automatically)
+lefthook run pre-commit
+lefthook run pre-push
 ```
 
 ### Downstream Synchronization
