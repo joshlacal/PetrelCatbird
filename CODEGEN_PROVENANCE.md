@@ -12,12 +12,18 @@ After updating the requirement, run `PETREL_LOCAL_INTEGRATION=0 swift package re
 from this directory so SwiftPM reads the published Git tags even when a sibling checkout exists.
 Verify the version and commit with `python3 Scripts/resolve-petrel-pin.py`.
 
-To regenerate from sibling checkouts (`../Petrel` checked out at the revision in `Package.resolved`), checkpoint affected files and run the following from `Petrel/` in its Python generator environment:
+To regenerate from sibling checkouts (`../Petrel` checked out at the revision in `Package.resolved`), checkpoint affected files and run the following from `Petrel/` using `petrel-gen-swift` (Swift + validated lexicon model export) and Petrel's Python generator environment (Kotlin and Rust):
 
 ```sh
-python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language swift
-python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language kotlin
-python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language rust
+swift build --package-path SwiftGenerator -c release
+./SwiftGenerator/.build/release/petrel-gen-swift \
+  --manifest ../PetrelCatbird/manifests/petrel-catbird.json \
+  --swift-output ../PetrelCatbird/Sources/PetrelCatbird/Generated \
+  --model-out /tmp/petrel-catbird-model.json
+PETREL_LEXICON_MODEL=/tmp/petrel-catbird-model.json \
+  python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language kotlin
+PETREL_LEXICON_MODEL=/tmp/petrel-catbird-model.json \
+  python3 run.py --manifest ../PetrelCatbird/manifests/petrel-catbird.json --language rust
 ```
 
 Format the Swift output with SwiftFormat **0.64.0** from the `PetrelCatbird/` root so it picks up this package's bounded formatter configuration ([.swiftformat](.swiftformat)). CI enforces zero uncommitted diffs and zero untracked files across `Sources/PetrelCatbird/Generated`, `kotlin/src/main/kotlin/blue/catbird/petrel/generated`, and `rust/petrel-catbird/src/generated` on every pull request, `main` push, and `*.*.*` tag.
@@ -29,7 +35,7 @@ Before cutting a `3.x` semver tag (so downstream consumers such as `Catbird` and
 1. **Swift (`swift.yml`)**: macOS `swift build` + `swift test`, iOS Simulator `xcodebuild build`, `PETREL_LOCAL_INTEGRATION=0 swift package dump-package` remote manifest check, and `release-manifest` + `resolve-petrel-pin` validation.
 2. **Kotlin (`kotlin.yml`)**: `./gradlew test --no-daemon` on JDK 17 against the sibling `Petrel` checkout at the canonical `Package.resolved` revision.
 3. **Rust (`rust.yml`)**: `cargo fmt --check`, `cargo clippy --locked --all-targets -- -D warnings`, `cargo test --locked`, and Jacquard 0.13 parity tests against the same canonical `Petrel` revision.
-4. **Codegen freshness (`codegen.yml`)**: `Petrel/run.py` for `swift`, `kotlin`, and `rust` plus SwiftFormat `0.64.0` producing zero diffs or untracked files.
+4. **Codegen freshness (`codegen.yml`)**: `Petrel` `petrel-gen-swift` for Swift and `PETREL_LEXICON_MODEL` + `Petrel/run.py` for `kotlin` and `rust` plus SwiftFormat `0.64.0` producing zero diffs or untracked files.
 5. **Docs (`docs-pages.yml`)**: Swift DocC (`PETREL_LOCAL_INTEGRATION=0`) and `petrel-catbird` rustdoc built against the same canonical `Petrel` revision.
 
 The dated entries below record the inputs and results at each revision.
