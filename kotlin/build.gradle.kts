@@ -8,6 +8,12 @@ plugins {
 group = "blue.catbird"
 version = "0.1.0"
 
+if (project == rootProject) {
+    dependencyLocking {
+        lockAllConfigurations()
+    }
+}
+
 dependencies {
     // Sibling subproject when embedded in the Android build (include + projectDir);
     // module coordinate (substituted by includeBuild) when built standalone.
