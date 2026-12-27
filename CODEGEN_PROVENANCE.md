@@ -40,6 +40,20 @@ Before cutting a `3.x` semver tag (so downstream consumers such as `Catbird` and
 
 The dated entries below record the inputs and results at each revision.
 
+## Device approval limit (2026-12-27)
+
+Starting from PetrelCatbird `7e3484178bbb252d5d94dc07d30d68e6804f2e0d`, copy
+[`blue.catbird.chat.approveDevice.json`](https://github.com/joshlacal/mls-ds/blob/a887176175c45f2a55a27521bb87296fa857e48c/lexicon/blue/catbird/chat/blue.catbird.chat.approveDevice.json)
+into `lexicons/blue/catbird/chat/`. The schema from
+[delivery service PR #128](https://github.com/joshlacal/mls-ds/pull/128) has
+SHA-256 `42d2c5d03a0aa8baaf472518fe8d3798695c3a8754520427781886d2817fd1a5`.
+
+Use the [current bindings procedure](#current-bindings) with Petrel 3.5.0
+at `e3c7df15838a70c047e57b8998be92f7414e4a7b` and SwiftFormat 0.64.0.
+Only the approval error type changes in each language. It now declares
+`DeviceLimitReached`, the same response as device enrollment when an account
+reaches its active device limit.
+
 ## Petrel 3.5.0 (2026-12-26)
 
 The overlay requires Petrel `3.5.0..<3.6.0`. The [3.5.0 tag](https://github.com/joshlacal/Petrel/releases/tag/3.5.0)

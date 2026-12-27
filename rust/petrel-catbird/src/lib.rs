@@ -16,6 +16,17 @@ mod tests {
     use petrel_core::XrpcOutput as _;
 
     #[test]
+    fn device_approval_and_enrollment_share_the_device_limit_error() {
+        use crate::generated::blue::catbird::chat::{approve_device, enroll_device};
+        use petrel_core::DeclaredXrpcError as _;
+
+        let name = enroll_device::Error::DeviceLimitReached.wire_name();
+        let error = approve_device::Error::from_wire_name(name);
+        assert!(matches!(error, approve_device::Error::DeviceLimitReached));
+        assert_eq!(error.wire_name(), "DeviceLimitReached");
+    }
+
+    #[test]
     fn purge_mailbox_output_decodes_restart_epoch_and_legacy_empty() {
         let with_restart = Output::from_body(br#"{"restartEpochNumber":5}"#).unwrap();
         assert_eq!(with_restart.restart_epoch_number, Some(5));

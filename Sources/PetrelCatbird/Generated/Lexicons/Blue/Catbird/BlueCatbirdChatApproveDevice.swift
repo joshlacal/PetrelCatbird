@@ -290,6 +290,7 @@ public struct BlueCatbirdChatApproveDevice {
         case authenticationGenerationConflict = "AuthenticationGenerationConflict"
         case cutoverRequired = "CutoverRequired"
         case deviceAlreadyActive = "DeviceAlreadyActive"
+        case deviceLimitReached = "DeviceLimitReached"
         case deviceNotFound = "DeviceNotFound"
         case deviceNotRegistered = "DeviceNotRegistered"
         case deviceRevoked = "DeviceRevoked"

@@ -190,6 +190,13 @@ struct Wave1ConvergenceContractTests {
 @Suite("Wave 1B Multi-Device and Mailbox State Contracts")
 struct Wave1BStateContractTests {
 
+    @Test func deviceApprovalAndEnrollmentShareTheDeviceLimitError() throws {
+        let name = BlueCatbirdChatEnrollDevice.Error.deviceLimitReached.errorName
+        let error = try #require(BlueCatbirdChatApproveDevice.Error(rawValue: name))
+        #expect(error == .deviceLimitReached)
+        #expect(error.errorName == "DeviceLimitReached")
+    }
+
     @Test func deviceRevocationRecordRoundTrips() throws {
         let keyB64 = Data(repeating: 0x33, count: 32).base64EncodedString()
         let sigB64 = Data(repeating: 0x44, count: 64).base64EncodedString()

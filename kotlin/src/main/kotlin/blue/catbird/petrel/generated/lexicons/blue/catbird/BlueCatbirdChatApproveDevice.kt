@@ -30,6 +30,7 @@ sealed class BlueCatbirdChatApproveDeviceError(val name: String, val description
         object AuthenticationGenerationConflict: BlueCatbirdChatApproveDeviceError("AuthenticationGenerationConflict", null)
         object CutoverRequired: BlueCatbirdChatApproveDeviceError("CutoverRequired", null)
         object DeviceAlreadyActive: BlueCatbirdChatApproveDeviceError("DeviceAlreadyActive", null)
+        object DeviceLimitReached: BlueCatbirdChatApproveDeviceError("DeviceLimitReached", null)
         object DeviceNotFound: BlueCatbirdChatApproveDeviceError("DeviceNotFound", null)
         object DeviceNotRegistered: BlueCatbirdChatApproveDeviceError("DeviceNotRegistered", null)
         object DeviceRevoked: BlueCatbirdChatApproveDeviceError("DeviceRevoked", null)
