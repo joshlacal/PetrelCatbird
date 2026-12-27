@@ -56,13 +56,20 @@ jobs:
       # Petrel requires Swift tools 6.4, which ships with Xcode 27.
       DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
       PETREL_LOCAL_INTEGRATION: '0'
-      SWIFTFORMAT_VERSION: '0.64.0'
-      SWIFTFORMAT_MACOS_SHA256: '95ea62625d0b898a7af870293311ae6f09e4a3147ecd900593687e4b9ab2fd98'
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Cache SwiftPM checkouts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .build/checkouts
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-swiftpm-27.1-${{ hashFiles('Package.resolved', 'Package.swift') }}
+          restore-keys: |
+            ${{ runner.os }}-swiftpm-27.1-
       - name: Show toolchain
         run: xcodebuild -version && swift --version
       - name: Build (macOS)
@@ -77,26 +84,68 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -skipPackagePluginValidation \
             -skipMacroValidation
+      - name: Verify manifest dumps clean versioned URL dependencies
+        run: |
+          set -euo pipefail
+          PETREL_LOCAL_INTEGRATION=0 swift package dump-package | python3 -c '
+          import json, sys
+          dump = json.load(sys.stdin)
+          deps = dump.get("dependencies", [])
+          assert deps, "expected Petrel dependency"
+          for dep in deps:
+              assert "fileSystem" not in dep, f"manifest resolved fileSystem dep: {dep}"
+              for sc in dep.get("sourceControl", []):
+                  req = sc.get("requirement", {})
+                  assert "range" in req or "exact" in req, f"manifest must use version requirement: {sc}"
+          print("Manifest dump verified:", deps)
+          '
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SWIFTFORMAT_VERSION: '0.64.0'
+      SWIFTFORMAT_LINUX_SHA256: '599eb5d2d8cf43e1128e79cd72f3bc2fec1b3189c3ac7593fbe732f2568fed36'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Install checksum-pinned SwiftLint
         run: |
           set -euo pipefail
           swiftlint_dir="$(Scripts/install-swiftlint.sh --print-dir)"
           echo "$swiftlint_dir" >> "$GITHUB_PATH"
+          swift_lib_dir=""
+          if command -v swift >/dev/null 2>&1; then
+            candidate="$(cd "$(dirname "$(readlink -f "$(command -v swift)")")/../lib" && pwd)"
+            if [[ -f "$candidate/libsourcekitdInProc.so" ]]; then
+              swift_lib_dir="$candidate"
+            fi
+          fi
+          if [[ -z "$swift_lib_dir" && -f /usr/share/swift/usr/lib/libsourcekitdInProc.so ]]; then
+            swift_lib_dir=/usr/share/swift/usr/lib
+          fi
+          if [[ -n "$swift_lib_dir" ]]; then
+            echo "LINUX_SOURCEKIT_LIB_PATH=$swift_lib_dir" >> "$GITHUB_ENV"
+            echo "LD_LIBRARY_PATH=${swift_lib_dir}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          fi
       - name: Install checksum-pinned SwiftFormat 0.64.0
         run: |
           set -euo pipefail
           sf_dir="${RUNNER_TEMP}/swiftformat-${SWIFTFORMAT_VERSION}"
           mkdir -p "$sf_dir"
-          archive="${sf_dir}/swiftformat.zip"
+          archive="${sf_dir}/swiftformat_linux.zip"
           curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --retry-all-errors \
             -o "$archive" \
-            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
-          echo "${SWIFTFORMAT_MACOS_SHA256}  ${archive}" | shasum -a 256 -c -
+            "https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat_linux.zip"
+          echo "${SWIFTFORMAT_LINUX_SHA256}  ${archive}" | sha256sum -c -
           unzip -qq "$archive" -d "$sf_dir"
-          chmod +x "${sf_dir}/swiftformat"
-          actual_version="$("${sf_dir}/swiftformat" --version | tr -d '\r\n')"
+          chmod +x "${sf_dir}/swiftformat_linux"
+          actual_version="$("${sf_dir}/swiftformat_linux" --version | tr -d '\r\n')"
           test "$actual_version" = "$SWIFTFORMAT_VERSION"
-          echo "SWIFTFORMAT_BIN=${sf_dir}/swiftformat" >> "$GITHUB_ENV"
+          echo "SWIFTFORMAT_BIN=${sf_dir}/swiftformat_linux" >> "$GITHUB_ENV"
       - name: Check SwiftLint baseline ratchet
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -142,21 +191,6 @@ jobs:
         run: |
           set -euo pipefail
           "$SWIFTFORMAT_BIN" Sources Tests --exclude Sources/PetrelCatbird/Generated --lint
-      - name: Verify manifest dumps clean versioned URL dependencies
-        run: |
-          set -euo pipefail
-          PETREL_LOCAL_INTEGRATION=0 swift package dump-package | python3 -c '
-          import json, sys
-          dump = json.load(sys.stdin)
-          deps = dump.get("dependencies", [])
-          assert deps, "expected Petrel dependency"
-          for dep in deps:
-              assert "fileSystem" not in dep, f"manifest resolved fileSystem dep: {dep}"
-              for sc in dep.get("sourceControl", []):
-                  req = sc.get("requirement", {})
-                  assert "range" in req or "exact" in req, f"manifest must use version requirement: {sc}"
-          print("Manifest dump verified:", deps)
-          '
 
   release-manifest:
     name: Release manifest & canonical Petrel pin
