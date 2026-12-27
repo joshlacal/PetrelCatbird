@@ -12,7 +12,7 @@ on:
       - 'manifests/**'
       - 'lexicons/**'
       - '.swiftlint.yml'
-      - '.swiftlint-baseline.json'
+      - '.swiftlint-budget.json'
       - '.swiftformat'
       - 'Scripts/install-swiftlint.sh'
       - 'Scripts/check-swiftlint-baseline.py'
@@ -30,7 +30,7 @@ on:
       - 'manifests/**'
       - 'lexicons/**'
       - '.swiftlint.yml'
-      - '.swiftlint-baseline.json'
+      - '.swiftlint-budget.json'
       - '.swiftformat'
       - 'Scripts/install-swiftlint.sh'
       - 'Scripts/check-swiftlint-baseline.py'
@@ -123,21 +123,34 @@ jobs:
           fi
 
           if [[ -n "$BASE_REF" ]]; then
-            if git cat-file -e "${BASE_REF}:.swiftlint-baseline.json" 2>/dev/null; then
+            if git cat-file -e "${BASE_REF}:.swiftlint-budget.json" 2>/dev/null; then
+              git show "${BASE_REF}:.swiftlint-budget.json" > "$BASE_BASELINE"
+            elif git cat-file -e "${BASE_REF}:.swiftlint-baseline.json" 2>/dev/null; then
               git show "${BASE_REF}:.swiftlint-baseline.json" > "$BASE_BASELINE"
             else
-              echo "[]" > "$BASE_BASELINE"
+              printf '%s\n' '{"files":{},"schemaVersion":1}' > "$BASE_BASELINE"
             fi
             python3 Scripts/check-swiftlint-baseline.py \
-              --base "$BASE_BASELINE" \
-              --head .swiftlint-baseline.json
+              --diff-budgets "$BASE_BASELINE" .swiftlint-budget.json
           else
             python3 Scripts/check-swiftlint-baseline.py \
-              --base .swiftlint-baseline.json \
-              --head .swiftlint-baseline.json
+              --diff-budgets .swiftlint-budget.json .swiftlint-budget.json
           fi
-      - name: SwiftLint (new violations fail; existing ones are in the baseline)
-        run: swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
+      - name: SwiftLint (new violations fail; existing ones are in the budget)
+        run: |
+          set -euo pipefail
+          REPORT_FILE="$(mktemp)"
+          trap 'rm -f "$REPORT_FILE"' EXIT
+          swiftlint_rc=0
+          swiftlint lint --reporter json --quiet > "$REPORT_FILE" || swiftlint_rc=$?
+          if [[ "$swiftlint_rc" -ne 0 && "$swiftlint_rc" -ne 2 ]]; then
+            echo "ERROR: swiftlint exited unexpectedly with status ${swiftlint_rc}." >&2
+            exit "$swiftlint_rc"
+          fi
+          python3 Scripts/check-swiftlint-baseline.py \
+            --check \
+            --budget .swiftlint-budget.json \
+            --report "$REPORT_FILE"
       - name: SwiftFormat (hand-written Sources and Tests; Generated/ excluded)
         run: |
           set -euo pipefail
