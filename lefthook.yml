@@ -1,9 +1,12 @@
 # Local Git hooks for PetrelCatbird (https://github.com/evilmartians/lefthook)
 #
 # Install once:
-#   brew install lefthook swiftlint
-#   # Install SwiftFormat 0.64.0 (pinned in .github/workflows/swift.yml)
+#   brew install lefthook
 #   lefthook install
+#
+# SwiftLint 0.65.1 and SwiftFormat 0.64.0 are downloaded and checksum-verified
+# automatically into .build/release-tools by Scripts/run-swiftlint.sh and
+# Scripts/run-swiftformat.sh (reused offline after the initial install).
 #
 # Note for Jujutsu (jj) users: jj does not invoke git hooks automatically.
 # Run `lefthook run pre-commit` and `lefthook run pre-push` manually before pushing or opening a PR.
@@ -14,33 +17,14 @@ pre-commit:
     swiftlint:
       glob: "{Sources,Tests}/**/*.swift"
       exclude: "(^|/)\\.build/|^Sources/PetrelCatbird/Generated/"
-      run: |
-        if ! command -v swiftlint >/dev/null 2>&1; then
-          echo "ERROR: swiftlint not found. Install with: brew install swiftlint" >&2
-          exit 1
-        fi
-        swiftlint lint --quiet --strict --force-exclude --baseline .swiftlint-baseline.json -- {staged_files}
-      fail_text: "SwiftLint failed. Fix the reported violations above (do not grow .swiftlint-baseline.json unless intentionally grandfathering debt)."
+      run: Scripts/run-swiftlint.sh {staged_files}
+      fail_text: "SwiftLint failed (pinned 0.65.1). Fix the reported violations above (do not grow .swiftlint-baseline.json)."
 
     swiftformat:
       glob: "{Sources,Tests}/**/*.swift"
       exclude: "(^|/)\\.build/|^Sources/PetrelCatbird/Generated/"
-      run: |
-        set -euo pipefail
-        REQUIRED_VERSION="0.64.0"
-        if ! command -v swiftformat >/dev/null 2>&1; then
-          echo "ERROR: swiftformat ${REQUIRED_VERSION} not found." >&2
-          echo "Install SwiftFormat ${REQUIRED_VERSION} (https://github.com/nicklockwood/SwiftFormat/releases/tag/${REQUIRED_VERSION}) or via Homebrew." >&2
-          exit 1
-        fi
-        actual_version="$(swiftformat --version | tr -d '\r\n')"
-        if [[ "$actual_version" != "$REQUIRED_VERSION" ]]; then
-          echo "ERROR: PetrelCatbird pins SwiftFormat ${REQUIRED_VERSION} (found ${actual_version})." >&2
-          echo "Install SwiftFormat ${REQUIRED_VERSION} from https://github.com/nicklockwood/SwiftFormat/releases/tag/${REQUIRED_VERSION}" >&2
-          exit 1
-        fi
-        swiftformat --exclude Sources/PetrelCatbird/Generated --lint {staged_files}
-      fail_text: "SwiftFormat check failed (pinned 0.64.0). Fix with: swiftformat --exclude Sources/PetrelCatbird/Generated <file.swift>"
+      run: Scripts/run-swiftformat.sh {staged_files}
+      fail_text: "SwiftFormat check failed (pinned 0.64.0). Fix with: Scripts/run-swiftformat.sh --fix <file.swift>"
 
     rust-fmt:
       glob: "rust/**/*.rs"
