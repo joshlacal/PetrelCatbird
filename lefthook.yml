@@ -15,12 +15,21 @@ pre-commit:
       glob: "{Sources,Tests}/**/*.swift"
       exclude: "(^|/)\\.build/|^Sources/PetrelCatbird/Generated/"
       run: |
+        set -euo pipefail
         if ! command -v swiftlint >/dev/null 2>&1; then
           echo "ERROR: swiftlint not found. Install with: brew install swiftlint" >&2
           exit 1
         fi
-        swiftlint lint --quiet --strict --force-exclude --baseline .swiftlint-baseline.json -- {staged_files}
-      fail_text: "SwiftLint failed. Fix the reported violations above (do not grow .swiftlint-baseline.json unless intentionally grandfathering debt)."
+        report="$(mktemp)"
+        trap 'rm -f "$report"' EXIT
+        swiftlint_rc=0
+        swiftlint lint --reporter json --quiet --force-exclude -- {staged_files} > "$report" || swiftlint_rc=$?
+        if [[ "$swiftlint_rc" -ne 0 && "$swiftlint_rc" -ne 2 ]]; then
+          echo "ERROR: swiftlint exited unexpectedly with status ${swiftlint_rc}." >&2
+          exit "$swiftlint_rc"
+        fi
+        python3 Scripts/check-swiftlint-baseline.py --check --budget .swiftlint-budget.json --report "$report" --files {staged_files}
+      fail_text: "SwiftLint failed. Fix the reported violations above (do not raise ceilings in .swiftlint-budget.json)."
 
     swiftformat:
       glob: "{Sources,Tests}/**/*.swift"

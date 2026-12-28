@@ -1,0 +1,49 @@
+{
+  "files": {
+    "Sources/PetrelCatbird/Support/SpaceBlobLocator.swift": {
+      "todo": 1
+    },
+    "Tests/PetrelCatbirdTests/AccountDeletionActorWriteContractTests.swift": {
+      "force_try": 1,
+      "trailing_comma": 3
+    },
+    "Tests/PetrelCatbirdTests/BlobUploadPreparationContractTests.swift": {
+      "opening_brace": 1
+    },
+    "Tests/PetrelCatbirdTests/CircleLexiconTests.swift": {
+      "non_optional_string_data_conversion": 5
+    },
+    "Tests/PetrelCatbirdTests/GetConvoEventsContractTests.swift": {
+      "function_body_length": 1,
+      "non_optional_string_data_conversion": 2
+    },
+    "Tests/PetrelCatbirdTests/IntelOnboardingLexiconTests.swift": {
+      "function_body_length": 1,
+      "non_optional_string_data_conversion": 2
+    },
+    "Tests/PetrelCatbirdTests/InviteLinkContractTests.swift": {
+      "file_length": 1,
+      "function_body_length": 3,
+      "identifier_name": 7,
+      "non_optional_string_data_conversion": 1,
+      "trailing_comma": 20,
+      "type_body_length": 1
+    },
+    "Tests/PetrelCatbirdTests/RecoveryShareLexiconContractTests.swift": {
+      "trailing_comma": 8
+    },
+    "Tests/PetrelCatbirdTests/TransitionAttestationContractTests.swift": {
+      "non_optional_string_data_conversion": 1
+    },
+    "Tests/PetrelCatbirdTests/Wave1ConvergenceContractTests.swift": {
+      "function_body_length": 2,
+      "non_optional_string_data_conversion": 8,
+      "trailing_comma": 4,
+      "type_body_length": 1
+    },
+    "Tests/PetrelCatbirdTests/WirePerfExtensionsContractTests.swift": {
+      "trailing_comma": 6
+    }
+  },
+  "schemaVersion": 1
+}
