@@ -17,8 +17,30 @@ SWIFTLINT_BIN="$SWIFTLINT_DIR/swiftlint"
 
 cd "$ROOT"
 
+REPORT_FILE="$(mktemp)"
+trap 'rm -f "$REPORT_FILE"' EXIT
+
+swiftlint_rc=0
 if [[ $# -eq 0 ]]; then
-  exec "$SWIFTLINT_BIN" lint --quiet --strict --baseline .swiftlint-baseline.json
+  "$SWIFTLINT_BIN" lint --reporter json --quiet > "$REPORT_FILE" || swiftlint_rc=$?
 else
-  exec "$SWIFTLINT_BIN" lint --quiet --strict --force-exclude --baseline .swiftlint-baseline.json -- "$@"
+  "$SWIFTLINT_BIN" lint --reporter json --quiet --force-exclude -- "$@" > "$REPORT_FILE" || swiftlint_rc=$?
+fi
+
+if [[ "$swiftlint_rc" -ne 0 && "$swiftlint_rc" -ne 2 ]]; then
+  echo "ERROR: swiftlint exited unexpectedly with status ${swiftlint_rc}." >&2
+  exit "$swiftlint_rc"
+fi
+
+if [[ $# -eq 0 ]]; then
+  python3 "$ROOT/Scripts/check-swiftlint-baseline.py" \
+    --check \
+    --budget .swiftlint-budget.json \
+    --report "$REPORT_FILE"
+else
+  python3 "$ROOT/Scripts/check-swiftlint-baseline.py" \
+    --check \
+    --budget .swiftlint-budget.json \
+    --report "$REPORT_FILE" \
+    --files "$@"
 fi

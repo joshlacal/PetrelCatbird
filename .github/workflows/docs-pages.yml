@@ -45,6 +45,15 @@ jobs:
         with:
           path: PetrelCatbird
           persist-credentials: false
+      - name: Cache SwiftPM checkouts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            PetrelCatbird/.build/checkouts
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-docs-swiftpm-27.1-${{ hashFiles('PetrelCatbird/Package.resolved', 'PetrelCatbird/Package.swift') }}
+          restore-keys: |
+            ${{ runner.os }}-docs-swiftpm-27.1-
       - name: Resolve canonical Petrel pin
         id: petrel-pin
         uses: ./PetrelCatbird/.github/actions/resolve-petrel-pin

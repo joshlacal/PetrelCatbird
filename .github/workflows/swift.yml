@@ -12,7 +12,7 @@ on:
       - 'manifests/**'
       - 'lexicons/**'
       - '.swiftlint.yml'
-      - '.swiftlint-baseline.json'
+      - '.swiftlint-budget.json'
       - '.swiftformat'
       - 'Scripts/install-swiftlint.sh'
       - 'Scripts/install-swiftformat.sh'
@@ -34,7 +34,7 @@ on:
       - 'manifests/**'
       - 'lexicons/**'
       - '.swiftlint.yml'
-      - '.swiftlint-baseline.json'
+      - '.swiftlint-budget.json'
       - '.swiftformat'
       - 'Scripts/install-swiftlint.sh'
       - 'Scripts/install-swiftformat.sh'
@@ -69,6 +69,15 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Cache SwiftPM checkouts
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            .build/checkouts
+            ~/Library/Caches/org.swift.swiftpm
+          key: ${{ runner.os }}-swiftpm-27.1-${{ hashFiles('Package.resolved', 'Package.swift') }}
+          restore-keys: |
+            ${{ runner.os }}-swiftpm-27.1-
       - name: Show toolchain
         run: xcodebuild -version && swift --version
       - name: Build (macOS)
@@ -83,6 +92,48 @@ jobs:
             -destination 'generic/platform=iOS Simulator' \
             -skipPackagePluginValidation \
             -skipMacroValidation
+      - name: Verify manifest dumps clean versioned URL dependencies
+        run: |
+          set -euo pipefail
+          PETREL_LOCAL_INTEGRATION=0 swift package dump-package | python3 -c '
+          import json, sys
+          dump = json.load(sys.stdin)
+          deps = dump.get("dependencies", [])
+          assert deps, "expected Petrel dependency"
+          for dep in deps:
+              assert "fileSystem" not in dep, f"manifest resolved fileSystem dep: {dep}"
+              for sc in dep.get("sourceControl", []):
+                  req = sc.get("requirement", {})
+                  assert "range" in req or "exact" in req, f"manifest must use version requirement: {sc}"
+          print("Manifest dump verified:", deps)
+          '
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Configure Linux SourceKit library path
+        run: |
+          set -euo pipefail
+          swift_lib_dir=""
+          if command -v swift >/dev/null 2>&1; then
+            candidate="$(cd "$(dirname "$(readlink -f "$(command -v swift)")")/../lib" && pwd)"
+            if [[ -f "$candidate/libsourcekitdInProc.so" ]]; then
+              swift_lib_dir="$candidate"
+            fi
+          fi
+          if [[ -z "$swift_lib_dir" && -f /usr/share/swift/usr/lib/libsourcekitdInProc.so ]]; then
+            swift_lib_dir=/usr/share/swift/usr/lib
+          fi
+          if [[ -n "$swift_lib_dir" ]]; then
+            echo "LINUX_SOURCEKIT_LIB_PATH=$swift_lib_dir" >> "$GITHUB_ENV"
+            echo "LD_LIBRARY_PATH=${swift_lib_dir}${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" >> "$GITHUB_ENV"
+          fi
       - name: Check SwiftLint baseline ratchet
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -109,38 +160,23 @@ jobs:
           fi
 
           if [[ -n "$BASE_REF" ]]; then
-            if git cat-file -e "${BASE_REF}:.swiftlint-baseline.json" 2>/dev/null; then
+            if git cat-file -e "${BASE_REF}:.swiftlint-budget.json" 2>/dev/null; then
+              git show "${BASE_REF}:.swiftlint-budget.json" > "$BASE_BASELINE"
+            elif git cat-file -e "${BASE_REF}:.swiftlint-baseline.json" 2>/dev/null; then
               git show "${BASE_REF}:.swiftlint-baseline.json" > "$BASE_BASELINE"
             else
-              echo "[]" > "$BASE_BASELINE"
+              printf '%s\n' '{"files":{},"schemaVersion":1}' > "$BASE_BASELINE"
             fi
             python3 Scripts/check-swiftlint-baseline.py \
-              --base "$BASE_BASELINE" \
-              --head .swiftlint-baseline.json
+              --diff-budgets "$BASE_BASELINE" .swiftlint-budget.json
           else
             python3 Scripts/check-swiftlint-baseline.py \
-              --base .swiftlint-baseline.json \
-              --head .swiftlint-baseline.json
+              --diff-budgets .swiftlint-budget.json .swiftlint-budget.json
           fi
-      - name: SwiftLint (new violations fail; existing ones are in the baseline)
+      - name: SwiftLint (new violations fail; existing ones are in the budget)
         run: Scripts/run-swiftlint.sh
       - name: SwiftFormat (hand-written Sources and Tests; Generated/ excluded)
         run: Scripts/run-swiftformat.sh
-      - name: Verify manifest dumps clean versioned URL dependencies
-        run: |
-          set -euo pipefail
-          PETREL_LOCAL_INTEGRATION=0 swift package dump-package | python3 -c '
-          import json, sys
-          dump = json.load(sys.stdin)
-          deps = dump.get("dependencies", [])
-          assert deps, "expected Petrel dependency"
-          for dep in deps:
-              assert "fileSystem" not in dep, f"manifest resolved fileSystem dep: {dep}"
-              for sc in dep.get("sourceControl", []):
-                  req = sc.get("requirement", {})
-                  assert "range" in req or "exact" in req, f"manifest must use version requirement: {sc}"
-          print("Manifest dump verified:", deps)
-          '
 
   release-manifest:
     name: Release manifest & canonical Petrel pin

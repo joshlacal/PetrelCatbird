@@ -2,8 +2,8 @@
 # Install and verify the checksum-pinned SwiftFormat binary.
 #
 # Mirrors Scripts/install-swiftlint.sh: verifies the upstream git tag commit
-# SHA, verifies the swiftformat.zip SHA-256 digest, extracts the binary, and
-# checks `swiftformat --version` before returning.
+# SHA, verifies the platform-specific SwiftFormat archive SHA-256 digest,
+# extracts the binary, and checks `swiftformat --version` before returning.
 #
 # Usage:
 #   Scripts/install-swiftformat.sh [--print-dir]
@@ -28,14 +28,43 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 TOOLS_ROOT="${SWIFTFORMAT_TOOLS_ROOT:-${RUNNER_TEMP:-$ROOT/.build/release-tools}}"
 DOWNLOAD_ROOT="$TOOLS_ROOT/downloads"
 SWIFTFORMAT_VERSION="0.64.0"
-SWIFTFORMAT_ARCHIVE="$DOWNLOAD_ROOT/swiftformat-${SWIFTFORMAT_VERSION}.zip"
-SWIFTFORMAT_URL="https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/swiftformat.zip"
-SWIFTFORMAT_SHA256="95ea62625d0b898a7af870293311ae6f09e4a3147ecd900593687e4b9ab2fd98"
 SWIFTFORMAT_REPOSITORY="https://github.com/nicklockwood/SwiftFormat.git"
 SWIFTFORMAT_TAG="refs/tags/${SWIFTFORMAT_VERSION}"
 SWIFTFORMAT_COMMIT="ce60affbe4143ad93ed16b8018117ed4f1db8ce3"
-SWIFTFORMAT_DIR="$TOOLS_ROOT/swiftformat-${SWIFTFORMAT_VERSION}"
+
+OS_NAME="$(uname -s)"
+ARCH_NAME="$(uname -m)"
+case "$OS_NAME:$ARCH_NAME" in
+  Darwin:*)
+    SWIFTFORMAT_PLATFORM="macos"
+    SWIFTFORMAT_ASSET="swiftformat.zip"
+    SWIFTFORMAT_EXTRACTED_BIN="swiftformat"
+    SWIFTFORMAT_SHA256="95ea62625d0b898a7af870293311ae6f09e4a3147ecd900593687e4b9ab2fd98"
+    ;;
+  Linux:x86_64 | Linux:amd64)
+    SWIFTFORMAT_PLATFORM="linux-amd64"
+    SWIFTFORMAT_ASSET="swiftformat_linux.zip"
+    SWIFTFORMAT_EXTRACTED_BIN="swiftformat_linux"
+    SWIFTFORMAT_SHA256="599eb5d2d8cf43e1128e79cd72f3bc2fec1b3189c3ac7593fbe732f2568fed36"
+    ;;
+  *)
+    echo "Unsupported platform for SwiftFormat: $OS_NAME/$ARCH_NAME" >&2
+    exit 1
+    ;;
+esac
+
+SWIFTFORMAT_ARCHIVE="$DOWNLOAD_ROOT/swiftformat-${SWIFTFORMAT_VERSION}-${SWIFTFORMAT_PLATFORM}.zip"
+SWIFTFORMAT_URL="https://github.com/nicklockwood/SwiftFormat/releases/download/${SWIFTFORMAT_VERSION}/${SWIFTFORMAT_ASSET}"
+SWIFTFORMAT_DIR="$TOOLS_ROOT/swiftformat-${SWIFTFORMAT_VERSION}-${SWIFTFORMAT_PLATFORM}"
 SWIFTFORMAT_BIN="$SWIFTFORMAT_DIR/swiftformat"
+
+sha256_file() {
+  if command -v sha256sum >/dev/null 2>&1; then
+    sha256sum "$1" | awk '{print $1}'
+  else
+    shasum -a 256 "$1" | awk '{print $1}'
+  fi
+}
 
 resolve_tag() {
   local repository="$1"
@@ -67,7 +96,7 @@ if [[ ! -x "$SWIFTFORMAT_BIN" ]]; then
     download="$SWIFTFORMAT_ARCHIVE.download.$$.${RANDOM}"
     curl -fsSL --proto '=https' --tlsv1.2 --retry 3 --retry-all-errors \
       --retry-max-time 60 -o "$download" "$SWIFTFORMAT_URL"
-    actual_download_sha="$(shasum -a 256 "$download" | awk '{print $1}')"
+    actual_download_sha="$(sha256_file "$download")"
     if [[ "$actual_download_sha" != "$SWIFTFORMAT_SHA256" ]]; then
       rm -f "$download"
       echo "SwiftFormat archive SHA-256 mismatch (got $actual_download_sha, expected $SWIFTFORMAT_SHA256)" >&2
@@ -75,7 +104,7 @@ if [[ ! -x "$SWIFTFORMAT_BIN" ]]; then
     fi
     mv "$download" "$SWIFTFORMAT_ARCHIVE"
   fi
-  actual_archive_sha="$(shasum -a 256 "$SWIFTFORMAT_ARCHIVE" | awk '{print $1}')"
+  actual_archive_sha="$(sha256_file "$SWIFTFORMAT_ARCHIVE")"
   if [[ "$actual_archive_sha" != "$SWIFTFORMAT_SHA256" ]]; then
     echo "cached SwiftFormat archive SHA-256 mismatch (got $actual_archive_sha, expected $SWIFTFORMAT_SHA256)" >&2
     exit 1
@@ -84,12 +113,12 @@ if [[ ! -x "$SWIFTFORMAT_BIN" ]]; then
   trap 'rm -rf "$extraction"' EXIT
   mkdir -p "$extraction"
   unzip -qq "$SWIFTFORMAT_ARCHIVE" -d "$extraction"
-  if [[ ! -f "$extraction/swiftformat" ]]; then
-    echo "official SwiftFormat archive did not contain the swiftformat binary" >&2
+  if [[ ! -f "$extraction/$SWIFTFORMAT_EXTRACTED_BIN" ]]; then
+    echo "official SwiftFormat archive did not contain the $SWIFTFORMAT_EXTRACTED_BIN binary" >&2
     exit 1
   fi
-  chmod 0755 "$extraction/swiftformat"
-  mv "$extraction/swiftformat" "$SWIFTFORMAT_BIN"
+  chmod 0755 "$extraction/$SWIFTFORMAT_EXTRACTED_BIN"
+  mv "$extraction/$SWIFTFORMAT_EXTRACTED_BIN" "$SWIFTFORMAT_BIN"
   rm -rf "$extraction"
   trap - EXIT
 fi
