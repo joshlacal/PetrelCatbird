@@ -47,8 +47,14 @@ public struct BlueCatbirdChatGetConversationState {
         public let pendingLeafRecoveryRequests: [BlueCatbirdChatDefs.LeafRecoveryView]?
         /// Present only if more account deletions remain. Equal to the sequence of the last entry in accountDeletions. Pass this value as deletionsAfter to fetch the next page.
         public let deletionsCursor: Int?
-        /// Number of currently pending approvalRequired join requests for this group. Present for active admins of group conversations; omitted for non-admins, direct conversations, and older servers.
+        /// Number of currently pending approvalRequired join requests for this group or channel. Present for active admins and channel moderators; omitted for non-admins, direct conversations, and older servers.
         public let pendingJoinRequestCount: Int?
+        /// Total active and pending logical participant count. For scalable channels (>100 participants), state.participants carries only the caller's own row and callers paginate full membership via getConversationRoster.
+        public let memberCount: Int?
+        /// Total active MLS device leaf count across the conversation.
+        public let leafCount: Int?
+        /// Monotonic snapshot version of the roster for consistent pagination with blue.catbird.chat.getConversationRoster.
+        public let rosterVersion: Int?
 
         public init(
             state: BlueCatbirdChatDefs.ConversationState,
@@ -57,7 +63,10 @@ public struct BlueCatbirdChatGetConversationState {
             accountDeletions: [BlueCatbirdChatDefs.AccountDeletedEntry],
             pendingLeafRecoveryRequests: [BlueCatbirdChatDefs.LeafRecoveryView]? = nil,
             deletionsCursor: Int? = nil,
-            pendingJoinRequestCount: Int? = nil
+            pendingJoinRequestCount: Int? = nil,
+            memberCount: Int? = nil,
+            leafCount: Int? = nil,
+            rosterVersion: Int? = nil
         ) {
             self.state = state
             self.pendingResetRequests = pendingResetRequests
@@ -66,6 +75,9 @@ public struct BlueCatbirdChatGetConversationState {
             self.pendingLeafRecoveryRequests = pendingLeafRecoveryRequests
             self.deletionsCursor = deletionsCursor
             self.pendingJoinRequestCount = pendingJoinRequestCount
+            self.memberCount = memberCount
+            self.leafCount = leafCount
+            self.rosterVersion = rosterVersion
         }
 
         @_optimize(size)
@@ -99,6 +111,9 @@ public struct BlueCatbirdChatGetConversationState {
             self.pendingLeafRecoveryRequests = try container.decodeOptionalLenient([BlueCatbirdChatDefs.LeafRecoveryView].self, forKey: "pendingLeafRecoveryRequests", strict: strict, rejectingNull: true)
             self.deletionsCursor = try container.decodeOptionalLenient(Int.self, forKey: "deletionsCursor", strict: strict, rejectingNull: true)
             self.pendingJoinRequestCount = try container.decodeOptionalLenient(Int.self, forKey: "pendingJoinRequestCount", strict: strict, rejectingNull: true)
+            self.memberCount = try container.decodeOptionalLenient(Int.self, forKey: "memberCount", strict: strict, rejectingNull: true)
+            self.leafCount = try container.decodeOptionalLenient(Int.self, forKey: "leafCount", strict: strict, rejectingNull: true)
+            self.rosterVersion = try container.decodeOptionalLenient(Int.self, forKey: "rosterVersion", strict: strict, rejectingNull: true)
         }
 
         @_optimize(size)
@@ -122,6 +137,15 @@ public struct BlueCatbirdChatGetConversationState {
             if let value = self.pendingJoinRequestCount {
                 try container.encode(value, forKey: "pendingJoinRequestCount")
             }
+            if let value = self.memberCount {
+                try container.encode(value, forKey: "memberCount")
+            }
+            if let value = self.leafCount {
+                try container.encode(value, forKey: "leafCount")
+            }
+            if let value = self.rosterVersion {
+                try container.encode(value, forKey: "rosterVersion")
+            }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -133,6 +157,9 @@ public struct BlueCatbirdChatGetConversationState {
             case pendingLeafRecoveryRequests
             case deletionsCursor
             case pendingJoinRequestCount
+            case memberCount
+            case leafCount
+            case rosterVersion
             case _petrelDollarType
             case _petrelUnknown
 
@@ -146,6 +173,9 @@ public struct BlueCatbirdChatGetConversationState {
                 case .pendingLeafRecoveryRequests: "pendingLeafRecoveryRequests"
                 case .deletionsCursor: "deletionsCursor"
                 case .pendingJoinRequestCount: "pendingJoinRequestCount"
+                case .memberCount: "memberCount"
+                case .leafCount: "leafCount"
+                case .rosterVersion: "rosterVersion"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -163,6 +193,12 @@ public struct BlueCatbirdChatGetConversationState {
                         case 0x6570797470797424: return Self._petrelDollarType
                         default: break
                         }
+                    case 9:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E756F436661656C) | (_NewCodableMacroSupport.loadU64(_base, offset: 1) ^ 0x746E756F43666165)) == 0 { return Self.leafCount }
+                    case 11:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6F437265626D656D) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x746E756F43726562)) == 0 { return Self.memberCount }
+                    case 13:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6556726574736F72) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x6E6F697372655672)) == 0 { return Self.rosterVersion }
                     case 15:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x6E6F6974656C6564) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x726F73727543736E)) == 0 { return Self.deletionsCursor }
                     case 16:
@@ -187,6 +223,12 @@ public struct BlueCatbirdChatGetConversationState {
                     case 5:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "state", count: 5) { return Self.state }
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
+                    case 9:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "leafCount", count: 9) { return Self.leafCount }
+                    case 11:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "memberCount", count: 11) { return Self.memberCount }
+                    case 13:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "rosterVersion", count: 13) { return Self.rosterVersion }
                     case 15:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "deletionsCursor", count: 15) { return Self.deletionsCursor }
                     case 16:
@@ -220,6 +262,9 @@ public struct BlueCatbirdChatGetConversationState {
                 var _nc_pendingLeafRecoveryRequests: [BlueCatbirdChatDefs.LeafRecoveryView]?
                 var _nc_deletionsCursor: Int?
                 var _nc_pendingJoinRequestCount: Int?
+                var _nc_memberCount: Int?
+                var _nc_leafCount: Int?
+                var _nc_rosterVersion: Int?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
                     switch try _d._readFieldKey(_NewCodableFields.self) {
@@ -272,6 +317,27 @@ public struct BlueCatbirdChatGetConversationState {
                             _ncSeen |= 1 << 6
                             _nc_pendingJoinRequestCount = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "pendingJoinRequestCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
                         }
+                    case .memberCount:
+                        if (_ncSeen & (1 << 7)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 7
+                            _nc_memberCount = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "memberCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .leafCount:
+                        if (_ncSeen & (1 << 8)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 8
+                            _nc_leafCount = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "leafCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
+                    case .rosterVersion:
+                        if (_ncSeen & (1 << 9)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 9
+                            _nc_rosterVersion = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "rosterVersion", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case ._petrelDollarType:
                         try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
@@ -293,7 +359,10 @@ public struct BlueCatbirdChatGetConversationState {
                     accountDeletions: _nc_accountDeletions.unsafelyUnwrapped,
                     pendingLeafRecoveryRequests: _nc_pendingLeafRecoveryRequests,
                     deletionsCursor: _nc_deletionsCursor,
-                    pendingJoinRequestCount: _nc_pendingJoinRequestCount
+                    pendingJoinRequestCount: _nc_pendingJoinRequestCount,
+                    memberCount: _nc_memberCount,
+                    leafCount: _nc_leafCount,
+                    rosterVersion: _nc_rosterVersion
                 )
             }
         }
@@ -305,7 +374,7 @@ public struct BlueCatbirdChatGetConversationState {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(242)
+                d._reserveCompactCapacity(323)
                 try d.encode(field: _NewCodableFields.state, value: self.state)
                 try d.encode(field: _NewCodableFields.pendingResetRequests, value: self.pendingResetRequests)
                 try d.encode(field: _NewCodableFields.pendingLeaveRequests, value: self.pendingLeaveRequests)
@@ -318,6 +387,15 @@ public struct BlueCatbirdChatGetConversationState {
                 }
                 if let value = self.pendingJoinRequestCount {
                     try d._encodePreformatted(",\"pendingJoinRequestCount\":", value: value)
+                }
+                if let value = self.memberCount {
+                    try d._encodePreformatted(",\"memberCount\":", value: value)
+                }
+                if let value = self.leafCount {
+                    try d._encodePreformatted(",\"leafCount\":", value: value)
+                }
+                if let value = self.rosterVersion {
+                    try d._encodePreformatted(",\"rosterVersion\":", value: value)
                 }
                 if let typeTag {
                     try d._encodePreformatted(",\"$type\":", value: typeTag)

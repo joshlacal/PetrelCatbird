@@ -1,0 +1,58 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.partridge.eraLink",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Deterministic Partridge v2 era-link record for unlimited shared channel history, stored in the committer's per-era conversation shard (at:space/<writerDid>/blue.catbird.partridge.conversation/<conversationId>-<generation>-<eraId>) with rkey = '<generation>-<eraId>'. Ciphertext is deterministic AEAD(key = HKDF-SHA256(eraRoot(n), 'blue.catbird.partridge.era-link.v2\\0'), aad = {conversationId, generation, eraId: n}, plaintext = {prevGeneration, prevEraId, prevOpeningEpoch, eraRoot(n-1)}), producing byte-identical output regardless of which eligible member publishes it.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": [
+          "conversationId",
+          "generation",
+          "eraId",
+          "openingEpoch",
+          "ciphertext",
+          "createdAt"
+        ],
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Canonical lowercase hyphenated UUIDv4 channel conversationId."
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "MLS conversation generation."
+          },
+          "eraId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Era number n >= 1 whose eraRoot(n) encrypts the link to era n-1."
+          },
+          "openingEpoch": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Opening MLS epoch of era n."
+          },
+          "ciphertext": {
+            "type": "bytes",
+            "minLength": 16,
+            "maxLength": 4096,
+            "description": "Deterministic AEAD ciphertext sealing {prevGeneration, prevEraId, prevOpeningEpoch, eraRoot(n-1)}."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

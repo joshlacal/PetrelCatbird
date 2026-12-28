@@ -1,0 +1,223 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.partridge.getChannelArchivePage",
+  "description": "Returns one page of opaque Partridge v2 channel archive items (and optional deterministic era links) from the standalone Channel Archive Indexer sidecar in a single HTTP request. Authenticated by a short-lived (300 s) sequencerDid-signed channel-membership token (blue.catbird.chat.getChannelArchiveToken). Clients MUST verify AEAD decryption, I13 sequencer receipt, sender Ed25519 signature, and D-1 device proof on every returned item and fall back to per-era owner shards on any seq gap or Indexer outage (O11/O12).",
+  "defs": {
+    "main": {
+      "type": "query",
+      "parameters": {
+        "type": "params",
+        "required": [
+          "conversationId",
+          "generation"
+        ],
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Canonical lowercase hyphenated UUIDv4 channel conversationId."
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          },
+          "beforeSeq": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991,
+            "description": "Exclusive upper seq bound for backward scrollback pagination."
+          },
+          "afterSeq": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Exclusive lower seq bound for forward catch-up pagination."
+          },
+          "eraId": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "Optional filter restricting returned entries to one Partridge v2 archive era."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 50,
+            "description": "Maximum distinct sequence entries to return on this page (1..=100)."
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "entries",
+            "hasMore"
+          ],
+          "properties": {
+            "entries": {
+              "type": "array",
+              "minLength": 0,
+              "maxLength": 300,
+              "items": {
+                "type": "ref",
+                "ref": "#channelArchiveEntry"
+              },
+              "description": "Opaque archived items (up to 3 entries per seq: original sender plus up to 2 deterministic witnesses)."
+            },
+            "eraLinks": {
+              "type": "array",
+              "minLength": 0,
+              "maxLength": 256,
+              "items": {
+                "type": "ref",
+                "ref": "#channelEraLinkView"
+              },
+              "description": "Optional deterministic era links enabling joiners with unlimited shared history to walk older eras."
+            },
+            "nextBeforeSeq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "Pass as beforeSeq to fetch the next older page."
+            },
+            "nextAfterSeq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "Pass as afterSeq to fetch the next newer page."
+            },
+            "hasMore": {
+              "type": "boolean"
+            }
+          }
+        }
+      },
+      "errors": [
+        {
+          "name": "InvalidArchiveToken"
+        },
+        {
+          "name": "ArchiveTokenExpired"
+        },
+        {
+          "name": "NotAuthorized"
+        },
+        {
+          "name": "InvalidRequest"
+        },
+        {
+          "name": "RateLimited"
+        }
+      ]
+    },
+    "channelArchiveEntry": {
+      "type": "object",
+      "description": "One indexed Partridge v2 channel archive item keyed by (conversationId, generation, eraId, epoch, firstSeq, writerDid).",
+      "required": [
+        "conversationId",
+        "generation",
+        "eraId",
+        "epoch",
+        "firstSeq",
+        "writerDid",
+        "writerDeviceId",
+        "item",
+        "receivedAt"
+      ],
+      "properties": {
+        "conversationId": {
+          "type": "string",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "eraId": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "firstSeq": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "writerDid": {
+          "type": "string",
+          "format": "did"
+        },
+        "writerDeviceId": {
+          "type": "string",
+          "minLength": 36,
+          "maxLength": 36
+        },
+        "isWitness": {
+          "type": "boolean"
+        },
+        "batchSha256": {
+          "type": "bytes",
+          "minLength": 32,
+          "maxLength": 32
+        },
+        "writerSignature": {
+          "type": "bytes",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "item": {
+          "type": "ref",
+          "ref": "blue.catbird.partridge.defs#sealedMessage"
+        },
+        "receivedAt": {
+          "type": "string",
+          "format": "datetime"
+        }
+      }
+    },
+    "channelEraLinkView": {
+      "type": "object",
+      "description": "Indexed deterministic era-link ciphertext for unlimited shared channel history.",
+      "required": [
+        "generation",
+        "eraId",
+        "openingEpoch",
+        "ciphertext"
+      ],
+      "properties": {
+        "generation": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "eraId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "openingEpoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "ciphertext": {
+          "type": "bytes",
+          "minLength": 16,
+          "maxLength": 4096
+        }
+      }
+    }
+  }
+}

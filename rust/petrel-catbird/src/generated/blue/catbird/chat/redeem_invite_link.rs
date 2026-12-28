@@ -9,6 +9,8 @@ pub struct Input {
     pub signed_request: crate::generated::blue::catbird::chat::defs::SignedInviteLinkRedemption,
     /// Optional inline MLSMessage format 5 KeyPackage validated under all section 3 KeyPackage rules whose keyPackageRef MUST equal signedRequest.body.keyPackageRef. When omitted, the referenced available KeyPackage is selected from the device's uploaded inventory.
     pub key_package: Option<crate::generated::blue::catbird::chat::defs::KeyPackageArtifact>,
+    /// Optional single-use ATProto Space delegation JWT for OD-1C channel admission or approvalRequired knocks without an inviteLinkId.
+    pub delegation_token: Option<crate::generated::blue::catbird::chat::defs::DelegationToken>,
 }
 
 impl Input {
@@ -18,6 +20,7 @@ impl Input {
         Self {
             signed_request,
             key_package: None,
+            delegation_token: None,
         }
     }
 }
@@ -27,11 +30,12 @@ impl petrel_core::ToValue for Input {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("keyPackage", &self.key_package)?;
+        writer.optional("delegationToken", &self.delegation_token)?;
         Ok(writer.finish())
     }
 
     fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let len = 1usize + usize::from(self.key_package.is_some());
+        let len = 1usize + usize::from(self.key_package.is_some()) + usize::from(self.delegation_token.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -52,7 +56,7 @@ impl petrel_core::ToValue for Input {
                 serializer,
             );
         }
-        let len = 2 + usize::from(self.key_package.is_some());
+        let len = 2 + usize::from(self.key_package.is_some()) + usize::from(self.delegation_token.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -68,6 +72,7 @@ impl Input {
         if let Some(tag) = type_tag {
             map.serialize_entry("$type", tag)?;
         }
+        petrel_core::serde_bridge::ser_optional(map, "delegationToken", &self.delegation_token)?;
         petrel_core::serde_bridge::ser_optional(map, "keyPackage", &self.key_package)?;
         petrel_core::serde_bridge::ser_field(map, "signedRequest", &self.signed_request)?;
         Ok(())
@@ -79,6 +84,7 @@ impl Input {
         Ok(Self {
             signed_request: reader.required("signedRequest")?,
             key_package: reader.optional("keyPackage")?,
+            delegation_token: reader.optional("delegationToken")?,
         })
     }
 }
@@ -415,6 +421,9 @@ pub enum Error {
     DeviceBindingMismatch,
     ProtocolUpgradeRequired,
     RateLimited,
+    ChannelAuthorizationRequired,
+    DelegationTokenRejected,
+    ChannelAccessDenied,
     /// An error name not declared in the lexicon, kept verbatim.
     Unknown(String),
 }
@@ -453,6 +462,9 @@ impl petrel_core::DeclaredXrpcError for Error {
             "DeviceBindingMismatch" => Self::DeviceBindingMismatch,
             "ProtocolUpgradeRequired" => Self::ProtocolUpgradeRequired,
             "RateLimited" => Self::RateLimited,
+            "ChannelAuthorizationRequired" => Self::ChannelAuthorizationRequired,
+            "DelegationTokenRejected" => Self::DelegationTokenRejected,
+            "ChannelAccessDenied" => Self::ChannelAccessDenied,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -490,6 +502,9 @@ impl petrel_core::DeclaredXrpcError for Error {
             Self::DeviceBindingMismatch => "DeviceBindingMismatch",
             Self::ProtocolUpgradeRequired => "ProtocolUpgradeRequired",
             Self::RateLimited => "RateLimited",
+            Self::ChannelAuthorizationRequired => "ChannelAuthorizationRequired",
+            Self::DelegationTokenRejected => "DelegationTokenRejected",
+            Self::ChannelAccessDenied => "ChannelAccessDenied",
             Self::Unknown(name) => name.as_str(),
         }
     }

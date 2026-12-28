@@ -2171,7 +2171,7 @@ impl<'de> serde::Deserialize<'de> for KeyPackageArtifact {
     }
 }
 
-/// Exactly one MLS 1.0 MLSMessage public Commit. The server exact-parses, canonical-reencodes, and structurally validates suite-specific XWing update-path ciphertext, but structural validity does not prove that any recipient can decrypt deliberately bogus path ciphertext.
+/// Exactly one MLS 1.0 MLSMessage public Commit. Direct and group conversations enforce a 1 MiB (1,048,576-byte) wire cap; scalable channel conversations allow up to 4 MiB (4,194,304 bytes). The server exact-parses, canonical-reencodes, and structurally validates suite-specific 0x0010 update-path ciphertext, but structural validity does not prove that any recipient can decrypt deliberately bogus path ciphertext.
 #[derive(Debug, Clone, PartialEq)]
 pub struct PublicCommit {
     pub framing: String,
@@ -8003,12 +8003,16 @@ pub struct WelcomeView {
     pub recipient_device_id: DeviceId,
     pub provenance: RecoveryWelcomeProvenance,
     pub expires_at: CanonicalDatetime,
+    /// Present for per-recipient Welcomes rebuilt from signedBatchMembershipFulfillment. SHA-256 of the shared encrypted_group_info verified against the committer's signed batch manifest.
+    pub shared_encrypted_group_info_sha256: Option<petrel_core::Bytes>,
+    /// Present for per-recipient Welcomes rebuilt from signedBatchMembershipFulfillment. SHA-256 of this recipient's encrypted_group_secrets entry verified against the committer's signed batch manifest.
+    pub encrypted_group_secrets_sha256: Option<petrel_core::Bytes>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl WelcomeView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#welcomeView";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["welcomeId", "conversationId", "transitionSeq", "coordinates", "status", "opaqueWelcome", "sha256", "recipientDid", "recipientDeviceId", "provenance", "expiresAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["welcomeId", "conversationId", "transitionSeq", "coordinates", "status", "opaqueWelcome", "sha256", "recipientDid", "recipientDeviceId", "provenance", "expiresAt", "sharedEncryptedGroupInfoSha256", "encryptedGroupSecretsSha256"];
 
     pub fn new(welcome_id: OperationId, conversation_id: OperationId, transition_seq: i64, coordinates: ConversationCoordinates, status: WelcomeStatus, opaque_welcome: petrel_core::Bytes, sha256: petrel_core::Bytes, recipient_did: BareDid, recipient_device_id: DeviceId, provenance: RecoveryWelcomeProvenance, expires_at: CanonicalDatetime) -> Self {
         Self {
@@ -8023,6 +8027,8 @@ impl WelcomeView {
             recipient_device_id,
             provenance,
             expires_at,
+            shared_encrypted_group_info_sha256: None,
+            encrypted_group_secrets_sha256: None,
             extra_data: None,
         }
     }
@@ -8034,6 +8040,20 @@ impl WelcomeView {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `shared_encrypted_group_info_sha256` and removes any degraded raw `"sharedEncryptedGroupInfoSha256"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_shared_encrypted_group_info_sha256(&mut self) {
+        self.shared_encrypted_group_info_sha256 = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sharedEncryptedGroupInfoSha256");
+    }
+
+    /// Clears `encrypted_group_secrets_sha256` and removes any degraded raw `"encryptedGroupSecretsSha256"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_encrypted_group_secrets_sha256(&mut self) {
+        self.encrypted_group_secrets_sha256 = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "encryptedGroupSecretsSha256");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -8051,6 +8071,8 @@ impl WelcomeView {
         writer.field("recipientDeviceId", &self.recipient_device_id)?;
         writer.field("provenance", &self.provenance)?;
         writer.field("expiresAt", &self.expires_at)?;
+        writer.optional("sharedEncryptedGroupInfoSha256", &self.shared_encrypted_group_info_sha256)?;
+        writer.optional("encryptedGroupSecretsSha256", &self.encrypted_group_secrets_sha256)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -8070,6 +8092,8 @@ impl petrel_core::ToValue for WelcomeView {
         writer.field("recipientDeviceId", &self.recipient_device_id)?;
         writer.field("provenance", &self.provenance)?;
         writer.field("expiresAt", &self.expires_at)?;
+        writer.optional("sharedEncryptedGroupInfoSha256", &self.shared_encrypted_group_info_sha256)?;
+        writer.optional("encryptedGroupSecretsSha256", &self.encrypted_group_secrets_sha256)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -8081,7 +8105,7 @@ impl petrel_core::ToValue for WelcomeView {
                 serializer,
             );
         }
-        let len = 11usize;
+        let len = 11usize + usize::from(self.shared_encrypted_group_info_sha256.is_some()) + usize::from(self.encrypted_group_secrets_sha256.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -8102,7 +8126,7 @@ impl petrel_core::ToValue for WelcomeView {
                 serializer,
             );
         }
-        let len = 12;
+        let len = 12 + usize::from(self.shared_encrypted_group_info_sha256.is_some()) + usize::from(self.encrypted_group_secrets_sha256.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -8120,12 +8144,14 @@ impl WelcomeView {
         }
         petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
         petrel_core::serde_bridge::ser_field(map, "coordinates", &self.coordinates)?;
+        petrel_core::serde_bridge::ser_optional(map, "encryptedGroupSecretsSha256", &self.encrypted_group_secrets_sha256)?;
         petrel_core::serde_bridge::ser_field(map, "expiresAt", &self.expires_at)?;
         petrel_core::serde_bridge::ser_field(map, "opaqueWelcome", &self.opaque_welcome)?;
         petrel_core::serde_bridge::ser_field(map, "provenance", &self.provenance)?;
         petrel_core::serde_bridge::ser_field(map, "recipientDeviceId", &self.recipient_device_id)?;
         petrel_core::serde_bridge::ser_field(map, "recipientDid", &self.recipient_did)?;
         petrel_core::serde_bridge::ser_field(map, "sha256", &self.sha256)?;
+        petrel_core::serde_bridge::ser_optional(map, "sharedEncryptedGroupInfoSha256", &self.shared_encrypted_group_info_sha256)?;
         petrel_core::serde_bridge::ser_field(map, "status", &self.status)?;
         petrel_core::serde_bridge::ser_field(map, "transitionSeq", &self.transition_seq)?;
         petrel_core::serde_bridge::ser_field(map, "welcomeId", &self.welcome_id)?;
@@ -8147,6 +8173,8 @@ impl WelcomeView {
             recipient_device_id: reader.required("recipientDeviceId")?,
             provenance: reader.required("provenance")?,
             expires_at: reader.required("expiresAt")?,
+            shared_encrypted_group_info_sha256: reader.optional("sharedEncryptedGroupInfoSha256")?,
+            encrypted_group_secrets_sha256: reader.optional("encryptedGroupSecretsSha256")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -8173,6 +8201,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for WelcomeView {
         let mut f_8 = None;
         let mut f_9 = None;
         let mut f_10 = None;
+        let mut f_11 = None;
+        let mut f_12 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -8254,6 +8284,20 @@ impl petrel_core::serde_bridge::StreamLenientMap for WelcomeView {
                     seen_mask |= 1_u64 << 10;
                     f_10 = petrel_core::serde_bridge::de_required_field(&mut access, "expiresAt", &mut state)?;
                 }
+                "sharedEncryptedGroupInfoSha256" => {
+                    if (seen_mask & (1_u64 << 11)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 11;
+                    f_11 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "sharedEncryptedGroupInfoSha256", 11, &mut state)?;
+                }
+                "encryptedGroupSecretsSha256" => {
+                    if (seen_mask & (1_u64 << 12)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 12;
+                    f_12 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "encryptedGroupSecretsSha256", 12, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -8276,6 +8320,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for WelcomeView {
             petrel_core::serde_bridge::recover_field(&mut map, "recipientDeviceId", f_8.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "provenance", f_9.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "expiresAt", f_10.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "sharedEncryptedGroupInfoSha256", f_11.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "encryptedGroupSecretsSha256", f_12.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -8290,6 +8336,8 @@ impl petrel_core::serde_bridge::StreamLenientMap for WelcomeView {
             recipient_device_id: f_8.ok_or_else(|| serde::de::Error::missing_field("recipientDeviceId"))?,
             provenance: f_9.ok_or_else(|| serde::de::Error::missing_field("provenance"))?,
             expires_at: f_10.ok_or_else(|| serde::de::Error::missing_field("expiresAt"))?,
+            shared_encrypted_group_info_sha256: f_11,
+            encrypted_group_secrets_sha256: f_12,
             extra_data: state.finish_extra(),
         }))
     }
@@ -12928,12 +12976,14 @@ pub struct CreationBody {
     pub metadata_snapshot: Box<MetadataSnapshot>,
     pub idempotency_key: OperationId,
     pub signed_at: CanonicalDatetime,
+    /// Optional Atmosphere Group workspace binding registered at channel creation (channel conversations only).
+    pub workspace_binding: Option<Box<WorkspaceBinding>>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl CreationBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#creationBody";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "conversationId", "conversationKind", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "absence", "next", "manifest", "genesisGroupInfo", "metadataSnapshot", "idempotencyKey", "signedAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "conversationId", "conversationKind", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "absence", "next", "manifest", "genesisGroupInfo", "metadataSnapshot", "idempotencyKey", "signedAt", "workspaceBinding"];
 
     pub fn new(signature_domain: String, conversation_id: OperationId, conversation_kind: ConversationKind, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, absence: bool, next: ConversationCoordinates, manifest: CreationManifest, genesis_group_info: GroupInfoArtifact, metadata_snapshot: Box<MetadataSnapshot>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -12952,6 +13002,7 @@ impl CreationBody {
             metadata_snapshot,
             idempotency_key,
             signed_at,
+            workspace_binding: None,
             extra_data: None,
         }
     }
@@ -12963,6 +13014,13 @@ impl CreationBody {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `workspace_binding` and removes any degraded raw `"workspaceBinding"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_workspace_binding(&mut self) {
+        self.workspace_binding = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "workspaceBinding");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -12984,6 +13042,7 @@ impl CreationBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("workspaceBinding", &self.workspace_binding)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -13007,6 +13066,7 @@ impl petrel_core::ToValue for CreationBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("workspaceBinding", &self.workspace_binding)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -13018,7 +13078,7 @@ impl petrel_core::ToValue for CreationBody {
                 serializer,
             );
         }
-        let len = 15usize;
+        let len = 15usize + usize::from(self.workspace_binding.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -13039,7 +13099,7 @@ impl petrel_core::ToValue for CreationBody {
                 serializer,
             );
         }
-        let len = 16;
+        let len = 16 + usize::from(self.workspace_binding.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -13070,6 +13130,7 @@ impl CreationBody {
         petrel_core::serde_bridge::ser_field(map, "signatureDomain", &self.signature_domain)?;
         petrel_core::serde_bridge::ser_field(map, "signedAt", &self.signed_at)?;
         petrel_core::serde_bridge::ser_field(map, "transitionId", &self.transition_id)?;
+        petrel_core::serde_bridge::ser_optional(map, "workspaceBinding", &self.workspace_binding)?;
         Ok(())
     }
 
@@ -13092,6 +13153,7 @@ impl CreationBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
+            workspace_binding: reader.optional("workspaceBinding")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -13122,6 +13184,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for CreationBody {
         let mut f_12 = None;
         let mut f_13 = None;
         let mut f_14 = None;
+        let mut f_15 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -13231,6 +13294,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for CreationBody {
                     seen_mask |= 1_u64 << 14;
                     f_14 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
                 }
+                "workspaceBinding" => {
+                    if (seen_mask & (1_u64 << 15)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 15;
+                    f_15 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "workspaceBinding", 15, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -13257,6 +13327,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for CreationBody {
             petrel_core::serde_bridge::recover_field(&mut map, "metadataSnapshot", f_12.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_13.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_14.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "workspaceBinding", f_15.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -13275,6 +13346,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for CreationBody {
             metadata_snapshot: f_12.ok_or_else(|| serde::de::Error::missing_field("metadataSnapshot"))?,
             idempotency_key: f_13.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
             signed_at: f_14.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            workspace_binding: f_15,
             extra_data: state.finish_extra(),
         }))
     }
@@ -13366,12 +13438,14 @@ pub struct CommitTransitionBody {
     pub metadata_snapshot: Box<MetadataSnapshot>,
     pub idempotency_key: OperationId,
     pub signed_at: CanonicalDatetime,
+    /// Optional explicit Partridge v2 archive era roll flag for channel conversations. When true, rolls eraId += 1 atomically with this Commit without relying on server wall-clock timestamps.
+    pub era_roll: Option<bool>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl CommitTransitionBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#commitTransitionBody";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt", "eraRoll"];
 
     pub fn new(signature_domain: String, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, aad: Box<CommitAad>, manifest: TransitionManifest, commit: PublicCommit, metadata_snapshot: Box<MetadataSnapshot>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -13389,6 +13463,7 @@ impl CommitTransitionBody {
             metadata_snapshot,
             idempotency_key,
             signed_at,
+            era_roll: None,
             extra_data: None,
         }
     }
@@ -13400,6 +13475,13 @@ impl CommitTransitionBody {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `era_roll` and removes any degraded raw `"eraRoll"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_era_roll(&mut self) {
+        self.era_roll = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "eraRoll");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -13420,6 +13502,7 @@ impl CommitTransitionBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("eraRoll", &self.era_roll)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -13442,6 +13525,7 @@ impl petrel_core::ToValue for CommitTransitionBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("eraRoll", &self.era_roll)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -13453,7 +13537,7 @@ impl petrel_core::ToValue for CommitTransitionBody {
                 serializer,
             );
         }
-        let len = 14usize;
+        let len = 14usize + usize::from(self.era_roll.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -13474,7 +13558,7 @@ impl petrel_core::ToValue for CommitTransitionBody {
                 serializer,
             );
         }
-        let len = 15;
+        let len = 15 + usize::from(self.era_roll.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -13495,6 +13579,7 @@ impl CommitTransitionBody {
         petrel_core::serde_bridge::ser_field(map, "actorDid", &self.actor_did)?;
         petrel_core::serde_bridge::ser_field(map, "authGeneration", &self.auth_generation)?;
         petrel_core::serde_bridge::ser_field(map, "commit", &self.commit)?;
+        petrel_core::serde_bridge::ser_optional(map, "eraRoll", &self.era_roll)?;
         petrel_core::serde_bridge::ser_field(map, "idempotencyKey", &self.idempotency_key)?;
         petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
         petrel_core::serde_bridge::ser_field(map, "manifest", &self.manifest)?;
@@ -13525,6 +13610,7 @@ impl CommitTransitionBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
+            era_roll: reader.optional("eraRoll")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -13554,6 +13640,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for CommitTransitionBody {
         let mut f_11 = None;
         let mut f_12 = None;
         let mut f_13 = None;
+        let mut f_14 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -13656,6 +13743,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for CommitTransitionBody {
                     seen_mask |= 1_u64 << 13;
                     f_13 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
                 }
+                "eraRoll" => {
+                    if (seen_mask & (1_u64 << 14)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 14;
+                    f_14 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "eraRoll", 14, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -13681,6 +13775,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for CommitTransitionBody {
             petrel_core::serde_bridge::recover_field(&mut map, "metadataSnapshot", f_11.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_12.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_13.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "eraRoll", f_14.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -13698,6 +13793,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for CommitTransitionBody {
             metadata_snapshot: f_11.ok_or_else(|| serde::de::Error::missing_field("metadataSnapshot"))?,
             idempotency_key: f_12.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
             signed_at: f_13.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            era_roll: f_14,
             extra_data: state.finish_extra(),
         }))
     }
@@ -22366,12 +22462,14 @@ pub struct MetadataContentProjection {
     pub title: String,
     pub description: Option<String>,
     pub avatar: Option<Box<MetadataAvatarEmbed>>,
+    /// Optional typed Atmosphere Group workspace binding writable only by an MLS admin (roleAtOrigin == 'admin', never moderator). groupDid is immutable once set; channelSpaceUri and channelRkey may change within the same groupDid.
+    pub workspace_binding: Option<Box<WorkspaceBinding>>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl MetadataContentProjection {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#metadataContentProjection";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocol", "version", "originTransitionId", "metadataVersion", "authorDid", "authorDeviceId", "authorKeyId", "title", "description", "avatar"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["protocol", "version", "originTransitionId", "metadataVersion", "authorDid", "authorDeviceId", "authorKeyId", "title", "description", "avatar", "workspaceBinding"];
 
     pub fn new(protocol: String, version: i64, origin_transition_id: petrel_core::Bytes, metadata_version: i64, author_did: BareDid, author_device_id: petrel_core::Bytes, author_key_id: KeyId, title: String) -> Self {
         Self {
@@ -22385,6 +22483,7 @@ impl MetadataContentProjection {
             title,
             description: None,
             avatar: None,
+            workspace_binding: None,
             extra_data: None,
         }
     }
@@ -22412,6 +22511,13 @@ impl MetadataContentProjection {
         petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "avatar");
     }
 
+    /// Clears `workspace_binding` and removes any degraded raw `"workspaceBinding"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_workspace_binding(&mut self) {
+        self.workspace_binding = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "workspaceBinding");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
@@ -22426,6 +22532,7 @@ impl MetadataContentProjection {
         writer.field("title", &self.title)?;
         writer.optional("description", &self.description)?;
         writer.optional("avatar", &self.avatar)?;
+        writer.optional("workspaceBinding", &self.workspace_binding)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -22444,6 +22551,7 @@ impl petrel_core::ToValue for MetadataContentProjection {
         writer.field("title", &self.title)?;
         writer.optional("description", &self.description)?;
         writer.optional("avatar", &self.avatar)?;
+        writer.optional("workspaceBinding", &self.workspace_binding)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -22455,7 +22563,7 @@ impl petrel_core::ToValue for MetadataContentProjection {
                 serializer,
             );
         }
-        let len = 8usize + usize::from(self.description.is_some()) + usize::from(self.avatar.is_some());
+        let len = 8usize + usize::from(self.description.is_some()) + usize::from(self.avatar.is_some()) + usize::from(self.workspace_binding.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -22476,7 +22584,7 @@ impl petrel_core::ToValue for MetadataContentProjection {
                 serializer,
             );
         }
-        let len = 9 + usize::from(self.description.is_some()) + usize::from(self.avatar.is_some());
+        let len = 9 + usize::from(self.description.is_some()) + usize::from(self.avatar.is_some()) + usize::from(self.workspace_binding.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -22502,6 +22610,7 @@ impl MetadataContentProjection {
         petrel_core::serde_bridge::ser_field(map, "protocol", &self.protocol)?;
         petrel_core::serde_bridge::ser_field(map, "title", &self.title)?;
         petrel_core::serde_bridge::ser_field(map, "version", &self.version)?;
+        petrel_core::serde_bridge::ser_optional(map, "workspaceBinding", &self.workspace_binding)?;
         Ok(())
     }
 
@@ -22519,6 +22628,7 @@ impl MetadataContentProjection {
             title: reader.required("title")?,
             description: reader.optional("description")?,
             avatar: reader.optional("avatar")?,
+            workspace_binding: reader.optional("workspaceBinding")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -22544,6 +22654,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for MetadataContentProjection {
         let mut f_7 = None;
         let mut f_8 = None;
         let mut f_9 = None;
+        let mut f_10 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -22618,6 +22729,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for MetadataContentProjection {
                     seen_mask |= 1_u64 << 9;
                     f_9 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "avatar", 9, &mut state)?;
                 }
+                "workspaceBinding" => {
+                    if (seen_mask & (1_u64 << 10)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 10;
+                    f_10 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "workspaceBinding", 10, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -22639,6 +22757,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for MetadataContentProjection {
             petrel_core::serde_bridge::recover_field(&mut map, "title", f_7.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "description", f_8.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "avatar", f_9.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "workspaceBinding", f_10.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -22652,6 +22771,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for MetadataContentProjection {
             title: f_7.ok_or_else(|| serde::de::Error::missing_field("title"))?,
             description: f_8,
             avatar: f_9,
+            workspace_binding: f_10,
             extra_data: state.finish_extra(),
         }))
     }
@@ -22957,7 +23077,7 @@ impl<'de> serde::Deserialize<'de> for MetadataPlaintext {
     }
 }
 
-/// Exporter label blue.catbird.chat.metadata.v1 with exact metadataExporterContext derives 32 bytes. metadataVersion participates in that context, so snapshots at different metadata versions in one epoch may use different keys. Every non-idempotent snapshot nevertheless uses a fresh unpredictable 96-bit CSPRNG nonce, and the server enforces uniqueness across the deliberately broader exact (conversationId,generation,epoch,nonce) tuple as defense-in-depth that subsumes nonce uniqueness whenever the exact metadataExporterContext and key are the same. Only exact idempotent replay may repeat a nonce; every other collision returns MetadataNonceReuse atomically. AES-256-GCM AAD uses exact metadataAad. Hash covers ciphertext plus appended tag, excluding nonce. avatarBinding, when present, is the exact metadataAvatarBinding with purpose metadata; applicationAttachmentBinding and generic uploadedBlobBinding are forbidden. Creation uses metadataVersion 1 and its create transition as origin. A metadata update increments version and uses its own transition as origin. Epoch-changing commits reencrypt byte-identical signed content/version/origin; reset either reencrypts that same content or creates an empty activator-signed prior-version-plus-one snapshot. policy-only transitions leave the snapshot unchanged.
+/// Encrypted conversation metadata snapshot (<= 16 KiB). Live clients (catbird-mls/src/metadata.rs) derive the 32-byte AES-256-GCM key via RFC 9420 MLS-Exporter label 'blue.catbird/group-metadata/v1' with context group_id || u64_be(epoch), serialize GroupMetadataV1 JSON (carrying optional typed admin-only workspaceBinding) into fixed ciphertext buckets (512B, 2KB, 8KB, 16KB), and authenticate AAD group_id || u64_be(epoch) || u64_be(metadataVersion); see CHAT_PROTOCOL.md section 7. Every non-idempotent snapshot uses a fresh unpredictable 96-bit CSPRNG nonce, and the server enforces uniqueness across (conversationId, generation, epoch, nonce) returning MetadataNonceReuse on collision. Hash covers ciphertext plus appended tag, excluding nonce. Creation uses metadataVersion 1 and its create transition as origin; metadata updates increment version; epoch-changing commits reencrypt byte-identical plaintext, version, and origin; policy-only transitions leave the snapshot unchanged.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MetadataSnapshot {
     pub coordinate: MetadataCryptoContext,
@@ -27062,12 +27182,14 @@ pub struct LeafRecoveryFulfillmentBody {
     pub metadata_snapshot: Box<MetadataSnapshot>,
     pub idempotency_key: OperationId,
     pub signed_at: CanonicalDatetime,
+    /// Optional explicit Partridge v2 archive era roll flag for channel conversations. When true, rolls eraId += 1 atomically with this Commit without relying on server wall-clock timestamps.
+    pub era_roll: Option<bool>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl LeafRecoveryFulfillmentBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leafRecoveryFulfillmentBody";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "recoveryRequestId", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "recoveryRequestId", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt", "eraRoll"];
 
     pub fn new(signature_domain: String, recovery_request_id: OperationId, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, aad: Box<CommitAad>, manifest: TransitionManifest, commit: PublicCommit, metadata_snapshot: Box<MetadataSnapshot>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -27086,6 +27208,7 @@ impl LeafRecoveryFulfillmentBody {
             metadata_snapshot,
             idempotency_key,
             signed_at,
+            era_roll: None,
             extra_data: None,
         }
     }
@@ -27097,6 +27220,13 @@ impl LeafRecoveryFulfillmentBody {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `era_roll` and removes any degraded raw `"eraRoll"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_era_roll(&mut self) {
+        self.era_roll = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "eraRoll");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -27118,6 +27248,7 @@ impl LeafRecoveryFulfillmentBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("eraRoll", &self.era_roll)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -27141,6 +27272,7 @@ impl petrel_core::ToValue for LeafRecoveryFulfillmentBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("eraRoll", &self.era_roll)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -27152,7 +27284,7 @@ impl petrel_core::ToValue for LeafRecoveryFulfillmentBody {
                 serializer,
             );
         }
-        let len = 15usize;
+        let len = 15usize + usize::from(self.era_roll.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -27173,7 +27305,7 @@ impl petrel_core::ToValue for LeafRecoveryFulfillmentBody {
                 serializer,
             );
         }
-        let len = 16;
+        let len = 16 + usize::from(self.era_roll.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -27194,6 +27326,7 @@ impl LeafRecoveryFulfillmentBody {
         petrel_core::serde_bridge::ser_field(map, "actorDid", &self.actor_did)?;
         petrel_core::serde_bridge::ser_field(map, "authGeneration", &self.auth_generation)?;
         petrel_core::serde_bridge::ser_field(map, "commit", &self.commit)?;
+        petrel_core::serde_bridge::ser_optional(map, "eraRoll", &self.era_roll)?;
         petrel_core::serde_bridge::ser_field(map, "idempotencyKey", &self.idempotency_key)?;
         petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
         petrel_core::serde_bridge::ser_field(map, "manifest", &self.manifest)?;
@@ -27226,6 +27359,7 @@ impl LeafRecoveryFulfillmentBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
+            era_roll: reader.optional("eraRoll")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -27256,6 +27390,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryFulfillmentBody
         let mut f_12 = None;
         let mut f_13 = None;
         let mut f_14 = None;
+        let mut f_15 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -27365,6 +27500,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryFulfillmentBody
                     seen_mask |= 1_u64 << 14;
                     f_14 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
                 }
+                "eraRoll" => {
+                    if (seen_mask & (1_u64 << 15)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 15;
+                    f_15 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "eraRoll", 15, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -27391,6 +27533,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryFulfillmentBody
             petrel_core::serde_bridge::recover_field(&mut map, "metadataSnapshot", f_12.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_13.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_14.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "eraRoll", f_15.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -27409,6 +27552,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeafRecoveryFulfillmentBody
             metadata_snapshot: f_12.ok_or_else(|| serde::de::Error::missing_field("metadataSnapshot"))?,
             idempotency_key: f_13.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
             signed_at: f_14.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            era_roll: f_15,
             extra_data: state.finish_extra(),
         }))
     }
@@ -27497,9 +27641,9 @@ pub struct LeafRecoveryView {
     pub expires_at: CanonicalDatetime,
     /// The requester device's exact signed requestLeafRecovery, present exactly when that request created this recovery. An acceptance-created recovery carries none (its participantAcceptanceEntry carries the signed acceptance); a joinAdd recovery carries none (its inviteLinkRedemptionEntry or joinRequestApprovedEntry carries the signed redemption). A fulfiller verifies it under the PDS-authorized key of exactly requesterDid#requesterDeviceId and binds every view and reservation field to it before any Commit.
     pub signed_request: Option<Box<SignedLeafRecoveryRequest>>,
-    /// Present iff recoveryKind is joinAdd. Equals boundCoordinate.generation and scopes this recovery to (conversationId, generation) so sibling stateVersion and epoch increments within the same generation do not supersede it.
+    /// Present when this recovery is generation-scoped rather than exact-coordinate-scoped: always present for joinAdd, and in Wave 2 channel conversations also present for add and replace. Equals boundCoordinate.generation and scopes this recovery to (conversationId, generation) so sibling stateVersion and epoch increments within the same generation do not supersede it.
     pub bound_generation: Option<i64>,
-    /// Present iff recoveryKind is joinAdd. Identifies the active invite link whose redemption or approval authorized this recovery.
+    /// Present when recoveryKind is joinAdd and admission came from an invite link (group or OD-1A channel). Omitted on OD-1C channel joinAdd recoveries authorized by a workspace delegation token without an invite link.
     pub invite_link_id: Option<OperationId>,
     /// Present iff this joinAdd recovery was promoted from an approvalRequired join request via resolveJoinRequest(approve).
     pub join_request_id: Option<OperationId>,
@@ -30867,12 +31011,14 @@ pub struct LeaveCommitFulfillmentBody {
     pub metadata_snapshot: Box<MetadataSnapshot>,
     pub idempotency_key: OperationId,
     pub signed_at: CanonicalDatetime,
+    /// Optional explicit Partridge v2 archive era roll flag for channel conversations. When true, rolls eraId += 1 atomically with this Commit without relying on server wall-clock timestamps.
+    pub era_roll: Option<bool>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl LeaveCommitFulfillmentBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#leaveCommitFulfillmentBody";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "leaveRequestId", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "leaveRequestId", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "idempotencyKey", "signedAt", "eraRoll"];
 
     pub fn new(signature_domain: String, leave_request_id: OperationId, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, aad: Box<CommitAad>, manifest: TransitionManifest, commit: PublicCommit, metadata_snapshot: Box<MetadataSnapshot>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
@@ -30891,6 +31037,7 @@ impl LeaveCommitFulfillmentBody {
             metadata_snapshot,
             idempotency_key,
             signed_at,
+            era_roll: None,
             extra_data: None,
         }
     }
@@ -30902,6 +31049,13 @@ impl LeaveCommitFulfillmentBody {
             &mut self.extra_data,
             Self::DECLARED_FIELDS,
         );
+    }
+
+    /// Clears `era_roll` and removes any degraded raw `"eraRoll"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_era_roll(&mut self) {
+        self.era_roll = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "eraRoll");
     }
 
     /// Encodes this value while omitting any degraded declared fields from
@@ -30923,6 +31077,7 @@ impl LeaveCommitFulfillmentBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("eraRoll", &self.era_roll)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -30946,6 +31101,7 @@ impl petrel_core::ToValue for LeaveCommitFulfillmentBody {
         writer.field("metadataSnapshot", &self.metadata_snapshot)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
+        writer.optional("eraRoll", &self.era_roll)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -30957,7 +31113,7 @@ impl petrel_core::ToValue for LeaveCommitFulfillmentBody {
                 serializer,
             );
         }
-        let len = 15usize;
+        let len = 15usize + usize::from(self.era_roll.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -30978,7 +31134,7 @@ impl petrel_core::ToValue for LeaveCommitFulfillmentBody {
                 serializer,
             );
         }
-        let len = 16;
+        let len = 16 + usize::from(self.era_roll.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -30999,6 +31155,7 @@ impl LeaveCommitFulfillmentBody {
         petrel_core::serde_bridge::ser_field(map, "actorDid", &self.actor_did)?;
         petrel_core::serde_bridge::ser_field(map, "authGeneration", &self.auth_generation)?;
         petrel_core::serde_bridge::ser_field(map, "commit", &self.commit)?;
+        petrel_core::serde_bridge::ser_optional(map, "eraRoll", &self.era_roll)?;
         petrel_core::serde_bridge::ser_field(map, "idempotencyKey", &self.idempotency_key)?;
         petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
         petrel_core::serde_bridge::ser_field(map, "leaveRequestId", &self.leave_request_id)?;
@@ -31031,6 +31188,7 @@ impl LeaveCommitFulfillmentBody {
             metadata_snapshot: reader.required("metadataSnapshot")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
+            era_roll: reader.optional("eraRoll")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -31061,6 +31219,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeaveCommitFulfillmentBody 
         let mut f_12 = None;
         let mut f_13 = None;
         let mut f_14 = None;
+        let mut f_15 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -31170,6 +31329,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeaveCommitFulfillmentBody 
                     seen_mask |= 1_u64 << 14;
                     f_14 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
                 }
+                "eraRoll" => {
+                    if (seen_mask & (1_u64 << 15)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 15;
+                    f_15 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "eraRoll", 15, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -31196,6 +31362,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeaveCommitFulfillmentBody 
             petrel_core::serde_bridge::recover_field(&mut map, "metadataSnapshot", f_12.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_13.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_14.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "eraRoll", f_15.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -31214,6 +31381,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for LeaveCommitFulfillmentBody 
             metadata_snapshot: f_12.ok_or_else(|| serde::de::Error::missing_field("metadataSnapshot"))?,
             idempotency_key: f_13.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
             signed_at: f_14.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            era_roll: f_15,
             extra_data: state.finish_extra(),
         }))
     }
@@ -39373,12 +39541,22 @@ pub struct ConversationState {
     pub sequencer_did: Option<BareDid>,
     pub sequencer_term: Option<i64>,
     pub direct_request: Option<Box<DirectRequestState>>,
+    /// Total active and pending logical participants in this conversation.
+    pub member_count: Option<i64>,
+    /// Total active MLS device leaves in this conversation.
+    pub leaf_count: Option<i64>,
+    /// Monotonic roster snapshot version passed to blue.catbird.chat.getConversationRoster.
+    pub roster_version: Option<i64>,
+    /// True when participantCount > 100 in a channel and participants/leaves contain only the caller's own participant row and leaves; fetch the complete roster via getConversationRoster.
+    pub roster_truncated: Option<bool>,
+    /// Optional Atmosphere Group workspace binding registered on mls-ds for channel conversations under OD-1C; omitted for direct, group, and server-blind OD-1A channels.
+    pub workspace_binding: Option<Box<WorkspaceBinding>>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl ConversationState {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationState";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationKind", "coordinates", "cipherSuite", "participants", "leaves", "metadataSnapshot", "snapshotSeq", "sequencerDid", "sequencerTerm", "directRequest"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["conversationKind", "coordinates", "cipherSuite", "participants", "leaves", "metadataSnapshot", "snapshotSeq", "sequencerDid", "sequencerTerm", "directRequest", "memberCount", "leafCount", "rosterVersion", "rosterTruncated", "workspaceBinding"];
 
     pub fn new(conversation_kind: ConversationKind, coordinates: ConversationCoordinates, cipher_suite: CipherSuite, participants: Vec<ParticipantView>, leaves: Vec<DeviceLeafView>, metadata_snapshot: Box<MetadataSnapshot>, snapshot_seq: i64) -> Self {
         Self {
@@ -39392,6 +39570,11 @@ impl ConversationState {
             sequencer_did: None,
             sequencer_term: None,
             direct_request: None,
+            member_count: None,
+            leaf_count: None,
+            roster_version: None,
+            roster_truncated: None,
+            workspace_binding: None,
             extra_data: None,
         }
     }
@@ -39426,6 +39609,41 @@ impl ConversationState {
         petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "directRequest");
     }
 
+    /// Clears `member_count` and removes any degraded raw `"memberCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_member_count(&mut self) {
+        self.member_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "memberCount");
+    }
+
+    /// Clears `leaf_count` and removes any degraded raw `"leafCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_leaf_count(&mut self) {
+        self.leaf_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "leafCount");
+    }
+
+    /// Clears `roster_version` and removes any degraded raw `"rosterVersion"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_roster_version(&mut self) {
+        self.roster_version = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "rosterVersion");
+    }
+
+    /// Clears `roster_truncated` and removes any degraded raw `"rosterTruncated"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_roster_truncated(&mut self) {
+        self.roster_truncated = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "rosterTruncated");
+    }
+
+    /// Clears `workspace_binding` and removes any degraded raw `"workspaceBinding"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_workspace_binding(&mut self) {
+        self.workspace_binding = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "workspaceBinding");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
@@ -39440,6 +39658,11 @@ impl ConversationState {
         writer.optional("sequencerDid", &self.sequencer_did)?;
         writer.optional("sequencerTerm", &self.sequencer_term)?;
         writer.optional("directRequest", &self.direct_request)?;
+        writer.optional("memberCount", &self.member_count)?;
+        writer.optional("leafCount", &self.leaf_count)?;
+        writer.optional("rosterVersion", &self.roster_version)?;
+        writer.optional("rosterTruncated", &self.roster_truncated)?;
+        writer.optional("workspaceBinding", &self.workspace_binding)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -39458,6 +39681,11 @@ impl petrel_core::ToValue for ConversationState {
         writer.optional("sequencerDid", &self.sequencer_did)?;
         writer.optional("sequencerTerm", &self.sequencer_term)?;
         writer.optional("directRequest", &self.direct_request)?;
+        writer.optional("memberCount", &self.member_count)?;
+        writer.optional("leafCount", &self.leaf_count)?;
+        writer.optional("rosterVersion", &self.roster_version)?;
+        writer.optional("rosterTruncated", &self.roster_truncated)?;
+        writer.optional("workspaceBinding", &self.workspace_binding)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -39469,7 +39697,7 @@ impl petrel_core::ToValue for ConversationState {
                 serializer,
             );
         }
-        let len = 7usize + usize::from(self.sequencer_did.is_some()) + usize::from(self.sequencer_term.is_some()) + usize::from(self.direct_request.is_some());
+        let len = 7usize + usize::from(self.sequencer_did.is_some()) + usize::from(self.sequencer_term.is_some()) + usize::from(self.direct_request.is_some()) + usize::from(self.member_count.is_some()) + usize::from(self.leaf_count.is_some()) + usize::from(self.roster_version.is_some()) + usize::from(self.roster_truncated.is_some()) + usize::from(self.workspace_binding.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -39490,7 +39718,7 @@ impl petrel_core::ToValue for ConversationState {
                 serializer,
             );
         }
-        let len = 8 + usize::from(self.sequencer_did.is_some()) + usize::from(self.sequencer_term.is_some()) + usize::from(self.direct_request.is_some());
+        let len = 8 + usize::from(self.sequencer_did.is_some()) + usize::from(self.sequencer_term.is_some()) + usize::from(self.direct_request.is_some()) + usize::from(self.member_count.is_some()) + usize::from(self.leaf_count.is_some()) + usize::from(self.roster_version.is_some()) + usize::from(self.roster_truncated.is_some()) + usize::from(self.workspace_binding.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -39510,12 +39738,17 @@ impl ConversationState {
         petrel_core::serde_bridge::ser_field(map, "conversationKind", &self.conversation_kind)?;
         petrel_core::serde_bridge::ser_field(map, "coordinates", &self.coordinates)?;
         petrel_core::serde_bridge::ser_optional(map, "directRequest", &self.direct_request)?;
+        petrel_core::serde_bridge::ser_optional(map, "leafCount", &self.leaf_count)?;
         petrel_core::serde_bridge::ser_field(map, "leaves", &self.leaves)?;
+        petrel_core::serde_bridge::ser_optional(map, "memberCount", &self.member_count)?;
         petrel_core::serde_bridge::ser_field(map, "metadataSnapshot", &self.metadata_snapshot)?;
         petrel_core::serde_bridge::ser_field(map, "participants", &self.participants)?;
+        petrel_core::serde_bridge::ser_optional(map, "rosterTruncated", &self.roster_truncated)?;
+        petrel_core::serde_bridge::ser_optional(map, "rosterVersion", &self.roster_version)?;
         petrel_core::serde_bridge::ser_optional(map, "sequencerDid", &self.sequencer_did)?;
         petrel_core::serde_bridge::ser_optional(map, "sequencerTerm", &self.sequencer_term)?;
         petrel_core::serde_bridge::ser_field(map, "snapshotSeq", &self.snapshot_seq)?;
+        petrel_core::serde_bridge::ser_optional(map, "workspaceBinding", &self.workspace_binding)?;
         Ok(())
     }
 
@@ -39533,6 +39766,11 @@ impl ConversationState {
             sequencer_did: reader.optional("sequencerDid")?,
             sequencer_term: reader.optional("sequencerTerm")?,
             direct_request: reader.optional("directRequest")?,
+            member_count: reader.optional("memberCount")?,
+            leaf_count: reader.optional("leafCount")?,
+            roster_version: reader.optional("rosterVersion")?,
+            roster_truncated: reader.optional("rosterTruncated")?,
+            workspace_binding: reader.optional("workspaceBinding")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -39558,6 +39796,11 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationState {
         let mut f_7 = None;
         let mut f_8 = None;
         let mut f_9 = None;
+        let mut f_10 = None;
+        let mut f_11 = None;
+        let mut f_12 = None;
+        let mut f_13 = None;
+        let mut f_14 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -39632,6 +39875,41 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationState {
                     seen_mask |= 1_u64 << 9;
                     f_9 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "directRequest", 9, &mut state)?;
                 }
+                "memberCount" => {
+                    if (seen_mask & (1_u64 << 10)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 10;
+                    f_10 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "memberCount", 10, &mut state)?;
+                }
+                "leafCount" => {
+                    if (seen_mask & (1_u64 << 11)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 11;
+                    f_11 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "leafCount", 11, &mut state)?;
+                }
+                "rosterVersion" => {
+                    if (seen_mask & (1_u64 << 12)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 12;
+                    f_12 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "rosterVersion", 12, &mut state)?;
+                }
+                "rosterTruncated" => {
+                    if (seen_mask & (1_u64 << 13)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 13;
+                    f_13 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "rosterTruncated", 13, &mut state)?;
+                }
+                "workspaceBinding" => {
+                    if (seen_mask & (1_u64 << 14)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 14;
+                    f_14 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "workspaceBinding", 14, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -39653,6 +39931,11 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationState {
             petrel_core::serde_bridge::recover_field(&mut map, "sequencerDid", f_7.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "sequencerTerm", f_8.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "directRequest", f_9.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "memberCount", f_10.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "leafCount", f_11.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "rosterVersion", f_12.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "rosterTruncated", f_13.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "workspaceBinding", f_14.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -39666,6 +39949,11 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationState {
             sequencer_did: f_7,
             sequencer_term: f_8,
             direct_request: f_9,
+            member_count: f_10,
+            leaf_count: f_11,
+            roster_version: f_12,
+            roster_truncated: f_13,
+            workspace_binding: f_14,
             extra_data: state.finish_extra(),
         }))
     }
@@ -40034,12 +40322,16 @@ pub struct ConversationStateSnapshot {
     pub account_deletions: Vec<AccountDeletedEntry>,
     pub pending_leaf_recovery_requests: Option<Vec<LeafRecoveryView>>,
     pub deletions_cursor: Option<i64>,
+    pub pending_join_request_count: Option<i64>,
+    pub member_count: Option<i64>,
+    pub leaf_count: Option<i64>,
+    pub roster_version: Option<i64>,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
 }
 
 impl ConversationStateSnapshot {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#conversationStateSnapshot";
-    pub const DECLARED_FIELDS: &'static [&'static str] = &["state", "pendingResetRequests", "pendingLeaveRequests", "accountDeletions", "pendingLeafRecoveryRequests", "deletionsCursor"];
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["state", "pendingResetRequests", "pendingLeaveRequests", "accountDeletions", "pendingLeafRecoveryRequests", "deletionsCursor", "pendingJoinRequestCount", "memberCount", "leafCount", "rosterVersion"];
 
     pub fn new(state: Box<ConversationState>, pending_reset_requests: Vec<ResetRequestView>, pending_leave_requests: Vec<LeaveRequestView>, account_deletions: Vec<AccountDeletedEntry>) -> Self {
         Self {
@@ -40049,6 +40341,10 @@ impl ConversationStateSnapshot {
             account_deletions,
             pending_leaf_recovery_requests: None,
             deletions_cursor: None,
+            pending_join_request_count: None,
+            member_count: None,
+            leaf_count: None,
+            roster_version: None,
             extra_data: None,
         }
     }
@@ -40076,6 +40372,34 @@ impl ConversationStateSnapshot {
         petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "deletionsCursor");
     }
 
+    /// Clears `pending_join_request_count` and removes any degraded raw `"pendingJoinRequestCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_pending_join_request_count(&mut self) {
+        self.pending_join_request_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "pendingJoinRequestCount");
+    }
+
+    /// Clears `member_count` and removes any degraded raw `"memberCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_member_count(&mut self) {
+        self.member_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "memberCount");
+    }
+
+    /// Clears `leaf_count` and removes any degraded raw `"leafCount"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_leaf_count(&mut self) {
+        self.leaf_count = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "leafCount");
+    }
+
+    /// Clears `roster_version` and removes any degraded raw `"rosterVersion"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_roster_version(&mut self) {
+        self.roster_version = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "rosterVersion");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
@@ -40086,6 +40410,10 @@ impl ConversationStateSnapshot {
         writer.field("accountDeletions", &self.account_deletions)?;
         writer.optional("pendingLeafRecoveryRequests", &self.pending_leaf_recovery_requests)?;
         writer.optional("deletionsCursor", &self.deletions_cursor)?;
+        writer.optional("pendingJoinRequestCount", &self.pending_join_request_count)?;
+        writer.optional("memberCount", &self.member_count)?;
+        writer.optional("leafCount", &self.leaf_count)?;
+        writer.optional("rosterVersion", &self.roster_version)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -40100,6 +40428,10 @@ impl petrel_core::ToValue for ConversationStateSnapshot {
         writer.field("accountDeletions", &self.account_deletions)?;
         writer.optional("pendingLeafRecoveryRequests", &self.pending_leaf_recovery_requests)?;
         writer.optional("deletionsCursor", &self.deletions_cursor)?;
+        writer.optional("pendingJoinRequestCount", &self.pending_join_request_count)?;
+        writer.optional("memberCount", &self.member_count)?;
+        writer.optional("leafCount", &self.leaf_count)?;
+        writer.optional("rosterVersion", &self.roster_version)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
         Ok(writer.finish())
     }
@@ -40111,7 +40443,7 @@ impl petrel_core::ToValue for ConversationStateSnapshot {
                 serializer,
             );
         }
-        let len = 4usize + usize::from(self.pending_leaf_recovery_requests.is_some()) + usize::from(self.deletions_cursor.is_some());
+        let len = 4usize + usize::from(self.pending_leaf_recovery_requests.is_some()) + usize::from(self.deletions_cursor.is_some()) + usize::from(self.pending_join_request_count.is_some()) + usize::from(self.member_count.is_some()) + usize::from(self.leaf_count.is_some()) + usize::from(self.roster_version.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -40132,7 +40464,7 @@ impl petrel_core::ToValue for ConversationStateSnapshot {
                 serializer,
             );
         }
-        let len = 5 + usize::from(self.pending_leaf_recovery_requests.is_some()) + usize::from(self.deletions_cursor.is_some());
+        let len = 5 + usize::from(self.pending_leaf_recovery_requests.is_some()) + usize::from(self.deletions_cursor.is_some()) + usize::from(self.pending_join_request_count.is_some()) + usize::from(self.member_count.is_some()) + usize::from(self.leaf_count.is_some()) + usize::from(self.roster_version.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -40150,9 +40482,13 @@ impl ConversationStateSnapshot {
         }
         petrel_core::serde_bridge::ser_field(map, "accountDeletions", &self.account_deletions)?;
         petrel_core::serde_bridge::ser_optional(map, "deletionsCursor", &self.deletions_cursor)?;
+        petrel_core::serde_bridge::ser_optional(map, "leafCount", &self.leaf_count)?;
+        petrel_core::serde_bridge::ser_optional(map, "memberCount", &self.member_count)?;
+        petrel_core::serde_bridge::ser_optional(map, "pendingJoinRequestCount", &self.pending_join_request_count)?;
         petrel_core::serde_bridge::ser_optional(map, "pendingLeafRecoveryRequests", &self.pending_leaf_recovery_requests)?;
         petrel_core::serde_bridge::ser_field(map, "pendingLeaveRequests", &self.pending_leave_requests)?;
         petrel_core::serde_bridge::ser_field(map, "pendingResetRequests", &self.pending_reset_requests)?;
+        petrel_core::serde_bridge::ser_optional(map, "rosterVersion", &self.roster_version)?;
         petrel_core::serde_bridge::ser_field(map, "state", &self.state)?;
         Ok(())
     }
@@ -40167,6 +40503,10 @@ impl ConversationStateSnapshot {
             account_deletions: reader.required("accountDeletions")?,
             pending_leaf_recovery_requests: reader.optional("pendingLeafRecoveryRequests")?,
             deletions_cursor: reader.optional("deletionsCursor")?,
+            pending_join_request_count: reader.optional("pendingJoinRequestCount")?,
+            member_count: reader.optional("memberCount")?,
+            leaf_count: reader.optional("leafCount")?,
+            roster_version: reader.optional("rosterVersion")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
         })
     }
@@ -40188,6 +40528,10 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationStateSnapshot {
         let mut f_3 = None;
         let mut f_4 = None;
         let mut f_5 = None;
+        let mut f_6 = None;
+        let mut f_7 = None;
+        let mut f_8 = None;
+        let mut f_9 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -40234,6 +40578,34 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationStateSnapshot {
                     seen_mask |= 1_u64 << 5;
                     f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "deletionsCursor", 5, &mut state)?;
                 }
+                "pendingJoinRequestCount" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "pendingJoinRequestCount", 6, &mut state)?;
+                }
+                "memberCount" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "memberCount", 7, &mut state)?;
+                }
+                "leafCount" => {
+                    if (seen_mask & (1_u64 << 8)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 8;
+                    f_8 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "leafCount", 8, &mut state)?;
+                }
+                "rosterVersion" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "rosterVersion", 9, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -40251,6 +40623,10 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationStateSnapshot {
             petrel_core::serde_bridge::recover_field(&mut map, "accountDeletions", f_3.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "pendingLeafRecoveryRequests", f_4.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "deletionsCursor", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "pendingJoinRequestCount", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "memberCount", f_7.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "leafCount", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "rosterVersion", f_9.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -40260,6 +40636,10 @@ impl petrel_core::serde_bridge::StreamLenientMap for ConversationStateSnapshot {
             account_deletions: f_3.ok_or_else(|| serde::de::Error::missing_field("accountDeletions"))?,
             pending_leaf_recovery_requests: f_4,
             deletions_cursor: f_5,
+            pending_join_request_count: f_6,
+            member_count: f_7,
+            leaf_count: f_8,
+            roster_version: f_9,
             extra_data: state.finish_extra(),
         }))
     }
@@ -64626,6 +65006,7 @@ pub struct InviteLinkCreateBody {
     pub mode: InviteLinkMode,
     /// Optional allowlist of canonical bare DIDs permitted to redeem this link. Must be strictly increasing by exact UTF-8 bytes and duplicate-free.
     pub allowed_dids: Option<Vec<BareDid>>,
+    /// Optional redemption cap. Group conversations enforce <= 100; channel invite links normally omit maxUses for unbounded workspace membership.
     pub max_uses: Option<i64>,
     pub expires_at: Option<CanonicalDatetime>,
     /// Optional existing active inviteLinkId in this conversation to revoke and purge atomically within the same stateVersion + 1 transition.
@@ -66026,13 +66407,14 @@ impl<'de> serde::Deserialize<'de> for SignedInviteLinkRevoke {
     }
 }
 
-/// Redeemer device-signed invite-link redemption carrying sk_inv proof-of-possession. Deliberately omits prior and next coordinates so simultaneous open-link redemptions serialize cleanly under the sequencer lock without StaleCoordinates races, and approvalRequired knocks stay strictly off-coordinate until an active admin approves.
+/// Redeemer device-signed invite-link redemption or OD-1C channel join knock. Carries inviteLinkId and sk_inv linkProofSignature for group and OD-1A channel links; omits both for OD-1C channel approvalRequired knocks authorized by a workspace Space delegationToken and keyed by (conversationId, requesterDid). Deliberately omits prior and next coordinates so simultaneous joins serialize cleanly under the sequencer lock.
 #[derive(Debug, Clone, PartialEq)]
 pub struct InviteLinkRedemptionBody {
     pub signature_domain: String,
     pub conversation_id: OperationId,
     pub sequencer_did: BareDid,
-    pub invite_link_id: OperationId,
+    /// Invite link UUIDv4. Required for group invite-link redemptions and OD-1A channel invite-link redemptions; omitted for OD-1C channel approvalRequired knocks keyed by (conversationId, requesterDid).
+    pub invite_link_id: Option<OperationId>,
     pub transition_id: OperationId,
     pub actor_did: BareDid,
     pub actor_device_id: DeviceId,
@@ -66041,8 +66423,8 @@ pub struct InviteLinkRedemptionBody {
     pub recovery_request_id: OperationId,
     /// RFC 9420 MakeKeyPackageRef over the inner TLS KeyPackage bound to this redemption.
     pub key_package_ref: petrel_core::Bytes,
-    /// Ed25519 signature under sk_inv over UTF8(CATBIRD-CHAT-INVITE-LINK-PROOF\0) || canonical-DAG-CBOR({actorDeviceId:bytes16, actorDid:text, conversationId:bytes16, inviteLinkId:bytes16, keyPackageRef:bytes32, recoveryRequestId:bytes16, sequencerDid:text, transitionId:bytes16}).
-    pub link_proof_signature: petrel_core::Bytes,
+    /// Ed25519 signature under sk_inv over UTF8(CATBIRD-CHAT-INVITE-LINK-PROOF\0) || canonical-DAG-CBOR({actorDeviceId:bytes16, actorDid:text, conversationId:bytes16, inviteLinkId:bytes16, keyPackageRef:bytes32, recoveryRequestId:bytes16, sequencerDid:text, transitionId:bytes16}). Required whenever inviteLinkId is present; omitted on OD-1C channel knocks without an inviteLinkId.
+    pub link_proof_signature: Option<petrel_core::Bytes>,
     pub idempotency_key: OperationId,
     pub signed_at: CanonicalDatetime,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
@@ -66052,12 +66434,12 @@ impl InviteLinkRedemptionBody {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#inviteLinkRedemptionBody";
     pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "conversationId", "sequencerDid", "inviteLinkId", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "recoveryRequestId", "keyPackageRef", "linkProofSignature", "idempotencyKey", "signedAt"];
 
-    pub fn new(signature_domain: String, conversation_id: OperationId, sequencer_did: BareDid, invite_link_id: OperationId, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, recovery_request_id: OperationId, key_package_ref: petrel_core::Bytes, link_proof_signature: petrel_core::Bytes, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
+    pub fn new(signature_domain: String, conversation_id: OperationId, sequencer_did: BareDid, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, recovery_request_id: OperationId, key_package_ref: petrel_core::Bytes, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
         Self {
             signature_domain,
             conversation_id,
             sequencer_did,
-            invite_link_id,
+            invite_link_id: None,
             transition_id,
             actor_did,
             actor_device_id,
@@ -66065,7 +66447,7 @@ impl InviteLinkRedemptionBody {
             auth_generation,
             recovery_request_id,
             key_package_ref,
-            link_proof_signature,
+            link_proof_signature: None,
             idempotency_key,
             signed_at,
             extra_data: None,
@@ -66081,6 +66463,20 @@ impl InviteLinkRedemptionBody {
         );
     }
 
+    /// Clears `invite_link_id` and removes any degraded raw `"inviteLinkId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_invite_link_id(&mut self) {
+        self.invite_link_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "inviteLinkId");
+    }
+
+    /// Clears `link_proof_signature` and removes any degraded raw `"linkProofSignature"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_link_proof_signature(&mut self) {
+        self.link_proof_signature = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "linkProofSignature");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
@@ -66088,7 +66484,7 @@ impl InviteLinkRedemptionBody {
         writer.field("signatureDomain", &self.signature_domain)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("sequencerDid", &self.sequencer_did)?;
-        writer.field("inviteLinkId", &self.invite_link_id)?;
+        writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.field("transitionId", &self.transition_id)?;
         writer.field("actorDid", &self.actor_did)?;
         writer.field("actorDeviceId", &self.actor_device_id)?;
@@ -66096,7 +66492,7 @@ impl InviteLinkRedemptionBody {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("recoveryRequestId", &self.recovery_request_id)?;
         writer.field("keyPackageRef", &self.key_package_ref)?;
-        writer.field("linkProofSignature", &self.link_proof_signature)?;
+        writer.optional("linkProofSignature", &self.link_proof_signature)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
@@ -66110,7 +66506,7 @@ impl petrel_core::ToValue for InviteLinkRedemptionBody {
         writer.field("signatureDomain", &self.signature_domain)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("sequencerDid", &self.sequencer_did)?;
-        writer.field("inviteLinkId", &self.invite_link_id)?;
+        writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.field("transitionId", &self.transition_id)?;
         writer.field("actorDid", &self.actor_did)?;
         writer.field("actorDeviceId", &self.actor_device_id)?;
@@ -66118,7 +66514,7 @@ impl petrel_core::ToValue for InviteLinkRedemptionBody {
         writer.field("authGeneration", &self.auth_generation)?;
         writer.field("recoveryRequestId", &self.recovery_request_id)?;
         writer.field("keyPackageRef", &self.key_package_ref)?;
-        writer.field("linkProofSignature", &self.link_proof_signature)?;
+        writer.optional("linkProofSignature", &self.link_proof_signature)?;
         writer.field("idempotencyKey", &self.idempotency_key)?;
         writer.field("signedAt", &self.signed_at)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
@@ -66132,7 +66528,7 @@ impl petrel_core::ToValue for InviteLinkRedemptionBody {
                 serializer,
             );
         }
-        let len = 14usize;
+        let len = 12usize + usize::from(self.invite_link_id.is_some()) + usize::from(self.link_proof_signature.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -66153,7 +66549,7 @@ impl petrel_core::ToValue for InviteLinkRedemptionBody {
                 serializer,
             );
         }
-        let len = 15;
+        let len = 13 + usize::from(self.invite_link_id.is_some()) + usize::from(self.link_proof_signature.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -66174,10 +66570,10 @@ impl InviteLinkRedemptionBody {
         petrel_core::serde_bridge::ser_field(map, "authGeneration", &self.auth_generation)?;
         petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
         petrel_core::serde_bridge::ser_field(map, "idempotencyKey", &self.idempotency_key)?;
-        petrel_core::serde_bridge::ser_field(map, "inviteLinkId", &self.invite_link_id)?;
+        petrel_core::serde_bridge::ser_optional(map, "inviteLinkId", &self.invite_link_id)?;
         petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
         petrel_core::serde_bridge::ser_field(map, "keyPackageRef", &self.key_package_ref)?;
-        petrel_core::serde_bridge::ser_field(map, "linkProofSignature", &self.link_proof_signature)?;
+        petrel_core::serde_bridge::ser_optional(map, "linkProofSignature", &self.link_proof_signature)?;
         petrel_core::serde_bridge::ser_field(map, "recoveryRequestId", &self.recovery_request_id)?;
         petrel_core::serde_bridge::ser_field(map, "sequencerDid", &self.sequencer_did)?;
         petrel_core::serde_bridge::ser_field(map, "signatureDomain", &self.signature_domain)?;
@@ -66193,7 +66589,7 @@ impl InviteLinkRedemptionBody {
             signature_domain: reader.required("signatureDomain")?,
             conversation_id: reader.required("conversationId")?,
             sequencer_did: reader.required("sequencerDid")?,
-            invite_link_id: reader.required("inviteLinkId")?,
+            invite_link_id: reader.optional("inviteLinkId")?,
             transition_id: reader.required("transitionId")?,
             actor_did: reader.required("actorDid")?,
             actor_device_id: reader.required("actorDeviceId")?,
@@ -66201,7 +66597,7 @@ impl InviteLinkRedemptionBody {
             auth_generation: reader.required("authGeneration")?,
             recovery_request_id: reader.required("recoveryRequestId")?,
             key_package_ref: reader.required("keyPackageRef")?,
-            link_proof_signature: reader.required("linkProofSignature")?,
+            link_proof_signature: reader.optional("linkProofSignature")?,
             idempotency_key: reader.required("idempotencyKey")?,
             signed_at: reader.required("signedAt")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
@@ -66263,7 +66659,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for InviteLinkRedemptionBody {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 3;
-                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "inviteLinkId", &mut state)?;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "inviteLinkId", 3, &mut state)?;
                 }
                 "transitionId" => {
                     if (seen_mask & (1_u64 << 4)) != 0 {
@@ -66319,7 +66715,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for InviteLinkRedemptionBody {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 11;
-                    f_11 = petrel_core::serde_bridge::de_required_field(&mut access, "linkProofSignature", &mut state)?;
+                    f_11 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "linkProofSignature", 11, &mut state)?;
                 }
                 "idempotencyKey" => {
                     if (seen_mask & (1_u64 << 12)) != 0 {
@@ -66342,7 +66738,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for InviteLinkRedemptionBody {
             return Ok(Err(wrapper));
         }
         if state.is_recovering()
-            && ((seen_mask & 16383_u64) != 16383_u64
+            && ((seen_mask & 14327_u64) != 14327_u64
                 || state.has_failed_required())
         {
             let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
@@ -66366,7 +66762,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for InviteLinkRedemptionBody {
             signature_domain: f_0.ok_or_else(|| serde::de::Error::missing_field("signatureDomain"))?,
             conversation_id: f_1.ok_or_else(|| serde::de::Error::missing_field("conversationId"))?,
             sequencer_did: f_2.ok_or_else(|| serde::de::Error::missing_field("sequencerDid"))?,
-            invite_link_id: f_3.ok_or_else(|| serde::de::Error::missing_field("inviteLinkId"))?,
+            invite_link_id: f_3,
             transition_id: f_4.ok_or_else(|| serde::de::Error::missing_field("transitionId"))?,
             actor_did: f_5.ok_or_else(|| serde::de::Error::missing_field("actorDid"))?,
             actor_device_id: f_6.ok_or_else(|| serde::de::Error::missing_field("actorDeviceId"))?,
@@ -66374,7 +66770,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for InviteLinkRedemptionBody {
             auth_generation: f_8.ok_or_else(|| serde::de::Error::missing_field("authGeneration"))?,
             recovery_request_id: f_9.ok_or_else(|| serde::de::Error::missing_field("recoveryRequestId"))?,
             key_package_ref: f_10.ok_or_else(|| serde::de::Error::missing_field("keyPackageRef"))?,
-            link_proof_signature: f_11.ok_or_else(|| serde::de::Error::missing_field("linkProofSignature"))?,
+            link_proof_signature: f_11,
             idempotency_key: f_12.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
             signed_at: f_13.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
             extra_data: state.finish_extra(),
@@ -70371,7 +70767,8 @@ impl<'de> serde::Deserialize<'de> for InviteLinkView {
 pub struct JoinRequestView {
     pub join_request_id: OperationId,
     pub conversation_id: OperationId,
-    pub invite_link_id: OperationId,
+    /// Invite link UUIDv4 when this join request originated from an invite link; omitted for OD-1C channel approvalRequired knocks keyed by (conversationId, requesterDid).
+    pub invite_link_id: Option<OperationId>,
     pub requester_did: BareDid,
     pub requester_device_id: DeviceId,
     pub recovery_request_id: OperationId,
@@ -70391,11 +70788,11 @@ impl JoinRequestView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#joinRequestView";
     pub const DECLARED_FIELDS: &'static [&'static str] = &["joinRequestId", "conversationId", "inviteLinkId", "requesterDid", "requesterDeviceId", "recoveryRequestId", "keyPackageRef", "redemptionDigest", "signedRedemption", "status", "requestedAt", "expiresAt", "resolvedAt", "resolvedByDid"];
 
-    pub fn new(join_request_id: OperationId, conversation_id: OperationId, invite_link_id: OperationId, requester_did: BareDid, requester_device_id: DeviceId, recovery_request_id: OperationId, key_package_ref: petrel_core::Bytes, redemption_digest: petrel_core::Bytes, signed_redemption: SignedInviteLinkRedemption, status: JoinRequestStatus, requested_at: CanonicalDatetime, expires_at: CanonicalDatetime) -> Self {
+    pub fn new(join_request_id: OperationId, conversation_id: OperationId, requester_did: BareDid, requester_device_id: DeviceId, recovery_request_id: OperationId, key_package_ref: petrel_core::Bytes, redemption_digest: petrel_core::Bytes, signed_redemption: SignedInviteLinkRedemption, status: JoinRequestStatus, requested_at: CanonicalDatetime, expires_at: CanonicalDatetime) -> Self {
         Self {
             join_request_id,
             conversation_id,
-            invite_link_id,
+            invite_link_id: None,
             requester_did,
             requester_device_id,
             recovery_request_id,
@@ -70420,6 +70817,13 @@ impl JoinRequestView {
         );
     }
 
+    /// Clears `invite_link_id` and removes any degraded raw `"inviteLinkId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_invite_link_id(&mut self) {
+        self.invite_link_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "inviteLinkId");
+    }
+
     /// Clears `resolved_at` and removes any degraded raw `"resolvedAt"`
     /// entry from `extra_data` so re-encoding will not resurrect it.
     pub fn clear_resolved_at(&mut self) {
@@ -70440,7 +70844,7 @@ impl JoinRequestView {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("joinRequestId", &self.join_request_id)?;
         writer.field("conversationId", &self.conversation_id)?;
-        writer.field("inviteLinkId", &self.invite_link_id)?;
+        writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.field("requesterDid", &self.requester_did)?;
         writer.field("requesterDeviceId", &self.requester_device_id)?;
         writer.field("recoveryRequestId", &self.recovery_request_id)?;
@@ -70462,7 +70866,7 @@ impl petrel_core::ToValue for JoinRequestView {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("joinRequestId", &self.join_request_id)?;
         writer.field("conversationId", &self.conversation_id)?;
-        writer.field("inviteLinkId", &self.invite_link_id)?;
+        writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.field("requesterDid", &self.requester_did)?;
         writer.field("requesterDeviceId", &self.requester_device_id)?;
         writer.field("recoveryRequestId", &self.recovery_request_id)?;
@@ -70485,7 +70889,7 @@ impl petrel_core::ToValue for JoinRequestView {
                 serializer,
             );
         }
-        let len = 12usize + usize::from(self.resolved_at.is_some()) + usize::from(self.resolved_by_did.is_some());
+        let len = 11usize + usize::from(self.invite_link_id.is_some()) + usize::from(self.resolved_at.is_some()) + usize::from(self.resolved_by_did.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -70506,7 +70910,7 @@ impl petrel_core::ToValue for JoinRequestView {
                 serializer,
             );
         }
-        let len = 13 + usize::from(self.resolved_at.is_some()) + usize::from(self.resolved_by_did.is_some());
+        let len = 12 + usize::from(self.invite_link_id.is_some()) + usize::from(self.resolved_at.is_some()) + usize::from(self.resolved_by_did.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -70524,7 +70928,7 @@ impl JoinRequestView {
         }
         petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
         petrel_core::serde_bridge::ser_field(map, "expiresAt", &self.expires_at)?;
-        petrel_core::serde_bridge::ser_field(map, "inviteLinkId", &self.invite_link_id)?;
+        petrel_core::serde_bridge::ser_optional(map, "inviteLinkId", &self.invite_link_id)?;
         petrel_core::serde_bridge::ser_field(map, "joinRequestId", &self.join_request_id)?;
         petrel_core::serde_bridge::ser_field(map, "keyPackageRef", &self.key_package_ref)?;
         petrel_core::serde_bridge::ser_field(map, "recoveryRequestId", &self.recovery_request_id)?;
@@ -70545,7 +70949,7 @@ impl JoinRequestView {
         Ok(Self {
             join_request_id: reader.required("joinRequestId")?,
             conversation_id: reader.required("conversationId")?,
-            invite_link_id: reader.required("inviteLinkId")?,
+            invite_link_id: reader.optional("inviteLinkId")?,
             requester_did: reader.required("requesterDid")?,
             requester_device_id: reader.required("requesterDeviceId")?,
             recovery_request_id: reader.required("recoveryRequestId")?,
@@ -70609,7 +71013,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for JoinRequestView {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 2;
-                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "inviteLinkId", &mut state)?;
+                    f_2 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "inviteLinkId", 2, &mut state)?;
                 }
                 "requesterDid" => {
                     if (seen_mask & (1_u64 << 3)) != 0 {
@@ -70695,7 +71099,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for JoinRequestView {
             return Ok(Err(wrapper));
         }
         if state.is_recovering()
-            && ((seen_mask & 4095_u64) != 4095_u64
+            && ((seen_mask & 4091_u64) != 4091_u64
                 || state.has_failed_required())
         {
             let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
@@ -70718,7 +71122,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for JoinRequestView {
         Ok(Ok(Self {
             join_request_id: f_0.ok_or_else(|| serde::de::Error::missing_field("joinRequestId"))?,
             conversation_id: f_1.ok_or_else(|| serde::de::Error::missing_field("conversationId"))?,
-            invite_link_id: f_2.ok_or_else(|| serde::de::Error::missing_field("inviteLinkId"))?,
+            invite_link_id: f_2,
             requester_did: f_3.ok_or_else(|| serde::de::Error::missing_field("requesterDid"))?,
             requester_device_id: f_4.ok_or_else(|| serde::de::Error::missing_field("requesterDeviceId"))?,
             recovery_request_id: f_5.ok_or_else(|| serde::de::Error::missing_field("recoveryRequestId"))?,
@@ -70810,7 +71214,8 @@ pub struct OwnJoinRequestView {
     pub join_request_id: OperationId,
     pub conversation_id: OperationId,
     pub sequencer_did: BareDid,
-    pub invite_link_id: OperationId,
+    /// Invite link UUIDv4 when this join request originated from an invite link; omitted for OD-1C channel approvalRequired knocks keyed by (conversationId, requesterDid).
+    pub invite_link_id: Option<OperationId>,
     pub status: JoinRequestStatus,
     pub requested_at: CanonicalDatetime,
     pub resolved_at: Option<CanonicalDatetime>,
@@ -70821,12 +71226,12 @@ impl OwnJoinRequestView {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#ownJoinRequestView";
     pub const DECLARED_FIELDS: &'static [&'static str] = &["joinRequestId", "conversationId", "sequencerDid", "inviteLinkId", "status", "requestedAt", "resolvedAt"];
 
-    pub fn new(join_request_id: OperationId, conversation_id: OperationId, sequencer_did: BareDid, invite_link_id: OperationId, status: JoinRequestStatus, requested_at: CanonicalDatetime) -> Self {
+    pub fn new(join_request_id: OperationId, conversation_id: OperationId, sequencer_did: BareDid, status: JoinRequestStatus, requested_at: CanonicalDatetime) -> Self {
         Self {
             join_request_id,
             conversation_id,
             sequencer_did,
-            invite_link_id,
+            invite_link_id: None,
             status,
             requested_at,
             resolved_at: None,
@@ -70843,6 +71248,13 @@ impl OwnJoinRequestView {
         );
     }
 
+    /// Clears `invite_link_id` and removes any degraded raw `"inviteLinkId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_invite_link_id(&mut self) {
+        self.invite_link_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "inviteLinkId");
+    }
+
     /// Clears `resolved_at` and removes any degraded raw `"resolvedAt"`
     /// entry from `extra_data` so re-encoding will not resurrect it.
     pub fn clear_resolved_at(&mut self) {
@@ -70857,7 +71269,7 @@ impl OwnJoinRequestView {
         writer.field("joinRequestId", &self.join_request_id)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("sequencerDid", &self.sequencer_did)?;
-        writer.field("inviteLinkId", &self.invite_link_id)?;
+        writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.field("status", &self.status)?;
         writer.field("requestedAt", &self.requested_at)?;
         writer.optional("resolvedAt", &self.resolved_at)?;
@@ -70872,7 +71284,7 @@ impl petrel_core::ToValue for OwnJoinRequestView {
         writer.field("joinRequestId", &self.join_request_id)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("sequencerDid", &self.sequencer_did)?;
-        writer.field("inviteLinkId", &self.invite_link_id)?;
+        writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.field("status", &self.status)?;
         writer.field("requestedAt", &self.requested_at)?;
         writer.optional("resolvedAt", &self.resolved_at)?;
@@ -70887,7 +71299,7 @@ impl petrel_core::ToValue for OwnJoinRequestView {
                 serializer,
             );
         }
-        let len = 6usize + usize::from(self.resolved_at.is_some());
+        let len = 5usize + usize::from(self.invite_link_id.is_some()) + usize::from(self.resolved_at.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -70908,7 +71320,7 @@ impl petrel_core::ToValue for OwnJoinRequestView {
                 serializer,
             );
         }
-        let len = 7 + usize::from(self.resolved_at.is_some());
+        let len = 6 + usize::from(self.invite_link_id.is_some()) + usize::from(self.resolved_at.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -70925,7 +71337,7 @@ impl OwnJoinRequestView {
             map.serialize_entry("$type", tag)?;
         }
         petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
-        petrel_core::serde_bridge::ser_field(map, "inviteLinkId", &self.invite_link_id)?;
+        petrel_core::serde_bridge::ser_optional(map, "inviteLinkId", &self.invite_link_id)?;
         petrel_core::serde_bridge::ser_field(map, "joinRequestId", &self.join_request_id)?;
         petrel_core::serde_bridge::ser_field(map, "requestedAt", &self.requested_at)?;
         petrel_core::serde_bridge::ser_optional(map, "resolvedAt", &self.resolved_at)?;
@@ -70941,7 +71353,7 @@ impl OwnJoinRequestView {
             join_request_id: reader.required("joinRequestId")?,
             conversation_id: reader.required("conversationId")?,
             sequencer_did: reader.required("sequencerDid")?,
-            invite_link_id: reader.required("inviteLinkId")?,
+            invite_link_id: reader.optional("inviteLinkId")?,
             status: reader.required("status")?,
             requested_at: reader.required("requestedAt")?,
             resolved_at: reader.optional("resolvedAt")?,
@@ -70997,7 +71409,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for OwnJoinRequestView {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 3;
-                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "inviteLinkId", &mut state)?;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "inviteLinkId", 3, &mut state)?;
                 }
                 "status" => {
                     if (seen_mask & (1_u64 << 4)) != 0 {
@@ -71027,7 +71439,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for OwnJoinRequestView {
             return Ok(Err(wrapper));
         }
         if state.is_recovering()
-            && ((seen_mask & 63_u64) != 63_u64
+            && ((seen_mask & 55_u64) != 55_u64
                 || state.has_failed_required())
         {
             let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
@@ -71044,7 +71456,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for OwnJoinRequestView {
             join_request_id: f_0.ok_or_else(|| serde::de::Error::missing_field("joinRequestId"))?,
             conversation_id: f_1.ok_or_else(|| serde::de::Error::missing_field("conversationId"))?,
             sequencer_did: f_2.ok_or_else(|| serde::de::Error::missing_field("sequencerDid"))?,
-            invite_link_id: f_3.ok_or_else(|| serde::de::Error::missing_field("inviteLinkId"))?,
+            invite_link_id: f_3,
             status: f_4.ok_or_else(|| serde::de::Error::missing_field("status"))?,
             requested_at: f_5.ok_or_else(|| serde::de::Error::missing_field("requestedAt"))?,
             resolved_at: f_6,
@@ -71128,7 +71540,8 @@ pub struct JoinRequestEvent {
     pub kind: JoinRequestEventKind,
     pub conversation_id: OperationId,
     pub sequencer_did: BareDid,
-    pub invite_link_id: OperationId,
+    /// Invite link UUIDv4 when this join request originated from an invite link; omitted for OD-1C channel approvalRequired knocks keyed by (conversationId, requesterDid).
+    pub invite_link_id: Option<OperationId>,
     pub join_request_id: OperationId,
     pub requester_did: BareDid,
     pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
@@ -71138,12 +71551,12 @@ impl JoinRequestEvent {
     pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#joinRequestEvent";
     pub const DECLARED_FIELDS: &'static [&'static str] = &["kind", "conversationId", "sequencerDid", "inviteLinkId", "joinRequestId", "requesterDid"];
 
-    pub fn new(kind: JoinRequestEventKind, conversation_id: OperationId, sequencer_did: BareDid, invite_link_id: OperationId, join_request_id: OperationId, requester_did: BareDid) -> Self {
+    pub fn new(kind: JoinRequestEventKind, conversation_id: OperationId, sequencer_did: BareDid, join_request_id: OperationId, requester_did: BareDid) -> Self {
         Self {
             kind,
             conversation_id,
             sequencer_did,
-            invite_link_id,
+            invite_link_id: None,
             join_request_id,
             requester_did,
             extra_data: None,
@@ -71159,6 +71572,13 @@ impl JoinRequestEvent {
         );
     }
 
+    /// Clears `invite_link_id` and removes any degraded raw `"inviteLinkId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_invite_link_id(&mut self) {
+        self.invite_link_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "inviteLinkId");
+    }
+
     /// Encodes this value while omitting any degraded declared fields from
     /// `extra_data` (only genuinely unknown wire fields are written back).
     pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
@@ -71166,7 +71586,7 @@ impl JoinRequestEvent {
         writer.field("kind", &self.kind)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("sequencerDid", &self.sequencer_did)?;
-        writer.field("inviteLinkId", &self.invite_link_id)?;
+        writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.field("joinRequestId", &self.join_request_id)?;
         writer.field("requesterDid", &self.requester_did)?;
         writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
@@ -71180,7 +71600,7 @@ impl petrel_core::ToValue for JoinRequestEvent {
         writer.field("kind", &self.kind)?;
         writer.field("conversationId", &self.conversation_id)?;
         writer.field("sequencerDid", &self.sequencer_did)?;
-        writer.field("inviteLinkId", &self.invite_link_id)?;
+        writer.optional("inviteLinkId", &self.invite_link_id)?;
         writer.field("joinRequestId", &self.join_request_id)?;
         writer.field("requesterDid", &self.requester_did)?;
         writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
@@ -71194,7 +71614,7 @@ impl petrel_core::ToValue for JoinRequestEvent {
                 serializer,
             );
         }
-        let len = 6usize;
+        let len = 5usize + usize::from(self.invite_link_id.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -71215,7 +71635,7 @@ impl petrel_core::ToValue for JoinRequestEvent {
                 serializer,
             );
         }
-        let len = 7;
+        let len = 6 + usize::from(self.invite_link_id.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -71232,7 +71652,7 @@ impl JoinRequestEvent {
             map.serialize_entry("$type", tag)?;
         }
         petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
-        petrel_core::serde_bridge::ser_field(map, "inviteLinkId", &self.invite_link_id)?;
+        petrel_core::serde_bridge::ser_optional(map, "inviteLinkId", &self.invite_link_id)?;
         petrel_core::serde_bridge::ser_field(map, "joinRequestId", &self.join_request_id)?;
         petrel_core::serde_bridge::ser_field(map, "kind", &self.kind)?;
         petrel_core::serde_bridge::ser_field(map, "requesterDid", &self.requester_did)?;
@@ -71247,7 +71667,7 @@ impl JoinRequestEvent {
             kind: reader.required("kind")?,
             conversation_id: reader.required("conversationId")?,
             sequencer_did: reader.required("sequencerDid")?,
-            invite_link_id: reader.required("inviteLinkId")?,
+            invite_link_id: reader.optional("inviteLinkId")?,
             join_request_id: reader.required("joinRequestId")?,
             requester_did: reader.required("requesterDid")?,
             extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
@@ -71301,7 +71721,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for JoinRequestEvent {
                         return Err(serde::de::Error::custom("duplicate JSON object key"));
                     }
                     seen_mask |= 1_u64 << 3;
-                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "inviteLinkId", &mut state)?;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "inviteLinkId", 3, &mut state)?;
                 }
                 "joinRequestId" => {
                     if (seen_mask & (1_u64 << 4)) != 0 {
@@ -71324,7 +71744,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for JoinRequestEvent {
             return Ok(Err(wrapper));
         }
         if state.is_recovering()
-            && ((seen_mask & 63_u64) != 63_u64
+            && ((seen_mask & 55_u64) != 55_u64
                 || state.has_failed_required())
         {
             let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
@@ -71340,7 +71760,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for JoinRequestEvent {
             kind: f_0.ok_or_else(|| serde::de::Error::missing_field("kind"))?,
             conversation_id: f_1.ok_or_else(|| serde::de::Error::missing_field("conversationId"))?,
             sequencer_did: f_2.ok_or_else(|| serde::de::Error::missing_field("sequencerDid"))?,
-            invite_link_id: f_3.ok_or_else(|| serde::de::Error::missing_field("inviteLinkId"))?,
+            invite_link_id: f_3,
             join_request_id: f_4.ok_or_else(|| serde::de::Error::missing_field("joinRequestId"))?,
             requester_did: f_5.ok_or_else(|| serde::de::Error::missing_field("requesterDid"))?,
             extra_data: state.finish_extra(),
@@ -71412,6 +71832,3113 @@ impl serde::Serialize for JoinRequestEvent {
 }
 
 impl<'de> serde::Deserialize<'de> for JoinRequestEvent {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+/// Single-use ATProto Space delegation JWT (typ='atproto-space-delegation+jwt', kid='#atproto') minted by the member's PDS via com.atproto.space.getDelegationToken for a channel's bound channelSpaceUri.
+pub type DelegationToken = String;
+
+/// Two-way Atmosphere Group workspace binding carried inside MLS admin-signed GroupMetadataV1 and optionally registered on mls-ds via setWorkspaceBinding under OD-1C.
+#[derive(Debug, Clone, PartialEq)]
+pub struct WorkspaceBinding {
+    /// Canonical DID of the Atmosphere Group owning this channel. Immutable once bound to a conversation.
+    pub group_did: BareDid,
+    /// ATProto Space reference for the blue.catbird.chat.channels Space holding this channel record (mutable within the same groupDid by an MLS admin only).
+    pub channel_space_uri: petrel_core::SpaceRef,
+    /// Record key of the blue.catbird.chat.channel record inside channelSpaceUri (mutable within the same groupDid by an MLS admin only).
+    pub channel_rkey: petrel_core::RecordKey,
+    pub channel_mode: Option<String>,
+    pub history_policy: Option<String>,
+    pub post_policy: Option<WorkspaceBindingPostPolicy>,
+    /// Optional predecessor conversationId if this channel succeeded an earlier closed conversation.
+    pub predecessor_conversation_id: Option<OperationId>,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl WorkspaceBinding {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#workspaceBinding";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["groupDid", "channelSpaceUri", "channelRkey", "channelMode", "historyPolicy", "postPolicy", "predecessorConversationId"];
+
+    pub fn new(group_did: BareDid, channel_space_uri: petrel_core::SpaceRef, channel_rkey: petrel_core::RecordKey) -> Self {
+        Self {
+            group_did,
+            channel_space_uri,
+            channel_rkey,
+            channel_mode: None,
+            history_policy: None,
+            post_policy: None,
+            predecessor_conversation_id: None,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `channel_mode` and removes any degraded raw `"channelMode"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_channel_mode(&mut self) {
+        self.channel_mode = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "channelMode");
+    }
+
+    /// Clears `history_policy` and removes any degraded raw `"historyPolicy"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_history_policy(&mut self) {
+        self.history_policy = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "historyPolicy");
+    }
+
+    /// Clears `post_policy` and removes any degraded raw `"postPolicy"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_post_policy(&mut self) {
+        self.post_policy = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "postPolicy");
+    }
+
+    /// Clears `predecessor_conversation_id` and removes any degraded raw `"predecessorConversationId"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_predecessor_conversation_id(&mut self) {
+        self.predecessor_conversation_id = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "predecessorConversationId");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("groupDid", &self.group_did)?;
+        writer.field("channelSpaceUri", &self.channel_space_uri)?;
+        writer.field("channelRkey", &self.channel_rkey)?;
+        writer.optional("channelMode", &self.channel_mode)?;
+        writer.optional("historyPolicy", &self.history_policy)?;
+        writer.optional("postPolicy", &self.post_policy)?;
+        writer.optional("predecessorConversationId", &self.predecessor_conversation_id)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for WorkspaceBinding {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("groupDid", &self.group_did)?;
+        writer.field("channelSpaceUri", &self.channel_space_uri)?;
+        writer.field("channelRkey", &self.channel_rkey)?;
+        writer.optional("channelMode", &self.channel_mode)?;
+        writer.optional("historyPolicy", &self.history_policy)?;
+        writer.optional("postPolicy", &self.post_policy)?;
+        writer.optional("predecessorConversationId", &self.predecessor_conversation_id)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 3usize + usize::from(self.channel_mode.is_some()) + usize::from(self.history_policy.is_some()) + usize::from(self.post_policy.is_some()) + usize::from(self.predecessor_conversation_id.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 4 + usize::from(self.channel_mode.is_some()) + usize::from(self.history_policy.is_some()) + usize::from(self.post_policy.is_some()) + usize::from(self.predecessor_conversation_id.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl WorkspaceBinding {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_optional(map, "channelMode", &self.channel_mode)?;
+        petrel_core::serde_bridge::ser_field(map, "channelRkey", &self.channel_rkey)?;
+        petrel_core::serde_bridge::ser_field(map, "channelSpaceUri", &self.channel_space_uri)?;
+        petrel_core::serde_bridge::ser_field(map, "groupDid", &self.group_did)?;
+        petrel_core::serde_bridge::ser_optional(map, "historyPolicy", &self.history_policy)?;
+        petrel_core::serde_bridge::ser_optional(map, "postPolicy", &self.post_policy)?;
+        petrel_core::serde_bridge::ser_optional(map, "predecessorConversationId", &self.predecessor_conversation_id)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            group_did: reader.required("groupDid")?,
+            channel_space_uri: reader.required("channelSpaceUri")?,
+            channel_rkey: reader.required("channelRkey")?,
+            channel_mode: reader.optional("channelMode")?,
+            history_policy: reader.optional("historyPolicy")?,
+            post_policy: reader.optional("postPolicy")?,
+            predecessor_conversation_id: reader.optional("predecessorConversationId")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for WorkspaceBinding {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        let mut f_6 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "groupDid" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "groupDid", &mut state)?;
+                }
+                "channelSpaceUri" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "channelSpaceUri", &mut state)?;
+                }
+                "channelRkey" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "channelRkey", &mut state)?;
+                }
+                "channelMode" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "channelMode", 3, &mut state)?;
+                }
+                "historyPolicy" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "historyPolicy", 4, &mut state)?;
+                }
+                "postPolicy" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "postPolicy", 5, &mut state)?;
+                }
+                "predecessorConversationId" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "predecessorConversationId", 6, &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 7_u64) != 7_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "groupDid", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "channelSpaceUri", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "channelRkey", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "channelMode", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "historyPolicy", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "postPolicy", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "predecessorConversationId", f_6.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            group_did: f_0.ok_or_else(|| serde::de::Error::missing_field("groupDid"))?,
+            channel_space_uri: f_1.ok_or_else(|| serde::de::Error::missing_field("channelSpaceUri"))?,
+            channel_rkey: f_2.ok_or_else(|| serde::de::Error::missing_field("channelRkey"))?,
+            channel_mode: f_3,
+            history_policy: f_4,
+            post_policy: f_5,
+            predecessor_conversation_id: f_6,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for WorkspaceBinding {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for WorkspaceBinding {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for WorkspaceBinding {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for WorkspaceBinding {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for WorkspaceBinding {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+/// Per-recipient provenance and signed component hash inside a batched multi-recipient Welcome.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BatchWelcomeDelivery {
+    pub recipient_did: BareDid,
+    pub recipient_device_id: DeviceId,
+    pub recovery_request_id: OperationId,
+    pub key_package_ref: petrel_core::Bytes,
+    /// Raw 32-byte SHA-256 of this recipient's TLS-serialized EncryptedGroupSecrets entry inside the multi-recipient Welcome.
+    pub encrypted_group_secrets_sha256: petrel_core::Bytes,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl BatchWelcomeDelivery {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#batchWelcomeDelivery";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["recipientDid", "recipientDeviceId", "recoveryRequestId", "keyPackageRef", "encryptedGroupSecretsSha256"];
+
+    pub fn new(recipient_did: BareDid, recipient_device_id: DeviceId, recovery_request_id: OperationId, key_package_ref: petrel_core::Bytes, encrypted_group_secrets_sha256: petrel_core::Bytes) -> Self {
+        Self {
+            recipient_did,
+            recipient_device_id,
+            recovery_request_id,
+            key_package_ref,
+            encrypted_group_secrets_sha256,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("keyPackageRef", &self.key_package_ref)?;
+        writer.field("encryptedGroupSecretsSha256", &self.encrypted_group_secrets_sha256)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for BatchWelcomeDelivery {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("recipientDid", &self.recipient_did)?;
+        writer.field("recipientDeviceId", &self.recipient_device_id)?;
+        writer.field("recoveryRequestId", &self.recovery_request_id)?;
+        writer.field("keyPackageRef", &self.key_package_ref)?;
+        writer.field("encryptedGroupSecretsSha256", &self.encrypted_group_secrets_sha256)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 5usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 6;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl BatchWelcomeDelivery {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "encryptedGroupSecretsSha256", &self.encrypted_group_secrets_sha256)?;
+        petrel_core::serde_bridge::ser_field(map, "keyPackageRef", &self.key_package_ref)?;
+        petrel_core::serde_bridge::ser_field(map, "recipientDeviceId", &self.recipient_device_id)?;
+        petrel_core::serde_bridge::ser_field(map, "recipientDid", &self.recipient_did)?;
+        petrel_core::serde_bridge::ser_field(map, "recoveryRequestId", &self.recovery_request_id)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            recipient_did: reader.required("recipientDid")?,
+            recipient_device_id: reader.required("recipientDeviceId")?,
+            recovery_request_id: reader.required("recoveryRequestId")?,
+            key_package_ref: reader.required("keyPackageRef")?,
+            encrypted_group_secrets_sha256: reader.required("encryptedGroupSecretsSha256")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for BatchWelcomeDelivery {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "recipientDid" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "recipientDid", &mut state)?;
+                }
+                "recipientDeviceId" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "recipientDeviceId", &mut state)?;
+                }
+                "recoveryRequestId" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "recoveryRequestId", &mut state)?;
+                }
+                "keyPackageRef" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "keyPackageRef", &mut state)?;
+                }
+                "encryptedGroupSecretsSha256" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "encryptedGroupSecretsSha256", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 31_u64) != 31_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "recipientDid", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "recipientDeviceId", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "recoveryRequestId", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "keyPackageRef", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "encryptedGroupSecretsSha256", f_4.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            recipient_did: f_0.ok_or_else(|| serde::de::Error::missing_field("recipientDid"))?,
+            recipient_device_id: f_1.ok_or_else(|| serde::de::Error::missing_field("recipientDeviceId"))?,
+            recovery_request_id: f_2.ok_or_else(|| serde::de::Error::missing_field("recoveryRequestId"))?,
+            key_package_ref: f_3.ok_or_else(|| serde::de::Error::missing_field("keyPackageRef"))?,
+            encrypted_group_secrets_sha256: f_4.ok_or_else(|| serde::de::Error::missing_field("encryptedGroupSecretsSha256"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for BatchWelcomeDelivery {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for BatchWelcomeDelivery {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for BatchWelcomeDelivery {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for BatchWelcomeDelivery {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for BatchWelcomeDelivery {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+/// Multi-recipient Welcome bundle for signedBatchMembershipFulfillment (1 to 64 deliveries) with per-component SHA-256 hashes verified by each recipient after server single-recipient Welcome reconstruction.
+#[derive(Debug, Clone, PartialEq)]
+pub struct BatchWelcomeBundle {
+    pub welcome_id: OperationId,
+    pub framing: String,
+    pub content_type: String,
+    /// Multi-recipient MLSMessage(Welcome) omitting ratchet_tree extension 2 (served out-of-band via getRatchetTree). mls-ds stores encrypted_group_info once and rebuilds canonical single-recipient Welcomes per recipient.
+    pub opaque_welcome: petrel_core::Bytes,
+    /// Raw 32-byte SHA-256 of the shared encrypted_group_info bytes in opaqueWelcome.
+    pub shared_encrypted_group_info_sha256: petrel_core::Bytes,
+    pub deliveries: Vec<BatchWelcomeDelivery>,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl BatchWelcomeBundle {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#batchWelcomeBundle";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["welcomeId", "framing", "contentType", "opaqueWelcome", "sharedEncryptedGroupInfoSha256", "deliveries"];
+
+    pub fn new(welcome_id: OperationId, framing: String, content_type: String, opaque_welcome: petrel_core::Bytes, shared_encrypted_group_info_sha256: petrel_core::Bytes, deliveries: Vec<BatchWelcomeDelivery>) -> Self {
+        Self {
+            welcome_id,
+            framing,
+            content_type,
+            opaque_welcome,
+            shared_encrypted_group_info_sha256,
+            deliveries,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("framing", &self.framing)?;
+        writer.field("contentType", &self.content_type)?;
+        writer.field("opaqueWelcome", &self.opaque_welcome)?;
+        writer.field("sharedEncryptedGroupInfoSha256", &self.shared_encrypted_group_info_sha256)?;
+        writer.field("deliveries", &self.deliveries)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for BatchWelcomeBundle {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("welcomeId", &self.welcome_id)?;
+        writer.field("framing", &self.framing)?;
+        writer.field("contentType", &self.content_type)?;
+        writer.field("opaqueWelcome", &self.opaque_welcome)?;
+        writer.field("sharedEncryptedGroupInfoSha256", &self.shared_encrypted_group_info_sha256)?;
+        writer.field("deliveries", &self.deliveries)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 6usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 7;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl BatchWelcomeBundle {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "contentType", &self.content_type)?;
+        petrel_core::serde_bridge::ser_field(map, "deliveries", &self.deliveries)?;
+        petrel_core::serde_bridge::ser_field(map, "framing", &self.framing)?;
+        petrel_core::serde_bridge::ser_field(map, "opaqueWelcome", &self.opaque_welcome)?;
+        petrel_core::serde_bridge::ser_field(map, "sharedEncryptedGroupInfoSha256", &self.shared_encrypted_group_info_sha256)?;
+        petrel_core::serde_bridge::ser_field(map, "welcomeId", &self.welcome_id)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            welcome_id: reader.required("welcomeId")?,
+            framing: reader.required("framing")?,
+            content_type: reader.required("contentType")?,
+            opaque_welcome: reader.required("opaqueWelcome")?,
+            shared_encrypted_group_info_sha256: reader.required("sharedEncryptedGroupInfoSha256")?,
+            deliveries: reader.required("deliveries")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for BatchWelcomeBundle {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "welcomeId" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "welcomeId", &mut state)?;
+                }
+                "framing" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "framing", &mut state)?;
+                }
+                "contentType" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "contentType", &mut state)?;
+                }
+                "opaqueWelcome" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "opaqueWelcome", &mut state)?;
+                }
+                "sharedEncryptedGroupInfoSha256" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "sharedEncryptedGroupInfoSha256", &mut state)?;
+                }
+                "deliveries" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "deliveries", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 63_u64) != 63_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "welcomeId", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "framing", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "contentType", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "opaqueWelcome", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "sharedEncryptedGroupInfoSha256", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "deliveries", f_5.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            welcome_id: f_0.ok_or_else(|| serde::de::Error::missing_field("welcomeId"))?,
+            framing: f_1.ok_or_else(|| serde::de::Error::missing_field("framing"))?,
+            content_type: f_2.ok_or_else(|| serde::de::Error::missing_field("contentType"))?,
+            opaque_welcome: f_3.ok_or_else(|| serde::de::Error::missing_field("opaqueWelcome"))?,
+            shared_encrypted_group_info_sha256: f_4.ok_or_else(|| serde::de::Error::missing_field("sharedEncryptedGroupInfoSha256"))?,
+            deliveries: f_5.ok_or_else(|| serde::de::Error::missing_field("deliveries"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for BatchWelcomeBundle {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for BatchWelcomeBundle {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for BatchWelcomeBundle {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for BatchWelcomeBundle {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for BatchWelcomeBundle {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+/// Canonical batched membership manifest bundling 1 to 64 open recovery requests, voluntary leave requests, and/or admin/moderator removals into one OpenMLS Commit. Batches containing any joinAdd MUST NOT contain same-DID sibling add or replace requests (D-2/O13).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BatchMembershipFulfillmentManifest {
+    pub participant_changes: Vec<ParticipantChange>,
+    pub leaf_changes: Vec<LeafChange>,
+    pub recovery_request_ids: Option<Vec<OperationId>>,
+    pub leave_request_ids: Option<Vec<OperationId>>,
+    pub welcome_bundle: Option<Box<BatchWelcomeBundle>>,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl BatchMembershipFulfillmentManifest {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#batchMembershipFulfillmentManifest";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["participantChanges", "leafChanges", "recoveryRequestIds", "leaveRequestIds", "welcomeBundle"];
+
+    pub fn new(participant_changes: Vec<ParticipantChange>, leaf_changes: Vec<LeafChange>) -> Self {
+        Self {
+            participant_changes,
+            leaf_changes,
+            recovery_request_ids: None,
+            leave_request_ids: None,
+            welcome_bundle: None,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `recovery_request_ids` and removes any degraded raw `"recoveryRequestIds"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_recovery_request_ids(&mut self) {
+        self.recovery_request_ids = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "recoveryRequestIds");
+    }
+
+    /// Clears `leave_request_ids` and removes any degraded raw `"leaveRequestIds"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_leave_request_ids(&mut self) {
+        self.leave_request_ids = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "leaveRequestIds");
+    }
+
+    /// Clears `welcome_bundle` and removes any degraded raw `"welcomeBundle"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_welcome_bundle(&mut self) {
+        self.welcome_bundle = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "welcomeBundle");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("participantChanges", &self.participant_changes)?;
+        writer.field("leafChanges", &self.leaf_changes)?;
+        writer.optional("recoveryRequestIds", &self.recovery_request_ids)?;
+        writer.optional("leaveRequestIds", &self.leave_request_ids)?;
+        writer.optional("welcomeBundle", &self.welcome_bundle)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for BatchMembershipFulfillmentManifest {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("participantChanges", &self.participant_changes)?;
+        writer.field("leafChanges", &self.leaf_changes)?;
+        writer.optional("recoveryRequestIds", &self.recovery_request_ids)?;
+        writer.optional("leaveRequestIds", &self.leave_request_ids)?;
+        writer.optional("welcomeBundle", &self.welcome_bundle)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 2usize + usize::from(self.recovery_request_ids.is_some()) + usize::from(self.leave_request_ids.is_some()) + usize::from(self.welcome_bundle.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 3 + usize::from(self.recovery_request_ids.is_some()) + usize::from(self.leave_request_ids.is_some()) + usize::from(self.welcome_bundle.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl BatchMembershipFulfillmentManifest {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "leafChanges", &self.leaf_changes)?;
+        petrel_core::serde_bridge::ser_optional(map, "leaveRequestIds", &self.leave_request_ids)?;
+        petrel_core::serde_bridge::ser_field(map, "participantChanges", &self.participant_changes)?;
+        petrel_core::serde_bridge::ser_optional(map, "recoveryRequestIds", &self.recovery_request_ids)?;
+        petrel_core::serde_bridge::ser_optional(map, "welcomeBundle", &self.welcome_bundle)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            participant_changes: reader.required("participantChanges")?,
+            leaf_changes: reader.required("leafChanges")?,
+            recovery_request_ids: reader.optional("recoveryRequestIds")?,
+            leave_request_ids: reader.optional("leaveRequestIds")?,
+            welcome_bundle: reader.optional("welcomeBundle")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for BatchMembershipFulfillmentManifest {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "participantChanges" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "participantChanges", &mut state)?;
+                }
+                "leafChanges" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "leafChanges", &mut state)?;
+                }
+                "recoveryRequestIds" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "recoveryRequestIds", 2, &mut state)?;
+                }
+                "leaveRequestIds" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "leaveRequestIds", 3, &mut state)?;
+                }
+                "welcomeBundle" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "welcomeBundle", 4, &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 3_u64) != 3_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "participantChanges", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "leafChanges", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "recoveryRequestIds", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "leaveRequestIds", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "welcomeBundle", f_4.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            participant_changes: f_0.ok_or_else(|| serde::de::Error::missing_field("participantChanges"))?,
+            leaf_changes: f_1.ok_or_else(|| serde::de::Error::missing_field("leafChanges"))?,
+            recovery_request_ids: f_2,
+            leave_request_ids: f_3,
+            welcome_bundle: f_4,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for BatchMembershipFulfillmentManifest {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for BatchMembershipFulfillmentManifest {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for BatchMembershipFulfillmentManifest {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for BatchMembershipFulfillmentManifest {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for BatchMembershipFulfillmentManifest {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+/// Channel batched membership fulfillment committing 1 to 64 open recovery requests, leave requests, and/or admin/moderator removals in a single OpenMLS Commit under signing domain CATBIRD-CHAT-BATCH-MEMBERSHIP-FULFILL\0. Strictly rejects mixing joinAdd with same-DID sibling add or replace requests so 0xFF03 history keys never reach a pending_approval sibling device (D-2/O13).
+#[derive(Debug, Clone, PartialEq)]
+pub struct BatchMembershipFulfillmentBody {
+    pub signature_domain: String,
+    pub transition_id: OperationId,
+    pub actor_did: BareDid,
+    pub actor_device_id: DeviceId,
+    pub key_id: KeyId,
+    pub auth_generation: i64,
+    pub prior: ConversationCoordinates,
+    pub next: ConversationCoordinates,
+    pub aad: Box<CommitAad>,
+    pub manifest: BatchMembershipFulfillmentManifest,
+    pub commit: PublicCommit,
+    pub metadata_snapshot: Box<MetadataSnapshot>,
+    /// Optional explicit Partridge v2 archive era roll flag for channel conversations. When true, rolls eraId += 1 atomically with this Commit without relying on server wall-clock timestamps.
+    pub era_roll: Option<bool>,
+    pub idempotency_key: OperationId,
+    pub signed_at: CanonicalDatetime,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl BatchMembershipFulfillmentBody {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#batchMembershipFulfillmentBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "aad", "manifest", "commit", "metadataSnapshot", "eraRoll", "idempotencyKey", "signedAt"];
+
+    pub fn new(signature_domain: String, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, aad: Box<CommitAad>, manifest: BatchMembershipFulfillmentManifest, commit: PublicCommit, metadata_snapshot: Box<MetadataSnapshot>, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
+        Self {
+            signature_domain,
+            transition_id,
+            actor_did,
+            actor_device_id,
+            key_id,
+            auth_generation,
+            prior,
+            next,
+            aad,
+            manifest,
+            commit,
+            metadata_snapshot,
+            era_roll: None,
+            idempotency_key,
+            signed_at,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `era_roll` and removes any degraded raw `"eraRoll"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_era_roll(&mut self) {
+        self.era_roll = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "eraRoll");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("aad", &self.aad)?;
+        writer.field("manifest", &self.manifest)?;
+        writer.field("commit", &self.commit)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.optional("eraRoll", &self.era_roll)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for BatchMembershipFulfillmentBody {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("aad", &self.aad)?;
+        writer.field("manifest", &self.manifest)?;
+        writer.field("commit", &self.commit)?;
+        writer.field("metadataSnapshot", &self.metadata_snapshot)?;
+        writer.optional("eraRoll", &self.era_roll)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 14usize + usize::from(self.era_roll.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 15 + usize::from(self.era_roll.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl BatchMembershipFulfillmentBody {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "aad", &self.aad)?;
+        petrel_core::serde_bridge::ser_field(map, "actorDeviceId", &self.actor_device_id)?;
+        petrel_core::serde_bridge::ser_field(map, "actorDid", &self.actor_did)?;
+        petrel_core::serde_bridge::ser_field(map, "authGeneration", &self.auth_generation)?;
+        petrel_core::serde_bridge::ser_field(map, "commit", &self.commit)?;
+        petrel_core::serde_bridge::ser_optional(map, "eraRoll", &self.era_roll)?;
+        petrel_core::serde_bridge::ser_field(map, "idempotencyKey", &self.idempotency_key)?;
+        petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
+        petrel_core::serde_bridge::ser_field(map, "manifest", &self.manifest)?;
+        petrel_core::serde_bridge::ser_field(map, "metadataSnapshot", &self.metadata_snapshot)?;
+        petrel_core::serde_bridge::ser_field(map, "next", &self.next)?;
+        petrel_core::serde_bridge::ser_field(map, "prior", &self.prior)?;
+        petrel_core::serde_bridge::ser_field(map, "signatureDomain", &self.signature_domain)?;
+        petrel_core::serde_bridge::ser_field(map, "signedAt", &self.signed_at)?;
+        petrel_core::serde_bridge::ser_field(map, "transitionId", &self.transition_id)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            signature_domain: reader.required("signatureDomain")?,
+            transition_id: reader.required("transitionId")?,
+            actor_did: reader.required("actorDid")?,
+            actor_device_id: reader.required("actorDeviceId")?,
+            key_id: reader.required("keyId")?,
+            auth_generation: reader.required("authGeneration")?,
+            prior: reader.required("prior")?,
+            next: reader.required("next")?,
+            aad: reader.required("aad")?,
+            manifest: reader.required("manifest")?,
+            commit: reader.required("commit")?,
+            metadata_snapshot: reader.required("metadataSnapshot")?,
+            era_roll: reader.optional("eraRoll")?,
+            idempotency_key: reader.required("idempotencyKey")?,
+            signed_at: reader.required("signedAt")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for BatchMembershipFulfillmentBody {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        let mut f_6 = None;
+        let mut f_7 = None;
+        let mut f_8 = None;
+        let mut f_9 = None;
+        let mut f_10 = None;
+        let mut f_11 = None;
+        let mut f_12 = None;
+        let mut f_13 = None;
+        let mut f_14 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "signatureDomain" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "signatureDomain", &mut state)?;
+                }
+                "transitionId" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "transitionId", &mut state)?;
+                }
+                "actorDid" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "actorDid", &mut state)?;
+                }
+                "actorDeviceId" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "actorDeviceId", &mut state)?;
+                }
+                "keyId" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "keyId", &mut state)?;
+                }
+                "authGeneration" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "authGeneration", &mut state)?;
+                }
+                "prior" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_required_field(&mut access, "prior", &mut state)?;
+                }
+                "next" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_required_field(&mut access, "next", &mut state)?;
+                }
+                "aad" => {
+                    if (seen_mask & (1_u64 << 8)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 8;
+                    f_8 = petrel_core::serde_bridge::de_required_field(&mut access, "aad", &mut state)?;
+                }
+                "manifest" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_required_field(&mut access, "manifest", &mut state)?;
+                }
+                "commit" => {
+                    if (seen_mask & (1_u64 << 10)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 10;
+                    f_10 = petrel_core::serde_bridge::de_required_field(&mut access, "commit", &mut state)?;
+                }
+                "metadataSnapshot" => {
+                    if (seen_mask & (1_u64 << 11)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 11;
+                    f_11 = petrel_core::serde_bridge::de_required_field(&mut access, "metadataSnapshot", &mut state)?;
+                }
+                "eraRoll" => {
+                    if (seen_mask & (1_u64 << 12)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 12;
+                    f_12 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "eraRoll", 12, &mut state)?;
+                }
+                "idempotencyKey" => {
+                    if (seen_mask & (1_u64 << 13)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 13;
+                    f_13 = petrel_core::serde_bridge::de_required_field(&mut access, "idempotencyKey", &mut state)?;
+                }
+                "signedAt" => {
+                    if (seen_mask & (1_u64 << 14)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 14;
+                    f_14 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 28671_u64) != 28671_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "signatureDomain", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "transitionId", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "actorDid", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "actorDeviceId", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "keyId", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "authGeneration", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "prior", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "next", f_7.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "aad", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "manifest", f_9.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "commit", f_10.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "metadataSnapshot", f_11.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "eraRoll", f_12.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_13.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_14.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            signature_domain: f_0.ok_or_else(|| serde::de::Error::missing_field("signatureDomain"))?,
+            transition_id: f_1.ok_or_else(|| serde::de::Error::missing_field("transitionId"))?,
+            actor_did: f_2.ok_or_else(|| serde::de::Error::missing_field("actorDid"))?,
+            actor_device_id: f_3.ok_or_else(|| serde::de::Error::missing_field("actorDeviceId"))?,
+            key_id: f_4.ok_or_else(|| serde::de::Error::missing_field("keyId"))?,
+            auth_generation: f_5.ok_or_else(|| serde::de::Error::missing_field("authGeneration"))?,
+            prior: f_6.ok_or_else(|| serde::de::Error::missing_field("prior"))?,
+            next: f_7.ok_or_else(|| serde::de::Error::missing_field("next"))?,
+            aad: f_8.ok_or_else(|| serde::de::Error::missing_field("aad"))?,
+            manifest: f_9.ok_or_else(|| serde::de::Error::missing_field("manifest"))?,
+            commit: f_10.ok_or_else(|| serde::de::Error::missing_field("commit"))?,
+            metadata_snapshot: f_11.ok_or_else(|| serde::de::Error::missing_field("metadataSnapshot"))?,
+            era_roll: f_12,
+            idempotency_key: f_13.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
+            signed_at: f_14.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for BatchMembershipFulfillmentBody {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for BatchMembershipFulfillmentBody {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for BatchMembershipFulfillmentBody {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for BatchMembershipFulfillmentBody {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for BatchMembershipFulfillmentBody {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SignedBatchMembershipFulfillment {
+    pub body: SignedBatchMembershipFulfillmentBody,
+    pub signature: petrel_core::Bytes,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl SignedBatchMembershipFulfillment {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedBatchMembershipFulfillment";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
+
+    pub fn new(body: SignedBatchMembershipFulfillmentBody, signature: petrel_core::Bytes) -> Self {
+        Self {
+            body,
+            signature,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for SignedBatchMembershipFulfillment {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 2usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 3;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl SignedBatchMembershipFulfillment {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "body", &self.body)?;
+        petrel_core::serde_bridge::ser_field(map, "signature", &self.signature)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            body: reader.required("body")?,
+            signature: reader.required("signature")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for SignedBatchMembershipFulfillment {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "body" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "body", &mut state)?;
+                }
+                "signature" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "signature", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 3_u64) != 3_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "body", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "signature", f_1.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            body: f_0.ok_or_else(|| serde::de::Error::missing_field("body"))?,
+            signature: f_1.ok_or_else(|| serde::de::Error::missing_field("signature"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for SignedBatchMembershipFulfillment {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for SignedBatchMembershipFulfillment {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for SignedBatchMembershipFulfillment {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for SignedBatchMembershipFulfillment {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SignedBatchMembershipFulfillment {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct BatchMembershipFulfillmentEntry {
+    pub entry_id: OperationId,
+    pub conversation_id: OperationId,
+    pub seq: i64,
+    pub signed_request: SignedBatchMembershipFulfillment,
+    pub sequencer_receipt: Option<Box<SequencerReceipt>>,
+    pub received_at: CanonicalDatetime,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl BatchMembershipFulfillmentEntry {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#batchMembershipFulfillmentEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
+
+    pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedBatchMembershipFulfillment, received_at: CanonicalDatetime) -> Self {
+        Self {
+            entry_id,
+            conversation_id,
+            seq,
+            signed_request,
+            sequencer_receipt: None,
+            received_at,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for BatchMembershipFulfillmentEntry {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 5usize + usize::from(self.sequencer_receipt.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 6 + usize::from(self.sequencer_receipt.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl BatchMembershipFulfillmentEntry {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
+        petrel_core::serde_bridge::ser_field(map, "entryId", &self.entry_id)?;
+        petrel_core::serde_bridge::ser_field(map, "receivedAt", &self.received_at)?;
+        petrel_core::serde_bridge::ser_field(map, "seq", &self.seq)?;
+        petrel_core::serde_bridge::ser_optional(map, "sequencerReceipt", &self.sequencer_receipt)?;
+        petrel_core::serde_bridge::ser_field(map, "signedRequest", &self.signed_request)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            entry_id: reader.required("entryId")?,
+            conversation_id: reader.required("conversationId")?,
+            seq: reader.required("seq")?,
+            signed_request: reader.required("signedRequest")?,
+            sequencer_receipt: reader.optional("sequencerReceipt")?,
+            received_at: reader.required("receivedAt")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for BatchMembershipFulfillmentEntry {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "entryId" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "entryId", &mut state)?;
+                }
+                "conversationId" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "conversationId", &mut state)?;
+                }
+                "seq" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "seq", &mut state)?;
+                }
+                "signedRequest" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "signedRequest", &mut state)?;
+                }
+                "sequencerReceipt" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "sequencerReceipt", 4, &mut state)?;
+                }
+                "receivedAt" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "receivedAt", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 47_u64) != 47_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "entryId", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "conversationId", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "seq", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "signedRequest", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "sequencerReceipt", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "receivedAt", f_5.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            entry_id: f_0.ok_or_else(|| serde::de::Error::missing_field("entryId"))?,
+            conversation_id: f_1.ok_or_else(|| serde::de::Error::missing_field("conversationId"))?,
+            seq: f_2.ok_or_else(|| serde::de::Error::missing_field("seq"))?,
+            signed_request: f_3.ok_or_else(|| serde::de::Error::missing_field("signedRequest"))?,
+            sequencer_receipt: f_4,
+            received_at: f_5.ok_or_else(|| serde::de::Error::missing_field("receivedAt"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for BatchMembershipFulfillmentEntry {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for BatchMembershipFulfillmentEntry {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for BatchMembershipFulfillmentEntry {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for BatchMembershipFulfillmentEntry {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for BatchMembershipFulfillmentEntry {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+/// Active-admin-only channel transition registering or updating (groupDid, channelSpaceUri, channelRkey) on mls-ds for OD-1C delegation-token enforcement. Moderators are rejected. Once set, workspaceBinding.groupDid is immutable forever; channelSpaceUri and channelRkey may move within the same groupDid. mls-ds probes authorizeSpaceSync without a delegationToken and fails closed (PublicReadSpaceForbidden) if the target Space has publicRead: true. next equals prior except stateVersion = prior.stateVersion + 1.
+#[derive(Debug, Clone, PartialEq)]
+pub struct SetWorkspaceBindingBody {
+    pub signature_domain: String,
+    pub transition_id: OperationId,
+    pub actor_did: BareDid,
+    pub actor_device_id: DeviceId,
+    pub key_id: KeyId,
+    pub auth_generation: i64,
+    pub prior: ConversationCoordinates,
+    pub next: ConversationCoordinates,
+    pub workspace_binding: WorkspaceBinding,
+    pub idempotency_key: OperationId,
+    pub signed_at: CanonicalDatetime,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl SetWorkspaceBindingBody {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#setWorkspaceBindingBody";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["signatureDomain", "transitionId", "actorDid", "actorDeviceId", "keyId", "authGeneration", "prior", "next", "workspaceBinding", "idempotencyKey", "signedAt"];
+
+    pub fn new(signature_domain: String, transition_id: OperationId, actor_did: BareDid, actor_device_id: DeviceId, key_id: KeyId, auth_generation: i64, prior: ConversationCoordinates, next: ConversationCoordinates, workspace_binding: WorkspaceBinding, idempotency_key: OperationId, signed_at: CanonicalDatetime) -> Self {
+        Self {
+            signature_domain,
+            transition_id,
+            actor_did,
+            actor_device_id,
+            key_id,
+            auth_generation,
+            prior,
+            next,
+            workspace_binding,
+            idempotency_key,
+            signed_at,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("workspaceBinding", &self.workspace_binding)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for SetWorkspaceBindingBody {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("signatureDomain", &self.signature_domain)?;
+        writer.field("transitionId", &self.transition_id)?;
+        writer.field("actorDid", &self.actor_did)?;
+        writer.field("actorDeviceId", &self.actor_device_id)?;
+        writer.field("keyId", &self.key_id)?;
+        writer.field("authGeneration", &self.auth_generation)?;
+        writer.field("prior", &self.prior)?;
+        writer.field("next", &self.next)?;
+        writer.field("workspaceBinding", &self.workspace_binding)?;
+        writer.field("idempotencyKey", &self.idempotency_key)?;
+        writer.field("signedAt", &self.signed_at)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 11usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 12;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl SetWorkspaceBindingBody {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "actorDeviceId", &self.actor_device_id)?;
+        petrel_core::serde_bridge::ser_field(map, "actorDid", &self.actor_did)?;
+        petrel_core::serde_bridge::ser_field(map, "authGeneration", &self.auth_generation)?;
+        petrel_core::serde_bridge::ser_field(map, "idempotencyKey", &self.idempotency_key)?;
+        petrel_core::serde_bridge::ser_field(map, "keyId", &self.key_id)?;
+        petrel_core::serde_bridge::ser_field(map, "next", &self.next)?;
+        petrel_core::serde_bridge::ser_field(map, "prior", &self.prior)?;
+        petrel_core::serde_bridge::ser_field(map, "signatureDomain", &self.signature_domain)?;
+        petrel_core::serde_bridge::ser_field(map, "signedAt", &self.signed_at)?;
+        petrel_core::serde_bridge::ser_field(map, "transitionId", &self.transition_id)?;
+        petrel_core::serde_bridge::ser_field(map, "workspaceBinding", &self.workspace_binding)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            signature_domain: reader.required("signatureDomain")?,
+            transition_id: reader.required("transitionId")?,
+            actor_did: reader.required("actorDid")?,
+            actor_device_id: reader.required("actorDeviceId")?,
+            key_id: reader.required("keyId")?,
+            auth_generation: reader.required("authGeneration")?,
+            prior: reader.required("prior")?,
+            next: reader.required("next")?,
+            workspace_binding: reader.required("workspaceBinding")?,
+            idempotency_key: reader.required("idempotencyKey")?,
+            signed_at: reader.required("signedAt")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for SetWorkspaceBindingBody {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        let mut f_6 = None;
+        let mut f_7 = None;
+        let mut f_8 = None;
+        let mut f_9 = None;
+        let mut f_10 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "signatureDomain" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "signatureDomain", &mut state)?;
+                }
+                "transitionId" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "transitionId", &mut state)?;
+                }
+                "actorDid" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "actorDid", &mut state)?;
+                }
+                "actorDeviceId" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "actorDeviceId", &mut state)?;
+                }
+                "keyId" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_required_field(&mut access, "keyId", &mut state)?;
+                }
+                "authGeneration" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "authGeneration", &mut state)?;
+                }
+                "prior" => {
+                    if (seen_mask & (1_u64 << 6)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 6;
+                    f_6 = petrel_core::serde_bridge::de_required_field(&mut access, "prior", &mut state)?;
+                }
+                "next" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_required_field(&mut access, "next", &mut state)?;
+                }
+                "workspaceBinding" => {
+                    if (seen_mask & (1_u64 << 8)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 8;
+                    f_8 = petrel_core::serde_bridge::de_required_field(&mut access, "workspaceBinding", &mut state)?;
+                }
+                "idempotencyKey" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_required_field(&mut access, "idempotencyKey", &mut state)?;
+                }
+                "signedAt" => {
+                    if (seen_mask & (1_u64 << 10)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 10;
+                    f_10 = petrel_core::serde_bridge::de_required_field(&mut access, "signedAt", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 2047_u64) != 2047_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "signatureDomain", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "transitionId", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "actorDid", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "actorDeviceId", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "keyId", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "authGeneration", f_5.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "prior", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "next", f_7.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "workspaceBinding", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "idempotencyKey", f_9.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "signedAt", f_10.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            signature_domain: f_0.ok_or_else(|| serde::de::Error::missing_field("signatureDomain"))?,
+            transition_id: f_1.ok_or_else(|| serde::de::Error::missing_field("transitionId"))?,
+            actor_did: f_2.ok_or_else(|| serde::de::Error::missing_field("actorDid"))?,
+            actor_device_id: f_3.ok_or_else(|| serde::de::Error::missing_field("actorDeviceId"))?,
+            key_id: f_4.ok_or_else(|| serde::de::Error::missing_field("keyId"))?,
+            auth_generation: f_5.ok_or_else(|| serde::de::Error::missing_field("authGeneration"))?,
+            prior: f_6.ok_or_else(|| serde::de::Error::missing_field("prior"))?,
+            next: f_7.ok_or_else(|| serde::de::Error::missing_field("next"))?,
+            workspace_binding: f_8.ok_or_else(|| serde::de::Error::missing_field("workspaceBinding"))?,
+            idempotency_key: f_9.ok_or_else(|| serde::de::Error::missing_field("idempotencyKey"))?,
+            signed_at: f_10.ok_or_else(|| serde::de::Error::missing_field("signedAt"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for SetWorkspaceBindingBody {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for SetWorkspaceBindingBody {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for SetWorkspaceBindingBody {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for SetWorkspaceBindingBody {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SetWorkspaceBindingBody {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SignedSetWorkspaceBinding {
+    pub body: SignedSetWorkspaceBindingBody,
+    pub signature: petrel_core::Bytes,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl SignedSetWorkspaceBinding {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#signedSetWorkspaceBinding";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["body", "signature"];
+
+    pub fn new(body: SignedSetWorkspaceBindingBody, signature: petrel_core::Bytes) -> Self {
+        Self {
+            body,
+            signature,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for SignedSetWorkspaceBinding {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("body", &self.body)?;
+        writer.field("signature", &self.signature)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 2usize;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 3;
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl SignedSetWorkspaceBinding {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "body", &self.body)?;
+        petrel_core::serde_bridge::ser_field(map, "signature", &self.signature)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            body: reader.required("body")?,
+            signature: reader.required("signature")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for SignedSetWorkspaceBinding {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "body" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "body", &mut state)?;
+                }
+                "signature" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "signature", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 3_u64) != 3_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "body", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "signature", f_1.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            body: f_0.ok_or_else(|| serde::de::Error::missing_field("body"))?,
+            signature: f_1.ok_or_else(|| serde::de::Error::missing_field("signature"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for SignedSetWorkspaceBinding {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for SignedSetWorkspaceBinding {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for SignedSetWorkspaceBinding {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for SignedSetWorkspaceBinding {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SignedSetWorkspaceBinding {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub struct SetWorkspaceBindingEntry {
+    pub entry_id: OperationId,
+    pub conversation_id: OperationId,
+    pub seq: i64,
+    pub signed_request: SignedSetWorkspaceBinding,
+    pub sequencer_receipt: Option<Box<SequencerReceipt>>,
+    pub received_at: CanonicalDatetime,
+    pub extra_data: Option<std::collections::BTreeMap<String, petrel_core::Value>>,
+}
+
+impl SetWorkspaceBindingEntry {
+    pub const TYPE_IDENTIFIER: &'static str = "blue.catbird.chat.defs#setWorkspaceBindingEntry";
+    pub const DECLARED_FIELDS: &'static [&'static str] = &["entryId", "conversationId", "seq", "signedRequest", "sequencerReceipt", "receivedAt"];
+
+    pub fn new(entry_id: OperationId, conversation_id: OperationId, seq: i64, signed_request: SignedSetWorkspaceBinding, received_at: CanonicalDatetime) -> Self {
+        Self {
+            entry_id,
+            conversation_id,
+            seq,
+            signed_request,
+            sequencer_receipt: None,
+            received_at,
+            extra_data: None,
+        }
+    }
+
+    /// Drops any degraded declared fields retained in `extra_data` while
+    /// keeping genuinely unknown wire fields intact.
+    pub fn strip_degraded_fields(&mut self) {
+        petrel_core::serde_bridge::strip_declared_extra_keys(
+            &mut self.extra_data,
+            Self::DECLARED_FIELDS,
+        );
+    }
+
+    /// Clears `sequencer_receipt` and removes any degraded raw `"sequencerReceipt"`
+    /// entry from `extra_data` so re-encoding will not resurrect it.
+    pub fn clear_sequencer_receipt(&mut self) {
+        self.sequencer_receipt = None;
+        petrel_core::serde_bridge::clear_extra_key(&mut self.extra_data, "sequencerReceipt");
+    }
+
+    /// Encodes this value while omitting any degraded declared fields from
+    /// `extra_data` (only genuinely unknown wire fields are written back).
+    pub fn to_value_without_degraded(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_unknown_only_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+}
+
+impl petrel_core::ToValue for SetWorkspaceBindingEntry {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        let mut writer = petrel_core::ObjectWriter::new();
+        writer.field("entryId", &self.entry_id)?;
+        writer.field("conversationId", &self.conversation_id)?;
+        writer.field("seq", &self.seq)?;
+        writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
+        writer.field("receivedAt", &self.received_at)?;
+        writer.extra_for_type(self.extra_data.as_ref(), Self::TYPE_IDENTIFIER);
+        Ok(writer.finish())
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        if self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &self.to_value().map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 5usize + usize::from(self.sequencer_receipt.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, None)?;
+        serde::ser::SerializeMap::end(map)
+    }
+
+    fn serialize_tagged_value<S: serde::Serializer>(
+        &self,
+        type_id: &str,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error> {
+        if type_id.is_empty() || self.extra_data.is_some() {
+            return serde::Serialize::serialize(
+                &petrel_core::unknown::tagged(
+                    self.to_value().map_err(serde::ser::Error::custom)?,
+                    type_id,
+                )
+                .map_err(serde::ser::Error::custom)?,
+                serializer,
+            );
+        }
+        let len = 6 + usize::from(self.sequencer_receipt.is_some());
+        let mut map = serializer.serialize_map(Some(len))?;
+        self.serialize_fields(&mut map, Some(type_id))?;
+        serde::ser::SerializeMap::end(map)
+    }
+}
+
+impl SetWorkspaceBindingEntry {
+    fn serialize_fields<M: serde::ser::SerializeMap>(
+        &self,
+        map: &mut M,
+        type_tag: Option<&str>,
+    ) -> Result<(), M::Error> {
+        if let Some(tag) = type_tag {
+            map.serialize_entry("$type", tag)?;
+        }
+        petrel_core::serde_bridge::ser_field(map, "conversationId", &self.conversation_id)?;
+        petrel_core::serde_bridge::ser_field(map, "entryId", &self.entry_id)?;
+        petrel_core::serde_bridge::ser_field(map, "receivedAt", &self.received_at)?;
+        petrel_core::serde_bridge::ser_field(map, "seq", &self.seq)?;
+        petrel_core::serde_bridge::ser_optional(map, "sequencerReceipt", &self.sequencer_receipt)?;
+        petrel_core::serde_bridge::ser_field(map, "signedRequest", &self.signed_request)?;
+        Ok(())
+    }
+
+    /// Reads the fields. The reader decides whether a malformed optional
+    /// field is an error (an XRPC input) or is kept as raw data.
+    fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
+        Ok(Self {
+            entry_id: reader.required("entryId")?,
+            conversation_id: reader.required("conversationId")?,
+            seq: reader.required("seq")?,
+            signed_request: reader.required("signedRequest")?,
+            sequencer_receipt: reader.optional("sequencerReceipt")?,
+            received_at: reader.required("receivedAt")?,
+            extra_data: reader.finish_preserving_type_for(Self::TYPE_IDENTIFIER)?,
+        })
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientMap for SetWorkspaceBindingEntry {
+    const HAS_EXTRA: bool = true;
+
+    #[allow(clippy::too_many_lines)]
+    fn deserialize_stream_map_with_state<'de, A: serde::de::MapAccess<'de>>(
+        mut access: A,
+        mut state: petrel_core::serde_bridge::StreamMapState<'_>,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        let _depth = petrel_core::serde_bridge::enter_stream_depth::<A::Error>()?;
+        let mut seen_mask: u64 = 0;
+        let mut f_0 = None;
+        let mut f_1 = None;
+        let mut f_2 = None;
+        let mut f_3 = None;
+        let mut f_4 = None;
+        let mut f_5 = None;
+        while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
+            state.note_key();
+            match &*key {
+                "$type" => state.read_type_tag(&mut access, Some(Self::TYPE_IDENTIFIER))?,
+                "entryId" => {
+                    if (seen_mask & (1_u64 << 0)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 0;
+                    f_0 = petrel_core::serde_bridge::de_required_field(&mut access, "entryId", &mut state)?;
+                }
+                "conversationId" => {
+                    if (seen_mask & (1_u64 << 1)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 1;
+                    f_1 = petrel_core::serde_bridge::de_required_field(&mut access, "conversationId", &mut state)?;
+                }
+                "seq" => {
+                    if (seen_mask & (1_u64 << 2)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 2;
+                    f_2 = petrel_core::serde_bridge::de_required_field(&mut access, "seq", &mut state)?;
+                }
+                "signedRequest" => {
+                    if (seen_mask & (1_u64 << 3)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 3;
+                    f_3 = petrel_core::serde_bridge::de_required_field(&mut access, "signedRequest", &mut state)?;
+                }
+                "sequencerReceipt" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "sequencerReceipt", 4, &mut state)?;
+                }
+                "receivedAt" => {
+                    if (seen_mask & (1_u64 << 5)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 5;
+                    f_5 = petrel_core::serde_bridge::de_required_field(&mut access, "receivedAt", &mut state)?;
+                }
+                _ => state.read_unknown(&mut access, key)?,
+            }
+        }
+        if let Some(wrapper) = state.take_single_wrapper() {
+            return Ok(Err(wrapper));
+        }
+        if state.is_recovering()
+            && ((seen_mask & 47_u64) != 47_u64
+                || state.has_failed_required())
+        {
+            let mut map = state.into_degraded_map(Self::DECLARED_FIELDS);
+            petrel_core::serde_bridge::recover_field(&mut map, "entryId", f_0.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "conversationId", f_1.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "seq", f_2.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "signedRequest", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "sequencerReceipt", f_4.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "receivedAt", f_5.as_ref());
+            return Ok(Err(petrel_core::Value::Object(map)));
+        }
+        Ok(Ok(Self {
+            entry_id: f_0.ok_or_else(|| serde::de::Error::missing_field("entryId"))?,
+            conversation_id: f_1.ok_or_else(|| serde::de::Error::missing_field("conversationId"))?,
+            seq: f_2.ok_or_else(|| serde::de::Error::missing_field("seq"))?,
+            signed_request: f_3.ok_or_else(|| serde::de::Error::missing_field("signedRequest"))?,
+            sequencer_receipt: f_4,
+            received_at: f_5.ok_or_else(|| serde::de::Error::missing_field("receivedAt"))?,
+            extra_data: state.finish_extra(),
+        }))
+    }
+}
+
+impl petrel_core::FromValue for SetWorkspaceBindingEntry {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new(value)?)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_fields(petrel_core::ObjectReader::new_strict(value)?)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(
+        deserializer: D,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_opt::<Self, D>(deserializer)
+    }
+
+    fn deserialize_untagged_after_type<'de, A: serde::de::MapAccess<'de>>(
+        access: A,
+    ) -> Result<Self, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type::<Self, A>(access)
+    }
+
+    fn deserialize_untagged_after_type_opt<'de, A: serde::de::MapAccess<'de>>(
+        type_tag: &str,
+        access: A,
+    ) -> Result<Result<Self, petrel_core::Value>, A::Error> {
+        petrel_core::serde_bridge::deserialize_map_struct_after_type_opt::<Self, A>(type_tag, access)
+    }
+}
+
+impl petrel_core::XrpcInput for SetWorkspaceBindingEntry {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for SetWorkspaceBindingEntry {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for SetWorkspaceBindingEntry {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SetWorkspaceBindingEntry {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         petrel_core::serde_bridge::deserialize(deserializer)
     }
@@ -72346,6 +75873,7 @@ impl<'de> serde::Deserialize<'de> for Lifecycle {
 pub enum ConversationKind {
     Direct,
     Group,
+    Channel,
     /// A value this build does not know (a newer peer added it), kept
     /// verbatim so it is written back unchanged.
     Unknown(String),
@@ -72356,6 +75884,7 @@ impl ConversationKind {
         match self {
             Self::Direct => "direct",
             Self::Group => "group",
+            Self::Channel => "channel",
             Self::Unknown(value) => value.as_str(),
         }
     }
@@ -72373,6 +75902,7 @@ impl core::str::FromStr for ConversationKind {
         Ok(match s {
             "direct" => Self::Direct,
             "group" => Self::Group,
+            "channel" => Self::Channel,
             other => Self::Unknown(other.to_owned()),
         })
     }
@@ -72396,6 +75926,7 @@ impl petrel_core::FromValue for ConversationKind {
         Ok(match raw.as_str() {
             "direct" => Self::Direct,
             "group" => Self::Group,
+            "channel" => Self::Channel,
             _ => Self::Unknown(raw),
         })
     }
@@ -72405,6 +75936,7 @@ impl petrel_core::FromValue for ConversationKind {
         match raw.as_str() {
             "direct" => Ok(Self::Direct),
             "group" => Ok(Self::Group),
+            "channel" => Ok(Self::Channel),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for ConversationKind"))),
         }
     }
@@ -72414,6 +75946,7 @@ impl petrel_core::FromValue for ConversationKind {
         Ok(match raw.as_str() {
             "direct" => Self::Direct,
             "group" => Self::Group,
+            "channel" => Self::Channel,
             _ => Self::Unknown(raw),
         })
     }
@@ -72445,6 +75978,7 @@ impl petrel_core::xrpc::FromQueryValue for ConversationKind {
         match value {
             "direct" => Ok(Self::Direct),
             "group" => Ok(Self::Group),
+            "channel" => Ok(Self::Channel),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for ConversationKind"))),
         }
     }
@@ -72481,6 +76015,7 @@ impl<'de> serde::Deserialize<'de> for ConversationKind {
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub enum MemberRole {
     Admin,
+    Moderator,
     Member,
     /// A value this build does not know (a newer peer added it), kept
     /// verbatim so it is written back unchanged.
@@ -72491,6 +76026,7 @@ impl MemberRole {
     pub fn as_str(&self) -> &str {
         match self {
             Self::Admin => "admin",
+            Self::Moderator => "moderator",
             Self::Member => "member",
             Self::Unknown(value) => value.as_str(),
         }
@@ -72508,6 +76044,7 @@ impl core::str::FromStr for MemberRole {
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         Ok(match s {
             "admin" => Self::Admin,
+            "moderator" => Self::Moderator,
             "member" => Self::Member,
             other => Self::Unknown(other.to_owned()),
         })
@@ -72531,6 +76068,7 @@ impl petrel_core::FromValue for MemberRole {
         let raw = String::from_value(value)?;
         Ok(match raw.as_str() {
             "admin" => Self::Admin,
+            "moderator" => Self::Moderator,
             "member" => Self::Member,
             _ => Self::Unknown(raw),
         })
@@ -72540,6 +76078,7 @@ impl petrel_core::FromValue for MemberRole {
         let raw = String::from_value(value)?;
         match raw.as_str() {
             "admin" => Ok(Self::Admin),
+            "moderator" => Ok(Self::Moderator),
             "member" => Ok(Self::Member),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for MemberRole"))),
         }
@@ -72549,6 +76088,7 @@ impl petrel_core::FromValue for MemberRole {
         let raw = String::try_from_value(value)?;
         Ok(match raw.as_str() {
             "admin" => Self::Admin,
+            "moderator" => Self::Moderator,
             "member" => Self::Member,
             _ => Self::Unknown(raw),
         })
@@ -72580,6 +76120,7 @@ impl petrel_core::xrpc::FromQueryValue for MemberRole {
     fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
         match value {
             "admin" => Ok(Self::Admin),
+            "moderator" => Ok(Self::Moderator),
             "member" => Ok(Self::Member),
             _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for MemberRole"))),
         }
@@ -80452,6 +83993,8 @@ pub enum SignedTransition {
     SignedLeafRecoveryFulfillment(Box<SignedLeafRecoveryFulfillment>),
     SignedMetadataTransition(Box<SignedMetadataTransition>),
     SignedLeaveCommitFulfillment(Box<SignedLeaveCommitFulfillment>),
+    SignedBatchMembershipFulfillment(Box<SignedBatchMembershipFulfillment>),
+    SignedSetWorkspaceBinding(Box<SignedSetWorkspaceBinding>),
 }
 
 impl petrel_core::ToValue for SignedTransition {
@@ -80462,6 +84005,8 @@ impl petrel_core::ToValue for SignedTransition {
             Self::SignedLeafRecoveryFulfillment(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#signedLeafRecoveryFulfillment"),
             Self::SignedMetadataTransition(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#signedMetadataTransition"),
             Self::SignedLeaveCommitFulfillment(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#signedLeaveCommitFulfillment"),
+            Self::SignedBatchMembershipFulfillment(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#signedBatchMembershipFulfillment"),
+            Self::SignedSetWorkspaceBinding(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#signedSetWorkspaceBinding"),
         }
     }
 
@@ -80472,6 +84017,8 @@ impl petrel_core::ToValue for SignedTransition {
             Self::SignedLeafRecoveryFulfillment(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#signedLeafRecoveryFulfillment", serializer),
             Self::SignedMetadataTransition(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#signedMetadataTransition", serializer),
             Self::SignedLeaveCommitFulfillment(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#signedLeaveCommitFulfillment", serializer),
+            Self::SignedBatchMembershipFulfillment(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#signedBatchMembershipFulfillment", serializer),
+            Self::SignedSetWorkspaceBinding(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#signedSetWorkspaceBinding", serializer),
         }
     }
 }
@@ -80484,6 +84031,8 @@ impl SignedTransition {
             "blue.catbird.chat.defs#signedLeafRecoveryFulfillment" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SignedLeafRecoveryFulfillment),
             "blue.catbird.chat.defs#signedMetadataTransition" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SignedMetadataTransition),
             "blue.catbird.chat.defs#signedLeaveCommitFulfillment" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SignedLeaveCommitFulfillment),
+            "blue.catbird.chat.defs#signedBatchMembershipFulfillment" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SignedBatchMembershipFulfillment),
+            "blue.catbird.chat.defs#signedSetWorkspaceBinding" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SignedSetWorkspaceBinding),
             other => Err(petrel_core::DecodeError::UnknownType(other.to_owned())),
         }
     }
@@ -80500,6 +84049,8 @@ impl petrel_core::serde_bridge::StreamLenientUnion for SignedTransition {
             "blue.catbird.chat.defs#signedLeafRecoveryFulfillment" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SignedLeafRecoveryFulfillment),
             "blue.catbird.chat.defs#signedMetadataTransition" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SignedMetadataTransition),
             "blue.catbird.chat.defs#signedLeaveCommitFulfillment" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SignedLeaveCommitFulfillment),
+            "blue.catbird.chat.defs#signedBatchMembershipFulfillment" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SignedBatchMembershipFulfillment),
+            "blue.catbird.chat.defs#signedSetWorkspaceBinding" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SignedSetWorkspaceBinding),
             _ => Err(serde::de::Error::custom(petrel_core::DecodeError::UnknownType(tag.into_owned()))),
         }
     }
@@ -80527,6 +84078,14 @@ impl petrel_core::serde_bridge::StreamLenientUnion for SignedTransition {
             }),
             "blue.catbird.chat.defs#signedLeaveCommitFulfillment" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
                 Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::SignedLeaveCommitFulfillment(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "blue.catbird.chat.defs#signedBatchMembershipFulfillment" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::SignedBatchMembershipFulfillment(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "blue.catbird.chat.defs#signedSetWorkspaceBinding" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::SignedSetWorkspaceBinding(member)),
                 Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
             }),
             _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(petrel_core::serde_bridge::LenientOpt::Degraded),
@@ -80587,6 +84146,20 @@ impl petrel_core::FromValue for SignedTransition {
                 let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
                 match petrel_core::FromValue::try_from_value(untagged) {
                     Ok(member) => Ok(Self::SignedLeaveCommitFulfillment(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "blue.catbird.chat.defs#signedBatchMembershipFulfillment" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::SignedBatchMembershipFulfillment(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "blue.catbird.chat.defs#signedSetWorkspaceBinding" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::SignedSetWorkspaceBinding(member)),
                     Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
                 }
             }
@@ -80808,6 +84381,8 @@ pub enum ConversationEntry {
     InviteLinkRevokedEntry(Box<InviteLinkRevokedEntry>),
     InviteLinkRedemptionEntry(Box<InviteLinkRedemptionEntry>),
     JoinRequestApprovedEntry(Box<JoinRequestApprovedEntry>),
+    BatchMembershipFulfillmentEntry(Box<BatchMembershipFulfillmentEntry>),
+    SetWorkspaceBindingEntry(Box<SetWorkspaceBindingEntry>),
 }
 
 impl petrel_core::ToValue for ConversationEntry {
@@ -80834,6 +84409,8 @@ impl petrel_core::ToValue for ConversationEntry {
             Self::InviteLinkRevokedEntry(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#inviteLinkRevokedEntry"),
             Self::InviteLinkRedemptionEntry(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#inviteLinkRedemptionEntry"),
             Self::JoinRequestApprovedEntry(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#joinRequestApprovedEntry"),
+            Self::BatchMembershipFulfillmentEntry(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#batchMembershipFulfillmentEntry"),
+            Self::SetWorkspaceBindingEntry(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#setWorkspaceBindingEntry"),
         }
     }
 
@@ -80860,6 +84437,8 @@ impl petrel_core::ToValue for ConversationEntry {
             Self::InviteLinkRevokedEntry(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#inviteLinkRevokedEntry", serializer),
             Self::InviteLinkRedemptionEntry(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#inviteLinkRedemptionEntry", serializer),
             Self::JoinRequestApprovedEntry(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#joinRequestApprovedEntry", serializer),
+            Self::BatchMembershipFulfillmentEntry(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#batchMembershipFulfillmentEntry", serializer),
+            Self::SetWorkspaceBindingEntry(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#setWorkspaceBindingEntry", serializer),
         }
     }
 }
@@ -80888,6 +84467,8 @@ impl ConversationEntry {
             "blue.catbird.chat.defs#inviteLinkRevokedEntry" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::InviteLinkRevokedEntry),
             "blue.catbird.chat.defs#inviteLinkRedemptionEntry" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::InviteLinkRedemptionEntry),
             "blue.catbird.chat.defs#joinRequestApprovedEntry" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::JoinRequestApprovedEntry),
+            "blue.catbird.chat.defs#batchMembershipFulfillmentEntry" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::BatchMembershipFulfillmentEntry),
+            "blue.catbird.chat.defs#setWorkspaceBindingEntry" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SetWorkspaceBindingEntry),
             other => Err(petrel_core::DecodeError::UnknownType(other.to_owned())),
         }
     }
@@ -80920,6 +84501,8 @@ impl petrel_core::serde_bridge::StreamLenientUnion for ConversationEntry {
             "blue.catbird.chat.defs#inviteLinkRevokedEntry" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::InviteLinkRevokedEntry),
             "blue.catbird.chat.defs#inviteLinkRedemptionEntry" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::InviteLinkRedemptionEntry),
             "blue.catbird.chat.defs#joinRequestApprovedEntry" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::JoinRequestApprovedEntry),
+            "blue.catbird.chat.defs#batchMembershipFulfillmentEntry" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::BatchMembershipFulfillmentEntry),
+            "blue.catbird.chat.defs#setWorkspaceBindingEntry" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SetWorkspaceBindingEntry),
             _ => Err(serde::de::Error::custom(petrel_core::DecodeError::UnknownType(tag.into_owned()))),
         }
     }
@@ -81011,6 +84594,14 @@ impl petrel_core::serde_bridge::StreamLenientUnion for ConversationEntry {
             }),
             "blue.catbird.chat.defs#joinRequestApprovedEntry" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
                 Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::JoinRequestApprovedEntry(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "blue.catbird.chat.defs#batchMembershipFulfillmentEntry" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::BatchMembershipFulfillmentEntry(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            "blue.catbird.chat.defs#setWorkspaceBindingEntry" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::SetWorkspaceBindingEntry(member)),
                 Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
             }),
             _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(petrel_core::serde_bridge::LenientOpt::Degraded),
@@ -81183,6 +84774,20 @@ impl petrel_core::FromValue for ConversationEntry {
                 let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
                 match petrel_core::FromValue::try_from_value(untagged) {
                     Ok(member) => Ok(Self::JoinRequestApprovedEntry(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "blue.catbird.chat.defs#batchMembershipFulfillmentEntry" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::BatchMembershipFulfillmentEntry(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            "blue.catbird.chat.defs#setWorkspaceBindingEntry" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::SetWorkspaceBindingEntry(member)),
                     Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
                 }
             }
@@ -86073,6 +89678,393 @@ impl serde::Serialize for SignedJoinRequestWithdrawBody {
 }
 
 impl<'de> serde::Deserialize<'de> for SignedJoinRequestWithdrawBody {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum WorkspaceBindingPostPolicy {
+    AllMembers,
+    ModeratorsAndAdmins,
+    AdminsOnly,
+    /// A value this build does not know (a newer peer added it), kept
+    /// verbatim so it is written back unchanged.
+    Unknown(String),
+}
+
+impl WorkspaceBindingPostPolicy {
+    pub fn as_str(&self) -> &str {
+        match self {
+            Self::AllMembers => "allMembers",
+            Self::ModeratorsAndAdmins => "moderatorsAndAdmins",
+            Self::AdminsOnly => "adminsOnly",
+            Self::Unknown(value) => value.as_str(),
+        }
+    }
+}
+
+impl core::fmt::Display for WorkspaceBindingPostPolicy {
+    fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+
+impl core::str::FromStr for WorkspaceBindingPostPolicy {
+    type Err = core::convert::Infallible;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        Ok(match s {
+            "allMembers" => Self::AllMembers,
+            "moderatorsAndAdmins" => Self::ModeratorsAndAdmins,
+            "adminsOnly" => Self::AdminsOnly,
+            other => Self::Unknown(other.to_owned()),
+        })
+    }
+}
+
+impl petrel_core::ToValue for WorkspaceBindingPostPolicy {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        Ok(petrel_core::Value::String(self.as_str().to_owned()))
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_str(self.as_str())
+    }
+}
+
+impl petrel_core::FromValue for WorkspaceBindingPostPolicy {
+    const IS_LOSSLESS_FROM_VALUE: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        Ok(match raw.as_str() {
+            "allMembers" => Self::AllMembers,
+            "moderatorsAndAdmins" => Self::ModeratorsAndAdmins,
+            "adminsOnly" => Self::AdminsOnly,
+            _ => Self::Unknown(raw),
+        })
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        let raw = String::from_value(value)?;
+        match raw.as_str() {
+            "allMembers" => Ok(Self::AllMembers),
+            "moderatorsAndAdmins" => Ok(Self::ModeratorsAndAdmins),
+            "adminsOnly" => Ok(Self::AdminsOnly),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{raw}` for WorkspaceBindingPostPolicy"))),
+        }
+    }
+
+    fn try_from_value(value: petrel_core::Value) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let raw = String::try_from_value(value)?;
+        Ok(match raw.as_str() {
+            "allMembers" => Self::AllMembers,
+            "moderatorsAndAdmins" => Self::ModeratorsAndAdmins,
+            "adminsOnly" => Self::AdminsOnly,
+            _ => Self::Unknown(raw),
+        })
+    }
+
+    fn into_lossless_value(self) -> Option<petrel_core::Value> {
+        Some(match self {
+            Self::Unknown(s) => petrel_core::Value::String(s),
+            other => petrel_core::Value::String(other.as_str().to_owned()),
+        })
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_infallible_str(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_infallible_str_opt(deserializer)
+    }
+}
+
+impl petrel_core::xrpc::QueryValue for WorkspaceBindingPostPolicy {
+    fn to_query_value(&self) -> String {
+        self.as_str().to_owned()
+    }
+}
+
+impl petrel_core::xrpc::FromQueryValue for WorkspaceBindingPostPolicy {
+    fn from_query_value(value: &str) -> Result<Self, petrel_core::DecodeError> {
+        match value {
+            "allMembers" => Ok(Self::AllMembers),
+            "moderatorsAndAdmins" => Ok(Self::ModeratorsAndAdmins),
+            "adminsOnly" => Ok(Self::AdminsOnly),
+            _ => Err(petrel_core::DecodeError::Custom(format!("unknown enum value `{value}` for WorkspaceBindingPostPolicy"))),
+        }
+    }
+}
+
+impl petrel_core::XrpcInput for WorkspaceBindingPostPolicy {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for WorkspaceBindingPostPolicy {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for WorkspaceBindingPostPolicy {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for WorkspaceBindingPostPolicy {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SignedBatchMembershipFulfillmentBody {
+    BatchMembershipFulfillmentBody(Box<BatchMembershipFulfillmentBody>),
+}
+
+impl petrel_core::ToValue for SignedBatchMembershipFulfillmentBody {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        match self {
+            Self::BatchMembershipFulfillmentBody(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#batchMembershipFulfillmentBody"),
+        }
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::BatchMembershipFulfillmentBody(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#batchMembershipFulfillmentBody", serializer),
+        }
+    }
+}
+
+impl SignedBatchMembershipFulfillmentBody {
+    fn decode_member(value: petrel_core::Value, strict: bool) -> Result<Self, petrel_core::DecodeError> {
+        match petrel_core::unknown::type_of(&value)? {
+            "blue.catbird.chat.defs#batchMembershipFulfillmentBody" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::BatchMembershipFulfillmentBody),
+            other => Err(petrel_core::DecodeError::UnknownType(other.to_owned())),
+        }
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientUnion for SignedBatchMembershipFulfillmentBody {
+    fn decode_stream_variant<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<Self, A::Error> {
+        match &*tag {
+            "blue.catbird.chat.defs#batchMembershipFulfillmentBody" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::BatchMembershipFulfillmentBody),
+            _ => Err(serde::de::Error::custom(petrel_core::DecodeError::UnknownType(tag.into_owned()))),
+        }
+    }
+
+    fn decode_stream_variant_opt<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, A::Error> {
+        match &*tag {
+            "blue.catbird.chat.defs#batchMembershipFulfillmentBody" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::BatchMembershipFulfillmentBody(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(petrel_core::serde_bridge::LenientOpt::Degraded),
+        }
+    }
+}
+
+impl petrel_core::FromValue for SignedBatchMembershipFulfillmentBody {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_member(value, false)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_member(value, true)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn try_from_value(value: petrel_core::Value) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let tag = match petrel_core::unknown::type_of(&value) {
+            Ok(tag) => tag,
+            Err(err) => return Err((err, value)),
+        };
+        match tag {
+            "blue.catbird.chat.defs#batchMembershipFulfillmentBody" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::BatchMembershipFulfillmentBody(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            other => Err((petrel_core::DecodeError::UnknownType(other.to_owned()), value)),
+        }
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_union::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_union_opt::<Self, D>(deserializer)
+    }
+}
+
+impl petrel_core::XrpcInput for SignedBatchMembershipFulfillmentBody {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for SignedBatchMembershipFulfillmentBody {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for SignedBatchMembershipFulfillmentBody {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SignedBatchMembershipFulfillmentBody {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize(deserializer)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum SignedSetWorkspaceBindingBody {
+    SetWorkspaceBindingBody(Box<SetWorkspaceBindingBody>),
+}
+
+impl petrel_core::ToValue for SignedSetWorkspaceBindingBody {
+    fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
+        match self {
+            Self::SetWorkspaceBindingBody(member) => petrel_core::unknown::tagged(member.to_value()?, "blue.catbird.chat.defs#setWorkspaceBindingBody"),
+        }
+    }
+
+    fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            Self::SetWorkspaceBindingBody(member) => petrel_core::ToValue::serialize_tagged_value(member, "blue.catbird.chat.defs#setWorkspaceBindingBody", serializer),
+        }
+    }
+}
+
+impl SignedSetWorkspaceBindingBody {
+    fn decode_member(value: petrel_core::Value, strict: bool) -> Result<Self, petrel_core::DecodeError> {
+        match petrel_core::unknown::type_of(&value)? {
+            "blue.catbird.chat.defs#setWorkspaceBindingBody" => petrel_core::decode_value(petrel_core::unknown::untagged(value), strict).map(Self::SetWorkspaceBindingBody),
+            other => Err(petrel_core::DecodeError::UnknownType(other.to_owned())),
+        }
+    }
+}
+
+impl petrel_core::serde_bridge::StreamLenientUnion for SignedSetWorkspaceBindingBody {
+    fn decode_stream_variant<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<Self, A::Error> {
+        match &*tag {
+            "blue.catbird.chat.defs#setWorkspaceBindingBody" => petrel_core::FromValue::deserialize_untagged_after_type(access).map(Self::SetWorkspaceBindingBody),
+            _ => Err(serde::de::Error::custom(petrel_core::DecodeError::UnknownType(tag.into_owned()))),
+        }
+    }
+
+    fn decode_stream_variant_opt<'de, A: serde::de::MapAccess<'de>>(
+        tag: std::borrow::Cow<'de, str>,
+        access: A,
+    ) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, A::Error> {
+        match &*tag {
+            "blue.catbird.chat.defs#setWorkspaceBindingBody" => Ok(match petrel_core::FromValue::deserialize_untagged_after_type_opt(&tag, access)? {
+                Ok(member) => petrel_core::serde_bridge::LenientOpt::Some(Self::SetWorkspaceBindingBody(member)),
+                Err(raw) => petrel_core::serde_bridge::LenientOpt::Degraded(raw),
+            }),
+            _ => petrel_core::serde_bridge::finish_union_unknown_map(access, tag.into_owned()).map(petrel_core::serde_bridge::LenientOpt::Degraded),
+        }
+    }
+}
+
+impl petrel_core::FromValue for SignedSetWorkspaceBindingBody {
+    const SUPPORTS_RAW_RECOVERY: bool = true;
+
+    fn from_value(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_member(value, false)
+    }
+
+    fn from_value_strict(value: petrel_core::Value) -> Result<Self, petrel_core::DecodeError> {
+        Self::decode_member(value, true)
+    }
+
+    fn into_raw_value_lossy(self) -> Option<petrel_core::Value> {
+        petrel_core::ToValue::to_value(&self).ok()
+    }
+
+    fn try_from_value(value: petrel_core::Value) -> Result<Self, (petrel_core::DecodeError, petrel_core::Value)> {
+        let tag = match petrel_core::unknown::type_of(&value) {
+            Ok(tag) => tag,
+            Err(err) => return Err((err, value)),
+        };
+        match tag {
+            "blue.catbird.chat.defs#setWorkspaceBindingBody" => {
+                let (saved, untagged) = petrel_core::unknown::take_type_tag(value);
+                match petrel_core::FromValue::try_from_value(untagged) {
+                    Ok(member) => Ok(Self::SetWorkspaceBindingBody(member)),
+                    Err((err, raw)) => Err((err, petrel_core::unknown::restore_type_tag(raw, saved))),
+                }
+            }
+            other => Err((petrel_core::DecodeError::UnknownType(other.to_owned()), value)),
+        }
+    }
+
+    fn deserialize_lenient<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        petrel_core::serde_bridge::deserialize_union::<Self, D>(deserializer)
+    }
+
+    fn deserialize_lenient_opt<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<petrel_core::serde_bridge::LenientOpt<Self>, D::Error> {
+        petrel_core::serde_bridge::deserialize_union_opt::<Self, D>(deserializer)
+    }
+}
+
+impl petrel_core::XrpcInput for SignedSetWorkspaceBindingBody {
+    fn into_body(self) -> Result<Option<Vec<u8>>, petrel_core::EncodeError> {
+        petrel_core::xrpc::json_body(&self)
+    }
+
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json_strict(body)
+    }
+}
+
+impl petrel_core::XrpcOutput for SignedSetWorkspaceBindingBody {
+    fn from_body(body: &[u8]) -> Result<Self, petrel_core::DecodeError> {
+        petrel_core::from_json(body)
+    }
+}
+
+impl serde::Serialize for SignedSetWorkspaceBindingBody {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        petrel_core::serde_bridge::serialize(self, serializer)
+    }
+}
+
+impl<'de> serde::Deserialize<'de> for SignedSetWorkspaceBindingBody {
     fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
         petrel_core::serde_bridge::deserialize(deserializer)
     }

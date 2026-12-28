@@ -21,7 +21,7 @@ public struct BlueCatbirdPartridgeConversation {
     public static let spaceDeclaration = SpaceDeclarationDescriptor(
         nsid: "blue.catbird.partridge.conversation", keyType: "any",
         title: "Catbird chat history", titleLang: [:],
-        collections: ["blue.catbird.partridge.batch", "blue.catbird.partridge.mek", "blue.catbird.partridge.attachmentManifest", "blue.catbird.partridge.authorRedaction"]
+        collections: ["blue.catbird.partridge.batch", "blue.catbird.partridge.mek", "blue.catbird.partridge.attachmentManifest", "blue.catbird.partridge.authorRedaction", "blue.catbird.partridge.eraLink"]
     )
 
 }

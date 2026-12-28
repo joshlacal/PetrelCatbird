@@ -2084,6 +2084,12 @@ sealed interface BlueCatbirdChatDefsSignedTransition {
     data class SignedLeaveCommitFulfillment(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveCommitFulfillment) : BlueCatbirdChatDefsSignedTransition
 
     @Serializable
+    data class SignedBatchMembershipFulfillment(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedBatchMembershipFulfillment) : BlueCatbirdChatDefsSignedTransition
+
+    @Serializable
+    data class SignedSetWorkspaceBinding(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedSetWorkspaceBinding) : BlueCatbirdChatDefsSignedTransition
+
+    @Serializable
     data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedTransition
 }
 
@@ -2130,6 +2136,20 @@ object BlueCatbirdChatDefsSignedTransitionSerializer : kotlinx.serialization.KSe
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveCommitFulfillment.serializer(),
                     value.value
                 )
+            is BlueCatbirdChatDefsSignedTransition.SignedBatchMembershipFulfillment ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedBatchMembershipFulfillment",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedBatchMembershipFulfillment.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedTransition.SignedSetWorkspaceBinding ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#signedSetWorkspaceBinding",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedSetWorkspaceBinding.serializer(),
+                    value.value
+                )
             is BlueCatbirdChatDefsSignedTransition.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
     }
@@ -2161,6 +2181,12 @@ object BlueCatbirdChatDefsSignedTransitionSerializer : kotlinx.serialization.KSe
             )
             "blue.catbird.chat.defs#signedLeaveCommitFulfillment" -> BlueCatbirdChatDefsSignedTransition.SignedLeaveCommitFulfillment(
                 jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedLeaveCommitFulfillment.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#signedBatchMembershipFulfillment" -> BlueCatbirdChatDefsSignedTransition.SignedBatchMembershipFulfillment(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedBatchMembershipFulfillment.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#signedSetWorkspaceBinding" -> BlueCatbirdChatDefsSignedTransition.SignedSetWorkspaceBinding(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSignedSetWorkspaceBinding.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsSignedTransition.Unexpected(element)
         }
@@ -2306,6 +2332,12 @@ sealed interface BlueCatbirdChatDefsConversationEntry {
 
     @Serializable
     data class JoinRequestApprovedEntry(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApprovedEntry) : BlueCatbirdChatDefsConversationEntry
+
+    @Serializable
+    data class BatchMembershipFulfillmentEntry(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsBatchMembershipFulfillmentEntry) : BlueCatbirdChatDefsConversationEntry
+
+    @Serializable
+    data class SetWorkspaceBindingEntry(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSetWorkspaceBindingEntry) : BlueCatbirdChatDefsConversationEntry
 
     @Serializable
     data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsConversationEntry
@@ -2466,6 +2498,20 @@ object BlueCatbirdChatDefsConversationEntrySerializer : kotlinx.serialization.KS
                     blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApprovedEntry.serializer(),
                     value.value
                 )
+            is BlueCatbirdChatDefsConversationEntry.BatchMembershipFulfillmentEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#batchMembershipFulfillmentEntry",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsBatchMembershipFulfillmentEntry.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsConversationEntry.SetWorkspaceBindingEntry ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#setWorkspaceBindingEntry",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsSetWorkspaceBindingEntry.serializer(),
+                    value.value
+                )
             is BlueCatbirdChatDefsConversationEntry.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
         }
     }
@@ -2545,6 +2591,12 @@ object BlueCatbirdChatDefsConversationEntrySerializer : kotlinx.serialization.KS
             )
             "blue.catbird.chat.defs#joinRequestApprovedEntry" -> BlueCatbirdChatDefsConversationEntry.JoinRequestApprovedEntry(
                 jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsJoinRequestApprovedEntry.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#batchMembershipFulfillmentEntry" -> BlueCatbirdChatDefsConversationEntry.BatchMembershipFulfillmentEntry(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsBatchMembershipFulfillmentEntry.serializer(), payload)
+            )
+            "blue.catbird.chat.defs#setWorkspaceBindingEntry" -> BlueCatbirdChatDefsConversationEntry.SetWorkspaceBindingEntry(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSetWorkspaceBindingEntry.serializer(), payload)
             )
             else -> BlueCatbirdChatDefsConversationEntry.Unexpected(element)
         }
@@ -3836,6 +3888,104 @@ object BlueCatbirdChatDefsSignedJoinRequestWithdrawBodyUnionSerializer : kotlinx
     }
 }
 
+@Serializable(with = BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion {
+    @Serializable
+    data class BatchMembershipFulfillmentBody(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsBatchMembershipFulfillmentBody) : BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion
+}
+
+object BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion.BatchMembershipFulfillmentBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#batchMembershipFulfillmentBody",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsBatchMembershipFulfillmentBody.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#batchMembershipFulfillmentBody" -> BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion.BatchMembershipFulfillmentBody(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsBatchMembershipFulfillmentBody.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion.Unexpected(element)
+        }
+    }
+}
+
+@Serializable(with = BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnionSerializer::class)
+sealed interface BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion {
+    @Serializable
+    data class SetWorkspaceBindingBody(val value: blue.catbird.petrel.generated.BlueCatbirdChatDefsSetWorkspaceBindingBody) : BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion
+
+    @Serializable
+    data class Unexpected(val value: JsonElement) : BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion
+}
+
+object BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnionSerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.buildClassSerialDescriptor("BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion")
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion) {
+        val jsonEncoder = encoder as? kotlinx.serialization.json.JsonEncoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion can only be serialized to JSON")
+        when (value) {
+            is BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion.SetWorkspaceBindingBody ->
+                blue.catbird.petrel.core.types.encodeTypedUnionVariant(
+                    jsonEncoder,
+                    "blue.catbird.chat.defs#setWorkspaceBindingBody",
+                    blue.catbird.petrel.generated.BlueCatbirdChatDefsSetWorkspaceBindingBody.serializer(),
+                    value.value
+                )
+            is BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion.Unexpected -> jsonEncoder.encodeJsonElement(value.value)
+        }
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion {
+        val jsonDecoder = decoder as? kotlinx.serialization.json.JsonDecoder
+            ?: throw kotlinx.serialization.SerializationException("BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion can only be deserialized from JSON")
+        val element = jsonDecoder.decodeJsonElement()
+        val jsonObject = element as? kotlinx.serialization.json.JsonObject
+            ?: return BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion.Unexpected(element)
+        val primitive = jsonObject["\$type"] as? kotlinx.serialization.json.JsonPrimitive
+        val type = if (primitive != null && primitive.isString) primitive.content else null
+            ?: return BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion.Unexpected(element)
+
+        // The discriminator selects the union member; its fields remain subject to the caller's JSON policy.
+        val payload = if (jsonDecoder.json.configuration.ignoreUnknownKeys) jsonObject else JsonObject(jsonObject - "\$type")
+        return when (type) {
+            "blue.catbird.chat.defs#setWorkspaceBindingBody" -> BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion.SetWorkspaceBindingBody(
+                jsonDecoder.json.decodeFromJsonElement(blue.catbird.petrel.generated.BlueCatbirdChatDefsSetWorkspaceBindingBody.serializer(), payload)
+            )
+            else -> BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion.Unexpected(element)
+        }
+    }
+}
+
 /**
  * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
  * before this build knows it: such a value decodes as [Unknown] and is written back
@@ -3982,6 +4132,7 @@ object BlueCatbirdChatDefsDefsLifecycleSerializer : kotlinx.serialization.KSeria
 sealed class BlueCatbirdChatDefsDefsConversationKind(val value: String) {
     object value_direct : BlueCatbirdChatDefsDefsConversationKind("direct")
     object value_group : BlueCatbirdChatDefsDefsConversationKind("group")
+    object value_channel : BlueCatbirdChatDefsDefsConversationKind("channel")
     /** A value this build does not know (a newer peer added it), kept verbatim. */
     class Unknown(value: String) : BlueCatbirdChatDefsDefsConversationKind(value)
 
@@ -3994,13 +4145,14 @@ sealed class BlueCatbirdChatDefsDefsConversationKind(val value: String) {
     companion object {
         /** The values this build knows, in Lexicon order. */
         val knownValues: List<BlueCatbirdChatDefsDefsConversationKind> by lazy {
-            listOf(value_direct, value_group)
+            listOf(value_direct, value_group, value_channel)
         }
 
         /** The value for a wire string; one this build does not know is [Unknown]. */
         fun fromValue(value: String): BlueCatbirdChatDefsDefsConversationKind = when (value) {
             "direct" -> value_direct
             "group" -> value_group
+            "channel" -> value_channel
             else -> Unknown(value)
         }
     }
@@ -4027,6 +4179,7 @@ object BlueCatbirdChatDefsDefsConversationKindSerializer : kotlinx.serialization
 @Serializable(with = BlueCatbirdChatDefsDefsMemberRoleSerializer::class)
 sealed class BlueCatbirdChatDefsDefsMemberRole(val value: String) {
     object value_admin : BlueCatbirdChatDefsDefsMemberRole("admin")
+    object value_moderator : BlueCatbirdChatDefsDefsMemberRole("moderator")
     object value_member : BlueCatbirdChatDefsDefsMemberRole("member")
     /** A value this build does not know (a newer peer added it), kept verbatim. */
     class Unknown(value: String) : BlueCatbirdChatDefsDefsMemberRole(value)
@@ -4040,12 +4193,13 @@ sealed class BlueCatbirdChatDefsDefsMemberRole(val value: String) {
     companion object {
         /** The values this build knows, in Lexicon order. */
         val knownValues: List<BlueCatbirdChatDefsDefsMemberRole> by lazy {
-            listOf(value_admin, value_member)
+            listOf(value_admin, value_moderator, value_member)
         }
 
         /** The value for a wire string; one this build does not know is [Unknown]. */
         fun fromValue(value: String): BlueCatbirdChatDefsDefsMemberRole = when (value) {
             "admin" -> value_admin
+            "moderator" -> value_moderator
             "member" -> value_member
             else -> Unknown(value)
         }
@@ -5756,6 +5910,54 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         BlueCatbirdChatDefsDefsRedeemInviteLinkOutcome.fromValue(decoder.decodeString())
 }
 
+/**
+ * A Lexicon `enum` string. The Lexicon lists every value, but a newer peer can add one
+ * before this build knows it: such a value decodes as [Unknown] and is written back
+ * unchanged, instead of failing the object that holds it. Values are equal when their
+ * wire strings are.
+ */
+@Serializable(with = BlueCatbirdChatDefsWorkspaceBindingPostPolicySerializer::class)
+sealed class BlueCatbirdChatDefsWorkspaceBindingPostPolicy(val value: String) {
+    object value_allMembers : BlueCatbirdChatDefsWorkspaceBindingPostPolicy("allMembers")
+    object value_moderatorsAndAdmins : BlueCatbirdChatDefsWorkspaceBindingPostPolicy("moderatorsAndAdmins")
+    object value_adminsOnly : BlueCatbirdChatDefsWorkspaceBindingPostPolicy("adminsOnly")
+    /** A value this build does not know (a newer peer added it), kept verbatim. */
+    class Unknown(value: String) : BlueCatbirdChatDefsWorkspaceBindingPostPolicy(value)
+
+    override fun equals(other: Any?): Boolean = other is BlueCatbirdChatDefsWorkspaceBindingPostPolicy && other.value == value
+
+    override fun hashCode(): Int = value.hashCode()
+
+    override fun toString(): String = value
+
+    companion object {
+        /** The values this build knows, in Lexicon order. */
+        val knownValues: List<BlueCatbirdChatDefsWorkspaceBindingPostPolicy> by lazy {
+            listOf(value_allMembers, value_moderatorsAndAdmins, value_adminsOnly)
+        }
+
+        /** The value for a wire string; one this build does not know is [Unknown]. */
+        fun fromValue(value: String): BlueCatbirdChatDefsWorkspaceBindingPostPolicy = when (value) {
+            "allMembers" -> value_allMembers
+            "moderatorsAndAdmins" -> value_moderatorsAndAdmins
+            "adminsOnly" -> value_adminsOnly
+            else -> Unknown(value)
+        }
+    }
+}
+
+object BlueCatbirdChatDefsWorkspaceBindingPostPolicySerializer : kotlinx.serialization.KSerializer<BlueCatbirdChatDefsWorkspaceBindingPostPolicy> {
+    override val descriptor: kotlinx.serialization.descriptors.SerialDescriptor =
+        kotlinx.serialization.descriptors.PrimitiveSerialDescriptor("BlueCatbirdChatDefsWorkspaceBindingPostPolicy", kotlinx.serialization.descriptors.PrimitiveKind.STRING)
+
+    override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: BlueCatbirdChatDefsWorkspaceBindingPostPolicy) {
+        encoder.encodeString(value.value)
+    }
+
+    override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): BlueCatbirdChatDefsWorkspaceBindingPostPolicy =
+        BlueCatbirdChatDefsWorkspaceBindingPostPolicy.fromValue(decoder.decodeString())
+}
+
     /**
      * Exact UTC grammar YYYY-MM-DDTHH:MM:SS.sssZ; offsets, lowercase, leap seconds, and variable fractions are invalid.
      */
@@ -5899,7 +6101,7 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
     }
 
     /**
-     * Exactly one MLS 1.0 MLSMessage public Commit. The server exact-parses, canonical-reencodes, and structurally validates suite-specific XWing update-path ciphertext, but structural validity does not prove that any recipient can decrypt deliberately bogus path ciphertext.
+     * Exactly one MLS 1.0 MLSMessage public Commit. Direct and group conversations enforce a 1 MiB (1,048,576-byte) wire cap; scalable channel conversations allow up to 4 MiB (4,194,304 bytes). The server exact-parses, canonical-reencodes, and structurally validates suite-specific 0x0010 update-path ciphertext, but structural validity does not prove that any recipient can decrypt deliberately bogus path ciphertext.
      */
     @Serializable
     data class BlueCatbirdChatDefsPublicCommit(
@@ -6222,7 +6424,9 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val recipientDid: BlueCatbirdChatDefsBareDid,        @SerialName("recipientDeviceId")
         val recipientDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("provenance")
         val provenance: BlueCatbirdChatDefsRecoveryWelcomeProvenance,        @SerialName("expiresAt")
-        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val expiresAt: BlueCatbirdChatDefsCanonicalDatetime,/** Present for per-recipient Welcomes rebuilt from signedBatchMembershipFulfillment. SHA-256 of the shared encrypted_group_info verified against the committer's signed batch manifest. */        @SerialName("sharedEncryptedGroupInfoSha256")
+        val sharedEncryptedGroupInfoSha256: BlueCatbirdChatDefsArtifactHash? = null,/** Present for per-recipient Welcomes rebuilt from signedBatchMembershipFulfillment. SHA-256 of this recipient's encrypted_group_secrets entry verified against the committer's signed batch manifest. */        @SerialName("encryptedGroupSecretsSha256")
+        val encryptedGroupSecretsSha256: BlueCatbirdChatDefsArtifactHash? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#welcomeView"
         }
@@ -6497,7 +6701,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val genesisGroupInfo: BlueCatbirdChatDefsGroupInfoArtifact,        @SerialName("metadataSnapshot")
         val metadataSnapshot: BlueCatbirdChatDefsMetadataSnapshot,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
-        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime,/** Optional Atmosphere Group workspace binding registered at channel creation (channel conversations only). */        @SerialName("workspaceBinding")
+        val workspaceBinding: BlueCatbirdChatDefsWorkspaceBinding? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#creationBody"
         }
@@ -6522,7 +6727,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val commit: BlueCatbirdChatDefsPublicCommit,        @SerialName("metadataSnapshot")
         val metadataSnapshot: BlueCatbirdChatDefsMetadataSnapshot,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
-        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime,/** Optional explicit Partridge v2 archive era roll flag for channel conversations. When true, rolls eraId += 1 atomically with this Commit without relying on server wall-clock timestamps. */        @SerialName("eraRoll")
+        val eraRoll: Boolean? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#commitTransitionBody"
         }
@@ -7001,7 +7207,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val authorKeyId: BlueCatbirdChatDefsKeyId,        @SerialName("title")
         val title: String,        @SerialName("description")
         val description: String? = null,        @SerialName("avatar")
-        val avatar: BlueCatbirdChatDefsMetadataAvatarEmbed? = null    ) {
+        val avatar: BlueCatbirdChatDefsMetadataAvatarEmbed? = null,/** Optional typed Atmosphere Group workspace binding writable only by an MLS admin (roleAtOrigin == 'admin', never moderator). groupDid is immutable once set; channelSpaceUri and channelRkey may change within the same groupDid. */        @SerialName("workspaceBinding")
+        val workspaceBinding: BlueCatbirdChatDefsWorkspaceBinding? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#metadataContentProjection"
         }
@@ -7021,7 +7228,7 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
     }
 
     /**
-     * Exporter label blue.catbird.chat.metadata.v1 with exact metadataExporterContext derives 32 bytes. metadataVersion participates in that context, so snapshots at different metadata versions in one epoch may use different keys. Every non-idempotent snapshot nevertheless uses a fresh unpredictable 96-bit CSPRNG nonce, and the server enforces uniqueness across the deliberately broader exact (conversationId,generation,epoch,nonce) tuple as defense-in-depth that subsumes nonce uniqueness whenever the exact metadataExporterContext and key are the same. Only exact idempotent replay may repeat a nonce; every other collision returns MetadataNonceReuse atomically. AES-256-GCM AAD uses exact metadataAad. Hash covers ciphertext plus appended tag, excluding nonce. avatarBinding, when present, is the exact metadataAvatarBinding with purpose metadata; applicationAttachmentBinding and generic uploadedBlobBinding are forbidden. Creation uses metadataVersion 1 and its create transition as origin. A metadata update increments version and uses its own transition as origin. Epoch-changing commits reencrypt byte-identical signed content/version/origin; reset either reencrypts that same content or creates an empty activator-signed prior-version-plus-one snapshot. policy-only transitions leave the snapshot unchanged.
+     * Encrypted conversation metadata snapshot (<= 16 KiB). Live clients (catbird-mls/src/metadata.rs) derive the 32-byte AES-256-GCM key via RFC 9420 MLS-Exporter label 'blue.catbird/group-metadata/v1' with context group_id || u64_be(epoch), serialize GroupMetadataV1 JSON (carrying optional typed admin-only workspaceBinding) into fixed ciphertext buckets (512B, 2KB, 8KB, 16KB), and authenticate AAD group_id || u64_be(epoch) || u64_be(metadataVersion); see CHAT_PROTOCOL.md section 7. Every non-idempotent snapshot uses a fresh unpredictable 96-bit CSPRNG nonce, and the server enforces uniqueness across (conversationId, generation, epoch, nonce) returning MetadataNonceReuse on collision. Hash covers ciphertext plus appended tag, excluding nonce. Creation uses metadataVersion 1 and its create transition as origin; metadata updates increment version; epoch-changing commits reencrypt byte-identical plaintext, version, and origin; policy-only transitions leave the snapshot unchanged.
      */
     @Serializable
     data class BlueCatbirdChatDefsMetadataSnapshot(
@@ -7262,7 +7469,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val commit: BlueCatbirdChatDefsPublicCommit,        @SerialName("metadataSnapshot")
         val metadataSnapshot: BlueCatbirdChatDefsMetadataSnapshot,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
-        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime,/** Optional explicit Partridge v2 archive era roll flag for channel conversations. When true, rolls eraId += 1 atomically with this Commit without relying on server wall-clock timestamps. */        @SerialName("eraRoll")
+        val eraRoll: Boolean? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leafRecoveryFulfillmentBody"
         }
@@ -7281,8 +7489,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val status: BlueCatbirdChatDefsDefsLeafRecoveryStatus,        @SerialName("requestedAt")
         val requestedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("expiresAt")
         val expiresAt: BlueCatbirdChatDefsCanonicalDatetime,/** The requester device's exact signed requestLeafRecovery, present exactly when that request created this recovery. An acceptance-created recovery carries none (its participantAcceptanceEntry carries the signed acceptance); a joinAdd recovery carries none (its inviteLinkRedemptionEntry or joinRequestApprovedEntry carries the signed redemption). A fulfiller verifies it under the PDS-authorized key of exactly requesterDid#requesterDeviceId and binds every view and reservation field to it before any Commit. */        @SerialName("signedRequest")
-        val signedRequest: BlueCatbirdChatDefsSignedLeafRecoveryRequest? = null,/** Present iff recoveryKind is joinAdd. Equals boundCoordinate.generation and scopes this recovery to (conversationId, generation) so sibling stateVersion and epoch increments within the same generation do not supersede it. */        @SerialName("boundGeneration")
-        val boundGeneration: Long? = null,/** Present iff recoveryKind is joinAdd. Identifies the active invite link whose redemption or approval authorized this recovery. */        @SerialName("inviteLinkId")
+        val signedRequest: BlueCatbirdChatDefsSignedLeafRecoveryRequest? = null,/** Present when this recovery is generation-scoped rather than exact-coordinate-scoped: always present for joinAdd, and in Wave 2 channel conversations also present for add and replace. Equals boundCoordinate.generation and scopes this recovery to (conversationId, generation) so sibling stateVersion and epoch increments within the same generation do not supersede it. */        @SerialName("boundGeneration")
+        val boundGeneration: Long? = null,/** Present when recoveryKind is joinAdd and admission came from an invite link (group or OD-1A channel). Omitted on OD-1C channel joinAdd recoveries authorized by a workspace delegation token without an invite link. */        @SerialName("inviteLinkId")
         val inviteLinkId: BlueCatbirdChatDefsOperationId? = null,/** Present iff this joinAdd recovery was promoted from an approvalRequired join request via resolveJoinRequest(approve). */        @SerialName("joinRequestId")
         val joinRequestId: BlueCatbirdChatDefsOperationId? = null,/** Requester's admission certificate copied from signedRequest.body.admissionProof when recoveryKind is 'add'. Fulfillers MUST verify it matches signedRequest.body.admissionProof and verifies cryptographically before committing an Add. */        @SerialName("admissionProof")
         val admissionProof: BlueCatbirdChatDefsLeafRecoveryViewAdmissionProofUnion? = null    ) {
@@ -7480,7 +7688,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val commit: BlueCatbirdChatDefsPublicCommit,        @SerialName("metadataSnapshot")
         val metadataSnapshot: BlueCatbirdChatDefsMetadataSnapshot,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
-        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime,/** Optional explicit Partridge v2 archive era roll flag for channel conversations. When true, rolls eraId += 1 atomically with this Commit without relying on server wall-clock timestamps. */        @SerialName("eraRoll")
+        val eraRoll: Boolean? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#leaveCommitFulfillmentBody"
         }
@@ -7867,7 +8076,12 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val snapshotSeq: Long,        @SerialName("sequencerDid")
         val sequencerDid: BlueCatbirdChatDefsBareDid? = null,        @SerialName("sequencerTerm")
         val sequencerTerm: Long? = null,        @SerialName("directRequest")
-        val directRequest: BlueCatbirdChatDefsDirectRequestState? = null    ) {
+        val directRequest: BlueCatbirdChatDefsDirectRequestState? = null,/** Total active and pending logical participants in this conversation. */        @SerialName("memberCount")
+        val memberCount: Long? = null,/** Total active MLS device leaves in this conversation. */        @SerialName("leafCount")
+        val leafCount: Long? = null,/** Monotonic roster snapshot version passed to blue.catbird.chat.getConversationRoster. */        @SerialName("rosterVersion")
+        val rosterVersion: Long? = null,/** True when participantCount > 100 in a channel and participants/leaves contain only the caller's own participant row and leaves; fetch the complete roster via getConversationRoster. */        @SerialName("rosterTruncated")
+        val rosterTruncated: Boolean? = null,/** Optional Atmosphere Group workspace binding registered on mls-ds for channel conversations under OD-1C; omitted for direct, group, and server-blind OD-1A channels. */        @SerialName("workspaceBinding")
+        val workspaceBinding: BlueCatbirdChatDefsWorkspaceBinding? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationState"
         }
@@ -7896,7 +8110,11 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val pendingLeaveRequests: List<BlueCatbirdChatDefsLeaveRequestView>,        @SerialName("accountDeletions")
         val accountDeletions: List<BlueCatbirdChatDefsAccountDeletedEntry>,        @SerialName("pendingLeafRecoveryRequests")
         val pendingLeafRecoveryRequests: List<BlueCatbirdChatDefsLeafRecoveryView>? = null,        @SerialName("deletionsCursor")
-        val deletionsCursor: Long? = null    ) {
+        val deletionsCursor: Long? = null,        @SerialName("pendingJoinRequestCount")
+        val pendingJoinRequestCount: Int? = null,        @SerialName("memberCount")
+        val memberCount: Long? = null,        @SerialName("leafCount")
+        val leafCount: Long? = null,        @SerialName("rosterVersion")
+        val rosterVersion: Long? = null    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#conversationStateSnapshot"
         }
@@ -9124,7 +9342,7 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         val invitePublicKey: Bytes,/** 43-character base64url-without-padding SHA-256 thumbprint of raw 32-byte invitePublicKey. */        @SerialName("inviteKeyId")
         val inviteKeyId: BlueCatbirdChatDefsKeyId,        @SerialName("mode")
         val mode: BlueCatbirdChatDefsDefsInviteLinkMode,/** Optional allowlist of canonical bare DIDs permitted to redeem this link. Must be strictly increasing by exact UTF-8 bytes and duplicate-free. */        @SerialName("allowedDids")
-        val allowedDids: List<BlueCatbirdChatDefsBareDid>? = null,        @SerialName("maxUses")
+        val allowedDids: List<BlueCatbirdChatDefsBareDid>? = null,/** Optional redemption cap. Group conversations enforce <= 100; channel invite links normally omit maxUses for unbounded workspace membership. */        @SerialName("maxUses")
         val maxUses: Int? = null,        @SerialName("expiresAt")
         val expiresAt: BlueCatbirdChatDefsCanonicalDatetime? = null,/** Optional existing active inviteLinkId in this conversation to revoke and purge atomically within the same stateVersion + 1 transition. */        @SerialName("replaceInviteLinkId")
         val replaceInviteLinkId: BlueCatbirdChatDefsOperationId? = null,/** Raw 32-byte SHA-256 digest of sibling encryptedPreview bytes (ciphertext + 16-byte AES-256-GCM tag, excluding previewNonce). */        @SerialName("previewSha256")
@@ -9181,23 +9399,23 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
     }
 
     /**
-     * Redeemer device-signed invite-link redemption carrying sk_inv proof-of-possession. Deliberately omits prior and next coordinates so simultaneous open-link redemptions serialize cleanly under the sequencer lock without StaleCoordinates races, and approvalRequired knocks stay strictly off-coordinate until an active admin approves.
+     * Redeemer device-signed invite-link redemption or OD-1C channel join knock. Carries inviteLinkId and sk_inv linkProofSignature for group and OD-1A channel links; omits both for OD-1C channel approvalRequired knocks authorized by a workspace Space delegationToken and keyed by (conversationId, requesterDid). Deliberately omits prior and next coordinates so simultaneous joins serialize cleanly under the sequencer lock.
      */
     @Serializable
     data class BlueCatbirdChatDefsInviteLinkRedemptionBody(
         @SerialName("signatureDomain")
         val signatureDomain: String,        @SerialName("conversationId")
         val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("sequencerDid")
-        val sequencerDid: BlueCatbirdChatDefsBareDid,        @SerialName("inviteLinkId")
-        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("transitionId")
+        val sequencerDid: BlueCatbirdChatDefsBareDid,/** Invite link UUIDv4. Required for group invite-link redemptions and OD-1A channel invite-link redemptions; omitted for OD-1C channel approvalRequired knocks keyed by (conversationId, requesterDid). */        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId? = null,        @SerialName("transitionId")
         val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
         val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
         val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
         val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
         val authGeneration: Long,        @SerialName("recoveryRequestId")
         val recoveryRequestId: BlueCatbirdChatDefsOperationId,/** RFC 9420 MakeKeyPackageRef over the inner TLS KeyPackage bound to this redemption. */        @SerialName("keyPackageRef")
-        val keyPackageRef: Bytes,/** Ed25519 signature under sk_inv over UTF8(CATBIRD-CHAT-INVITE-LINK-PROOF\0) || canonical-DAG-CBOR({actorDeviceId:bytes16, actorDid:text, conversationId:bytes16, inviteLinkId:bytes16, keyPackageRef:bytes32, recoveryRequestId:bytes16, sequencerDid:text, transitionId:bytes16}). */        @SerialName("linkProofSignature")
-        val linkProofSignature: Bytes,        @SerialName("idempotencyKey")
+        val keyPackageRef: Bytes,/** Ed25519 signature under sk_inv over UTF8(CATBIRD-CHAT-INVITE-LINK-PROOF\0) || canonical-DAG-CBOR({actorDeviceId:bytes16, actorDid:text, conversationId:bytes16, inviteLinkId:bytes16, keyPackageRef:bytes32, recoveryRequestId:bytes16, sequencerDid:text, transitionId:bytes16}). Required whenever inviteLinkId is present; omitted on OD-1C channel knocks without an inviteLinkId. */        @SerialName("linkProofSignature")
+        val linkProofSignature: Bytes? = null,        @SerialName("idempotencyKey")
         val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
         val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
         companion object {
@@ -9424,8 +9642,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
     data class BlueCatbirdChatDefsJoinRequestView(
         @SerialName("joinRequestId")
         val joinRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
-        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("inviteLinkId")
-        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("requesterDid")
+        val conversationId: BlueCatbirdChatDefsOperationId,/** Invite link UUIDv4 when this join request originated from an invite link; omitted for OD-1C channel approvalRequired knocks keyed by (conversationId, requesterDid). */        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId? = null,        @SerialName("requesterDid")
         val requesterDid: BlueCatbirdChatDefsBareDid,        @SerialName("requesterDeviceId")
         val requesterDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("recoveryRequestId")
         val recoveryRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("keyPackageRef")
@@ -9450,8 +9668,8 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         @SerialName("joinRequestId")
         val joinRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
         val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("sequencerDid")
-        val sequencerDid: BlueCatbirdChatDefsBareDid,        @SerialName("inviteLinkId")
-        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("status")
+        val sequencerDid: BlueCatbirdChatDefsBareDid,/** Invite link UUIDv4 when this join request originated from an invite link; omitted for OD-1C channel approvalRequired knocks keyed by (conversationId, requesterDid). */        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId? = null,        @SerialName("status")
         val status: BlueCatbirdChatDefsDefsJoinRequestStatus,        @SerialName("requestedAt")
         val requestedAt: BlueCatbirdChatDefsCanonicalDatetime,        @SerialName("resolvedAt")
         val resolvedAt: BlueCatbirdChatDefsCanonicalDatetime? = null    ) {
@@ -9468,11 +9686,179 @@ object BlueCatbirdChatDefsDefsRedeemInviteLinkOutcomeSerializer : kotlinx.serial
         @SerialName("kind")
         val kind: BlueCatbirdChatDefsDefsJoinRequestEventKind,        @SerialName("conversationId")
         val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("sequencerDid")
-        val sequencerDid: BlueCatbirdChatDefsBareDid,        @SerialName("inviteLinkId")
-        val inviteLinkId: BlueCatbirdChatDefsOperationId,        @SerialName("joinRequestId")
+        val sequencerDid: BlueCatbirdChatDefsBareDid,/** Invite link UUIDv4 when this join request originated from an invite link; omitted for OD-1C channel approvalRequired knocks keyed by (conversationId, requesterDid). */        @SerialName("inviteLinkId")
+        val inviteLinkId: BlueCatbirdChatDefsOperationId? = null,        @SerialName("joinRequestId")
         val joinRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("requesterDid")
         val requesterDid: BlueCatbirdChatDefsBareDid    ) {
         companion object {
             const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#joinRequestEvent"
+        }
+    }
+
+    /**
+     * Single-use ATProto Space delegation JWT (typ='atproto-space-delegation+jwt', kid='#atproto') minted by the member's PDS via com.atproto.space.getDelegationToken for a channel's bound channelSpaceUri.
+     */
+    typealias BlueCatbirdChatDefsDelegationToken = String
+
+    /**
+     * Two-way Atmosphere Group workspace binding carried inside MLS admin-signed GroupMetadataV1 and optionally registered on mls-ds via setWorkspaceBinding under OD-1C.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsWorkspaceBinding(
+/** Canonical DID of the Atmosphere Group owning this channel. Immutable once bound to a conversation. */        @SerialName("groupDid")
+        val groupDid: BlueCatbirdChatDefsBareDid,/** ATProto Space reference for the blue.catbird.chat.channels Space holding this channel record (mutable within the same groupDid by an MLS admin only). */        @SerialName("channelSpaceUri")
+        val channelSpaceUri: SpaceRef,/** Record key of the blue.catbird.chat.channel record inside channelSpaceUri (mutable within the same groupDid by an MLS admin only). */        @SerialName("channelRkey")
+        val channelRkey: String,        @SerialName("channelMode")
+        val channelMode: String? = null,        @SerialName("historyPolicy")
+        val historyPolicy: String? = null,        @SerialName("postPolicy")
+        val postPolicy: BlueCatbirdChatDefsWorkspaceBindingPostPolicy? = null,/** Optional predecessor conversationId if this channel succeeded an earlier closed conversation. */        @SerialName("predecessorConversationId")
+        val predecessorConversationId: BlueCatbirdChatDefsOperationId? = null    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#workspaceBinding"
+        }
+    }
+
+    /**
+     * Per-recipient provenance and signed component hash inside a batched multi-recipient Welcome.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsBatchWelcomeDelivery(
+        @SerialName("recipientDid")
+        val recipientDid: BlueCatbirdChatDefsBareDid,        @SerialName("recipientDeviceId")
+        val recipientDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("recoveryRequestId")
+        val recoveryRequestId: BlueCatbirdChatDefsOperationId,        @SerialName("keyPackageRef")
+        val keyPackageRef: Bytes,/** Raw 32-byte SHA-256 of this recipient's TLS-serialized EncryptedGroupSecrets entry inside the multi-recipient Welcome. */        @SerialName("encryptedGroupSecretsSha256")
+        val encryptedGroupSecretsSha256: BlueCatbirdChatDefsArtifactHash    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#batchWelcomeDelivery"
+        }
+    }
+
+    /**
+     * Multi-recipient Welcome bundle for signedBatchMembershipFulfillment (1 to 64 deliveries) with per-component SHA-256 hashes verified by each recipient after server single-recipient Welcome reconstruction.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsBatchWelcomeBundle(
+        @SerialName("welcomeId")
+        val welcomeId: BlueCatbirdChatDefsOperationId,        @SerialName("framing")
+        val framing: String,        @SerialName("contentType")
+        val contentType: String,/** Multi-recipient MLSMessage(Welcome) omitting ratchet_tree extension 2 (served out-of-band via getRatchetTree). mls-ds stores encrypted_group_info once and rebuilds canonical single-recipient Welcomes per recipient. */        @SerialName("opaqueWelcome")
+        val opaqueWelcome: Bytes,/** Raw 32-byte SHA-256 of the shared encrypted_group_info bytes in opaqueWelcome. */        @SerialName("sharedEncryptedGroupInfoSha256")
+        val sharedEncryptedGroupInfoSha256: BlueCatbirdChatDefsArtifactHash,        @SerialName("deliveries")
+        val deliveries: List<BlueCatbirdChatDefsBatchWelcomeDelivery>    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#batchWelcomeBundle"
+        }
+    }
+
+    /**
+     * Canonical batched membership manifest bundling 1 to 64 open recovery requests, voluntary leave requests, and/or admin/moderator removals into one OpenMLS Commit. Batches containing any joinAdd MUST NOT contain same-DID sibling add or replace requests (D-2/O13).
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsBatchMembershipFulfillmentManifest(
+        @SerialName("participantChanges")
+        val participantChanges: List<BlueCatbirdChatDefsParticipantChange>,        @SerialName("leafChanges")
+        val leafChanges: List<BlueCatbirdChatDefsLeafChange>,        @SerialName("recoveryRequestIds")
+        val recoveryRequestIds: List<BlueCatbirdChatDefsOperationId>? = null,        @SerialName("leaveRequestIds")
+        val leaveRequestIds: List<BlueCatbirdChatDefsOperationId>? = null,        @SerialName("welcomeBundle")
+        val welcomeBundle: BlueCatbirdChatDefsBatchWelcomeBundle? = null    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#batchMembershipFulfillmentManifest"
+        }
+    }
+
+    /**
+     * Channel batched membership fulfillment committing 1 to 64 open recovery requests, leave requests, and/or admin/moderator removals in a single OpenMLS Commit under signing domain CATBIRD-CHAT-BATCH-MEMBERSHIP-FULFILL\0. Strictly rejects mixing joinAdd with same-DID sibling add or replace requests so 0xFF03 history keys never reach a pending_approval sibling device (D-2/O13).
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsBatchMembershipFulfillmentBody(
+        @SerialName("signatureDomain")
+        val signatureDomain: String,        @SerialName("transitionId")
+        val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
+        val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("prior")
+        val prior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("next")
+        val next: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("aad")
+        val aad: BlueCatbirdChatDefsCommitAad,        @SerialName("manifest")
+        val manifest: BlueCatbirdChatDefsBatchMembershipFulfillmentManifest,        @SerialName("commit")
+        val commit: BlueCatbirdChatDefsPublicCommit,        @SerialName("metadataSnapshot")
+        val metadataSnapshot: BlueCatbirdChatDefsMetadataSnapshot,/** Optional explicit Partridge v2 archive era roll flag for channel conversations. When true, rolls eraId += 1 atomically with this Commit without relying on server wall-clock timestamps. */        @SerialName("eraRoll")
+        val eraRoll: Boolean? = null,        @SerialName("idempotencyKey")
+        val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#batchMembershipFulfillmentBody"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSignedBatchMembershipFulfillment(
+        @SerialName("body")
+        val body: BlueCatbirdChatDefsSignedBatchMembershipFulfillmentBodyUnion,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedBatchMembershipFulfillment"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsBatchMembershipFulfillmentEntry(
+        @SerialName("entryId")
+        val entryId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("seq")
+        val seq: Long,        @SerialName("signedRequest")
+        val signedRequest: BlueCatbirdChatDefsSignedBatchMembershipFulfillment,        @SerialName("sequencerReceipt")
+        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
+        val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#batchMembershipFulfillmentEntry"
+        }
+    }
+
+    /**
+     * Active-admin-only channel transition registering or updating (groupDid, channelSpaceUri, channelRkey) on mls-ds for OD-1C delegation-token enforcement. Moderators are rejected. Once set, workspaceBinding.groupDid is immutable forever; channelSpaceUri and channelRkey may move within the same groupDid. mls-ds probes authorizeSpaceSync without a delegationToken and fails closed (PublicReadSpaceForbidden) if the target Space has publicRead: true. next equals prior except stateVersion = prior.stateVersion + 1.
+     */
+    @Serializable
+    data class BlueCatbirdChatDefsSetWorkspaceBindingBody(
+        @SerialName("signatureDomain")
+        val signatureDomain: String,        @SerialName("transitionId")
+        val transitionId: BlueCatbirdChatDefsOperationId,        @SerialName("actorDid")
+        val actorDid: BlueCatbirdChatDefsBareDid,        @SerialName("actorDeviceId")
+        val actorDeviceId: BlueCatbirdChatDefsDeviceId,        @SerialName("keyId")
+        val keyId: BlueCatbirdChatDefsKeyId,        @SerialName("authGeneration")
+        val authGeneration: Long,        @SerialName("prior")
+        val prior: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("next")
+        val next: BlueCatbirdChatDefsConversationCoordinates,        @SerialName("workspaceBinding")
+        val workspaceBinding: BlueCatbirdChatDefsWorkspaceBinding,        @SerialName("idempotencyKey")
+        val idempotencyKey: BlueCatbirdChatDefsOperationId,        @SerialName("signedAt")
+        val signedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#setWorkspaceBindingBody"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSignedSetWorkspaceBinding(
+        @SerialName("body")
+        val body: BlueCatbirdChatDefsSignedSetWorkspaceBindingBodyUnion,        @SerialName("signature")
+        val signature: Bytes    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#signedSetWorkspaceBinding"
+        }
+    }
+
+    @Serializable
+    data class BlueCatbirdChatDefsSetWorkspaceBindingEntry(
+        @SerialName("entryId")
+        val entryId: BlueCatbirdChatDefsOperationId,        @SerialName("conversationId")
+        val conversationId: BlueCatbirdChatDefsOperationId,        @SerialName("seq")
+        val seq: Long,        @SerialName("signedRequest")
+        val signedRequest: BlueCatbirdChatDefsSignedSetWorkspaceBinding,        @SerialName("sequencerReceipt")
+        val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("receivedAt")
+        val receivedAt: BlueCatbirdChatDefsCanonicalDatetime    ) {
+        companion object {
+            const val TYPE_IDENTIFIER = "blue.catbird.chat.defs#setWorkspaceBindingEntry"
         }
     }

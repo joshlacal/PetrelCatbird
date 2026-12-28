@@ -7,6 +7,8 @@ pub const NSID: &str = "blue.catbird.chat.requestLeafRecovery";
 #[derive(Debug, Clone, PartialEq)]
 pub struct Input {
     pub signed_request: crate::generated::blue::catbird::chat::defs::SignedLeafRecoveryRequest,
+    /// Optional single-use ATProto Space delegation JWT (atproto-space-delegation+jwt) required for channel joinAdd requests when OD-1C server-side enforcement is active.
+    pub delegation_token: Option<crate::generated::blue::catbird::chat::defs::DelegationToken>,
 }
 
 impl Input {
@@ -15,6 +17,7 @@ impl Input {
     pub fn new(signed_request: crate::generated::blue::catbird::chat::defs::SignedLeafRecoveryRequest) -> Self {
         Self {
             signed_request,
+            delegation_token: None,
         }
     }
 }
@@ -23,11 +26,12 @@ impl petrel_core::ToValue for Input {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("delegationToken", &self.delegation_token)?;
         Ok(writer.finish())
     }
 
     fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let len = 1usize;
+        let len = 1usize + usize::from(self.delegation_token.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -48,7 +52,7 @@ impl petrel_core::ToValue for Input {
                 serializer,
             );
         }
-        let len = 2;
+        let len = 2 + usize::from(self.delegation_token.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -64,6 +68,7 @@ impl Input {
         if let Some(tag) = type_tag {
             map.serialize_entry("$type", tag)?;
         }
+        petrel_core::serde_bridge::ser_optional(map, "delegationToken", &self.delegation_token)?;
         petrel_core::serde_bridge::ser_field(map, "signedRequest", &self.signed_request)?;
         Ok(())
     }
@@ -73,6 +78,7 @@ impl Input {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             signed_request: reader.required("signedRequest")?,
+            delegation_token: reader.optional("delegationToken")?,
         })
     }
 }
@@ -320,6 +326,12 @@ pub enum Error {
     RateLimited,
     /// Caller device is pending_approval or unattested and may not request add leaf recovery into existing conversations.
     DeviceUnattested,
+    /// OD-1C requires a fresh com.atproto.space.getDelegationToken for this channel's bound Space.
+    ChannelAuthorizationRequired,
+    /// Submitted delegationToken failed validation or was already spent.
+    DelegationTokenRejected,
+    /// Workspace group-host denied Space read authorization for this caller.
+    ChannelAccessDenied,
     /// An error name not declared in the lexicon, kept verbatim.
     Unknown(String),
 }
@@ -347,6 +359,9 @@ impl petrel_core::DeclaredXrpcError for Error {
             "ProtocolUpgradeRequired" => Self::ProtocolUpgradeRequired,
             "RateLimited" => Self::RateLimited,
             "DeviceUnattested" => Self::DeviceUnattested,
+            "ChannelAuthorizationRequired" => Self::ChannelAuthorizationRequired,
+            "DelegationTokenRejected" => Self::DelegationTokenRejected,
+            "ChannelAccessDenied" => Self::ChannelAccessDenied,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -373,6 +388,9 @@ impl petrel_core::DeclaredXrpcError for Error {
             Self::ProtocolUpgradeRequired => "ProtocolUpgradeRequired",
             Self::RateLimited => "RateLimited",
             Self::DeviceUnattested => "DeviceUnattested",
+            Self::ChannelAuthorizationRequired => "ChannelAuthorizationRequired",
+            Self::DelegationTokenRejected => "DelegationTokenRejected",
+            Self::ChannelAccessDenied => "ChannelAccessDenied",
             Self::Unknown(name) => name.as_str(),
         }
     }

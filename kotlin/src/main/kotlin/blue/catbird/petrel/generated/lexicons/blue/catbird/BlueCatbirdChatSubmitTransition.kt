@@ -19,7 +19,8 @@ object BlueCatbirdChatSubmitTransitionDefs {
 @Serializable
     data class BlueCatbirdChatSubmitTransitionInput(
         @SerialName("signedRequest")
-        val signedRequest: BlueCatbirdChatDefsSignedTransition    )
+        val signedRequest: BlueCatbirdChatDefsSignedTransition,// Optional single-use ATProto Space delegation JWT for OD-1C channel transition enforcement.        @SerialName("delegationToken")
+        val delegationToken: BlueCatbirdChatDefsDelegationToken? = null    )
 
     @Serializable
     data class BlueCatbirdChatSubmitTransitionOutput(
@@ -77,6 +78,12 @@ sealed class BlueCatbirdChatSubmitTransitionError(val name: String, val descript
         object DeviceBindingMismatch: BlueCatbirdChatSubmitTransitionError("DeviceBindingMismatch", null)
         object ProtocolUpgradeRequired: BlueCatbirdChatSubmitTransitionError("ProtocolUpgradeRequired", null)
         object RateLimited: BlueCatbirdChatSubmitTransitionError("RateLimited", null)
+        object ChannelAuthorizationRequired: BlueCatbirdChatSubmitTransitionError("ChannelAuthorizationRequired", null)
+        object DelegationTokenRejected: BlueCatbirdChatSubmitTransitionError("DelegationTokenRejected", null)
+        object ChannelAccessDenied: BlueCatbirdChatSubmitTransitionError("ChannelAccessDenied", null)
+        object PublicReadSpaceForbidden: BlueCatbirdChatSubmitTransitionError("PublicReadSpaceForbidden", "setWorkspaceBinding rejected because an unauthenticated authorizeSpaceSync probe confirmed the target channel Space has publicRead: true.")
+        object BatchMixedRecoveryKinds: BlueCatbirdChatSubmitTransitionError("BatchMixedRecoveryKinds", "signedBatchMembershipFulfillment rejected because a batch containing joinAdd MUST NOT mix same-DID sibling add or replace requests (D-2/O13).")
+        object ModeratorRequired: BlueCatbirdChatSubmitTransitionError("ModeratorRequired", null)
     }
 
 /**

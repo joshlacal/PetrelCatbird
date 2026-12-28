@@ -7,6 +7,8 @@ pub const NSID: &str = "blue.catbird.chat.submitTransition";
 #[derive(Debug, Clone, PartialEq)]
 pub struct Input {
     pub signed_request: crate::generated::blue::catbird::chat::defs::SignedTransition,
+    /// Optional single-use ATProto Space delegation JWT for OD-1C channel transition enforcement.
+    pub delegation_token: Option<crate::generated::blue::catbird::chat::defs::DelegationToken>,
 }
 
 impl Input {
@@ -15,6 +17,7 @@ impl Input {
     pub fn new(signed_request: crate::generated::blue::catbird::chat::defs::SignedTransition) -> Self {
         Self {
             signed_request,
+            delegation_token: None,
         }
     }
 }
@@ -23,11 +26,12 @@ impl petrel_core::ToValue for Input {
     fn to_value(&self) -> Result<petrel_core::Value, petrel_core::EncodeError> {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("signedRequest", &self.signed_request)?;
+        writer.optional("delegationToken", &self.delegation_token)?;
         Ok(writer.finish())
     }
 
     fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let len = 1usize;
+        let len = 1usize + usize::from(self.delegation_token.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -48,7 +52,7 @@ impl petrel_core::ToValue for Input {
                 serializer,
             );
         }
-        let len = 2;
+        let len = 2 + usize::from(self.delegation_token.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -64,6 +68,7 @@ impl Input {
         if let Some(tag) = type_tag {
             map.serialize_entry("$type", tag)?;
         }
+        petrel_core::serde_bridge::ser_optional(map, "delegationToken", &self.delegation_token)?;
         petrel_core::serde_bridge::ser_field(map, "signedRequest", &self.signed_request)?;
         Ok(())
     }
@@ -73,6 +78,7 @@ impl Input {
     fn decode_fields(mut reader: petrel_core::ObjectReader) -> Result<Self, petrel_core::DecodeError> {
         Ok(Self {
             signed_request: reader.required("signedRequest")?,
+            delegation_token: reader.optional("delegationToken")?,
         })
     }
 }
@@ -378,6 +384,14 @@ pub enum Error {
     DeviceBindingMismatch,
     ProtocolUpgradeRequired,
     RateLimited,
+    ChannelAuthorizationRequired,
+    DelegationTokenRejected,
+    ChannelAccessDenied,
+    /// setWorkspaceBinding rejected because an unauthenticated authorizeSpaceSync probe confirmed the target channel Space has publicRead: true.
+    PublicReadSpaceForbidden,
+    /// signedBatchMembershipFulfillment rejected because a batch containing joinAdd MUST NOT mix same-DID sibling add or replace requests (D-2/O13).
+    BatchMixedRecoveryKinds,
+    ModeratorRequired,
     /// An error name not declared in the lexicon, kept verbatim.
     Unknown(String),
 }
@@ -433,6 +447,12 @@ impl petrel_core::DeclaredXrpcError for Error {
             "DeviceBindingMismatch" => Self::DeviceBindingMismatch,
             "ProtocolUpgradeRequired" => Self::ProtocolUpgradeRequired,
             "RateLimited" => Self::RateLimited,
+            "ChannelAuthorizationRequired" => Self::ChannelAuthorizationRequired,
+            "DelegationTokenRejected" => Self::DelegationTokenRejected,
+            "ChannelAccessDenied" => Self::ChannelAccessDenied,
+            "PublicReadSpaceForbidden" => Self::PublicReadSpaceForbidden,
+            "BatchMixedRecoveryKinds" => Self::BatchMixedRecoveryKinds,
+            "ModeratorRequired" => Self::ModeratorRequired,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -487,6 +507,12 @@ impl petrel_core::DeclaredXrpcError for Error {
             Self::DeviceBindingMismatch => "DeviceBindingMismatch",
             Self::ProtocolUpgradeRequired => "ProtocolUpgradeRequired",
             Self::RateLimited => "RateLimited",
+            Self::ChannelAuthorizationRequired => "ChannelAuthorizationRequired",
+            Self::DelegationTokenRejected => "DelegationTokenRejected",
+            Self::ChannelAccessDenied => "ChannelAccessDenied",
+            Self::PublicReadSpaceForbidden => "PublicReadSpaceForbidden",
+            Self::BatchMixedRecoveryKinds => "BatchMixedRecoveryKinds",
+            Self::ModeratorRequired => "ModeratorRequired",
             Self::Unknown(name) => name.as_str(),
         }
     }
