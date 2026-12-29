@@ -5,28 +5,10 @@ name: Dependency Security
 # SARIF results to GitHub Code Scanning, and fails the check on high or
 # critical advisories (CVSS >= 7.0).
 
+# Scheduled and manual OSV dependency scans. Pull-request and push scans run
+# inside `.github/workflows/ci-gate.yml` so they are aggregated by `CI Gate`.
+
 on:
-  pull_request:
-    paths:
-      - "**/Package.swift"
-      - "**/Package.resolved"
-      - "**/package.json"
-      - "**/package-lock.json"
-      - "**/build.gradle.kts"
-      - "**/settings.gradle.kts"
-      - "**/gradle.lockfile"
-      - ".github/workflows/dependency-security.yml"
-  push:
-    branches: [main]
-    paths:
-      - "**/Package.swift"
-      - "**/Package.resolved"
-      - "**/package.json"
-      - "**/package-lock.json"
-      - "**/build.gradle.kts"
-      - "**/settings.gradle.kts"
-      - "**/gradle.lockfile"
-      - ".github/workflows/dependency-security.yml"
   schedule:
     - cron: "15 7 * * *"
   workflow_dispatch:
