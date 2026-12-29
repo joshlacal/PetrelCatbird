@@ -10,7 +10,10 @@ BASE_PATH="PetrelCatbird"
 DEST='generic/platform=macOS'
 export PETREL_LOCAL_INTEGRATION=0  # resolve dependencies from their remotes, as CI does
 
-rm -r .build/docs _site 2>/dev/null || true
+rm -rf _site
+if [ -d .build/docs ]; then
+  find .build/docs -type d -name '*.doccarchive' -prune -exec rm -rf {} +
+fi
 xcodebuild docbuild -scheme "$SCHEME" -destination "$DEST" \
   -derivedDataPath .build/docs -skipPackagePluginValidation -skipMacroValidation
 

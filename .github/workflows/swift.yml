@@ -69,15 +69,16 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Cache SwiftPM checkouts
+      - name: Cache SwiftPM build and iOS Simulator derived data
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            .build/checkouts
+            .build
             ~/Library/Caches/org.swift.swiftpm
-          key: ${{ runner.os }}-swiftpm-27.1-${{ hashFiles('Package.resolved', 'Package.swift') }}
+          key: ${{ runner.os }}-swift-27.1-${{ hashFiles('Package.resolved', 'Package.swift') }}-${{ hashFiles('Sources/**', 'Tests/**') }}
           restore-keys: |
-            ${{ runner.os }}-swiftpm-27.1-
+            ${{ runner.os }}-swift-27.1-${{ hashFiles('Package.resolved', 'Package.swift') }}-
+            ${{ runner.os }}-swift-27.1-
       - name: Show toolchain
         run: xcodebuild -version && swift --version
       - name: Build (macOS)
@@ -90,6 +91,7 @@ jobs:
           xcodebuild build \
             -scheme PetrelCatbird \
             -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath .build/ios-sim \
             -skipPackagePluginValidation \
             -skipMacroValidation
       - name: Verify manifest dumps clean versioned URL dependencies
