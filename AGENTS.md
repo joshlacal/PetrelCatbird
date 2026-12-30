@@ -11,7 +11,7 @@ Agent instructions for `PetrelCatbird`.
 
 ## Canonical `Petrel` Pin
 
-All five CI workflows (`swift.yml`, `kotlin.yml`, `rust.yml`, `codegen.yml`, `docs-pages.yml`) resolve a single canonical `Petrel` revision from `Package.resolved` via `.github/actions/resolve-petrel-pin` (`Scripts/resolve-petrel-pin.py`), verified against `Package.swift`:
+All CI workflows (`ci-gate.yml` covering Swift, Kotlin, Rust, and Codegen freshness, plus `docs-pages.yml`) resolve a single canonical `Petrel` revision from `Package.resolved` via `.github/actions/resolve-petrel-pin` (`Scripts/resolve-petrel-pin.py`), verified against `Package.swift`:
 
 - [Package.swift](Package.swift) sets the allowed minor release. A local checkout uses the sibling `../Petrel` when available. Set `PETREL_LOCAL_INTEGRATION=0` to resolve the published dependency.
 - [Package.resolved](Package.resolved) records the exact version and commit. Run `python3 Scripts/resolve-petrel-pin.py` to check both before regenerating. Follow [the pin update and generation instructions](CODEGEN_PROVENANCE.md) when changing the requirement.

@@ -26,6 +26,16 @@ pre-commit:
       run: Scripts/run-swiftformat.sh {staged_files}
       fail_text: "SwiftFormat check failed (pinned 0.64.0). Fix with: Scripts/run-swiftformat.sh --fix <file.swift>"
 
+    swiftlint-budget:
+      glob: ".swiftlint-budget.json"
+      run: Scripts/check-swiftlint-budget-ratchet.sh --staged
+      fail_text: "SwiftLint budget ratchet failed. Fix violations in code instead of raising ceilings in .swiftlint-budget.json."
+
+    workflow-guardrails:
+      glob: ".github/workflows/**"
+      run: python3 Scripts/check-workflow-guardrails.py
+      fail_text: "Workflow security guardrail check failed. Run `python3 Scripts/check-workflow-guardrails.py` to inspect violations."
+
     rust-fmt:
       glob: "rust/**/*.rs"
       run: |

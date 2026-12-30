@@ -3,7 +3,7 @@
 ## Current bindings
 
 The Swift, Kotlin and Rust overlays share the [Petrel revision recorded by SwiftPM](Package.resolved).
-[Package.swift](Package.swift) accepts Petrel `3.5.0..<3.6.0`. The [pin resolver](.github/actions/resolve-petrel-pin/action.yml)
+[Package.swift](Package.swift) accepts Petrel `4.0.0..<4.1.0`. The [pin resolver](.github/actions/resolve-petrel-pin/action.yml)
 checks that range and gives [Swift](.github/workflows/swift.yml), [Kotlin](.github/workflows/kotlin.yml),
 [Rust](.github/workflows/rust.yml), [code generation](.github/workflows/codegen.yml)
 and [API documentation](.github/workflows/docs-pages.yml) the same version and revision.
@@ -28,9 +28,9 @@ PETREL_LEXICON_MODEL=/tmp/petrel-catbird-model.json \
 
 Format the Swift output with SwiftFormat **0.64.0** from the `PetrelCatbird/` root so it picks up this package's bounded formatter configuration ([.swiftformat](.swiftformat)). CI enforces zero uncommitted diffs and zero untracked files across `Sources/PetrelCatbird/Generated`, `kotlin/src/main/kotlin/blue/catbird/petrel/generated`, and `rust/petrel-catbird/src/generated` on every pull request, `main` push, and `*.*.*` tag.
 
-## 3.x tag release gate
+## Semver tag release gate
 
-Before cutting a `3.x` semver tag (so downstream consumers such as `Catbird` and `CatbirdMLSCore` can reference a semver tag instead of a raw commit SHA), ensure all five CI workflows are green on `main` for the candidate commit:
+Before cutting a semver tag (so downstream consumers such as `Catbird` and `CatbirdMLSCore` can reference a semver tag instead of a raw commit SHA), ensure all five CI workflows are green on `main` for the candidate commit:
 
 1. **Swift (`swift.yml`)**: macOS `swift build` + `swift test`, iOS Simulator `xcodebuild build`, `PETREL_LOCAL_INTEGRATION=0 swift package dump-package` remote manifest check, and `release-manifest` + `resolve-petrel-pin` validation.
 2. **Kotlin (`kotlin.yml`)**: `./gradlew test --no-daemon` on JDK 17 against the sibling `Petrel` checkout at the canonical `Package.resolved` revision.
@@ -39,6 +39,14 @@ Before cutting a `3.x` semver tag (so downstream consumers such as `Catbird` and
 5. **Docs (`docs-pages.yml`)**: Swift DocC (`PETREL_LOCAL_INTEGRATION=0`) and `petrel-catbird` rustdoc built against the same canonical `Petrel` revision.
 
 The dated entries below record the inputs and results at each revision.
+
+## Petrel 4.0.0 (2026-12-29)
+
+The overlay requires Petrel `4.0.0..<4.1.0`. The [4.0.0 tag](https://github.com/joshlacal/Petrel/releases/tag/4.0.0)
+points to `c89d4f2fd1b9c880f2b1768ef2125a92d349d0d2`.
+Regenerating with `petrel-gen-swift` and the Python Kotlin/Rust backends from Petrel 4.0.0
+(formatted with SwiftFormat 0.64.0) reproduced the committed Swift, Kotlin and Rust trees
+byte for byte.
 
 ## Device approval limit (2026-12-27)
 
