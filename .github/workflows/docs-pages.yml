@@ -16,6 +16,7 @@ name: Publish DocC and rustdoc site
       - 'rust/**'
       - 'docs/**'
       - 'Package.swift'
+      - 'Scripts/build-docs-site.sh'
       - '.github/workflows/docs-pages.yml'
   workflow_dispatch:
 
@@ -45,15 +46,16 @@ jobs:
         with:
           path: PetrelCatbird
           persist-credentials: false
-      - name: Cache SwiftPM checkouts
+      - name: Cache SwiftPM checkouts and DocC derived data
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
-            PetrelCatbird/.build/checkouts
+            PetrelCatbird/.build/docs
             ~/Library/Caches/org.swift.swiftpm
-          key: ${{ runner.os }}-docs-swiftpm-27.1-${{ hashFiles('PetrelCatbird/Package.resolved', 'PetrelCatbird/Package.swift') }}
+          key: ${{ runner.os }}-docc-27.1-${{ hashFiles('PetrelCatbird/Package.resolved', 'PetrelCatbird/Package.swift') }}-${{ hashFiles('PetrelCatbird/Sources/**') }}
           restore-keys: |
-            ${{ runner.os }}-docs-swiftpm-27.1-
+            ${{ runner.os }}-docc-27.1-${{ hashFiles('PetrelCatbird/Package.resolved', 'PetrelCatbird/Package.swift') }}-
+            ${{ runner.os }}-docc-27.1-
       - name: Resolve canonical Petrel pin
         id: petrel-pin
         uses: ./PetrelCatbird/.github/actions/resolve-petrel-pin
