@@ -41,6 +41,7 @@ PATH_FILTERS: dict[str, tuple[str, ...]] = {
         "Scripts/run-swiftlint.sh",
         "Scripts/run-swiftformat.sh",
         "Scripts/check-swiftlint-baseline.py",
+        "Scripts/check-swiftlint-budget-ratchet.sh",
         "Scripts/resolve-petrel-pin.py",
         "Scripts/tests/test_check_swiftlint_baseline.py",
         "Scripts/tests/test_resolve_petrel_pin.py",

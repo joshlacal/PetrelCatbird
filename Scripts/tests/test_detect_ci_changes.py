@@ -39,8 +39,24 @@ class DetectCIChangesTests(unittest.TestCase):
         self.assertFalse(result["dependency_security"])
 
     def test_docs_only_pr_skips_all_heavy_jobs(self) -> None:
-        result = MOD.evaluate_paths(["README.md", "CODEGEN_PROVENANCE.md"])
+        result = MOD.evaluate_paths(
+            [
+                "README.md",
+                "CODEGEN_PROVENANCE.md",
+                "Scripts/build-docs-site.sh",
+                ".github/workflows/docs-pages.yml",
+            ]
+        )
         self.assertFalse(any(result.values()))
+
+    def test_swiftlint_budget_ratchet_script_enables_swift_group(self) -> None:
+        result = MOD.evaluate_paths(["Scripts/check-swiftlint-budget-ratchet.sh"])
+        self.assertTrue(result["swift"])
+        self.assertFalse(result["scripts"])
+        self.assertFalse(result["rust"])
+        self.assertFalse(result["kotlin"])
+        self.assertFalse(result["codegen"])
+        self.assertFalse(result["dependency_security"])
 
     def test_scripts_only_pr_runs_scripts_without_swift_xcode(self) -> None:
         result = MOD.evaluate_paths(
