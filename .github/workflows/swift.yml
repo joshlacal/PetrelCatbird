@@ -19,6 +19,7 @@ on:
       - 'Scripts/run-swiftlint.sh'
       - 'Scripts/run-swiftformat.sh'
       - 'Scripts/check-swiftlint-baseline.py'
+      - 'Scripts/check-swiftlint-budget-ratchet.sh'
       - 'Scripts/resolve-petrel-pin.py'
       - 'Scripts/tests/test_check_swiftlint_baseline.py'
       - 'Scripts/tests/test_resolve_petrel_pin.py'
@@ -41,6 +42,7 @@ on:
       - 'Scripts/run-swiftlint.sh'
       - 'Scripts/run-swiftformat.sh'
       - 'Scripts/check-swiftlint-baseline.py'
+      - 'Scripts/check-swiftlint-budget-ratchet.sh'
       - 'Scripts/resolve-petrel-pin.py'
       - 'Scripts/tests/test_check_swiftlint_baseline.py'
       - 'Scripts/tests/test_resolve_petrel_pin.py'
@@ -142,8 +144,6 @@ jobs:
         run: |
           set -euo pipefail
           ZERO_SHA="0000000000000000000000000000000000000000"
-          BASE_BASELINE="$(mktemp)"
-          trap 'rm -f "$BASE_BASELINE"' EXIT
 
           BASE_REF=""
           if [[ "$EVENT_NAME" == "pull_request" ]]; then
@@ -159,20 +159,7 @@ jobs:
             BASE_REF="$BEFORE_SHA"
           fi
 
-          if [[ -n "$BASE_REF" ]]; then
-            if git cat-file -e "${BASE_REF}:.swiftlint-budget.json" 2>/dev/null; then
-              git show "${BASE_REF}:.swiftlint-budget.json" > "$BASE_BASELINE"
-            elif git cat-file -e "${BASE_REF}:.swiftlint-baseline.json" 2>/dev/null; then
-              git show "${BASE_REF}:.swiftlint-baseline.json" > "$BASE_BASELINE"
-            else
-              printf '%s\n' '{"files":{},"schemaVersion":1}' > "$BASE_BASELINE"
-            fi
-            python3 Scripts/check-swiftlint-baseline.py \
-              --diff-budgets "$BASE_BASELINE" .swiftlint-budget.json
-          else
-            python3 Scripts/check-swiftlint-baseline.py \
-              --diff-budgets .swiftlint-budget.json .swiftlint-budget.json
-          fi
+          Scripts/check-swiftlint-budget-ratchet.sh --base-ref "$BASE_REF"
       - name: SwiftLint (new violations fail; existing ones are in the budget)
         run: Scripts/run-swiftlint.sh
       - name: SwiftFormat (hand-written Sources and Tests; Generated/ excluded)

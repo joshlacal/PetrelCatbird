@@ -205,5 +205,98 @@ printf 'SWIFTFORMAT:%s\\n' "$*" > "{args_log}"
             )
 
 
+class PetrelCatbirdBudgetRatchetTests(unittest.TestCase):
+    SCRIPT = SCRIPTS_DIR / "check-swiftlint-budget-ratchet.sh"
+
+    def _init_git_repo(self, root: pathlib.Path) -> None:
+        for cmd in (
+            ["git", "init"],
+            ["git", "config", "user.email", "test@example.com"],
+            ["git", "config", "user.name", "Test User"],
+        ):
+            subprocess.run(cmd, cwd=root, check=True, capture_output=True)
+
+    def test_staged_growth_fails_and_shrink_passes(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = pathlib.Path(tmpdir)
+            self._init_git_repo(root)
+            budget = root / ".swiftlint-budget.json"
+            base_budget = {
+                "files": {"Sources/PetrelCatbird/A.swift": {"identifier_name": 1}},
+                "schemaVersion": 1,
+            }
+            budget.write_text(json.dumps(base_budget, indent=2) + "\n", encoding="utf-8")
+            subprocess.run(["git", "add", ".swiftlint-budget.json"], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-m", "base"], cwd=root, check=True, capture_output=True)
+
+            grown = {
+                "files": {"Sources/PetrelCatbird/A.swift": {"identifier_name": 2}},
+                "schemaVersion": 1,
+            }
+            budget.write_text(json.dumps(grown, indent=2) + "\n", encoding="utf-8")
+            subprocess.run(["git", "add", ".swiftlint-budget.json"], cwd=root, check=True)
+
+            proc_grow = subprocess.run(
+                [str(self.SCRIPT), "--staged"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_grow.returncode, 1, msg=proc_grow.stdout + proc_grow.stderr)
+            self.assertIn("Sources/PetrelCatbird/A.swift", proc_grow.stderr)
+
+            shrunk = {"files": {}, "schemaVersion": 1}
+            budget.write_text(json.dumps(shrunk, indent=2) + "\n", encoding="utf-8")
+            subprocess.run(["git", "add", ".swiftlint-budget.json"], cwd=root, check=True)
+
+            proc_shrink = subprocess.run(
+                [str(self.SCRIPT), "--staged"],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_shrink.returncode, 0, msg=proc_shrink.stderr)
+
+    def test_base_ref_mode_and_empty_self_check(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = pathlib.Path(tmpdir)
+            self._init_git_repo(root)
+            budget = root / ".swiftlint-budget.json"
+            base_budget = {
+                "files": {"Sources/PetrelCatbird/A.swift": {"identifier_name": 1}},
+                "schemaVersion": 1,
+            }
+            budget.write_text(json.dumps(base_budget, indent=2) + "\n", encoding="utf-8")
+            subprocess.run(["git", "add", ".swiftlint-budget.json"], cwd=root, check=True)
+            subprocess.run(["git", "commit", "-m", "base"], cwd=root, check=True, capture_output=True)
+            base_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=root, text=True).strip()
+
+            grown = {
+                "files": {
+                    "Sources/PetrelCatbird/A.swift": {"identifier_name": 1},
+                    "Sources/PetrelCatbird/New.swift": {"force_unwrapping": 1},
+                },
+                "schemaVersion": 1,
+            }
+            budget.write_text(json.dumps(grown, indent=2) + "\n", encoding="utf-8")
+
+            proc_fail = subprocess.run(
+                [str(self.SCRIPT), "--base-ref", base_sha],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_fail.returncode, 1)
+            self.assertIn("Sources/PetrelCatbird/New.swift", proc_fail.stderr)
+
+            proc_self = subprocess.run(
+                [str(self.SCRIPT), "--base-ref", ""],
+                cwd=root,
+                capture_output=True,
+                text=True,
+            )
+            self.assertEqual(proc_self.returncode, 0, msg=proc_self.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
