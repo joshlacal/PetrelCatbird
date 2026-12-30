@@ -63,6 +63,92 @@ class DetectCIChangesTests(unittest.TestCase):
         self.assertTrue(gradle_lock["kotlin"])
         self.assertFalse(gradle_lock["swift"])
 
+    def test_ci_gate_workflow_enables_all_affected_job_groups(self) -> None:
+        for path in (
+            ".github/workflows/ci-gate.yml",
+            "./.github/workflows/ci-gate.yml",
+            "././.github/workflows/ci-gate.yml",
+            r".\.github\workflows\ci-gate.yml",
+        ):
+            with self.subTest(path=path):
+                result = MOD.evaluate_paths([path])
+                self.assertTrue(result["swift"])
+                self.assertFalse(result["scripts"])
+                self.assertTrue(result["rust"])
+                self.assertTrue(result["kotlin"])
+                self.assertTrue(result["codegen"])
+                self.assertTrue(result["dependency_security"])
+
+    def test_resolve_petrel_pin_action_enables_language_and_codegen_groups(self) -> None:
+        for path in (
+            ".github/actions/resolve-petrel-pin/action.yml",
+            "./.github/actions/resolve-petrel-pin/action.yml",
+        ):
+            with self.subTest(path=path):
+                result = MOD.evaluate_paths([path])
+                self.assertTrue(result["swift"])
+                self.assertFalse(result["scripts"])
+                self.assertTrue(result["rust"])
+                self.assertTrue(result["kotlin"])
+                self.assertTrue(result["codegen"])
+                self.assertFalse(result["dependency_security"])
+
+    def test_swift_dotfile_configs_enable_swift_group(self) -> None:
+        for path in (
+            ".swiftformat",
+            "./.swiftformat",
+            ".swiftlint-budget.json",
+            "./.swiftlint-budget.json",
+            ".swiftlint.yml",
+        ):
+            with self.subTest(path=path):
+                result = MOD.evaluate_paths([path])
+                self.assertTrue(result["swift"])
+                self.assertFalse(result["scripts"])
+                self.assertFalse(result["rust"])
+                self.assertFalse(result["kotlin"])
+                self.assertFalse(result["codegen"])
+                self.assertFalse(result["dependency_security"])
+
+    def test_dotfile_ruleset_and_dependency_security_workflow(self) -> None:
+        ruleset = MOD.evaluate_paths([".github/rulesets/main.json"])
+        self.assertTrue(ruleset["scripts"])
+        self.assertFalse(ruleset["swift"])
+        self.assertFalse(ruleset["rust"])
+        self.assertFalse(ruleset["kotlin"])
+        self.assertFalse(ruleset["codegen"])
+        self.assertFalse(ruleset["dependency_security"])
+
+        dep_sec = MOD.evaluate_paths([".github/workflows/dependency-security.yml"])
+        self.assertTrue(dep_sec["dependency_security"])
+        self.assertFalse(dep_sec["swift"])
+        self.assertFalse(dep_sec["scripts"])
+        self.assertFalse(dep_sec["rust"])
+        self.assertFalse(dep_sec["kotlin"])
+        self.assertFalse(dep_sec["codegen"])
+
+    def test_normalize_path_strips_only_explicit_dot_slash_prefix(self) -> None:
+        self.assertEqual(
+            MOD.normalize_path(".github/workflows/ci-gate.yml"),
+            ".github/workflows/ci-gate.yml",
+        )
+        self.assertEqual(
+            MOD.normalize_path("./.github/workflows/ci-gate.yml"),
+            ".github/workflows/ci-gate.yml",
+        )
+        self.assertEqual(
+            MOD.normalize_path("././.swiftformat"),
+            ".swiftformat",
+        )
+        self.assertEqual(
+            MOD.normalize_path("..swiftlint.yml"),
+            "..swiftlint.yml",
+        )
+        self.assertEqual(
+            MOD.normalize_path("/.github/workflows/ci-gate.yml"),
+            "/.github/workflows/ci-gate.yml",
+        )
+
     def test_workflow_dispatch_and_tags_enable_all_groups(self) -> None:
         outputs, files = MOD.detect_changes(event_name="workflow_dispatch")
         self.assertTrue(all(outputs.values()))

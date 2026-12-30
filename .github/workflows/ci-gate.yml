@@ -591,6 +591,12 @@ jobs:
       - name: Evaluate required CI job outcomes
         env:
           CHANGES_RESULT: ${{ needs.changes.result }}
+          CHANGES_SWIFT: ${{ needs.changes.outputs.swift }}
+          CHANGES_SCRIPTS: ${{ needs.changes.outputs.scripts }}
+          CHANGES_RUST: ${{ needs.changes.outputs.rust }}
+          CHANGES_KOTLIN: ${{ needs.changes.outputs.kotlin }}
+          CHANGES_CODEGEN: ${{ needs.changes.outputs.codegen }}
+          CHANGES_DEPENDENCY_SECURITY: ${{ needs.changes.outputs.dependency_security }}
           MACOS_RESULT: ${{ needs.macos.result }}
           LINT_RESULT: ${{ needs.lint.result }}
           RELEASE_MANIFEST_RESULT: ${{ needs.release-manifest.result }}
@@ -600,40 +606,99 @@ jobs:
           OSV_SCAN_RESULT: ${{ needs.osv-scan.result }}
         run: |
           set -euo pipefail
-          echo "changes=${CHANGES_RESULT}"
-          echo "macos=${MACOS_RESULT}"
-          echo "lint=${LINT_RESULT}"
-          echo "release-manifest=${RELEASE_MANIFEST_RESULT}"
-          echo "rust=${RUST_RESULT}"
-          echo "kotlin=${KOTLIN_RESULT}"
-          echo "codegen=${CODEGEN_RESULT}"
-          echo "osv-scan=${OSV_SCAN_RESULT}"
+          changes_result="${CHANGES_RESULT:-}"
+          changes_swift="${CHANGES_SWIFT:-}"
+          changes_scripts="${CHANGES_SCRIPTS:-}"
+          changes_rust="${CHANGES_RUST:-}"
+          changes_kotlin="${CHANGES_KOTLIN:-}"
+          changes_codegen="${CHANGES_CODEGEN:-}"
+          changes_dependency_security="${CHANGES_DEPENDENCY_SECURITY:-}"
+          macos_result="${MACOS_RESULT:-}"
+          lint_result="${LINT_RESULT:-}"
+          release_manifest_result="${RELEASE_MANIFEST_RESULT:-}"
+          rust_result="${RUST_RESULT:-}"
+          kotlin_result="${KOTLIN_RESULT:-}"
+          codegen_result="${CODEGEN_RESULT:-}"
+          osv_scan_result="${OSV_SCAN_RESULT:-}"
+
+          echo "changes=${changes_result}"
+          echo "changes.swift=${changes_swift}"
+          echo "changes.scripts=${changes_scripts}"
+          echo "changes.rust=${changes_rust}"
+          echo "changes.kotlin=${changes_kotlin}"
+          echo "changes.codegen=${changes_codegen}"
+          echo "changes.dependency_security=${changes_dependency_security}"
+          echo "macos=${macos_result}"
+          echo "lint=${lint_result}"
+          echo "release-manifest=${release_manifest_result}"
+          echo "rust=${rust_result}"
+          echo "kotlin=${kotlin_result}"
+          echo "codegen=${codegen_result}"
+          echo "osv-scan=${osv_scan_result}"
 
           failed=0
-          if [[ "$CHANGES_RESULT" != "success" ]]; then
-            echo "::error::Job 'changes' did not succeed (result=${CHANGES_RESULT})." >&2
+          if [[ "$changes_result" != "success" ]]; then
+            echo "::error::Job 'changes' did not succeed (result=${changes_result})." >&2
             failed=1
           fi
 
-          for pair in \
-            "macos:${MACOS_RESULT}" \
-            "lint:${LINT_RESULT}" \
-            "release-manifest:${RELEASE_MANIFEST_RESULT}" \
-            "rust:${RUST_RESULT}" \
-            "kotlin:${KOTLIN_RESULT}" \
-            "codegen:${CODEGEN_RESULT}" \
-            "osv-scan:${OSV_SCAN_RESULT}"; do
-            job="${pair%%:*}"
-            result="${pair#*:}"
-            case "$result" in
-              success|skipped)
+          for output_pair in \
+            "swift:${changes_swift}" \
+            "scripts:${changes_scripts}" \
+            "rust:${changes_rust}" \
+            "kotlin:${changes_kotlin}" \
+            "codegen:${changes_codegen}" \
+            "dependency_security:${changes_dependency_security}"; do
+            output_name="${output_pair%%:*}"
+            output_val="${output_pair#*:}"
+            case "$output_val" in
+              true|false)
+                ;;
+              "")
+                echo "::error::Job 'changes' did not emit required output '${output_name}'." >&2
+                failed=1
                 ;;
               *)
-                echo "::error::Job '${job}' failed gate check (result=${result})." >&2
+                echo "::error::Job 'changes' emitted invalid output '${output_name}=${output_val}' (expected 'true' or 'false')." >&2
                 failed=1
                 ;;
             esac
           done
+
+          if [[ "$changes_swift" == "false" && "$changes_scripts" == "false" ]]; then
+            release_manifest_requested="false"
+          else
+            release_manifest_requested="true"
+          fi
+
+          check_job() {
+            local job="$1"
+            local requested="$2"
+            local result="$3"
+            if [[ "$requested" == "false" ]]; then
+              case "$result" in
+                skipped|success)
+                  ;;
+                *)
+                  echo "::error::Job '${job}' failed gate check (result=${result})." >&2
+                  failed=1
+                  ;;
+              esac
+            else
+              if [[ "$result" != "success" ]]; then
+                echo "::error::Job '${job}' was requested by change detection and must succeed (result=${result})." >&2
+                failed=1
+              fi
+            fi
+          }
+
+          check_job "macos" "$changes_swift" "$macos_result"
+          check_job "lint" "$changes_swift" "$lint_result"
+          check_job "release-manifest" "$release_manifest_requested" "$release_manifest_result"
+          check_job "rust" "$changes_rust" "$rust_result"
+          check_job "kotlin" "$changes_kotlin" "$kotlin_result"
+          check_job "codegen" "$changes_codegen" "$codegen_result"
+          check_job "osv-scan" "$changes_dependency_security" "$osv_scan_result"
 
           if [[ "$failed" -ne 0 ]]; then
             exit 1

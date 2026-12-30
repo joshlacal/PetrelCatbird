@@ -135,8 +135,15 @@ COMPILED_FILTERS: dict[str, tuple[re.Pattern[str], ...]] = {
 }
 
 
+def normalize_path(path: str) -> str:
+    normalized = path.replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    return normalized
+
+
 def evaluate_paths(changed_files: list[str]) -> dict[str, bool]:
-    normalized = [path.replace("\\", "/").lstrip("./") for path in changed_files]
+    normalized = [normalize_path(path) for path in changed_files]
     return {
         name: any(
             regex.fullmatch(path) is not None
