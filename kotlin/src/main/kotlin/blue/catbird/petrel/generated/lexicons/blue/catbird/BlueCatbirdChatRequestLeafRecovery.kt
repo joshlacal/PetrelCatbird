@@ -19,7 +19,8 @@ object BlueCatbirdChatRequestLeafRecoveryDefs {
 @Serializable
     data class BlueCatbirdChatRequestLeafRecoveryInput(
         @SerialName("signedRequest")
-        val signedRequest: BlueCatbirdChatDefsSignedLeafRecoveryRequest    )
+        val signedRequest: BlueCatbirdChatDefsSignedLeafRecoveryRequest,// Optional single-use ATProto Space delegation JWT (atproto-space-delegation+jwt) required for channel joinAdd requests when OD-1C server-side enforcement is active.        @SerialName("delegationToken")
+        val delegationToken: BlueCatbirdChatDefsDelegationToken? = null    )
 
     @Serializable
     data class BlueCatbirdChatRequestLeafRecoveryOutput(
@@ -47,6 +48,9 @@ sealed class BlueCatbirdChatRequestLeafRecoveryError(val name: String, val descr
         object ProtocolUpgradeRequired: BlueCatbirdChatRequestLeafRecoveryError("ProtocolUpgradeRequired", null)
         object RateLimited: BlueCatbirdChatRequestLeafRecoveryError("RateLimited", null)
         object DeviceUnattested: BlueCatbirdChatRequestLeafRecoveryError("DeviceUnattested", "Caller device is pending_approval or unattested and may not request add leaf recovery into existing conversations.")
+        object ChannelAuthorizationRequired: BlueCatbirdChatRequestLeafRecoveryError("ChannelAuthorizationRequired", "OD-1C requires a fresh com.atproto.space.getDelegationToken for this channel's bound Space.")
+        object DelegationTokenRejected: BlueCatbirdChatRequestLeafRecoveryError("DelegationTokenRejected", "Submitted delegationToken failed validation or was already spent.")
+        object ChannelAccessDenied: BlueCatbirdChatRequestLeafRecoveryError("ChannelAccessDenied", "Workspace group-host denied Space read authorization for this caller.")
     }
 
 /**

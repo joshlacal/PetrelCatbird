@@ -14,13 +14,17 @@ public struct BlueCatbirdChatSendMessage {
 
         public let signedRequest: BlueCatbirdChatDefs.SignedApplicationSend
         public let acknowledge: BlueCatbirdChatDefs.PiggybackedEntryAck?
+        /// Optional single-use ATProto Space delegation JWT (atproto-space-delegation+jwt) for the channel's bound channelSpaceUri under OD-1C server-side enforcement.
+        public let delegationToken: BlueCatbirdChatDefs.DelegationToken?
 
         public init(
             signedRequest: BlueCatbirdChatDefs.SignedApplicationSend,
-            acknowledge: BlueCatbirdChatDefs.PiggybackedEntryAck? = nil
+            acknowledge: BlueCatbirdChatDefs.PiggybackedEntryAck? = nil,
+            delegationToken: BlueCatbirdChatDefs.DelegationToken? = nil
         ) {
             self.signedRequest = signedRequest
             self.acknowledge = acknowledge
+            self.delegationToken = delegationToken
         }
 
         @_optimize(size)
@@ -49,6 +53,7 @@ public struct BlueCatbirdChatSendMessage {
         ) throws {
             self.signedRequest = try container.decode(BlueCatbirdChatDefs.SignedApplicationSend.self, forKey: "signedRequest")
             self.acknowledge = try container.decodeIfPresent(BlueCatbirdChatDefs.PiggybackedEntryAck.self, forKey: "acknowledge", rejectingNull: strict)
+            self.delegationToken = try container.decodeIfPresent(BlueCatbirdChatDefs.DelegationToken.self, forKey: "delegationToken", rejectingNull: strict)
         }
 
         @_optimize(size)
@@ -63,12 +68,16 @@ public struct BlueCatbirdChatSendMessage {
             if let value = self.acknowledge {
                 try container.encode(value, forKey: "acknowledge")
             }
+            if let value = self.delegationToken {
+                try container.encode(value, forKey: "delegationToken")
+            }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case signedRequest
             case acknowledge
+            case delegationToken
             case _petrelDollarType
             case _petrelUnknown
 
@@ -77,6 +86,7 @@ public struct BlueCatbirdChatSendMessage {
                 switch self {
                 case .signedRequest: "signedRequest"
                 case .acknowledge: "acknowledge"
+                case .delegationToken: "delegationToken"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -94,6 +104,8 @@ public struct BlueCatbirdChatSendMessage {
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x656C776F6E6B6361) | (_NewCodableMacroSupport.loadU64(_base, offset: 3) ^ 0x656764656C776F6E)) == 0 { return Self.acknowledge }
                     case 13:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x655264656E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7473657571655264)) == 0 { return Self.signedRequest }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746167656C6564) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x6E656B6F546E6F69)) == 0 { return Self.delegationToken }
                     default: break
                     }
                     return Self._petrelUnknown
@@ -105,6 +117,8 @@ public struct BlueCatbirdChatSendMessage {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "acknowledge", count: 11) { return Self.acknowledge }
                     case 13:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "signedRequest", count: 13) { return Self.signedRequest }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "delegationToken", count: 15) { return Self.delegationToken }
                     default: break
                     }
                     return Self._petrelUnknown
@@ -122,6 +136,7 @@ public struct BlueCatbirdChatSendMessage {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_signedRequest: BlueCatbirdChatDefs.SignedApplicationSend?
                 var _nc_acknowledge: BlueCatbirdChatDefs.PiggybackedEntryAck?
+                var _nc_delegationToken: BlueCatbirdChatDefs.DelegationToken?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
                     switch try _d._readFieldKey(_NewCodableFields.self) {
@@ -139,6 +154,13 @@ public struct BlueCatbirdChatSendMessage {
                             _ncSeen |= 1 << 1
                             _nc_acknowledge = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(BlueCatbirdChatDefs.PiggybackedEntryAck.self, name: "acknowledge", from: &_d, strict: strict)
                         }
+                    case .delegationToken:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_delegationToken = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(BlueCatbirdChatDefs.DelegationToken.self, name: "delegationToken", from: &_d, strict: strict)
+                        }
                     case ._petrelDollarType:
                         try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
@@ -151,7 +173,8 @@ public struct BlueCatbirdChatSendMessage {
                 }
                 return Self(
                     signedRequest: _nc_signedRequest,
-                    acknowledge: _nc_acknowledge
+                    acknowledge: _nc_acknowledge,
+                    delegationToken: _nc_delegationToken
                 )
             }
         }
@@ -163,9 +186,13 @@ public struct BlueCatbirdChatSendMessage {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(91)
                 try d.encode(field: _NewCodableFields.signedRequest, value: self.signedRequest)
                 if let value = self.acknowledge {
                     try d.encode(field: _NewCodableFields.acknowledge, value: value)
+                }
+                if let value = self.delegationToken {
+                    try d.encode(field: _NewCodableFields.delegationToken, value: value)
                 }
                 if let typeTag {
                     try d._encodePreformatted(",\"$type\":", value: typeTag)
@@ -180,17 +207,21 @@ public struct BlueCatbirdChatSendMessage {
         public let sequencerReceipt: BlueCatbirdChatDefs.SequencerReceipt?
         public let acknowledgedSeq: Int?
         public let prunedCount: Int?
+        /// True when mls-ds admitted this channel send under OD-1C Policy B bounded stale-allow while the workspace group-host was unreachable; clients surface a non-blocking outage banner.
+        public let workspaceHostStaleAllow: Bool?
 
         public init(
             entry: BlueCatbirdChatDefs.ApplicationEntry,
             sequencerReceipt: BlueCatbirdChatDefs.SequencerReceipt? = nil,
             acknowledgedSeq: Int? = nil,
-            prunedCount: Int? = nil
+            prunedCount: Int? = nil,
+            workspaceHostStaleAllow: Bool? = nil
         ) {
             self.entry = entry
             self.sequencerReceipt = sequencerReceipt
             self.acknowledgedSeq = acknowledgedSeq
             self.prunedCount = prunedCount
+            self.workspaceHostStaleAllow = workspaceHostStaleAllow
         }
 
         @_optimize(size)
@@ -221,6 +252,7 @@ public struct BlueCatbirdChatSendMessage {
             self.sequencerReceipt = try container.decodeOptionalLenient(BlueCatbirdChatDefs.SequencerReceipt.self, forKey: "sequencerReceipt", strict: strict, rejectingNull: true)
             self.acknowledgedSeq = try container.decodeOptionalLenient(Int.self, forKey: "acknowledgedSeq", strict: strict, rejectingNull: true)
             self.prunedCount = try container.decodeOptionalLenient(Int.self, forKey: "prunedCount", strict: strict, rejectingNull: true)
+            self.workspaceHostStaleAllow = try container.decodeOptionalLenient(Bool.self, forKey: "workspaceHostStaleAllow", strict: strict, rejectingNull: true)
         }
 
         @_optimize(size)
@@ -241,6 +273,9 @@ public struct BlueCatbirdChatSendMessage {
             if let value = self.prunedCount {
                 try container.encode(value, forKey: "prunedCount")
             }
+            if let value = self.workspaceHostStaleAllow {
+                try container.encode(value, forKey: "workspaceHostStaleAllow")
+            }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
@@ -249,6 +284,7 @@ public struct BlueCatbirdChatSendMessage {
             case sequencerReceipt
             case acknowledgedSeq
             case prunedCount
+            case workspaceHostStaleAllow
             case _petrelDollarType
             case _petrelUnknown
 
@@ -259,6 +295,7 @@ public struct BlueCatbirdChatSendMessage {
                 case .sequencerReceipt: "sequencerReceipt"
                 case .acknowledgedSeq: "acknowledgedSeq"
                 case .prunedCount: "prunedCount"
+                case .workspaceHostStaleAllow: "workspaceHostStaleAllow"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -282,6 +319,8 @@ public struct BlueCatbirdChatSendMessage {
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x656C776F6E6B6361) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x7165536465676465)) == 0 { return Self.acknowledgedSeq }
                     case 16:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x65636E6575716573) | (_NewCodableMacroSupport.loadU64(_base, offset: 8) ^ 0x7470696563655272)) == 0 { return Self.sequencerReceipt }
+                    case 23:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "workspaceHostStaleAllow", count: 23) { return Self.workspaceHostStaleAllow }
                     default: break
                     }
                     return Self._petrelUnknown
@@ -296,6 +335,8 @@ public struct BlueCatbirdChatSendMessage {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "acknowledgedSeq", count: 15) { return Self.acknowledgedSeq }
                     case 16:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "sequencerReceipt", count: 16) { return Self.sequencerReceipt }
+                    case 23:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "workspaceHostStaleAllow", count: 23) { return Self.workspaceHostStaleAllow }
                     default: break
                     }
                     return Self._petrelUnknown
@@ -315,6 +356,7 @@ public struct BlueCatbirdChatSendMessage {
                 var _nc_sequencerReceipt: BlueCatbirdChatDefs.SequencerReceipt?
                 var _nc_acknowledgedSeq: Int?
                 var _nc_prunedCount: Int?
+                var _nc_workspaceHostStaleAllow: Bool?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
                     switch try _d._readFieldKey(_NewCodableFields.self) {
@@ -346,6 +388,13 @@ public struct BlueCatbirdChatSendMessage {
                             _ncSeen |= 1 << 3
                             _nc_prunedCount = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Int.self, name: "prunedCount", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
                         }
+                    case .workspaceHostStaleAllow:
+                        if (_ncSeen & (1 << 4)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 4
+                            _nc_workspaceHostStaleAllow = try _LexiconNewCodableHelpers.decodeOptionalLenientNoExtraFast(Bool.self, name: "workspaceHostStaleAllow", from: &_d, cursor: &_c, strict: strict, rejectingNull: true)
+                        }
                     case ._petrelDollarType:
                         try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
@@ -360,7 +409,8 @@ public struct BlueCatbirdChatSendMessage {
                     entry: _nc_entry,
                     sequencerReceipt: _nc_sequencerReceipt,
                     acknowledgedSeq: _nc_acknowledgedSeq,
-                    prunedCount: _nc_prunedCount
+                    prunedCount: _nc_prunedCount,
+                    workspaceHostStaleAllow: _nc_workspaceHostStaleAllow
                 )
             }
         }
@@ -372,7 +422,7 @@ public struct BlueCatbirdChatSendMessage {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
-                d._reserveCompactCapacity(115)
+                d._reserveCompactCapacity(154)
                 try d.encode(field: _NewCodableFields.entry, value: self.entry)
                 if let value = self.sequencerReceipt {
                     try d.encode(field: _NewCodableFields.sequencerReceipt, value: value)
@@ -382,6 +432,9 @@ public struct BlueCatbirdChatSendMessage {
                 }
                 if let value = self.prunedCount {
                     try d._encodePreformatted(",\"prunedCount\":", value: value)
+                }
+                if let value = self.workspaceHostStaleAllow {
+                    try d._encodePreformatted(",\"workspaceHostStaleAllow\":", value: value)
                 }
                 if let typeTag {
                     try d._encodePreformatted(",\"$type\":", value: typeTag)
@@ -417,6 +470,12 @@ public struct BlueCatbirdChatSendMessage {
         case deviceBindingMismatch = "DeviceBindingMismatch"
         case protocolUpgradeRequired = "ProtocolUpgradeRequired"
         case rateLimited = "RateLimited"
+        /// OD-1C membership cache is cold or expired for this channel's workspace Space; mint a fresh com.atproto.space.getDelegationToken and retry once.
+        case channelAuthorizationRequired = "ChannelAuthorizationRequired"
+        /// Submitted delegationToken failed validation or was already spent; retry once with a fresh token.
+        case delegationTokenRejected = "DelegationTokenRejected"
+        /// Workspace group-host confirmed the caller is no longer authorized to read the channel Space; trigger workspace reconciliation.
+        case channelAccessDenied = "ChannelAccessDenied"
         public var description: String {
             return self.rawValue
         }

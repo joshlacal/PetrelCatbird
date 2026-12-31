@@ -17,7 +17,8 @@
         "blue.catbird.partridge.attachmentManifest",
         "blue.catbird.partridge.readState",
         "blue.catbird.partridge.circleOwnerState",
-        "blue.catbird.partridge.inviteLinkSecret"
+        "blue.catbird.partridge.inviteLinkSecret",
+        "blue.catbird.partridge.channelKeyring"
       ]
     }
   }

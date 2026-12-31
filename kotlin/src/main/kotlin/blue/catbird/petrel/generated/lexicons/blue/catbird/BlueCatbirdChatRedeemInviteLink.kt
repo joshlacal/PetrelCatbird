@@ -20,7 +20,8 @@ object BlueCatbirdChatRedeemInviteLinkDefs {
     data class BlueCatbirdChatRedeemInviteLinkInput(
         @SerialName("signedRequest")
         val signedRequest: BlueCatbirdChatDefsSignedInviteLinkRedemption,// Optional inline MLSMessage format 5 KeyPackage validated under all section 3 KeyPackage rules whose keyPackageRef MUST equal signedRequest.body.keyPackageRef. When omitted, the referenced available KeyPackage is selected from the device's uploaded inventory.        @SerialName("keyPackage")
-        val keyPackage: BlueCatbirdChatDefsKeyPackageArtifact? = null    )
+        val keyPackage: BlueCatbirdChatDefsKeyPackageArtifact? = null,// Optional single-use ATProto Space delegation JWT for OD-1C channel admission or approvalRequired knocks without an inviteLinkId.        @SerialName("delegationToken")
+        val delegationToken: BlueCatbirdChatDefsDelegationToken? = null    )
 
     @Serializable
     data class BlueCatbirdChatRedeemInviteLinkOutput(
@@ -64,6 +65,9 @@ sealed class BlueCatbirdChatRedeemInviteLinkError(val name: String, val descript
         object DeviceBindingMismatch: BlueCatbirdChatRedeemInviteLinkError("DeviceBindingMismatch", null)
         object ProtocolUpgradeRequired: BlueCatbirdChatRedeemInviteLinkError("ProtocolUpgradeRequired", null)
         object RateLimited: BlueCatbirdChatRedeemInviteLinkError("RateLimited", null)
+        object ChannelAuthorizationRequired: BlueCatbirdChatRedeemInviteLinkError("ChannelAuthorizationRequired", null)
+        object DelegationTokenRejected: BlueCatbirdChatRedeemInviteLinkError("DelegationTokenRejected", null)
+        object ChannelAccessDenied: BlueCatbirdChatRedeemInviteLinkError("ChannelAccessDenied", null)
     }
 
 /**

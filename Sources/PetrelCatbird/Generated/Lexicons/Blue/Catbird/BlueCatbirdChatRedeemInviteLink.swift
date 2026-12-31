@@ -15,13 +15,17 @@ public struct BlueCatbirdChatRedeemInviteLink {
         public let signedRequest: BlueCatbirdChatDefs.SignedInviteLinkRedemption
         /// Optional inline MLSMessage format 5 KeyPackage validated under all section 3 KeyPackage rules whose keyPackageRef MUST equal signedRequest.body.keyPackageRef. When omitted, the referenced available KeyPackage is selected from the device's uploaded inventory.
         public let keyPackage: BlueCatbirdChatDefs.KeyPackageArtifact?
+        /// Optional single-use ATProto Space delegation JWT for OD-1C channel admission or approvalRequired knocks without an inviteLinkId.
+        public let delegationToken: BlueCatbirdChatDefs.DelegationToken?
 
         public init(
             signedRequest: BlueCatbirdChatDefs.SignedInviteLinkRedemption,
-            keyPackage: BlueCatbirdChatDefs.KeyPackageArtifact? = nil
+            keyPackage: BlueCatbirdChatDefs.KeyPackageArtifact? = nil,
+            delegationToken: BlueCatbirdChatDefs.DelegationToken? = nil
         ) {
             self.signedRequest = signedRequest
             self.keyPackage = keyPackage
+            self.delegationToken = delegationToken
         }
 
         @_optimize(size)
@@ -50,6 +54,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
         ) throws {
             self.signedRequest = try container.decode(BlueCatbirdChatDefs.SignedInviteLinkRedemption.self, forKey: "signedRequest")
             self.keyPackage = try container.decodeIfPresent(BlueCatbirdChatDefs.KeyPackageArtifact.self, forKey: "keyPackage", rejectingNull: strict)
+            self.delegationToken = try container.decodeIfPresent(BlueCatbirdChatDefs.DelegationToken.self, forKey: "delegationToken", rejectingNull: strict)
         }
 
         @_optimize(size)
@@ -64,12 +69,16 @@ public struct BlueCatbirdChatRedeemInviteLink {
             if let value = self.keyPackage {
                 try container.encode(value, forKey: "keyPackage")
             }
+            if let value = self.delegationToken {
+                try container.encode(value, forKey: "delegationToken")
+            }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case signedRequest
             case keyPackage
+            case delegationToken
             case _petrelDollarType
             case _petrelUnknown
 
@@ -78,6 +87,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
                 switch self {
                 case .signedRequest: "signedRequest"
                 case .keyPackage: "keyPackage"
+                case .delegationToken: "delegationToken"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -95,6 +105,8 @@ public struct BlueCatbirdChatRedeemInviteLink {
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x616B63615079656B) | (_NewCodableMacroSupport.loadU64(_base, offset: 2) ^ 0x6567616B63615079)) == 0 { return Self.keyPackage }
                     case 13:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x655264656E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7473657571655264)) == 0 { return Self.signedRequest }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746167656C6564) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x6E656B6F546E6F69)) == 0 { return Self.delegationToken }
                     default: break
                     }
                     return Self._petrelUnknown
@@ -106,6 +118,8 @@ public struct BlueCatbirdChatRedeemInviteLink {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "keyPackage", count: 10) { return Self.keyPackage }
                     case 13:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "signedRequest", count: 13) { return Self.signedRequest }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "delegationToken", count: 15) { return Self.delegationToken }
                     default: break
                     }
                     return Self._petrelUnknown
@@ -123,6 +137,7 @@ public struct BlueCatbirdChatRedeemInviteLink {
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_signedRequest: BlueCatbirdChatDefs.SignedInviteLinkRedemption?
                 var _nc_keyPackage: BlueCatbirdChatDefs.KeyPackageArtifact?
+                var _nc_delegationToken: BlueCatbirdChatDefs.DelegationToken?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
                     switch try _d._readFieldKey(_NewCodableFields.self) {
@@ -140,6 +155,13 @@ public struct BlueCatbirdChatRedeemInviteLink {
                             _ncSeen |= 1 << 1
                             _nc_keyPackage = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(BlueCatbirdChatDefs.KeyPackageArtifact.self, name: "keyPackage", from: &_d, strict: strict)
                         }
+                    case .delegationToken:
+                        if (_ncSeen & (1 << 2)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 2
+                            _nc_delegationToken = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(BlueCatbirdChatDefs.DelegationToken.self, name: "delegationToken", from: &_d, strict: strict)
+                        }
                     case ._petrelDollarType:
                         try _d._skipUnknownValue(&_c)
                     case ._petrelUnknown:
@@ -152,7 +174,8 @@ public struct BlueCatbirdChatRedeemInviteLink {
                 }
                 return Self(
                     signedRequest: _nc_signedRequest,
-                    keyPackage: _nc_keyPackage
+                    keyPackage: _nc_keyPackage,
+                    delegationToken: _nc_delegationToken
                 )
             }
         }
@@ -164,9 +187,13 @@ public struct BlueCatbirdChatRedeemInviteLink {
             withTypeTag typeTag: String?
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
+                d._reserveCompactCapacity(90)
                 try d.encode(field: _NewCodableFields.signedRequest, value: self.signedRequest)
                 if let value = self.keyPackage {
                     try d.encode(field: _NewCodableFields.keyPackage, value: value)
+                }
+                if let value = self.delegationToken {
+                    try d.encode(field: _NewCodableFields.delegationToken, value: value)
                 }
                 if let typeTag {
                     try d._encodePreformatted(",\"$type\":", value: typeTag)
@@ -481,6 +508,9 @@ public struct BlueCatbirdChatRedeemInviteLink {
         case deviceBindingMismatch = "DeviceBindingMismatch"
         case protocolUpgradeRequired = "ProtocolUpgradeRequired"
         case rateLimited = "RateLimited"
+        case channelAuthorizationRequired = "ChannelAuthorizationRequired"
+        case delegationTokenRejected = "DelegationTokenRejected"
+        case channelAccessDenied = "ChannelAccessDenied"
         public var description: String {
             return self.rawValue
         }

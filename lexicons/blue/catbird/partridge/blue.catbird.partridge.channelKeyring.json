@@ -1,0 +1,66 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.partridge.channelKeyring",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Compacted, AEAD-encrypted Partridge v2 channel archive keyring shard stored in the user's personal OwnerMailbox Space (at:space/<userDid>/blue.catbird.partridge.mailbox/self). rkey = '<conversationId>-<generation>-<chunk4>' (at most 256 era/epoch entries per shard, updated with swapRecord CAS). Ciphertext is DNDK-GCM sealed under the personal mailbox epoch root key and AAD-bound to account DID, collection, and rkey.",
+      "key": "any",
+      "record": {
+        "type": "object",
+        "required": [
+          "conversationId",
+          "generation",
+          "chunkIndex",
+          "entryCount",
+          "ciphertext",
+          "epoch",
+          "updatedAt"
+        ],
+        "properties": {
+          "conversationId": {
+            "type": "string",
+            "minLength": 36,
+            "maxLength": 36,
+            "description": "Canonical lowercase hyphenated UUIDv4 channel conversationId."
+          },
+          "generation": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991,
+            "description": "MLS conversation generation."
+          },
+          "chunkIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 65535,
+            "description": "Zero-based shard index matching the 4-hex chunk suffix in rkey."
+          },
+          "entryCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 256,
+            "description": "Number of era or epoch key entries encrypted inside ciphertext (at most 256 per shard)."
+          },
+          "ciphertext": {
+            "type": "bytes",
+            "minLength": 1,
+            "maxLength": 131072,
+            "description": "DNDK-GCM sealed channel keyring chunk under the personal mailbox epoch root key."
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1099511627776,
+            "description": "Mailbox epoch sequence number whose root key derived the DNDK-GCM key."
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Timestamp when this channel keyring shard was written."
+          }
+        }
+      }
+    }
+  }
+}

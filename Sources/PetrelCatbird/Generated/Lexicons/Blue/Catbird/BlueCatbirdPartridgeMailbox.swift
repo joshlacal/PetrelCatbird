@@ -21,7 +21,7 @@ public struct BlueCatbirdPartridgeMailbox {
     public static let spaceDeclaration = SpaceDeclarationDescriptor(
         nsid: "blue.catbird.partridge.mailbox", keyType: "literal:self",
         title: "Catbird message backup", titleLang: [:],
-        collections: ["blue.catbird.partridge.device", "blue.catbird.partridge.virtualDevice", "blue.catbird.partridge.epoch", "blue.catbird.partridge.epochMember", "blue.catbird.partridge.otcSession", "blue.catbird.partridge.ownerBatch", "blue.catbird.partridge.attachmentManifest", "blue.catbird.partridge.readState", "blue.catbird.partridge.circleOwnerState", "blue.catbird.partridge.inviteLinkSecret"]
+        collections: ["blue.catbird.partridge.device", "blue.catbird.partridge.virtualDevice", "blue.catbird.partridge.epoch", "blue.catbird.partridge.epochMember", "blue.catbird.partridge.otcSession", "blue.catbird.partridge.ownerBatch", "blue.catbird.partridge.attachmentManifest", "blue.catbird.partridge.readState", "blue.catbird.partridge.circleOwnerState", "blue.catbird.partridge.inviteLinkSecret", "blue.catbird.partridge.channelKeyring"]
     )
 
 }

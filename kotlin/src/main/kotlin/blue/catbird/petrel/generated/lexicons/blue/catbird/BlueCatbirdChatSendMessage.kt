@@ -20,7 +20,8 @@ object BlueCatbirdChatSendMessageDefs {
     data class BlueCatbirdChatSendMessageInput(
         @SerialName("signedRequest")
         val signedRequest: BlueCatbirdChatDefsSignedApplicationSend,        @SerialName("acknowledge")
-        val acknowledge: BlueCatbirdChatDefsPiggybackedEntryAck? = null    )
+        val acknowledge: BlueCatbirdChatDefsPiggybackedEntryAck? = null,// Optional single-use ATProto Space delegation JWT (atproto-space-delegation+jwt) for the channel's bound channelSpaceUri under OD-1C server-side enforcement.        @SerialName("delegationToken")
+        val delegationToken: BlueCatbirdChatDefsDelegationToken? = null    )
 
     @Serializable
     data class BlueCatbirdChatSendMessageOutput(
@@ -28,7 +29,8 @@ object BlueCatbirdChatSendMessageDefs {
         val entry: BlueCatbirdChatDefsApplicationEntry,        @SerialName("sequencerReceipt")
         val sequencerReceipt: BlueCatbirdChatDefsSequencerReceipt? = null,        @SerialName("acknowledgedSeq")
         val acknowledgedSeq: Long? = null,        @SerialName("prunedCount")
-        val prunedCount: Long? = null    )
+        val prunedCount: Long? = null,// True when mls-ds admitted this channel send under OD-1C Policy B bounded stale-allow while the workspace group-host was unreachable; clients surface a non-blocking outage banner.        @SerialName("workspaceHostStaleAllow")
+        val workspaceHostStaleAllow: Boolean? = null    )
 
 sealed class BlueCatbirdChatSendMessageError(val name: String, val description: String?) {
         object BlobBindingConflict: BlueCatbirdChatSendMessageError("BlobBindingConflict", null)
@@ -56,6 +58,9 @@ sealed class BlueCatbirdChatSendMessageError(val name: String, val description: 
         object DeviceBindingMismatch: BlueCatbirdChatSendMessageError("DeviceBindingMismatch", null)
         object ProtocolUpgradeRequired: BlueCatbirdChatSendMessageError("ProtocolUpgradeRequired", null)
         object RateLimited: BlueCatbirdChatSendMessageError("RateLimited", null)
+        object ChannelAuthorizationRequired: BlueCatbirdChatSendMessageError("ChannelAuthorizationRequired", "OD-1C membership cache is cold or expired for this channel's workspace Space; mint a fresh com.atproto.space.getDelegationToken and retry once.")
+        object DelegationTokenRejected: BlueCatbirdChatSendMessageError("DelegationTokenRejected", "Submitted delegationToken failed validation or was already spent; retry once with a fresh token.")
+        object ChannelAccessDenied: BlueCatbirdChatSendMessageError("ChannelAccessDenied", "Workspace group-host confirmed the caller is no longer authorized to read the channel Space; trigger workspace reconciliation.")
     }
 
 /**

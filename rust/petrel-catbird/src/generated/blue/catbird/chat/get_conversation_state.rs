@@ -53,8 +53,14 @@ pub struct Output {
     pub pending_leaf_recovery_requests: Option<Vec<crate::generated::blue::catbird::chat::defs::LeafRecoveryView>>,
     /// Present only if more account deletions remain. Equal to the sequence of the last entry in accountDeletions. Pass this value as deletionsAfter to fetch the next page.
     pub deletions_cursor: Option<i64>,
-    /// Number of currently pending approvalRequired join requests for this group. Present for active admins of group conversations; omitted for non-admins, direct conversations, and older servers.
+    /// Number of currently pending approvalRequired join requests for this group or channel. Present for active admins and channel moderators; omitted for non-admins, direct conversations, and older servers.
     pub pending_join_request_count: Option<i64>,
+    /// Total active and pending logical participant count. For scalable channels (>100 participants), state.participants carries only the caller's own row and callers paginate full membership via getConversationRoster.
+    pub member_count: Option<i64>,
+    /// Total active MLS device leaf count across the conversation.
+    pub leaf_count: Option<i64>,
+    /// Monotonic snapshot version of the roster for consistent pagination with blue.catbird.chat.getConversationRoster.
+    pub roster_version: Option<i64>,
 }
 
 impl Output {
@@ -69,6 +75,9 @@ impl Output {
             pending_leaf_recovery_requests: None,
             deletions_cursor: None,
             pending_join_request_count: None,
+            member_count: None,
+            leaf_count: None,
+            roster_version: None,
         }
     }
 }
@@ -83,11 +92,14 @@ impl petrel_core::ToValue for Output {
         writer.optional("pendingLeafRecoveryRequests", &self.pending_leaf_recovery_requests)?;
         writer.optional("deletionsCursor", &self.deletions_cursor)?;
         writer.optional("pendingJoinRequestCount", &self.pending_join_request_count)?;
+        writer.optional("memberCount", &self.member_count)?;
+        writer.optional("leafCount", &self.leaf_count)?;
+        writer.optional("rosterVersion", &self.roster_version)?;
         Ok(writer.finish())
     }
 
     fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let len = 4usize + usize::from(self.pending_leaf_recovery_requests.is_some()) + usize::from(self.deletions_cursor.is_some()) + usize::from(self.pending_join_request_count.is_some());
+        let len = 4usize + usize::from(self.pending_leaf_recovery_requests.is_some()) + usize::from(self.deletions_cursor.is_some()) + usize::from(self.pending_join_request_count.is_some()) + usize::from(self.member_count.is_some()) + usize::from(self.leaf_count.is_some()) + usize::from(self.roster_version.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -108,7 +120,7 @@ impl petrel_core::ToValue for Output {
                 serializer,
             );
         }
-        let len = 5 + usize::from(self.pending_leaf_recovery_requests.is_some()) + usize::from(self.deletions_cursor.is_some()) + usize::from(self.pending_join_request_count.is_some());
+        let len = 5 + usize::from(self.pending_leaf_recovery_requests.is_some()) + usize::from(self.deletions_cursor.is_some()) + usize::from(self.pending_join_request_count.is_some()) + usize::from(self.member_count.is_some()) + usize::from(self.leaf_count.is_some()) + usize::from(self.roster_version.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -126,10 +138,13 @@ impl Output {
         }
         petrel_core::serde_bridge::ser_field(map, "accountDeletions", &self.account_deletions)?;
         petrel_core::serde_bridge::ser_optional(map, "deletionsCursor", &self.deletions_cursor)?;
+        petrel_core::serde_bridge::ser_optional(map, "leafCount", &self.leaf_count)?;
+        petrel_core::serde_bridge::ser_optional(map, "memberCount", &self.member_count)?;
         petrel_core::serde_bridge::ser_optional(map, "pendingJoinRequestCount", &self.pending_join_request_count)?;
         petrel_core::serde_bridge::ser_optional(map, "pendingLeafRecoveryRequests", &self.pending_leaf_recovery_requests)?;
         petrel_core::serde_bridge::ser_field(map, "pendingLeaveRequests", &self.pending_leave_requests)?;
         petrel_core::serde_bridge::ser_field(map, "pendingResetRequests", &self.pending_reset_requests)?;
+        petrel_core::serde_bridge::ser_optional(map, "rosterVersion", &self.roster_version)?;
         petrel_core::serde_bridge::ser_field(map, "state", &self.state)?;
         Ok(())
     }
@@ -145,6 +160,9 @@ impl Output {
             pending_leaf_recovery_requests: reader.optional("pendingLeafRecoveryRequests")?,
             deletions_cursor: reader.optional("deletionsCursor")?,
             pending_join_request_count: reader.optional("pendingJoinRequestCount")?,
+            member_count: reader.optional("memberCount")?,
+            leaf_count: reader.optional("leafCount")?,
+            roster_version: reader.optional("rosterVersion")?,
         })
     }
 }
@@ -166,6 +184,9 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
         let mut f_4 = None;
         let mut f_5 = None;
         let mut f_6 = None;
+        let mut f_7 = None;
+        let mut f_8 = None;
+        let mut f_9 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -219,6 +240,27 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
                     seen_mask |= 1_u64 << 6;
                     f_6 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "pendingJoinRequestCount", 6, &mut state)?;
                 }
+                "memberCount" => {
+                    if (seen_mask & (1_u64 << 7)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 7;
+                    f_7 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "memberCount", 7, &mut state)?;
+                }
+                "leafCount" => {
+                    if (seen_mask & (1_u64 << 8)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 8;
+                    f_8 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "leafCount", 8, &mut state)?;
+                }
+                "rosterVersion" => {
+                    if (seen_mask & (1_u64 << 9)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 9;
+                    f_9 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "rosterVersion", 9, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -229,7 +271,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
             && ((seen_mask & 15_u64) != 15_u64
                 || state.has_failed_required())
         {
-            let mut map = state.into_degraded_map(&["state", "pendingResetRequests", "pendingLeaveRequests", "accountDeletions", "pendingLeafRecoveryRequests", "deletionsCursor", "pendingJoinRequestCount"]);
+            let mut map = state.into_degraded_map(&["state", "pendingResetRequests", "pendingLeaveRequests", "accountDeletions", "pendingLeafRecoveryRequests", "deletionsCursor", "pendingJoinRequestCount", "memberCount", "leafCount", "rosterVersion"]);
             petrel_core::serde_bridge::recover_field(&mut map, "state", f_0.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "pendingResetRequests", f_1.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "pendingLeaveRequests", f_2.as_ref());
@@ -237,6 +279,9 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
             petrel_core::serde_bridge::recover_field(&mut map, "pendingLeafRecoveryRequests", f_4.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "deletionsCursor", f_5.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "pendingJoinRequestCount", f_6.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "memberCount", f_7.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "leafCount", f_8.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "rosterVersion", f_9.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -247,6 +292,9 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
             pending_leaf_recovery_requests: f_4,
             deletions_cursor: f_5,
             pending_join_request_count: f_6,
+            member_count: f_7,
+            leaf_count: f_8,
+            roster_version: f_9,
         }))
     }
 }

@@ -26,6 +26,6 @@ object BlueCatbirdPartridgeConversationDefs {
     val spaceDeclaration = SpaceDeclarationDescriptor(
         nsid = "blue.catbird.partridge.conversation", keyType = "any",
         title = "Catbird chat history", titleLang = mapOf(),
-        collections = listOf("blue.catbird.partridge.batch", "blue.catbird.partridge.mek", "blue.catbird.partridge.attachmentManifest", "blue.catbird.partridge.authorRedaction"),
+        collections = listOf("blue.catbird.partridge.batch", "blue.catbird.partridge.mek", "blue.catbird.partridge.attachmentManifest", "blue.catbird.partridge.authorRedaction", "blue.catbird.partridge.eraLink"),
     )
 }

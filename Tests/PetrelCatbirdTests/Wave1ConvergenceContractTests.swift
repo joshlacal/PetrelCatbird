@@ -91,6 +91,8 @@ struct Wave1ConvergenceContractTests {
         let declarations = [
             "lexicons/blue/catbird/blue.catbird.circle.json",
             "lexicons/blue/catbird/blue.catbird.circle.encrypted.json",
+            "lexicons/blue/catbird/chat/blue.catbird.chat.workspace.json",
+            "lexicons/blue/catbird/chat/blue.catbird.chat.channels.json",
             "lexicons/blue/catbird/partridge/blue.catbird.partridge.mailbox.json",
             "lexicons/blue/catbird/partridge/blue.catbird.partridge.conversation.json"
         ]
@@ -103,20 +105,36 @@ struct Wave1ConvergenceContractTests {
             #expect(main["type"] as? String == "space")
             #expect((main["title"] as? String)?.isEmpty == false)
             #expect(main["name"] == nil)
+            if rel.hasSuffix("blue.catbird.chat.workspace.json") {
+                #expect(main["key"] as? String == "literal:self")
+                let collections = try #require(main["collections"] as? [String])
+                #expect(collections == ["blue.catbird.chat.workspaceConfig", "blue.catbird.chat.category"])
+            }
+            if rel.hasSuffix("blue.catbird.chat.channels.json") {
+                #expect(main["key"] as? String == "any")
+                let collections = try #require(main["collections"] as? [String])
+                #expect(collections == ["blue.catbird.chat.channel"])
+            }
             if rel.hasSuffix("blue.catbird.partridge.conversation.json") {
                 let collections = try #require(main["collections"] as? [String])
                 #expect(collections.contains("blue.catbird.partridge.authorRedaction"))
+                #expect(collections.contains("blue.catbird.partridge.eraLink"))
             }
             if rel.hasSuffix("blue.catbird.partridge.mailbox.json") {
                 let collections = try #require(main["collections"] as? [String])
                 #expect(collections.contains("blue.catbird.partridge.readState"))
                 #expect(collections.contains("blue.catbird.partridge.circleOwnerState"))
                 #expect(collections.contains("blue.catbird.partridge.inviteLinkSecret"))
+                #expect(collections.contains("blue.catbird.partridge.channelKeyring"))
             }
         }
         #expect(BlueCatbirdPartridgeMailbox.spaceDeclaration.collections.contains("blue.catbird.partridge.readState"))
         #expect(BlueCatbirdPartridgeMailbox.spaceDeclaration.collections.contains("blue.catbird.partridge.circleOwnerState"))
         #expect(BlueCatbirdPartridgeMailbox.spaceDeclaration.collections.contains("blue.catbird.partridge.inviteLinkSecret"))
+        #expect(BlueCatbirdPartridgeMailbox.spaceDeclaration.collections.contains("blue.catbird.partridge.channelKeyring"))
+        #expect(BlueCatbirdPartridgeConversation.spaceDeclaration.collections.contains("blue.catbird.partridge.eraLink"))
+        #expect(BlueCatbirdChatWorkspace.spaceDeclaration.collections == ["blue.catbird.chat.workspaceConfig", "blue.catbird.chat.category"])
+        #expect(BlueCatbirdChatChannels.spaceDeclaration.collections == ["blue.catbird.chat.channel"])
     }
 
     private static func loadAuthFullPermissions() throws -> [[String: Any]] {
@@ -135,7 +153,7 @@ struct Wave1ConvergenceContractTests {
 
         let rpcPerm = try #require(permissions.first(where: { $0["resource"] as? String == "rpc" }))
         let lxms = try #require(rpcPerm["lxm"] as? [String])
-        #expect(lxms.count == 44)
+        #expect(lxms.count == 48)
         #expect(!lxms.contains("blue.catbird.chat.getInviteLinkPreview"))
 
         let retired = [
@@ -153,6 +171,9 @@ struct Wave1ConvergenceContractTests {
             "blue.catbird.chat.acknowledgeEntries",
             "blue.catbird.chat.approveDevice",
             "blue.catbird.chat.createInviteLink",
+            "blue.catbird.chat.getChannelArchiveToken",
+            "blue.catbird.chat.getConversationRoster",
+            "blue.catbird.chat.getRatchetTree",
             "blue.catbird.chat.listInviteLinks",
             "blue.catbird.chat.listJoinRequests",
             "blue.catbird.chat.listOwnJoinRequests",
@@ -160,6 +181,7 @@ struct Wave1ConvergenceContractTests {
             "blue.catbird.chat.registerPushGateway",
             "blue.catbird.chat.relaySpaceCredential",
             "blue.catbird.chat.relaySpaceRead",
+            "blue.catbird.chat.requestWorkspaceAdmission",
             "blue.catbird.chat.resolveJoinRequest",
             "blue.catbird.chat.revokeInviteLink",
             "blue.catbird.chat.withdrawJoinRequest"

@@ -1,0 +1,204 @@
+{
+  "lexicon": 1,
+  "id": "blue.catbird.partridge.putChannelArchiveBatch",
+  "description": "Pushes one Partridge v2 channel archive batch (and optional deterministic eraLink or signed redactions) to the standalone ciphertext-only Channel Archive Indexer sidecar. Authenticated by a short-lived (300 s) sequencerDid-signed channel-membership token (blue.catbird.chat.getChannelArchiveToken) and the writer device's Ed25519 signature over batchSha256. Stored keyed by (conversationId, generation, eraId, epoch, firstSeq, writerDid) with per-writer quotas.",
+  "defs": {
+    "main": {
+      "type": "procedure",
+      "input": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "conversationId",
+            "generation",
+            "eraId",
+            "epoch",
+            "firstSeq",
+            "writerDid",
+            "writerDeviceId",
+            "writerKeyId",
+            "writerTransportPubkey",
+            "batchSha256",
+            "writerSignature",
+            "items"
+          ],
+          "properties": {
+            "conversationId": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "description": "Canonical lowercase hyphenated UUIDv4 channel conversationId."
+            },
+            "generation": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "eraId": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Partridge v2 archive era identifier for this batch."
+            },
+            "epoch": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991,
+              "description": "Single MLS epoch covered by all items in this batch (batches never span epochs)."
+            },
+            "firstSeq": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9007199254740991,
+              "description": "Smallest MLS entry seq present in items."
+            },
+            "writerDid": {
+              "type": "string",
+              "format": "did",
+              "description": "DID of the sender or deterministic k=2 witness pushing this batch (must equal the membership token's did claim)."
+            },
+            "writerDeviceId": {
+              "type": "string",
+              "minLength": 36,
+              "maxLength": 36,
+              "description": "Canonical lowercase hyphenated UUIDv4 device ID of the signing device."
+            },
+            "writerKeyId": {
+              "type": "string",
+              "minLength": 43,
+              "maxLength": 43,
+              "description": "43-character base64url-without-padding SHA-256 thumbprint of writerTransportPubkey."
+            },
+            "writerTransportPubkey": {
+              "type": "bytes",
+              "minLength": 32,
+              "maxLength": 32,
+              "description": "Raw 32-byte Ed25519 chat device public key of writerDeviceId."
+            },
+            "batchSha256": {
+              "type": "bytes",
+              "minLength": 32,
+              "maxLength": 32,
+              "description": "SHA-256 hash over the canonical serialized batch ciphertext payload."
+            },
+            "writerSignature": {
+              "type": "bytes",
+              "minLength": 64,
+              "maxLength": 64,
+              "description": "Ed25519 signature by writerTransportPubkey over the domain-separated batch ciphertext hash."
+            },
+            "isWitness": {
+              "type": "boolean",
+              "description": "True when pushed by a deterministic k=2 recent-sender witness rather than the original message sender."
+            },
+            "items": {
+              "type": "array",
+              "minLength": 1,
+              "maxLength": 256,
+              "items": {
+                "type": "ref",
+                "ref": "blue.catbird.partridge.defs#sealedMessage"
+              }
+            },
+            "eraLink": {
+              "type": "ref",
+              "ref": "#indexedEraLink",
+              "description": "Optional deterministic eraLink published alongside this batch on era opening (unlimited shared history)."
+            },
+            "redactions": {
+              "type": "array",
+              "minLength": 1,
+              "maxLength": 256,
+              "items": {
+                "type": "ref",
+                "ref": "blue.catbird.partridge.defs#spaceBatchRedaction"
+              },
+              "description": "Optional signed authorRedaction or sequencer accountDeleted redactions purging the author's cached rows from the Indexer."
+            }
+          }
+        }
+      },
+      "output": {
+        "encoding": "application/json",
+        "schema": {
+          "type": "object",
+          "required": [
+            "stored",
+            "itemCount"
+          ],
+          "properties": {
+            "stored": {
+              "type": "boolean"
+            },
+            "itemCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 256
+            },
+            "purgedCount": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          }
+        }
+      },
+      "errors": [
+        {
+          "name": "InvalidArchiveToken"
+        },
+        {
+          "name": "ArchiveTokenExpired"
+        },
+        {
+          "name": "NotAuthorized"
+        },
+        {
+          "name": "InvalidSignature"
+        },
+        {
+          "name": "InvalidReceipt"
+        },
+        {
+          "name": "BatchHashMismatch"
+        },
+        {
+          "name": "QuotaExceeded"
+        },
+        {
+          "name": "InvalidRequest"
+        },
+        {
+          "name": "RateLimited"
+        }
+      ]
+    },
+    "indexedEraLink": {
+      "type": "object",
+      "description": "Deterministic era-link ciphertext submitted to the Archive Indexer for unlimited shared channel history.",
+      "required": [
+        "eraId",
+        "openingEpoch",
+        "ciphertext"
+      ],
+      "properties": {
+        "eraId": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "openingEpoch": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "ciphertext": {
+          "type": "bytes",
+          "minLength": 16,
+          "maxLength": 4096
+        }
+      }
+    }
+  }
+}

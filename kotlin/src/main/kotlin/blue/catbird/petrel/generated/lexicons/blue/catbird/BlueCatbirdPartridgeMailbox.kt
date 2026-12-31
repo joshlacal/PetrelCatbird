@@ -26,6 +26,6 @@ object BlueCatbirdPartridgeMailboxDefs {
     val spaceDeclaration = SpaceDeclarationDescriptor(
         nsid = "blue.catbird.partridge.mailbox", keyType = "literal:self",
         title = "Catbird message backup", titleLang = mapOf(),
-        collections = listOf("blue.catbird.partridge.device", "blue.catbird.partridge.virtualDevice", "blue.catbird.partridge.epoch", "blue.catbird.partridge.epochMember", "blue.catbird.partridge.otcSession", "blue.catbird.partridge.ownerBatch", "blue.catbird.partridge.attachmentManifest", "blue.catbird.partridge.readState", "blue.catbird.partridge.circleOwnerState", "blue.catbird.partridge.inviteLinkSecret"),
+        collections = listOf("blue.catbird.partridge.device", "blue.catbird.partridge.virtualDevice", "blue.catbird.partridge.epoch", "blue.catbird.partridge.epochMember", "blue.catbird.partridge.otcSession", "blue.catbird.partridge.ownerBatch", "blue.catbird.partridge.attachmentManifest", "blue.catbird.partridge.readState", "blue.catbird.partridge.circleOwnerState", "blue.catbird.partridge.inviteLinkSecret", "blue.catbird.partridge.channelKeyring"),
     )
 }

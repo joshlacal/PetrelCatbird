@@ -13,11 +13,15 @@ public struct BlueCatbirdChatRequestLeafRecovery {
     public struct Input: ATProtocolCodable, _LexiconObjectCodable {
 
         public let signedRequest: BlueCatbirdChatDefs.SignedLeafRecoveryRequest
+        /// Optional single-use ATProto Space delegation JWT (atproto-space-delegation+jwt) required for channel joinAdd requests when OD-1C server-side enforcement is active.
+        public let delegationToken: BlueCatbirdChatDefs.DelegationToken?
 
         public init(
-            signedRequest: BlueCatbirdChatDefs.SignedLeafRecoveryRequest
+            signedRequest: BlueCatbirdChatDefs.SignedLeafRecoveryRequest,
+            delegationToken: BlueCatbirdChatDefs.DelegationToken? = nil
         ) {
             self.signedRequest = signedRequest
+            self.delegationToken = delegationToken
         }
 
         @_optimize(size)
@@ -41,10 +45,11 @@ public struct BlueCatbirdChatRequestLeafRecovery {
         @_optimize(size)
         public init(
             _lexiconContainer container: KeyedDecodingContainer<LexiconCodingKey>,
-            strict _: Bool,
+            strict: Bool,
             hidingTypeTag _: Bool
         ) throws {
             self.signedRequest = try container.decode(BlueCatbirdChatDefs.SignedLeafRecoveryRequest.self, forKey: "signedRequest")
+            self.delegationToken = try container.decodeIfPresent(BlueCatbirdChatDefs.DelegationToken.self, forKey: "delegationToken", rejectingNull: strict)
         }
 
         @_optimize(size)
@@ -56,11 +61,15 @@ public struct BlueCatbirdChatRequestLeafRecovery {
         public func _encode(to encoder: Encoder, withTypeTag typeTag: String?) throws {
             var container = encoder.container(keyedBy: LexiconCodingKey.self)
             try container.encode(self.signedRequest, forKey: "signedRequest")
+            if let value = self.delegationToken {
+                try container.encode(value, forKey: "delegationToken")
+            }
         }
 
         @available(macOS 26, iOS 26, tvOS 26, watchOS 26, visionOS 26, *)
         internal enum _NewCodableFields: JSONOptimizedCodingField, _JSONRawKeyDecodingField, Equatable {
             case signedRequest
+            case delegationToken
             case _petrelDollarType
             case _petrelUnknown
 
@@ -68,6 +77,7 @@ public struct BlueCatbirdChatRequestLeafRecovery {
             var staticString: StaticString {
                 switch self {
                 case .signedRequest: "signedRequest"
+                case .delegationToken: "delegationToken"
                 case ._petrelDollarType: "$type"
                 // Decode-only classification: decode reads raw keys, and generated encoders never
                 // encode `._petrelUnknown` (generator test `test_no_reachable_fatal_errors`).
@@ -83,6 +93,8 @@ public struct BlueCatbirdChatRequestLeafRecovery {
                         if _NewCodableMacroSupport.loadPacked5to7(_base, count: 5) == 0x6570797470797424 { return Self._petrelDollarType }
                     case 13:
                         if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x655264656E676973) | (_NewCodableMacroSupport.loadU64(_base, offset: 5) ^ 0x7473657571655264)) == 0 { return Self.signedRequest }
+                    case 15:
+                        if ((_NewCodableMacroSupport.loadU64(_base) ^ 0x69746167656C6564) | (_NewCodableMacroSupport.loadU64(_base, offset: 7) ^ 0x6E656B6F546E6F69)) == 0 { return Self.delegationToken }
                     default: break
                     }
                     return Self._petrelUnknown
@@ -92,6 +104,8 @@ public struct BlueCatbirdChatRequestLeafRecovery {
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "$type", count: 5) { return Self._petrelDollarType }
                     case 13:
                         if _NewCodableMacroSupport.rawBytesEqual(_base, "signedRequest", count: 13) { return Self.signedRequest }
+                    case 15:
+                        if _NewCodableMacroSupport.rawBytesEqual(_base, "delegationToken", count: 15) { return Self.delegationToken }
                     default: break
                     }
                     return Self._petrelUnknown
@@ -105,8 +119,10 @@ public struct BlueCatbirdChatRequestLeafRecovery {
             from decoder: inout JSONParserDecoder,
             hidingTypeTag _: Bool
         ) throws(CodingError.Decoding) -> Self {
+            let strict = _PetrelNewCodableStrictScope.isStrict
             return try decoder._decodeStructFast { _d, _c throws(CodingError.Decoding) in
                 var _nc_signedRequest: BlueCatbirdChatDefs.SignedLeafRecoveryRequest?
+                var _nc_delegationToken: BlueCatbirdChatDefs.DelegationToken?
                 var _ncSeen: UInt32 = 0
                 while _c.hasMore {
                     switch try _d._readFieldKey(_NewCodableFields.self) {
@@ -116,6 +132,13 @@ public struct BlueCatbirdChatRequestLeafRecovery {
                         } else {
                             _ncSeen |= 1 << 0
                             _nc_signedRequest = try _d.decode(BlueCatbirdChatDefs.SignedLeafRecoveryRequest.self)
+                        }
+                    case .delegationToken:
+                        if (_ncSeen & (1 << 1)) != 0 {
+                            try _d._skipUnknownValue(&_c)
+                        } else {
+                            _ncSeen |= 1 << 1
+                            _nc_delegationToken = try _LexiconNewCodableHelpers.decodeOptionalNonNullable(BlueCatbirdChatDefs.DelegationToken.self, name: "delegationToken", from: &_d, strict: strict)
                         }
                     case ._petrelDollarType:
                         try _d._skipUnknownValue(&_c)
@@ -128,7 +151,8 @@ public struct BlueCatbirdChatRequestLeafRecovery {
                     try _LexiconNewCodableHelpers.throwMissingRequiredField("signedRequest", at: _d.codingPath)
                 }
                 return Self(
-                    signedRequest: _nc_signedRequest
+                    signedRequest: _nc_signedRequest,
+                    delegationToken: _nc_delegationToken
                 )
             }
         }
@@ -141,6 +165,9 @@ public struct BlueCatbirdChatRequestLeafRecovery {
         ) throws(CodingError.Encoding) {
             try encoder.encodeDictionary { d throws(CodingError.Encoding) in
                 try d.encode(field: _NewCodableFields.signedRequest, value: self.signedRequest)
+                if let value = self.delegationToken {
+                    try d.encode(field: _NewCodableFields.delegationToken, value: value)
+                }
                 if let typeTag {
                     try d._encodePreformatted(",\"$type\":", value: typeTag)
                 }
@@ -309,6 +336,12 @@ public struct BlueCatbirdChatRequestLeafRecovery {
         case rateLimited = "RateLimited"
         /// Caller device is pending_approval or unattested and may not request add leaf recovery into existing conversations.
         case deviceUnattested = "DeviceUnattested"
+        /// OD-1C requires a fresh com.atproto.space.getDelegationToken for this channel's bound Space.
+        case channelAuthorizationRequired = "ChannelAuthorizationRequired"
+        /// Submitted delegationToken failed validation or was already spent.
+        case delegationTokenRejected = "DelegationTokenRejected"
+        /// Workspace group-host denied Space read authorization for this caller.
+        case channelAccessDenied = "ChannelAccessDenied"
         public var description: String {
             return self.rawValue
         }

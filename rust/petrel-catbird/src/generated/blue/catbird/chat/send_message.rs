@@ -8,6 +8,8 @@ pub const NSID: &str = "blue.catbird.chat.sendMessage";
 pub struct Input {
     pub signed_request: crate::generated::blue::catbird::chat::defs::SignedApplicationSend,
     pub acknowledge: Option<crate::generated::blue::catbird::chat::defs::PiggybackedEntryAck>,
+    /// Optional single-use ATProto Space delegation JWT (atproto-space-delegation+jwt) for the channel's bound channelSpaceUri under OD-1C server-side enforcement.
+    pub delegation_token: Option<crate::generated::blue::catbird::chat::defs::DelegationToken>,
 }
 
 impl Input {
@@ -17,6 +19,7 @@ impl Input {
         Self {
             signed_request,
             acknowledge: None,
+            delegation_token: None,
         }
     }
 }
@@ -26,11 +29,12 @@ impl petrel_core::ToValue for Input {
         let mut writer = petrel_core::ObjectWriter::new();
         writer.field("signedRequest", &self.signed_request)?;
         writer.optional("acknowledge", &self.acknowledge)?;
+        writer.optional("delegationToken", &self.delegation_token)?;
         Ok(writer.finish())
     }
 
     fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let len = 1usize + usize::from(self.acknowledge.is_some());
+        let len = 1usize + usize::from(self.acknowledge.is_some()) + usize::from(self.delegation_token.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -51,7 +55,7 @@ impl petrel_core::ToValue for Input {
                 serializer,
             );
         }
-        let len = 2 + usize::from(self.acknowledge.is_some());
+        let len = 2 + usize::from(self.acknowledge.is_some()) + usize::from(self.delegation_token.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -68,6 +72,7 @@ impl Input {
             map.serialize_entry("$type", tag)?;
         }
         petrel_core::serde_bridge::ser_optional(map, "acknowledge", &self.acknowledge)?;
+        petrel_core::serde_bridge::ser_optional(map, "delegationToken", &self.delegation_token)?;
         petrel_core::serde_bridge::ser_field(map, "signedRequest", &self.signed_request)?;
         Ok(())
     }
@@ -78,6 +83,7 @@ impl Input {
         Ok(Self {
             signed_request: reader.required("signedRequest")?,
             acknowledge: reader.optional("acknowledge")?,
+            delegation_token: reader.optional("delegationToken")?,
         })
     }
 }
@@ -123,6 +129,8 @@ pub struct Output {
     pub sequencer_receipt: Option<crate::generated::blue::catbird::chat::defs::SequencerReceipt>,
     pub acknowledged_seq: Option<i64>,
     pub pruned_count: Option<i64>,
+    /// True when mls-ds admitted this channel send under OD-1C Policy B bounded stale-allow while the workspace group-host was unreachable; clients surface a non-blocking outage banner.
+    pub workspace_host_stale_allow: Option<bool>,
 }
 
 impl Output {
@@ -134,6 +142,7 @@ impl Output {
             sequencer_receipt: None,
             acknowledged_seq: None,
             pruned_count: None,
+            workspace_host_stale_allow: None,
         }
     }
 }
@@ -145,11 +154,12 @@ impl petrel_core::ToValue for Output {
         writer.optional("sequencerReceipt", &self.sequencer_receipt)?;
         writer.optional("acknowledgedSeq", &self.acknowledged_seq)?;
         writer.optional("prunedCount", &self.pruned_count)?;
+        writer.optional("workspaceHostStaleAllow", &self.workspace_host_stale_allow)?;
         Ok(writer.finish())
     }
 
     fn serialize_value<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        let len = 1usize + usize::from(self.sequencer_receipt.is_some()) + usize::from(self.acknowledged_seq.is_some()) + usize::from(self.pruned_count.is_some());
+        let len = 1usize + usize::from(self.sequencer_receipt.is_some()) + usize::from(self.acknowledged_seq.is_some()) + usize::from(self.pruned_count.is_some()) + usize::from(self.workspace_host_stale_allow.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, None)?;
         serde::ser::SerializeMap::end(map)
@@ -170,7 +180,7 @@ impl petrel_core::ToValue for Output {
                 serializer,
             );
         }
-        let len = 2 + usize::from(self.sequencer_receipt.is_some()) + usize::from(self.acknowledged_seq.is_some()) + usize::from(self.pruned_count.is_some());
+        let len = 2 + usize::from(self.sequencer_receipt.is_some()) + usize::from(self.acknowledged_seq.is_some()) + usize::from(self.pruned_count.is_some()) + usize::from(self.workspace_host_stale_allow.is_some());
         let mut map = serializer.serialize_map(Some(len))?;
         self.serialize_fields(&mut map, Some(type_id))?;
         serde::ser::SerializeMap::end(map)
@@ -190,6 +200,7 @@ impl Output {
         petrel_core::serde_bridge::ser_field(map, "entry", &self.entry)?;
         petrel_core::serde_bridge::ser_optional(map, "prunedCount", &self.pruned_count)?;
         petrel_core::serde_bridge::ser_optional(map, "sequencerReceipt", &self.sequencer_receipt)?;
+        petrel_core::serde_bridge::ser_optional(map, "workspaceHostStaleAllow", &self.workspace_host_stale_allow)?;
         Ok(())
     }
 
@@ -201,6 +212,7 @@ impl Output {
             sequencer_receipt: reader.optional("sequencerReceipt")?,
             acknowledged_seq: reader.optional("acknowledgedSeq")?,
             pruned_count: reader.optional("prunedCount")?,
+            workspace_host_stale_allow: reader.optional("workspaceHostStaleAllow")?,
         })
     }
 }
@@ -219,6 +231,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
         let mut f_1 = None;
         let mut f_2 = None;
         let mut f_3 = None;
+        let mut f_4 = None;
         while let Some(key) = petrel_core::serde_bridge::de_map_key(&mut access)? {
             state.note_key();
             match &*key {
@@ -251,6 +264,13 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
                     seen_mask |= 1_u64 << 3;
                     f_3 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "prunedCount", 3, &mut state)?;
                 }
+                "workspaceHostStaleAllow" => {
+                    if (seen_mask & (1_u64 << 4)) != 0 {
+                        return Err(serde::de::Error::custom("duplicate JSON object key"));
+                    }
+                    seen_mask |= 1_u64 << 4;
+                    f_4 = petrel_core::serde_bridge::de_optional_indexed(&mut access, "workspaceHostStaleAllow", 4, &mut state)?;
+                }
                 _ => state.read_unknown(&mut access, key)?,
             }
         }
@@ -261,11 +281,12 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
             && ((seen_mask & 1_u64) != 1_u64
                 || state.has_failed_required())
         {
-            let mut map = state.into_degraded_map(&["entry", "sequencerReceipt", "acknowledgedSeq", "prunedCount"]);
+            let mut map = state.into_degraded_map(&["entry", "sequencerReceipt", "acknowledgedSeq", "prunedCount", "workspaceHostStaleAllow"]);
             petrel_core::serde_bridge::recover_field(&mut map, "entry", f_0.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "sequencerReceipt", f_1.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "acknowledgedSeq", f_2.as_ref());
             petrel_core::serde_bridge::recover_field(&mut map, "prunedCount", f_3.as_ref());
+            petrel_core::serde_bridge::recover_field(&mut map, "workspaceHostStaleAllow", f_4.as_ref());
             return Ok(Err(petrel_core::Value::Object(map)));
         }
         Ok(Ok(Self {
@@ -273,6 +294,7 @@ impl petrel_core::serde_bridge::StreamLenientMap for Output {
             sequencer_receipt: f_1,
             acknowledged_seq: f_2,
             pruned_count: f_3,
+            workspace_host_stale_allow: f_4,
         }))
     }
 }
@@ -374,6 +396,12 @@ pub enum Error {
     DeviceBindingMismatch,
     ProtocolUpgradeRequired,
     RateLimited,
+    /// OD-1C membership cache is cold or expired for this channel's workspace Space; mint a fresh com.atproto.space.getDelegationToken and retry once.
+    ChannelAuthorizationRequired,
+    /// Submitted delegationToken failed validation or was already spent; retry once with a fresh token.
+    DelegationTokenRejected,
+    /// Workspace group-host confirmed the caller is no longer authorized to read the channel Space; trigger workspace reconciliation.
+    ChannelAccessDenied,
     /// An error name not declared in the lexicon, kept verbatim.
     Unknown(String),
 }
@@ -406,6 +434,9 @@ impl petrel_core::DeclaredXrpcError for Error {
             "DeviceBindingMismatch" => Self::DeviceBindingMismatch,
             "ProtocolUpgradeRequired" => Self::ProtocolUpgradeRequired,
             "RateLimited" => Self::RateLimited,
+            "ChannelAuthorizationRequired" => Self::ChannelAuthorizationRequired,
+            "DelegationTokenRejected" => Self::DelegationTokenRejected,
+            "ChannelAccessDenied" => Self::ChannelAccessDenied,
             other => Self::Unknown(other.to_owned()),
         }
     }
@@ -437,6 +468,9 @@ impl petrel_core::DeclaredXrpcError for Error {
             Self::DeviceBindingMismatch => "DeviceBindingMismatch",
             Self::ProtocolUpgradeRequired => "ProtocolUpgradeRequired",
             Self::RateLimited => "RateLimited",
+            Self::ChannelAuthorizationRequired => "ChannelAuthorizationRequired",
+            Self::DelegationTokenRejected => "DelegationTokenRejected",
+            Self::ChannelAccessDenied => "ChannelAccessDenied",
             Self::Unknown(name) => name.as_str(),
         }
     }
