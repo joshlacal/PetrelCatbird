@@ -79,6 +79,34 @@ class DetectCIChangesTests(unittest.TestCase):
         self.assertTrue(gradle_lock["kotlin"])
         self.assertFalse(gradle_lock["swift"])
 
+    def test_rust_lockfile_only_pr_triggers_dependency_security(self) -> None:
+        for path in (
+            "rust/petrel-catbird/Cargo.lock",
+            "rust/parity/Cargo.lock",
+            "Cargo.lock",
+        ):
+            with self.subTest(path=path):
+                result = MOD.evaluate_paths([path])
+                self.assertTrue(result["dependency_security"])
+                self.assertFalse(result["swift"])
+                self.assertFalse(result["scripts"])
+                self.assertFalse(result["kotlin"])
+                if path.startswith("rust/"):
+                    self.assertTrue(result["rust"])
+                    self.assertTrue(result["codegen"])
+                else:
+                    self.assertFalse(result["rust"])
+                    self.assertFalse(result["codegen"])
+
+    def test_osv_scanner_config_triggers_dependency_security_only(self) -> None:
+        result = MOD.evaluate_paths(["osv-scanner.toml"])
+        self.assertTrue(result["dependency_security"])
+        self.assertFalse(result["swift"])
+        self.assertFalse(result["scripts"])
+        self.assertFalse(result["rust"])
+        self.assertFalse(result["kotlin"])
+        self.assertFalse(result["codegen"])
+
     def test_ci_gate_workflow_enables_all_affected_job_groups(self) -> None:
         for path in (
             ".github/workflows/ci-gate.yml",
