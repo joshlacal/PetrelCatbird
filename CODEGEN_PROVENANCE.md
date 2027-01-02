@@ -40,6 +40,10 @@ Before cutting a semver tag (so downstream consumers such as `Catbird` and `Catb
 
 The dated entries below record the inputs and results at each revision.
 
+## Chat account deletion procedure (2027-01-02)
+
+Copied `blue.catbird.chat.deleteAccountData.json` from `mls-ds` (`lexicon/blue/catbird/chat/blue.catbird.chat.deleteAccountData.json`, SHA-256 `4fb2af32dd4638583f02536cd332c335a23fc67f4295adc43bc953901a33bb29`) into `lexicons/blue/catbird/chat/`. Regenerated Swift, Kotlin, and Rust bindings with `petrel-gen-swift` and Petrel's Python generator at Petrel `4.0.0` (`c89d4f2fd1b9c880f2b1768ef2125a92d349d0d2`, formatted with SwiftFormat `0.64.0`), adding `BlueCatbirdChatDeleteAccountData` across Swift, Kotlin, and Rust with zero diffs on existing generated files.
+
 ## Petrel 4.0.0 (2026-12-29)
 
 The overlay requires Petrel `4.0.0..<4.1.0`. The [4.0.0 tag](https://github.com/joshlacal/Petrel/releases/tag/4.0.0)

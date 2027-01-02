@@ -82,4 +82,23 @@ final class AccountDeletionActorWriteContractTests: XCTestCase {
         XCTAssertEqual(BlueCatbirdPartridgeDeleteAccountData.Error.peerErasurePending.rawValue, "PeerErasurePending")
         XCTAssertEqual(BlueCatbirdPartridgeDeleteAccountData.Error.peerErasureUnverified.rawValue, "PeerErasureUnverified")
     }
+
+    func testChatDeleteAccountDataMatchesErasureCompletionAndErrorContract() throws {
+        XCTAssertEqual(BlueCatbirdChatDeleteAccountData.typeIdentifier, "blue.catbird.chat.deleteAccountData")
+        let encodedInput = try JSONEncoder().encode(BlueCatbirdChatDeleteAccountData.Input())
+        XCTAssertEqual(String(data: encodedInput, encoding: .utf8), "{}")
+
+        typealias Output = BlueCatbirdChatDeleteAccountData.Output
+        let decoder = JSONDecoder()
+        let legacy = try decoder.decode(Output.self, from: Data("{}".utf8))
+        let future = try decoder.decode(Output.self, from: Data(#"{"erasureCompletion":"queued"}"#.utf8))
+        let completed = try decoder.decode(Output.self, from: Data(#"{"erasureCompletion":"confirmed"}"#.utf8))
+
+        XCTAssertNil(legacy.erasureCompletion)
+        XCTAssertNotEqual(future.erasureCompletion, "confirmed")
+        XCTAssertEqual(completed.erasureCompletion, "confirmed")
+        XCTAssertEqual(BlueCatbirdChatDeleteAccountData.Error.peerErasurePending.rawValue, "PeerErasurePending")
+        XCTAssertEqual(BlueCatbirdChatDeleteAccountData.Error.peerErasureUnverified.rawValue, "PeerErasureUnverified")
+        XCTAssertEqual(BlueCatbirdChatDeleteAccountData.Error.accountTakedown.rawValue, "AccountTakedown")
+    }
 }
