@@ -277,7 +277,7 @@ pub fn verify_signed_request_for_authority(
             return Err(error("receipt method fingerprint mismatch"));
         }
         let sig = p256::ecdsa::Signature::from_slice(&signature).map_err(error)?;
-        if sig.normalize_s().is_some() {
+        if sig.normalize_s() != sig {
             return Err(error("noncanonical high-S receipt"));
         }
         key.verify(&transcript, &sig).map_err(error)?;
@@ -398,7 +398,7 @@ pub fn direct_request_receipt_key_id_for_authority(
 ) -> Result<String> {
     BareDid::parse(authority_did).map_err(|e| error(e.to_string()))?;
     let key = p256::ecdsa::VerifyingKey::from_sec1_bytes(public_key).map_err(error)?;
-    let hash = Sha256::digest(key.to_encoded_point(true).as_bytes());
+    let hash = Sha256::digest(key.to_sec1_point(true).as_bytes());
     Ok(format!(
         "{authority_did}#chat-request-receipt-{}",
         hex::encode(hash)
@@ -452,7 +452,7 @@ pub fn verify_direct_request_preparation_for_authority(
         )
         .map_err(error)?;
     let sig = p256::ecdsa::Signature::from_slice(&sig).map_err(error)?;
-    if sig.normalize_s().is_some() {
+    if sig.normalize_s() != sig {
         return Err(error("noncanonical high-S receipt"));
     }
     p256::ecdsa::VerifyingKey::from_sec1_bytes(trusted_public_key)
@@ -1260,10 +1260,8 @@ mod tests {
         {
             let mut body = row["body"].clone();
             body["keyId"] = json!(
-                direct_request_receipt_key_id(
-                    key.verifying_key().to_encoded_point(true).as_bytes()
-                )
-                .unwrap()
+                direct_request_receipt_key_id(key.verifying_key().to_sec1_point(true).as_bytes())
+                    .unwrap()
             );
             let bytes = direct_request_signing_bytes(
                 DirectRequestKind::Outcome,
@@ -1271,19 +1269,19 @@ mod tests {
             )
             .unwrap();
             let sig: p256::ecdsa::Signature = p256::ecdsa::signature::Signer::sign(&key, &bytes);
-            let sig = sig.normalize_s().unwrap_or(sig);
+            let sig = sig.normalize_s();
             let mut wrapper = json!({"body": body, "signature": STANDARD.encode(sig.to_bytes())});
             verify_signed_request(
                 DirectRequestKind::Outcome,
                 &serde_json::to_vec(&wrapper).unwrap(),
-                key.verifying_key().to_encoded_point(true).as_bytes(),
+                key.verifying_key().to_sec1_point(true).as_bytes(),
             )
             .unwrap();
             wrapper["$type"] = json!("blue.catbird.chat.defs#signedDirectRequestReceipt");
             verify_signed_request(
                 DirectRequestKind::Outcome,
                 &serde_json::to_vec(&wrapper).unwrap(),
-                key.verifying_key().to_encoded_point(true).as_bytes(),
+                key.verifying_key().to_sec1_point(true).as_bytes(),
             )
             .unwrap();
             wrapper["$type"] =
@@ -1292,7 +1290,7 @@ mod tests {
                 verify_signed_request(
                     DirectRequestKind::Outcome,
                     &serde_json::to_vec(&wrapper).unwrap(),
-                    key.verifying_key().to_encoded_point(true).as_bytes()
+                    key.verifying_key().to_sec1_point(true).as_bytes()
                 )
                 .is_err()
             );
@@ -1302,7 +1300,7 @@ mod tests {
                 verify_signed_request(
                     DirectRequestKind::Outcome,
                     &serde_json::to_vec(&wrapper).unwrap(),
-                    key.verifying_key().to_encoded_point(true).as_bytes()
+                    key.verifying_key().to_sec1_point(true).as_bytes()
                 )
                 .is_err()
             );
@@ -1312,7 +1310,7 @@ mod tests {
     #[test]
     fn receipt_key_resolution_handles_rotation_variable_authority_and_duplicate_keys() {
         let method_for_authority = |authority: &str, key: &p256::ecdsa::SigningKey| {
-            let point = key.verifying_key().to_encoded_point(true);
+            let point = key.verifying_key().to_sec1_point(true);
             let mut multikey = vec![0x80, 0x24];
             multikey.extend_from_slice(point.as_bytes());
             json!({
@@ -1333,7 +1331,7 @@ mod tests {
         });
         assert_eq!(
             resolve_direct_request_receipt_key(&serde_json::to_vec(&doc).unwrap(), id).unwrap(),
-            old.verifying_key().to_encoded_point(true).as_bytes()
+            old.verifying_key().to_sec1_point(true).as_bytes()
         );
         // Duplicate JSON keys rejected
         let raw = serde_json::to_string(&doc).unwrap();
@@ -1380,7 +1378,7 @@ mod tests {
                 id_a
             )
             .unwrap(),
-            old.verifying_key().to_encoded_point(true).as_bytes()
+            old.verifying_key().to_sec1_point(true).as_bytes()
         );
         assert!(
             resolve_direct_request_receipt_key_for_authority(
@@ -1603,7 +1601,7 @@ mod tests {
         )
         .unwrap();
         let authority = p256::ecdsa::SigningKey::from_slice(&[9; 32]).unwrap();
-        let public = authority.verifying_key().to_encoded_point(true);
+        let public = authority.verifying_key().to_sec1_point(true);
         let mut preparation = json!({
             "protocolVersion": "2",
             "requestId": publication["requestId"],
@@ -1644,7 +1642,7 @@ mod tests {
                 .unwrap();
         let signature: p256::ecdsa::Signature =
             p256::ecdsa::signature::Signer::sign(&authority, &bytes);
-        let signature = signature.normalize_s().unwrap_or(signature);
+        let signature = signature.normalize_s();
         preparation["preparationDigest"] = json!(STANDARD.encode(Sha256::digest(bytes)));
         preparation["preparationSignature"] = json!(STANDARD.encode(signature.to_bytes()));
         let preparation = verify_direct_request_preparation(
@@ -1749,7 +1747,7 @@ mod tests {
         let public = if is_receipt {
             authority
                 .verifying_key()
-                .to_encoded_point(true)
+                .to_sec1_point(true)
                 .as_bytes()
                 .to_vec()
         } else {
@@ -1768,7 +1766,7 @@ mod tests {
         let signature = if is_receipt {
             let signature: p256::ecdsa::Signature =
                 p256::ecdsa::signature::Signer::sign(&authority, &bytes);
-            STANDARD.encode(signature.normalize_s().unwrap_or(signature).to_bytes())
+            STANDARD.encode(signature.normalize_s().to_bytes())
         } else {
             STANDARD.encode(device.sign(&bytes).to_bytes())
         };
@@ -2048,7 +2046,7 @@ mod tests {
             "signature": STANDARD.encode(recipient.sign(&grant_bytes).to_bytes())
         });
         let authority_sk = p256::ecdsa::SigningKey::from_slice(&[9; 32]).unwrap();
-        let authority_pub = authority_sk.verifying_key().to_encoded_point(true);
+        let authority_pub = authority_sk.verifying_key().to_sec1_point(true);
         let mut prep = json!({
             "protocolVersion": "2",
             "requestId": publication["requestId"],
@@ -2088,7 +2086,7 @@ mod tests {
             direct_request_preparation_signing_bytes(&serde_json::to_vec(&prep).unwrap()).unwrap();
         let prep_sig: p256::ecdsa::Signature =
             p256::ecdsa::signature::Signer::sign(&authority_sk, &prep_bytes);
-        let prep_sig = prep_sig.normalize_s().unwrap_or(prep_sig);
+        let prep_sig = prep_sig.normalize_s();
         prep["preparationDigest"] = json!(STANDARD.encode(Sha256::digest(&prep_bytes)));
         prep["preparationSignature"] = json!(STANDARD.encode(prep_sig.to_bytes()));
         let prep_raw = serde_json::to_vec(&prep).unwrap();
