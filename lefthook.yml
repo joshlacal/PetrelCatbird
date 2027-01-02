@@ -43,8 +43,8 @@ pre-commit:
           echo "ERROR: cargo not found. Install Rust via https://rustup.rs" >&2
           exit 1
         fi
-        (cd rust/petrel-catbird && cargo fmt --check) && (cd rust/parity && cargo fmt --check)
-      fail_text: "Rust formatting check failed. Fix with: (cd rust/petrel-catbird && cargo fmt) && (cd rust/parity && cargo fmt)"
+        (cd rust/petrel-catbird && cargo fmt --check) && (cd rust/parity && cargo fmt --check) && (cd rust/catbird-chat-protocol && cargo fmt --check)
+      fail_text: "Rust formatting check failed. Fix with: (cd rust/petrel-catbird && cargo fmt) && (cd rust/parity && cargo fmt) && (cd rust/catbird-chat-protocol && cargo fmt)"
 
 pre-push:
   commands:
@@ -55,5 +55,6 @@ pre-push:
           exit 1
         fi
         (cd rust/petrel-catbird && cargo clippy --locked --all-targets -- -D warnings) && \
-        (cd rust/parity && cargo clippy --locked --all-targets -- -D warnings)
-      fail_text: "Rust clippy check failed. Fix warnings in rust/petrel-catbird or rust/parity before pushing."
+        (cd rust/parity && cargo clippy --locked --all-targets -- -D warnings) && \
+        (cd rust/catbird-chat-protocol && cargo clippy --locked --all-targets -- -D warnings)
+      fail_text: "Rust clippy check failed. Fix warnings in rust/petrel-catbird, rust/parity, or rust/catbird-chat-protocol before pushing."

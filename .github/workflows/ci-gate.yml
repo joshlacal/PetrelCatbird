@@ -242,6 +242,12 @@ jobs:
           cargo fmt --check
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
+      - name: Format, lint and test catbird-chat-protocol
+        working-directory: PetrelCatbird/rust/catbird-chat-protocol
+        run: |
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
 
   kotlin:
     name: Kotlin build & test
