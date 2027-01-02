@@ -16,6 +16,7 @@ pub mod create_conversation;
 pub mod create_invite_link;
 pub mod declaration;
 pub mod defs;
+pub mod delete_account_data;
 pub mod device;
 pub mod device_revocation;
 pub mod enroll_device;
